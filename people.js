@@ -665,7 +665,7 @@ function fingers(wr, hd, pn, left, hp, B, P, S, SK, id, occ, rec){
   /* the thumb: from the heel of the hand on the thumb's side */
   { const A = hp[9], O = hp[10], b0 = add(add(wr, mul(hd, 0.15 * HL)), mul(th, 0.78 * PW)), dA = nrm(add(mul(hd, Math.cos(A)), mul(th, Math.sin(A)))), d1 = nrm(add(mul(dA, Math.cos(O)), mul(pn, Math.sin(O))));
     const nb = nrm(sub(add(add(mul(pn, 0.6), mul(hd, 0.45)), mul(th, -0.65)), mul(d1, dot(add(add(mul(pn, 0.6), mul(hd, 0.45)), mul(th, -0.65)), d1)))), [d2] = bend(d1, nb, hp[11]);
-    const p1 = add(b0, mul(d1, 0.27 * HL)), p2 = add(p1, mul(d2, 0.17 * HL)), pts = [Q(b0, 0.36 * PW), Q(p1, 0.3 * PW), Q(p2, 0.26 * PW)];
+    const tk = (hp[12] || 1) > 1.2 ? 1.22 : 1, p1 = add(b0, mul(d1, 0.27 * HL)), p2 = add(p1, mul(d2, 0.17 * HL)), pts = [Q(b0, 0.36 * tk * PW), Q(p1, 0.3 * tk * PW), Q(p2, 0.26 * tk * PW)];
     if (rec) rec.push({ k: "t", p: [b0, p1, p2], r: [0.36 * PW, 0.3 * PW, 0.26 * PW] });
     if (occ) occBones(parts, id + "t", [b0, p1, p2], [0.36 * PW, 0.3 * PW, 0.26 * PW], 0, Q, occ, q => lay(tube(q), Math.max(0.5, 0.09 * PW * S)));
     else parts.push({ id: id + "t", z: (pts[0][3] + pts[1][3] * 2 + pts[2][3]) / 4 + (O > 0.6 ? 0.004 : 0), mat: id + "t", layers: lay(tube(pts), Math.max(0.5, 0.09 * PW * S)) }); }
@@ -895,7 +895,7 @@ function tick(){
     if (t < 0){ if (f.t0 == null) continue; t = 0; }
     if (HOLD.on && !(HOLD.keep && HOLD.keep.contains && HOLD.keep.contains(g))){ if (!f.held){ f.held = true; f.last = null; f.draw(g, f.still || 0);
         // its decorations that move by themselves (SMIL: the dancer's notes, the jumper's lines) stop too; the clock's own marker is left running
-        const pic = g.parentNode && g.parentNode.namespaceURI === g.namespaceURI && g.parentNode.tagName !== "svg" ? g.parentNode : g;      // (the action's own group: the figure and what it draws round it, the notes)
+        const pic = g.ownerSVGElement || (g.parentNode && g.parentNode.namespaceURI === g.namespaceURI && g.parentNode.tagName !== "svg" ? g.parentNode : g);      // (the action's own group: the figure and what it draws round it, the notes)
         f.smil = [...pic.querySelectorAll("animate, animateTransform")].filter(el => el !== f.mark); f.smil.forEach(el => { try { el.endElement(); } catch (e) {} }); } continue; }
     if (f.held || f.resume){ f.off = t - (f.still || 0) * f.dur; f.held = false; f.resume = false; }
     const ph = (t - (f.off || 0)) / f.dur; if (f.last === ph) continue; f.last = ph; f.t0 = 1; f.draw(g, ph); }
@@ -2795,7 +2795,7 @@ const FEEL_OF = { good: "good", "feeling good": "good", happy: "good", content: 
   bad: "bad", "feeling bad": "bad", sad: "bad", unhappy: "bad", hungry: "hungry", thirsty: "thirsty", cold: "cold", hot: "hot", tired: "tired", sleepy: "tired",
   surprised: "surprised", scared: "scared", afraid: "scared", frightened: "scared", angry: "angry", cross: "angry", ill: "ill", sick: "ill", unwell: "ill", bored: "bored" };
 const FEEL = {
-  good:      { eyes: { squint: 0.85, lid: 0.012 }, brows: { inn: 0.2, out: 0.3, ar: 0.5 }, mouth: [0, 0.62, 0, 1, 0, 0, 0], smile: 1.35, grin: 1.5, head: [-0.04, 0.06, 0] },
+  good:      { eyes: { squint: 0.85, lid: 0.012 }, brows: { inn: 0.2, out: 0.3, ar: 0.5 }, mouth: [0, 0.44, 0, 1, 0, 0, 0], smile: 1.24, grin: 0.72, head: [-0.04, 0.06, 0] },
   soso:      { eyes: { mood: { ld: 0.18, gx: -0.2 } }, brows: { inn: 0.05, out: -0.05, ar: -0.6 }, mouth: [0, 0.4, 0, 1, 0, 0, 0], smile: 0, mskew: [0.03, -5], head: [0, 0.1, 0.02] },
   bad:       { eyes: { mood: { ld: 0.3, sl: -1, gy: 0.9 } }, brows: { inn: 1.05, out: -0.3, kn: 0.7, ar: -0.5 }, mart: "frown", head: [0.14, 0.1, 0], sh: -0.1, lean: 0.14 },
   hungry:    { eyes: { mood: { wide: 0.15, gx: 0.9, gy: -0.9 } }, brows: { inn: 0.6, out: 0.15 }, mart: "lick", head: [-0.12, -0.12, 0.1] },
@@ -3030,11 +3030,11 @@ function closeUp(name, c, o){
       if (M.nose) E.marks.push({ id: "fNos", p: [0, -0.31, 0.86], inner: `<ellipse rx=".085" ry=".06" fill="${M.nose}" opacity=".75"/>` });
       if (M.sweat){ const dr = `<path d="M0 -.1C.065 0 .075 .045 0 .09C-.075 .045 -.065 0 0 -.1Z" fill="#a8dcf7" stroke="#3f8fd0" stroke-width=".014"/>`;
         E.marks.push({ id: "fSw1", p: [-0.5, 0.42, 0.56], az: -40, inner: dr }); if (o.mood === "hot") E.marks.push({ id: "fSw2", p: [0.28, 0.5, 0.66], az: 20, inner: dr }); }
-      const set = (side, wr, hd, pn, pole, shape) => { arm(k, J, side, wr, nrm(hd), nrm(pn), pole); E.hands[side] = hand(shape); };
+      const set = (side, wr, hd, pn, pole, shape, sc) => { arm(k, J, side, wr, nrm(hd), nrm(pn), pole); E.hands[side] = hand(shape, sc); };
       const A = (side, v) => add(J["sh" + side], mul(v, AL)), H = (p, v) => add(p, mul(v, hh)), m = o.mood;
       const belly = add(add(mul(J.chest, 0.5), mul(J.root, 0.5)), [0, 0, 0.8 * hh]), mouthP = mouthAt(J);
       if (half){
-        if (m === "good") set("R", A("R", [0.02, -0.26, 0.62]), [0.15, 0.1, 1], [1, 0, -0.1], [-0.6, -1, -0.2], "thumb");
+        if (m === "good") set("R", A("R", [0.02, -0.26, 0.62]), [0.15, 0.1, 1], [1, 0, -0.1], [-0.6, -1, -0.2], "thumb", 1.28);
         else if (m === "soso"){ const wr = A("R", [0.25, -0.3, 0.64]); set("R", wr, [0.75, -0.05, 0.6], [0, -1, 0.05], [-0.8, -1, 0], "flat");
           E.extra.push((J2, P) => { const q = P(add(wr, mul(nrm([0.75, 0, 0.6]), B.hand * 0.55))), r = B.hand * 0.75 * cam.scale, R1 = f1;
             return [{ id: "rock", z: q[2] + 0.02, tag: "g", m: [1, 0, 0, 1, 0, 0], inner: `<path d="M${R1(q[0] - r)} ${R1(q[1] - r * 0.55)}q${R1(-r * 0.3)} ${R1(r * 0.55)} 0 ${R1(r * 1.1)}M${R1(q[0] + r)} ${R1(q[1] - r * 0.55)}q${R1(r * 0.3)} ${R1(r * 0.55)} 0 ${R1(r * 1.1)}" stroke="#7a8597" stroke-width="2.2" fill="none" stroke-linecap="round"/>` }]; }); }
@@ -3056,7 +3056,7 @@ function closeUp(name, c, o){
       } }
     return { k, E };
   }
-  const listAt = ph => { const { k, E } = pose(ph), W = wearer(E.skin ? Object.assign({}, c, { skin: c.skin.map(t => mixc(t, E.skin[0], E.skin[1])) }) : c, { legs: o.legs, tag: name === "feel" && /^(cold|scared)$/.test(o.mood) ? "" : o.tag,      /* (hugged arms, hands up: no name tag behind them) */ smile: E.smile, tagAt: name === "sing" ? [B.chest[0] * 0.36, 0.012] : name === "feel" && o.mood === "bored" ? [B.chest[0] * 0.45, 0.06] : name === "feel" && /^(hungry|soso|good)$/.test(o.mood) ? [0, 0.08] : undefined }, u);      // (singing: the tag on the far side of the chest, clear of the microphone's arm)
+  const listAt = ph => { const { k, E } = pose(ph), W = wearer(E.skin ? Object.assign({}, c, { skin: c.skin.map(t => mixc(t, E.skin[0], E.skin[1])) }) : c, { legs: o.legs, tag: name === "feel" && /^(cold|scared)$/.test(o.mood) ? "" : o.tag,      /* (hugged arms, hands up: no name tag behind them) */ smile: E.smile, tagAt: name === "sing" ? [B.chest[0] * 0.36, 0.012] : name === "feel" && o.mood === "bored" ? [B.chest[0] * 0.45, 0.06] : name === "feel" && /^(hungry|soso)$/.test(o.mood) ? [0, 0.08] : name === "feel" && o.mood === "good" ? [0, -0.02] : undefined }, u);      // (singing: the tag on the far side of the chest, clear of the microphone's arm)
     W.eyeMode = E.eyes; W.mouthInner = px => { const lc = E.lip || lipC, mu = E.mart ? feelMouth(E.mart, lc, u + "f" + Math.round(ph * 1000), { dimC }) : mouthSVG(E.mouth, E.smile, u + "m" + Math.round(ph * 1000), lc, dimC, E.grin);
       return E.mskew ? `<g transform="translate(${E.mskew[0]} 0) rotate(${E.mskew[1]})">${mu}</g>` : mu; };
     if (E.brows) W.browMode = E.brows;
@@ -3832,12 +3832,13 @@ const kindPic = is => spec => thing(Object.assign({}, spec, { is }));      // PI
 /* ---------- the learner and the teacher side by side, doing the same thing in step (the loops share the clock of the picture) ---------- */
 function together(act, opts){
   opts = opts || {};
+  const pair = (opts.pair && opts.pair.length === 2) ? opts.pair : ["you", "marie"];
   const w = firstWord(String(act || "").trim()), a = ACT_OF[w] || ACT2[w] || "smile", close = a === "smile" || a === "not smiling", face = !close && !!CLOSEFIG[a], s = close ? 0.5 : face ? 0.66 : 0.62, g = mk("");
-  if (a === "swim") return action(act, "you", Object.assign({}, opts, { buddy: "marie" }));      // (figures 15) the two of them in one pool, side by side in two lanes (the learner near, Marie in the far lane)
+  if (a === "swim") return action(act, pair[0], Object.assign({}, opts, { buddy: pair[1] }));      // (figures 15) the two of them in one pool, side by side in two lanes
   if (a === "go out"){                                      // one house, the two of them going out of it one behind the other
-    g.appendChild(action(act, "you", Object.assign({}, opts, { ox: -12 }))); g.appendChild(action(act, "marie", Object.assign({}, opts, { ox: 12, bare: true })));
+    g.appendChild(action(act, pair[0], Object.assign({}, opts, { ox: -12 }))); g.appendChild(action(act, pair[1], Object.assign({}, opts, { ox: 12, bare: true })));
     return g; }
-  ["you", "marie"].forEach((who, i) => {
+  pair.forEach((who, i) => {
     const c = mk("");
     c.setAttribute("transform", close || a === "work" ? `translate(${i ? 80 : 0} 47.5) scale(.5)`      // the smile fills its picture when it closes in, a desk is wide: the two side by side, not overlapping
       : `translate(${r2((i ? 120 : 40) + (face ? (i ? -1 : 1) : 0) - 80 * s)} ${r2(face ? 190 - 190 * s : 108 - 110 * s)}) scale(${s})`);

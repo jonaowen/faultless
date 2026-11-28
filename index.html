@@ -413,7 +413,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-11-28.106";      // must equal version.json
+const APP_VERSION="2026-11-28.107";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1003,7 +1003,7 @@ const USERS=loadUsers();
 const saveUsers=()=>{ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); }catch(e){} };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:106, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, exHadError:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:107, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1063,6 +1063,7 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=105)) migrate105();      // (.105) Structured Lessons 1-5 served
   if((s.courseRev|0)===105 && (s.lesson||0)<=4) archivePre106();
   if(!(s.courseRev>=106)) migrate106();      // (.106) Lessons 6-10 added; written choice boards and task-only own-name frame in L1-L5
+  if(!(s.courseRev>=107)) migrate107();      // (.107) L6-L10 field-test & sequence fixes: article alignment, aimer+NP before aimer+inf, expansion discrimination, Stage 2 mastery check, combined On cards, action-card gold border, targeted Go for Perfect
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   if((S.lesson||0)>=LESSONS.length){ S.log.push({t:new Date().toISOString(), result:"PLACE NOT SERVED for version "+APP_VERSION+": Lesson "+(S.lesson+1)+" is not served yet; the start of Lesson "+LESSONS.length, heard:[]}); S.lesson=LESSONS.length-1; S.ex=0; S.detour=null; }
@@ -1225,6 +1226,8 @@ function archivePre106(){
       if(G.next!=null && G.next>5){ G.next=5; moved++; }
       if(moved) localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){} }
 function migrate106(){ carryOn(106, 5, CHANGED_106); }
+const CHANGED_107 = ["L6E10", "L6E13", "L7E5", "L7E7", "L7E11", "L7E12", "L8E6", "L8E8", "L8E9", "L8E10", "L8E11", "L8E13", "L9E2", "L9E4", "L9E11", "L9E12", "L9E13", "L9E14", "L10E6", "L10E7", "L10E9", "L10E10", "L10E11", "L10E12", "L10E13"];
+function migrate107(){ carryOn(107, 10, CHANGED_107); }
 const NEW_BEHIND = [].concat(NEW_93, NEW_96);
 /* (.93) newFirst(rev, fresh): fresh = [[lesson index, exercise id], ...], the exercises a release adds to lessons already served. The learner
    whose place is in a later lesson does each of them once, in order, then goes back to that place (S.detour: main() runs it; a detour
@@ -1241,7 +1244,7 @@ function newFirst(rev, fresh){
   else S.detour={lesson:legs[0].lesson, ids:legs[0].ids, more:legs.slice(1), back:{lesson:place.lesson, ex:place.ex}};
   (S.log=S.log||[]).push({t:new Date().toISOString(), result:"NEW EXERCISES FIRST for version "+APP_VERSION+": this learner does "+legs.map(l=>l.ids.join(", ")).join(", ")+" first (new since they passed those lessons), then goes back to Lesson "+(place.lesson+1)+", exercise "+goesOnAt(place.lesson, place.ex), heard:[]});
 }
-const FIX_REVS = [92, 93, 95, 99, 104, 105];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
+const FIX_REVS = [92, 93, 95, 99, 104, 105, 107];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
 function carryOn(rev, served, changed){
   const ch = k => changed.includes(String(k).replace(/^(L\d+E\d+).*$/,"$1"));
   const keep = o => Object.fromEntries(Object.entries(o||{}).filter(([k])=>!ch(k)));
@@ -2108,10 +2111,11 @@ async function warmPictures(quiet){      // quiet: the loading screen's bar and 
       const b=boxOf(sc);
       // (.91; truth91 PICTURE FIRST BUILT, Lesson 8 row 6's models) the box beside ONE person's card goes to the left half, as setScene draws it
       // ({left:true}, and "Marie and Sylvie:" where they do the same: withP): the figure drawn ahead with the same options
-      let bo=b && b[2]; if(b && sc.row && sc.row.length===1 && sc.row[0] && sc.row[0].person){ const p0=sc.row[0], same=a=>a && p0.doing && (ACT_NAME[p0.doing]||p0.doing)===a,
+      let bo=b && b[2], bw=b && b[0], ba=b && b[1]; if(b && sc.row && sc.row.length===1 && sc.row[0] && sc.row[0].person){ const p0=sc.row[0], same=a=>a && p0.doing && (ACT_NAME[p0.doing]||p0.doing)===a,
         withP = !sc.bothDoing && ((sc.learnerDoing && !sc.teacherDoing && same(sc.learnerDoing)) || (sc.teacherDoing && !sc.learnerDoing && same(sc.teacherDoing))) ? p0.person : null;
-        bo=Object.assign({}, b[2], {left:true}, withP ? {withP} : {}); }
-      if(b && b[0]==="pair"){ fig("marie", b[1]); fig("you", b[2].you); } else if(b && b[0]!=="handed") fig(b[0], b[1], bo);
+        if(withP){ bw="both"; ba=sc.learnerDoing || sc.teacherDoing; bo={pair:[sc.learnerDoing ? "you" : "marie", withP], withP}; }
+        else bo=Object.assign({}, b[2], {left:true}); }
+      if(b && b[0]==="pair"){ fig("marie", b[1]); fig("you", b[2].you); } else if(b && b[0]!=="handed") fig(bw, ba, bo);
       // (.93; truth93 PICTURE FIRST BUILT, the naming of an action word on "Dis.": L4E13's models, L5E11-a1 ...) litPlay draws the card a spoken
       // model or test points at once more, as the lit card (spec.moving): that picture is drawn ahead too
       if((it.kind==="model" || it.kind==="test") && !it.tap){ const m=/^s(\d+)$/.exec(it.at||""), x=m && row[+m[1]];
@@ -2218,13 +2222,7 @@ const sleepCut = async ms => { const t0=performance.now(); while(!CUT.on && perf
    they move again when the clip ends. who: the model learner whose card speaks ("paul" / "julie"), or null (Marie's own line: her presenter
    figure is not one of the moving pictures) */
 let HOLD_DEPTH=0;
-function holdOn(who){
-  if(!(window.PICS && PICS.hold && PICS.moving)) return false;
-  const n=PICS.moving(); if(n<=2) return false;
-  const sl = who ? slotOfPerson(who) : null, keep = sl ? cardGroupOf(sl) : null;
-  HOLD_DEPTH++; PICS.hold(true, keep);
-  if(HOLD_DEPTH===1) trace(`hold: ${n} figures moving, all held for the clip`+(keep ? ` but ${(VOCAB[who]||{}).name||who}'s, who speaks` : ""));
-  return true; }
+function holdOn(who){ return false; }
 function holdOff(held){ if(!held) return; HOLD_DEPTH=Math.max(0, HOLD_DEPTH-1); if(HOLD_DEPTH===0 && window.PICS && PICS.hold){ PICS.hold(false); } }
 async function playTeacher(text, onStart){
   // a question that has the same words as a statement ("Il mange ?" / "Il mange.", "Ça va ?" / "Ça va.") has its own
@@ -2544,7 +2542,7 @@ function tokensOf(text){
   /* "ça" (in the list for "Ça va") is what the listener writes for an English "c'est" and "sept": "c'est une clé" came
      out as "ça une clé" for 11 of the 16 English voices, "sept" as "ça" for 11, "quatre" as "quatre ça" for 6. "Ça" before
      un/une is "c'est"; after "quatre" it is the end of that word; alone it counts as "sept" (VOCAB n7). */
-  n = n.replace(/(^| )ça (?=(?:un|une)(?: |$))/g, "$1c'est ");
+  n = n.replace(/(^| )ça (?=(?:un|une|des|pas|pierre|sylvie|marie|claire|paul|julie)(?: |$))/g, "$1c'est ");
   n = n.replace(/(^| )quatre ça(?= |$)/g, "$1quatre");
   n = n.replace(/(^| )c'est oui(?= |$)/g, "$1souris");            // "souris" from English voices: "c'est oui" 6 of 16 (10 Nov 2026); nobody says "c'est oui"
   /* From the replay of the real recordings on the Lesson 4 word list (10 Nov 2026; 7 of 350 answers that .17 accepted were
@@ -3656,8 +3654,8 @@ function genPicture0(e){
       const g=document.createElementNS(svgNS,"g"), c=document.createElementNS(svgNS,"g"); g.appendChild((e.looks && e.looks.length) ? PICS.person(Object.assign({}, e, {card:undefined}), VOCAB[e.person].name) : portrait(e.person));
       c.setAttribute("transform","translate(94 2) scale(.42)"); c.appendChild(thingPicture({is:"picture card", doing:e.card, count:1})); g.appendChild(c); return g; }
     return (e.doing || e.holding || e.card || (e.looks && e.looks.length)) ? PICS.person(e, VOCAB[e.person].name) : portrait(e.person); }
-  if(PEOPLE_KIND.includes(e.is) && e.likes && !e.doing && window.PICS)      // (.84, F-INF-02) standing, the liked action in a thought bubble with the heart
-    return likesPicture(PICS.person(Object.assign({}, e, {likes:undefined})), thingPicture({is:"picture card", doing:e.likes, count:1}));
+  if(PEOPLE_KIND.includes(e.is) && e.likes && !e.doing && window.PICS)      // (.84/.107, F-INF-01/F-INF-02) standing, the liked object or action in a thought bubble with the heart
+    return likesPicture(PICS.person(Object.assign({}, e, {likes:undefined})), ACT_NAME[e.likes] ? thingPicture({is:"picture card", doing:e.likes, count:1}) : thingPicture({is:e.likes, count:1}));
   if(PEOPLE_KIND.includes(e.is) && e.doing==="swimming" && !picDoes("swimming")) return swimmer(e);
   if(PEOPLE_KIND.includes(e.is) && e.doing==="singing" && !picDoes("singing")) return singer(e);
   /* (.28; Jon, 12 Nov 11:50: "one man in three pictures" was three identical standing men, so "Danse." could not be answered) an
@@ -3777,13 +3775,13 @@ function badgeLit(who, on){ const r=document.querySelector("#badge_"+who+" .ring
    "On danse."), either of them having just stopped (Lesson 9: the past, shown by do-then-stop: the same figure, now still),
    or the learner's own state (Lesson 9: a face, the answer to "Ça va ?"). */
 const BOX_KEYS=["teacherDoing","learnerDoing","bothDoing","teacherDid","learnerDid","teacherWill","learnerWill","learnerFace"];
-function boxOf(sc){ return !sc ? null : sc.handed ? ["handed", sc.handed, {}] : sc.bothDoing ? ["both", sc.bothDoing, {}]      /* (handOver) a thing handed: see actBox */
+function boxOf(sc){ return !sc ? null : sc.handed ? ["handed", sc.handed, {}] : sc.bothDoing ? ["both", sc.bothDoing, sc.bothPair ? {pair:sc.bothPair} : {}]      /* (handOver) a thing handed: see actBox */
   : sc.teacherDoing && sc.learnerDoing ? ["pair", sc.teacherDoing, {you:sc.learnerDoing}]          // (.25) Marie doing one thing, the learner's figure another: two boxes
   : sc.teacherDoing && sc.teacherWill ? ["marie", sc.teacherDoing, {alsoWill:sc.teacherWill}]      // (.25) Marie doing one thing and holding the card of another
   : sc.teacherDoing ? ["marie", sc.teacherDoing, {}] : sc.learnerDoing ? ["you", sc.learnerDoing, {}]
   : sc.teacherWill ? ["marie", sc.teacherWill, {will:true}] : sc.learnerWill ? ["you", sc.learnerWill, {will:true}]      // going to do it: standing, holding the picture card of the action
   : sc.teacherDid ? ["marie", sc.teacherDid, {stopped:true}] : sc.learnerDid ? ["you", sc.learnerDid, {stopped:true}] : sc.learnerFace ? ["you", "face", {face:sc.learnerFace}] : null; }
-const sceneKey = sc => (sc.row ? "row:"+JSON.stringify(sc.row)+JSON.stringify(sc.side||{}) : sc.L+"|"+sc.R)+(sc.strip?"|strip:"+JSON.stringify(sc.strip):"")+(sc.claireTag===false?"|notag":"")+BOX_KEYS.map(k=>sc[k]?"|"+k+":"+sc[k]:"").join("")+(sc.handed?"|handed:"+JSON.stringify(sc.handed):"");
+const sceneKey = sc => (sc.row ? "row:"+JSON.stringify(sc.row)+JSON.stringify(sc.side||{}) : sc.L+"|"+sc.R)+(sc.strip?"|strip:"+JSON.stringify(sc.strip):"")+(sc.claireTag===false?"|notag":"")+BOX_KEYS.map(k=>sc[k]?"|"+k+":"+sc[k]:"").join("")+(sc.bothPair?"|bp:"+sc.bothPair.join(","):"")+(sc.handed?"|handed:"+JSON.stringify(sc.handed):"");
 /* (speed, 16 Nov; QA 7b.3) The stage's first scene was drawn at the start, 330 ms of a slow phone's start for a stage that lies hidden
    under the start screen. It is drawn once the first screen is shown (stageFirst, while the phone is idle), at the latest at the tap on
    Start, and always before any other scene: what the stage holds when a lesson begins is what it held before. */
@@ -3815,7 +3813,9 @@ async function setPortraits(sc){
          the box says so, "Pierre and you:", as it says "Marie and you:" when Marie does it with the learner */
       const p0=sc.row[0], same = a => a && p0.doing && (ACT_NAME[p0.doing]||p0.doing)===a,
             withP = !sc.bothDoing && ((sc.learnerDoing && !sc.teacherDoing && same(sc.learnerDoing)) || (sc.teacherDoing && !sc.learnerDoing && same(sc.teacherDoing))) ? p0.person : null;      // (also Marie with Pierre or Sylvie: "Marie and Sylvie:", L8E22, E23)
-      sc=Object.assign({}, sc, {row:[null, p0], boxLeft:true, alias:Object.assign({}, sc.alias||{}, {s0:"s1"})}, withP ? {boxWith:withP} : {}); }
+      if(withP){ const who1 = sc.learnerDoing ? "you" : "marie", act = sc.learnerDoing || sc.teacherDoing;
+        sc=Object.assign({}, sc, {row:[], bothDoing:act, bothPair:[who1, withP], learnerDoing:null, teacherDoing:null, boxWith:withP, alias:Object.assign({}, sc.alias||{}, {s0:"actBox"})}); }
+      else sc=Object.assign({}, sc, {row:[null, p0], boxLeft:true, alias:Object.assign({}, sc.alias||{}, {s0:"s1"})}); }
     /* (.104; L17 On: two moving persons + the learner doing it too) put the learner's moving card in the row as the third card so the action box never overlaps the two cards */
     else if(sc.row.length===2 && sc.row.every(x=>x && typeof x==="object" && x.person) && sc.learnerDoing && !sc.teacherDoing && !sc.bothDoing){
       const ing = Object.keys(ACT_NAME).find(k=>ACT_NAME[k]===sc.learnerDoing) || sc.learnerDoing;
@@ -3945,7 +3945,10 @@ function selfTag(on, figure=true){ const old=document.getElementById("selfTagRin
       q.setAttribute("fill","none"); q.setAttribute("pointer-events","none"); q.style.stroke=A.stroke; q.style.strokeWidth=A.w; return q; };
     // the lit card's ring and its darker edge (#goldRing, #goldEdge in the page's styles: --lit, 6 wide; --lit-deep, 1.4 wide, 3.6 further out), not lifted: she is not a card
     const e=mk("selfEdge", 3.6, {stroke:"var(--lit-deep)", w:"1.4"}), q=mk("selfRing", 0, {stroke:"var(--lit)", w:"6"});
-    g1.parentNode.insertBefore(q, g1.nextSibling); g1.parentNode.insertBefore(e, q); }catch(e){}
+    g1.parentNode.insertBefore(q, g1.nextSibling); g1.parentNode.insertBefore(e, q);
+    const bx=curScene?boxOf(curScene):null;
+    if(bx && bx[0]==="pair" && BOUNDS.actMarie) goldOn("actMarie");
+    else if(bx && (bx[0]==="both"||bx[0]==="marie") && BOUNDS.actBox) goldOn("actBox"); }catch(e){}
   const t=document.getElementById("claireTag"); if(!t || !t.parentNode || getComputedStyle(t).opacity==="0") return;      // drawn in her figure, over the tag and with its tilt (the page's #tagMark is under her)
   try{ const r=t.getBBox(), u=r.height/21, q=document.createElementNS("http://www.w3.org/2000/svg","rect"), A={id:"selfTagRing", x:r.x-3*u, y:r.y-3*u, width:r.width+6*u, height:r.height+6*u, rx:5*u, fill:"#f6d35b", "fill-opacity":".28", stroke:"#d4a017", "stroke-width":2.6*u, "pointer-events":"none"};      // u: about a screen pixel (the tag is drawn in its own small units)
     for(const k in A) q.setAttribute(k, A[k]); if(t.getAttribute("transform")) q.setAttribute("transform", t.getAttribute("transform")); t.parentNode.insertBefore(q, t.nextSibling); }catch(e){} }
@@ -3965,10 +3968,10 @@ function thumb(){}
 let lastPoint=null; const armsGo=ARMS.go; ARMS.go=(p,ms)=>{ lastPoint=null; if(!PAIR.on){ goldOff(); selfTag(false); } return armsGo(p,ms); };      // (.85, S-1) a pair stays lit while her hands move (the ear of a correction), until the next thing is pointed at      // (figures 14) her own tag's ring goes when her hands do anything else
 // Jon 9 Nov 10:27: no pointing at the pictures; the gold border alone shows what the teacher means. Her hand still goes
 // to her chest for herself and opens to the learner ("your turn"), which a border cannot show.
-const ON_SCREEN = s => s==="L"||s==="R"||s==="pL"||s==="pR"||s==="strip"||/^s\d+$/.test(s);
+const ON_SCREEN = s => s==="L"||s==="R"||s==="pL"||s==="pR"||s==="strip"||s==="actMarie"||s==="actYou"||s==="actBox"||/^s\d+$/.test(s);
 // (.84) the person (or thing) at a place of the screen, by name: Marie for her own tag, the learner for "you"
 function goldWho(side){
-  if(side==="self") return VOCAB.claire.name; if(side==="you") return "you";
+  if(side==="self"||side==="actMarie"||side==="actBox") return VOCAB.claire.name; if(side==="you"||side==="actYou") return "you";
   if(side==="pL") return VOCAB.paul.name; if(side==="pR") return VOCAB.julie.name;
   const m=/^s(\d+)$/.exec(side||""); const x=m && curScene && curScene.row ? curScene.row[+m[1]] : null;
   const k = x==null ? "" : (typeof x==="object" ? (x.person || x.is || "") : String(x).split(":")[0]);
@@ -4012,7 +4015,7 @@ async function pointAt(who){
     if(personPair(who.sweep)){ goldOff(); selfTag(false); pairLit(who.sweep); return; }      // (.85, S-1) two people: both lit, and kept lit
     for(const x of who.sweep){ sweepMark(x); await sleep(380); } goldOff(); selfTag(false); trace("the border passed over "+who.sweep.join(", ")); return; }
   const side = sideOf(who); if(side!=="self") selfTag(false); if(side==="none") return;
-  trace("gold: "+side+" ("+goldWho(side)+")");      // (.84) who the border marks (the release test truth84: the person the answer names)
+  trace("gold: "+((side==="actMarie"||side==="actBox")?"self":side==="actYou"?"you":side)+" ("+goldWho(side)+")");      // (.84) who the border marks (the release test truth84: the person the answer names)
   if(ON_SCREEN(side)){ goldOn(side);
     if(offering && lastPoint!=="palm"){ armsGo({R:palmUp("R")}, 300); lastPoint="palm"; }    // the "your turn" hand, no pointing
     return; }
@@ -4063,9 +4066,9 @@ let offering=false;
 // what to point at: a task or model (its "at" slot, or its target), a slot ("L", "R", "s0"…, "self", "you"), or an item id
 const sideOf = t => { if(t && typeof t==="object") t = t.at || t.target;
   if(curScene && curScene.alias && curScene.alias[t]) return curScene.alias[t];      // a picture shown as a small badge (see setPortraits)
-  if(t==="you"){ const s=slotOfPerson("you"); if(s) return s; }                     // the learner's own card is on the screen (own-name items, .24): she means it
-  if(t==="L"||t==="R"||t==="self"||t==="you"||t==="none"||t==="pL"||t==="pR"||t==="strip"||/^s\d+$/.test(t||"")) return t;
-  if(t==="claire"||t==="jmclaire") return "self";
+  if(t==="you"){ const s=slotOfPerson("you"); if(s) return s; const bx=curScene?boxOf(curScene):null; if(bx && bx[0]==="pair" && BOUNDS.actYou) return "actYou"; }
+  if(t==="self"||t==="claire"||t==="jmclaire") return "self";
+  if(t==="L"||t==="R"||t==="you"||t==="none"||t==="pL"||t==="pR"||t==="strip"||t==="actMarie"||t==="actYou"||t==="actBox"||/^s\d+$/.test(t||"")) return t;
   if(!curScene || !t) return "R";
   if(curScene.row){ const i=curScene.row.findIndex(x=>x.split(":")[0]===t); return "s"+Math.max(0,i); }
   return curScene.L.split(":")[0]===t ? "L" : "R"; };
@@ -5248,9 +5251,10 @@ function actPicture(who, act, opt){
   if(!window.PICS || !PICS.action) return placeholder(act);
   const sex = S.learnerGender==="f" ? "f" : "m";            // the learner's own figure ("you") is a woman or a man, as chosen at the start
   if(who==="both"){
-    if(picKnows("together")) return PICS.together(act, {still:!!opt.still, sex});
+    const pair = opt.pair || ["you", "marie"];
+    if(picKnows("together")) return PICS.together(act, {still:!!opt.still, sex, pair});
     const g=document.createElementNS(svgNS,"g");            // an older library: the two figures side by side, each half size
-    [["marie",-2],["you",82]].forEach(([w,x])=>{ const c=document.createElementNS(svgNS,"g"); c.setAttribute("transform",`translate(${x} 46) scale(.5)`); c.appendChild(picKnows(act) ? PICS.action(act, w, {still:!!opt.still}) : placeholder(act)); g.appendChild(c); });
+    [[pair[0],-2],[pair[1],82]].forEach(([w,x])=>{ const c=document.createElementNS(svgNS,"g"); c.setAttribute("transform",`translate(${x} 46) scale(.5)`); c.appendChild(picKnows(act) ? PICS.action(act, w, {still:!!opt.still}) : placeholder(act)); g.appendChild(c); });
     return g; }
   if(opt.will){       // the near future (Lesson 9): the figure stands still and holds the card of what it is going to do
     if(picKnows("card")) return PICS.action("stop", who, {still:true, card:act, sex});
@@ -5333,7 +5337,7 @@ async function litStill(){
 }
 function actBox(who, act, opt){
   const g=document.getElementById("actBox"); if(!g) return;
-  if(!who){ g.setAttribute("opacity",0); g.replaceChildren(); ACTBOX.key=null; return; }
+  if(!who){ g.setAttribute("opacity",0); g.replaceChildren(); ACTBOX.key=null; delete BOUNDS.actMarie; delete BOUNDS.actYou; delete BOUNDS.actBox; return; }
   opt = opt===true ? {still:true} : (opt||{});
   /* ===== HAND-OVER HOOK (the figures agent, 16 Nov; dev/design/HANDOVER_SCENE.md) ===== a thing handed, scene.handed = {from, to, thing}:
      from / to "teacher" (Marie) | "you" | "paul" | "julie" | a person spec ({is: "man"} ...). ONE box the width of two cards (x 30-370): the
@@ -5351,10 +5355,15 @@ function actBox(who, act, opt){
     [["marie", act], ["you", opt.you]].forEach(([w,a],i)=>{ try{ document.getElementById("actPic"+i).appendChild(actPicture(w, a, {})); }catch(e){ trace("FAULT action picture "+a+": "+e.message); } });
     const t=/^smil/.test(String(opt.you)) ? null : learnerCard().querySelector(".nametag"); if(t){ const k=1; t.setAttribute("transform",`translate(${(290-80*k).toFixed(1)} ${(186-146*k).toFixed(1)}) scale(${k})`); g.appendChild(t);
       const pic=document.getElementById("actPic1"); if(pic) pic.setAttribute("transform","translate(12.8 2.2) scale(.84)"); }
-    g.setAttribute("opacity",1); return; }
+    BOUNDS.actMarie={x:30,y:24,w:160,h:190,r:16}; BOUNDS.actYou={x:210,y:24,w:160,h:190,r:16}; delete BOUNDS.actBox; g.setAttribute("opacity",1); return; }
   const BX = opt.left ? 28 : 120;      // (.25) opt.left: the box stands at the left, a picture of one person beside it (setPortraits)
-  const key=[who, act, opt.still?"still":"", opt.stopped?"stopped":opt.will?"will":"", opt.face||"", opt.alsoWill||"", BX, opt.withP||""].join("|"); if(key===ACTBOX.key && S.learnerGender===ACTBOX.sex) return; ACTBOX.key=key; ACTBOX.sex=S.learnerGender;
-  const mine = who==="you" || who==="both", label = who==="you" ? (opt.withP && VOCAB[opt.withP] ? VOCAB[opt.withP].name+" and you:" : "You:") : who==="both" ? VOCAB.claire.name+" and you:" : (who==="paul" || who==="julie") ? VOCAB[who].name+":" : (opt.withP && VOCAB[opt.withP] ? VOCAB.claire.name+" and "+VOCAB[opt.withP].name+":" : VOCAB.claire.name+":");
+  const pair = opt.pair || (who==="both" ? ["you","marie"] : null);
+  const key=[who, act, opt.still?"still":"", opt.stopped?"stopped":opt.will?"will":"", opt.face||"", opt.alsoWill||"", BX, opt.withP||"", pair?pair.join(","):""].join("|");
+  BOUNDS.actBox={x:BX,y:24,w:160,h:190,r:16}; delete BOUNDS.actMarie; delete BOUNDS.actYou;
+  if(key===ACTBOX.key && S.learnerGender===ACTBOX.sex) return; ACTBOX.key=key; ACTBOX.sex=S.learnerGender;
+  const nameOf = w => w==="marie" ? VOCAB.claire.name : (VOCAB[w] ? VOCAB[w].name : w);
+  const mine = who==="you" || (who==="both" && pair && pair.includes("you"));
+  const label = who==="both" ? (pair && pair[0]==="you" ? nameOf(pair[1])+" and you:" : pair ? nameOf(pair[0])+" and "+nameOf(pair[1])+":" : VOCAB.claire.name+" and you:") : who==="you" ? (opt.withP && VOCAB[opt.withP] ? VOCAB[opt.withP].name+" and you:" : "You:") : (who==="paul" || who==="julie") ? VOCAB[who].name+":" : (opt.withP && VOCAB[opt.withP] ? VOCAB.claire.name+" and "+VOCAB[opt.withP].name+":" : VOCAB.claire.name+":");
   g.innerHTML=`<text x="${BX+80}" y="14" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ink,#2b3a4a)">${label}</text>
     <g transform="translate(${BX},24)">${CARD(160,190,16)}<g id="actPic"></g></g>`;      // (.24: no green frame round the learner's figure: green means "speak", and nothing is asked)
   try{ document.getElementById("actPic").appendChild(actPicture(who, act, opt)); }catch(e){ trace("FAULT action picture "+act+": "+e.message); }
@@ -5599,7 +5608,7 @@ async function presentLead(t){
   logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase:"lead", result:"lead (not scored)", heard:[], delayed:!!ctx.delayedRec});
 }
 // Test task. Returns true if correct. Affirmation (DISE videos): the ding, a nod, and the teacher says the answer back.
-async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0, quiet=false, afterAtoi=false, cued=false}={}){      // cued (.45): "Vas-y." at the end of a correction was the cue; the question is not said again
+async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0, quiet=false, afterAtoi=false, cued=false, fullExpect=null}={}){      // cued (.45): "Vas-y." at the end of a correction was the cue; the question is not said again
   /* (.88; reader 88's B-1) the rule of .40 is gone: before an "Et toi ?" asked on its own Marie said "Je m'appelle Marie." first. The course
      now writes her own sentence into the cue itself ("Moi, c'est Marie. Et toi ?", Lesson 5 row 10: only Marie says it, R-036), so the old
      rule added a second, untaught frame before every such test (its last unit is "Et toi ?"), which the judge refuses when copied. A test
@@ -5661,6 +5670,9 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
         const how = other && judge(heardText, swapped, [], []).ok ? "the OTHER form was heard" : (without.length ? judge(heardText, without, [], []).ok : !!heardText.trim()) ? "the pair word was not heard" : null;
         if(how){ trace("FAULT SOUND UNSURE: "+how+" (heard \""+heardText+"\", expected \""+t.answerUnits.join(" ")+"\", pair "+t.soundPair.join(" / ")+"); accepted, not judged on the form; the recording is kept");
           r={...r, ok:true, unsure:true, soundJudged:how+"; accepted, not judged on the form", reason:"sound pair: "+how}; } } } }
+  if(fullExpect && r && r.status==="heard" && !r.ok && !r.repeatedCue){ const _ht=(r.heard||[])[0]||""; const _fr=judge(_ht, fullExpect, [], []);
+    if(_fr.ok){ trace("full sentence given straight away on chain head (heard \""+_ht+"\"): accepted; skipping redundant La phrase entière.");
+      r={...r, ok:true, fullChainDone:true, reason:"full sentence given straight away"}; } }
   if(W1_LENIENT && r && r.status==="heard" && !r.ok && !r.repeatedCue && t.w1 && (t.expect||[]).length===1 && !(VOCAB[t.expect[0]] && ["person","number","object","frag"].includes(VOCAB[t.expect[0]].kind))){
     trace("FAULT PART UNSURE: heard \""+((r.heard||[])[0]||"")+"\" where the part \""+t.answerUnits.join(" ")+"\" was said after the teacher; accepted, not judged on the word");
     r={...r, ok:true, unsure:true, reason:"a part said after the teacher: something was said; not judged on the word"}; }
@@ -5713,7 +5725,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   save();
   if(r.ok && t.text && t.text.reveal==="after"){ textReveal(t); }
   else if(r.ok && t.text && t.text.stage==="W3" && t.text.a) textShow(t.text.A, t.text.a, null);       // the looser stage: the written answer comes only now, after the response
-  LAST_TEST={id:t.id, ok:!!r.ok, retest};
+  LAST_TEST={id:t.id, ok:!!r.ok, retest, fullChainDone:!!(r && r.fullChainDone)};
   if(r.ok){ rest(); }        // (.37, Jon 12 Nov 21:00) a right answer gets nothing: no ding, no smile, no pause; the next task follows
   return r.ok;
 }
@@ -6094,9 +6106,11 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
          together with the teacher or a model learner. NO_LEADS=false brings them back. */
       if(it.kind==="lead"){ if(NO_LEADS){ trace("lead not presented (no lead steps): "+it.id); i++; continue; } await presentLead(it); prevTest=false; prevItem=it; i++; continue; }
       const firstOfItem = !NO_LEADS && run==="first" && prevItem && prevItem.kind==="lead" && prevItem.target===it.target;
-      const ok=await presentTest(it,{firstSeen, atoi:!prevTest, think:thinkTime(it,{prevTarget, firstOfItem})});
+      const _nx=items[i+1];
+      const _fc=(_nx && _nx.type==="task" && _nx.kind==="test" && (_nx.questionUnits||[]).join(" ").trim()==="La phrase entière." && Array.isArray(_nx.expect) && _nx.expect[0]==="CEST" && Array.isArray(it.expect) && _nx.expect.length===it.expect.length+1 && it.expect.every((e,k)=>_nx.expect[k+1]===e)) ? _nx : null;
+      const ok=await presentTest(it,{firstSeen, atoi:!prevTest, think:thinkTime(it,{prevTarget, firstOfItem}), fullExpect:_fc?_fc.expect:null});
       prevTest=true; prevTarget=it.target; prevItem=it;
-      if(ok){ i++; continue; }
+      if(ok){ if(_fc && LAST_TEST.fullChainDone){ if(firstSeen) firstSeen.add(_fc.id); try{ UI.progTick && UI.progTick(); }catch(e){} i+=2; } else i++; continue; }
       hadError=true; scheduleDelayed(part, anchor, it.id);
       /* The learner said the question back: that is not a wrong French answer but not knowing what is asked for. The
          narrator (English, as in the introduction) says so once, then the usual correction follows. */
@@ -6170,13 +6184,26 @@ async function runExercise(li, ei){
   BOARD_TALL = ex.parts.some(p=>p.items.some(it=>it.board && String(it.board.text||"").split("\n").length>=4));
   S.lesson=li; S.ex=ei; save();
   curSceneKey=null;
-  const hadError = await exerciseRuns(ex, {afterEx: nextExId(ex.id), lessonStart: lessonAfterId(lesson.id)});
+  const errOut = {};
+  const isPerfRun = !!(window.SHELL && SHELL.G && SHELL.G.replay && SHELL.G.replay.run);
+  let onlySet = null;
+  if(isPerfRun){
+    const validIds = new Set(ex.parts.flatMap(p=>p.items.filter(it=>it.type==="task").map(it=>it.id)));
+    const rawErrs = (S.exErrors && S.exErrors[ex.id] && S.exErrors[ex.id].length) ? S.exErrors[ex.id]
+      : ((SHELL.G.replay.snap && SHELL.G.replay.snap.delayed) || []).filter(d=>d.ex===ex.id).flatMap(d=>d.tasks||[]);
+    const kept = rawErrs.filter(id=>validIds.has(id));
+    if(kept.length) onlySet = new Set(kept);
+  }
+  const hadError = await exerciseRuns(ex, {afterEx: nextExId(ex.id), lessonStart: lessonAfterId(lesson.id)}, onlySet, errOut);
+  S.exErrors = S.exErrors || {};
+  if(!hadError) delete S.exErrors[ex.id];
+  else { const missed = Object.keys(errOut).filter(k=>!k.startsWith("__")); if(missed.length) S.exErrors[ex.id] = missed; }
   S.exHadError[ex.id]=hadError; S.finished[ex.id]=true; save(); try{ UI.exerciseDone(); }catch(e){}
 }
 // an exercise's own run (every part, with its corrections) and, after an error, step 5; true when it had an error (runExercise; runCarried, R4c)
-async function exerciseRuns(ex, anchor){
-  const firstSeen=new Set(), errorsByTask={};
-  let hadError = await runParts(ex.parts, {firstSeen, errorsByTask, anchor});
+async function exerciseRuns(ex, anchor, onlySet=null, errOut=null){
+  const firstSeen=new Set(), errorsByTask=errOut||{};
+  let hadError = await runParts(ex.parts, {run:(onlySet && onlySet.size ? {only:onlySet} : "first"), firstSeen, errorsByTask, anchor});
   if(hadError){
     // NIFDI step 5 (.37, Jon 12 Nov 20:00): only the tasks that had an error in this exercise are asked again, not the whole exercise
     const only=new Set(Object.keys(errorsByTask).filter(k=>!k.startsWith("__") && !(errorsByTask.__limited||new Set()).has(k)));
