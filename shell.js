@@ -1257,7 +1257,7 @@ const SHELL = (()=>{
   // the exercises of a done lesson that are not yet perfect (an error, or done before the record began)
   const toPerfect = li => LESSONS[li].exercises.map((x,k)=>({x,k})).filter(o=>!(G.ex[o.x.id] && G.ex[o.x.id].g)).map(o=>o.k);
   // the progress bar of a replay counts that one exercise
-  { const ps0=UI.progStart; UI.progStart=function(L){ const r=ps0.apply(this, arguments); try{ if(G.replay && L && L.id===LESSONS[G.replay.li].id){ const eis=G.replay.eis || [G.replay.ei]; UI.PROG.total=Math.max(1, eis.reduce((m,k)=>m+L.exercises[k].parts.reduce((n,p)=>n+p.items.filter(it=>it.type==="task").length,0),0)); UI.PROG.base=0; UI.progDraw(); } }catch(e){} return r; }; }
+  { const ps0=UI.progStart; UI.progStart=function(L){ const r=ps0.apply(this, arguments); try{ if(G.replay && L && L.id===LESSONS[G.replay.li].id){ const eis=G.replay.eis || [G.replay.ei]; const countFor=k=>{ const ex=L.exercises[k]; if(G.replay.run){ const v=new Set(ex.parts.flatMap(p=>p.items.filter(it=>it.type==="task").map(it=>it.id))); const raw=(S.exErrors&&S.exErrors[ex.id]&&S.exErrors[ex.id].length)?S.exErrors[ex.id]:((G.replay.snap&&G.replay.snap.delayed)||[]).filter(d=>d.ex===ex.id).flatMap(d=>d.tasks||[]); const kept=raw.filter(id=>v.has(id)); if(kept.length) return kept.length; } return ex.parts.reduce((n,p)=>n+p.items.filter(it=>it.type==="task").length,0); }; UI.PROG.total=Math.max(1, eis.reduce((m,k)=>m+countFor(k),0)); UI.PROG.base=0; UI.progDraw(); } }catch(e){} return r; }; }
 
   /* ---- a lesson done, and every exercise in it: green when perfect, yellow when it had an error; any of them can be done again ---- */
   function lessonView(li){ const o=$("lessonV"), L=LESSONS[li], nP=L.exercises.filter(x=>G.ex[x.id]&&G.ex[x.id].g).length, known=L.exercises.filter(x=>G.ex[x.id]).length;
@@ -1569,7 +1569,7 @@ const SHELL = (()=>{
     { const how0=$("howtoBox"), btn0=$("playBtn"); play.appendChild(how0); play.appendChild(btn0); }      // kept out of the part that is drawn again
     const T=G.next, now=new Date(), today=dayOf(now), d=G.days[today]||{n:0}, hr=now.getHours(), greet = hr<4 ? "Good evening" : hr<12 ? "Good morning" : hr<18 ? "Good afternoon" : "Good evening";
     const A = pendingAgain!=null && pendingAgain!==T ? pendingAgain : null, HI = A!=null ? A : T, n=HI+1;      // a done lesson the learner chose to do again (from its view in Lessons)
-    const started = A==null && !allDone(S.lesson) && (S.ex>0 || !!S.finished[LESSONS[S.lesson].exercises[0].id]) && S.lesson===T;
+    const started = A==null && !allDone(S.lesson) && (S.ex>0 || !!S.finished[LESSONS[S.lesson].exercises[0].id]) && S.lesson===T && !((G.furthest||0)>=LESSONS.length && S.lesson===LESSONS.length-1 && !G.cur);
     const sl=slots(d, now), two=G.goal!==1;
     const eyebrow = A!=null ? `<div class="eyebrow">${ic("redo")} Again, your choice</div>` : G.why==="perfect" ? `<div class="eyebrow sun">${ic("star")} Go for perfect</div>` : G.why==="once" ? `<div class="eyebrow sun">${ic("redo")} Once more</div>` : G.why==="back" || G.why==="warm" ? `<div class="eyebrow sun">${ic("redo")} A warm-up</div>` : started ? `<div class="eyebrow">${ic("play")} Carry on</div>` : d.n>=1 ? `<div class="eyebrow moon">${ic("moon")} ${two && d.n===1 ? (sl.twoTomorrow ? "Your next lesson" : "Your second lesson today") : "Another lesson"}</div>` : `<div class="eyebrow">${ic("sun")} Your next lesson</div>`;
     const L=LESSONS[HI], mins=minutesFor(L), nEx=L.exercises.length, fin=L.exercises.filter(x=>S.finished[x.id]).length;
