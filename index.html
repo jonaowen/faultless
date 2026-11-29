@@ -251,6 +251,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="brand/splash.js"></script>
 <div id="stage">
 <svg id="scene" viewBox="0 0 400 700" aria-hidden="true">
+  <defs><clipPath id="cardClip"><rect x="0" y="0" width="160" height="190" rx="16"/></clipPath></defs>
   <!-- demo scene: a person, seen from behind, using the app on a phone (first appearance of a new item) -->
   <g id="demoBg" class="fade" opacity="0">
     <rect x="-1200" y="-400" width="2800" height="852" fill="#e7e0d2"/>
@@ -405,6 +406,11 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson8.js"></script>
 <script src="course/lesson9.js"></script>
 <script src="course/lesson10.js"></script>
+<script src="course/lesson11.js"></script>
+<script src="course/lesson12.js"></script>
+<script src="course/lesson13.js"></script>
+<script src="course/lesson14.js"></script>
+<script src="course/lesson15.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -413,7 +419,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-11-28.107";      // must equal version.json
+const APP_VERSION="2026-11-29.108";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -534,6 +540,9 @@ const VOCAB = {
   boite: {name:"boîte", kind:"object", art:"UNE", say:["Une","boîte."], accept:["boîte","boîtes","boite","boites"]},
   maison: {name:"maison", kind:"object", art:"UNE", say:["Une","maison."], accept:["maison","maisons"]},
   porte: {name:"porte", kind:"object", art:"UNE", say:["Une","porte."], accept:["porte","portes"]},
+  poisson: {name:"poisson", kind:"object", art:"UN", say:["Un","poisson."], accept:["poisson","poissons"]},
+  fenetre: {name:"fenêtre", kind:"object", art:"UNE", say:["Une","fenêtre."], accept:["fenêtre","fenêtres","fenetre","fenetres"]},
+  velo: {name:"vélo", kind:"object", art:"UN", say:["Un","vélo."], accept:["vélo","vélos","velo","velos"]},
   chat: {name:"chat", kind:"object", art:"UN", say:["Un","chat."], accept:["chat","chats"]},
   lit: {name:"lit", kind:"word", verb:true, tu:"lis", say:[], accept:["lit","lis","lits"]},
   leve: {name:"lève", kind:"word", verb:true, tu:"lèves", say:[], accept:["lève","lèves","lèvent","leve"]},        // "lève la main" (the sound piece "lève" of "Lève-toi" is fr_leve)
@@ -1003,7 +1012,7 @@ const USERS=loadUsers();
 const saveUsers=()=>{ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); }catch(e){} };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:107, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:108, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1064,6 +1073,7 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if((s.courseRev|0)===105 && (s.lesson||0)<=4) archivePre106();
   if(!(s.courseRev>=106)) migrate106();      // (.106) Lessons 6-10 added; written choice boards and task-only own-name frame in L1-L5
   if(!(s.courseRev>=107)) migrate107();      // (.107) L6-L10 field-test & sequence fixes: article alignment, aimer+NP before aimer+inf, expansion discrimination, Stage 2 mastery check, combined On cards, action-card gold border, targeted Go for Perfect
+  if(!(s.courseRev>=108)) migrate108();      // (.108) Lessons 11-15 added (Stage 3: near future, negation, location, past, colours, plural, mastery checkpoint)
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   if((S.lesson||0)>=LESSONS.length){ S.log.push({t:new Date().toISOString(), result:"PLACE NOT SERVED for version "+APP_VERSION+": Lesson "+(S.lesson+1)+" is not served yet; the start of Lesson "+LESSONS.length, heard:[]}); S.lesson=LESSONS.length-1; S.ex=0; S.detour=null; }
@@ -1228,6 +1238,8 @@ function archivePre106(){
 function migrate106(){ carryOn(106, 5, CHANGED_106); }
 const CHANGED_107 = ["L6E10", "L6E13", "L7E5", "L7E7", "L7E11", "L7E12", "L8E6", "L8E8", "L8E9", "L8E10", "L8E11", "L8E13", "L9E2", "L9E4", "L9E11", "L9E12", "L9E13", "L9E14", "L10E6", "L10E7", "L10E9", "L10E10", "L10E11", "L10E12", "L10E13"];
 function migrate107(){ carryOn(107, 10, CHANGED_107); }
+const CHANGED_108 = [];
+function migrate108(){ carryOn(108, 10, CHANGED_108); }
 const NEW_BEHIND = [].concat(NEW_93, NEW_96);
 /* (.93) newFirst(rev, fresh): fresh = [[lesson index, exercise id], ...], the exercises a release adds to lessons already served. The learner
    whose place is in a later lesson does each of them once, in order, then goes back to that place (S.detour: main() runs it; a detour
@@ -1267,7 +1279,7 @@ function carryOn(rev, served, changed){
         for(const e of LESSONS[served].exercises) delete (S.finished||{})[e.id];
         G.next=served; G.furthest=Math.max(G.furthest||0, served); G.why=""; G.warmTo=null; G.again=null; G.replay=null; G.cur=null; moved=true; }
       localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){}
-  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+served+" was passed: this learner goes on at the start of Lesson "+(served+1)+" (the Lesson "+served+" record kept)":""), heard:[]});
+  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+served+" was passed: this learner goes on at the start of Lesson "+(served+1)+" (the Lesson "+served+" record kept)":""), heard:[]});
   S.courseRev=rev;
 }
 function migrate84(){
@@ -3150,7 +3162,8 @@ async function listenVosk(expect, alsoOk=[]){
      2.6 s after it. Six times in a tester's two runs (13 and 14 Nov 2026) he then said the other word into that wait, 1.8 to 2.6 s
      after the first ("un … une"), and was corrected for the pair; three more of the owner's turns sat out the wait. Where the
      answer asked for is the front word alone, nothing is part-way: "un" for "Une." ends the turn like any other wrong word. */
-  const partWay = t => want.startsWith(t) && !(loneFront && t!==want);
+  const wants = [want].concat((alsoOk||[]).map(a=>listenerWords(phraseOf(a).toLowerCase().replace(/[.!?]/g,"").trim())).filter(Boolean));
+  const partWay = t => wants.some(w=>w.startsWith(t)) && !(loneFront && t!==want);
   /* (.72) A hesitation so far and nothing else ("euh", or "un" where it cannot be the answer: judge, HESIT_WORDS), or a hesitation and then the
      start of the answer: the learner is still answering, and gets the same extra wait as an answer that stopped part-way. */
   const hesitating = t => { const w=normalise(t||"").split(" ").filter(x=>x && !FILLERS.includes(x)); if(!w.length) return !!normalise(t||"");
@@ -3212,6 +3225,24 @@ async function listenVosk(expect, alsoOk=[]){
     return Object.assign(base,{status:"silence", heard:[], ok:false, reason:"no answer", speech:cap.status!=="silence"});
   }
   let v=judge(text, expect, [], alsoOk, {raw});
+  /* (.108; Jon 29 Nov 09:27 L6E8-b5: "Un, deux." heard as "un deux [unk] deux" while 1.80-2.34 s was flat room floor)
+     If Vosk appends "[unk] <ghost>" in silence after a complete right answer, trim the quiet tail when its peak is < 0.25x the answer's peak. */
+  if(!v.ok && sound && /\s\[unk\]\s/.test(raw) && allW.length>=2){
+    const ui = allW.findIndex((x,idx)=>idx>0 && x.w==="[unk]");
+    if(ui>0){
+      const headW = allW.slice(0, ui), tailW = allW.slice(ui);
+      const headTxt = voskClean(headW.map(x=>x.w).join(" "), expect);
+      const hr = headTxt ? judge(headTxt, expect, [], alsoOk, {raw:headTxt}) : {ok:false};
+      if(hr.ok){
+        const hp = sound.peak(headW[0].s, headW[headW.length-1].e);
+        const tp = sound.peak(tailW[0].s, tailW[tailW.length-1].e);
+        if(hp>0 && tp < hp*0.25){
+          trace(`quiet tail after "${headTxt}": "${tailW.map(x=>x.w).join(" ")}" (${(tp/hp).toFixed(2)}x answer peak) trimmed`);
+          text = headTxt; v = {...hr, reason: hr.reason || `quiet tail trimmed (listener wrote "${raw}")`};
+        }
+      }
+    }
+  }
   /* (.104; Jon 25 Nov 17:25 L3E4-b3, L3E8-a7: "Une." written as "mmm" -> judge "nothing heard", scored as ERROR) Speech that only
      yielded fillers ("mmm", "hmm") and zero course words is a listening fault (unscored retry), never a learner error. */
   if(!v.ok && v.reason==="nothing heard" && cap.status!=="silence"){
@@ -3655,7 +3686,7 @@ function genPicture0(e){
       c.setAttribute("transform","translate(94 2) scale(.42)"); c.appendChild(thingPicture({is:"picture card", doing:e.card, count:1})); g.appendChild(c); return g; }
     return (e.doing || e.holding || e.card || (e.looks && e.looks.length)) ? PICS.person(e, VOCAB[e.person].name) : portrait(e.person); }
   if(PEOPLE_KIND.includes(e.is) && e.likes && !e.doing && window.PICS)      // (.84/.107, F-INF-01/F-INF-02) standing, the liked object or action in a thought bubble with the heart
-    return likesPicture(PICS.person(Object.assign({}, e, {likes:undefined})), ACT_NAME[e.likes] ? thingPicture({is:"picture card", doing:e.likes, count:1}) : thingPicture({is:e.likes, count:1}));
+    return likesPicture(PICS.person(Object.assign({}, e, {likes:undefined})), ACT_NAME[e.likes] ? thingPicture({is:"picture card", doing:e.likes, count:1}) : placedThing({is:e.likes, count:1}));
   if(PEOPLE_KIND.includes(e.is) && e.doing==="swimming" && !picDoes("swimming")) return swimmer(e);
   if(PEOPLE_KIND.includes(e.is) && e.doing==="singing" && !picDoes("singing")) return singer(e);
   /* (.28; Jon, 12 Nov 11:50: "one man in three pictures" was three identical standing men, so "Danse." could not be answered) an
@@ -3722,7 +3753,7 @@ function buildRow(items, area={y:24, h:190}){
     const g=document.createElementNS(svgNS,"g"); g.setAttribute("transform",`translate(${x.toFixed(1)},${y.toFixed(1)})`);
     if(spec && spec.appears){ try{ g.animate([{opacity:0},{opacity:1}], {duration:550, easing:"ease-out"}); }catch(e){} }      // the card that is new in this task comes in
     g.innerHTML=`<g class="cardIn">${CARD(w, h, Math.max(8, 16*k))}</g>`;
-    const inner=document.createElementNS(svgNS,"g"); inner.setAttribute("transform",`scale(${k.toFixed(4)})`); inner.appendChild(picture(spec)); g.firstChild.appendChild(inner);
+    const inner=document.createElementNS(svgNS,"g"); inner.setAttribute("transform",`scale(${k.toFixed(4)})`); inner.setAttribute("clip-path","url(#cardClip)"); inner.appendChild(picture(spec)); g.firstChild.appendChild(inner);
     g.dataset.slot="s"+i; inner.classList.add("pic");      // (.59) litPlay finds the picture of a place by these
     frameRow.appendChild(g); TARGET["s"+i]={x:x+w/2, y:y+h*0.62}; BOUNDS["s"+i]={x,y,w,h,r:Math.max(8, 16*k)};
   });
@@ -3820,6 +3851,9 @@ async function setPortraits(sc){
     else if(sc.row.length===2 && sc.row.every(x=>x && typeof x==="object" && x.person) && sc.learnerDoing && !sc.teacherDoing && !sc.bothDoing){
       const ing = Object.keys(ACT_NAME).find(k=>ACT_NAME[k]===sc.learnerDoing) || sc.learnerDoing;
       sc=Object.assign({}, sc, {row:sc.row.concat([{person:"you", doing:ing}]), learnerDoing:null}); }
+    else if(sc.row.length===2 && sc.row.every(x=>x && typeof x==="object" && x.person) && sc.teacherDoing && !sc.learnerDoing && !sc.bothDoing){
+      const ing = Object.keys(ACT_NAME).find(k=>ACT_NAME[k]===sc.teacherDoing) || sc.teacherDoing;
+      sc=Object.assign({}, sc, {row:sc.row.concat([{person:"claire", doing:ing}]), teacherDoing:null}); }
     else trace("FAULT LAYOUT: the action box and "+sc.row.length+" picture(s) are on the screen together"); }
   const first = curSceneKey===null;
   if(PAIR.on){ PAIR.on=null; selfTag(false); } goldOff(); tagLit(null); lastPoint=null;      // (.85) a new scene ends a pair's lighting, as pointAt does
@@ -5351,21 +5385,21 @@ function actBox(who, act, opt){
   /* ===== end of the hand-over hook ===== */
   if(who==="pair"){      // (.25) two boxes side by side: "Marie:" doing act, "You:" doing opt.you (with the learner's name tag)
     const key=["pair", act, opt.you].join("|"); if(key===ACTBOX.key && S.learnerGender===ACTBOX.sex) return; ACTBOX.key=key; ACTBOX.sex=S.learnerGender;
-    g.innerHTML=[["marie", act, 30, VOCAB.claire.name+":"], ["you", opt.you, 210, "You:"]].map(([w,a,x,lab],i)=>`<text x="${x+80}" y="14" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ink,#2b3a4a)">${lab}</text><g transform="translate(${x},24)">${CARD(160,190,16)}<g id="actPic${i}"></g></g>`).join("");
+    g.innerHTML=[["marie", act, 30, VOCAB.claire.name+":"], ["you", opt.you, 210, "You:"]].map(([w,a,x,lab],i)=>`<text x="${x+80}" y="13" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink,#2b3a4a)">${lab}</text><g transform="translate(${x},28)">${CARD(160,190,16)}<g clip-path="url(#cardClip)"><g id="actPic${i}"></g></g></g>`).join("");
     [["marie", act], ["you", opt.you]].forEach(([w,a],i)=>{ try{ document.getElementById("actPic"+i).appendChild(actPicture(w, a, {})); }catch(e){ trace("FAULT action picture "+a+": "+e.message); } });
-    const t=/^smil/.test(String(opt.you)) ? null : learnerCard().querySelector(".nametag"); if(t){ const k=1; t.setAttribute("transform",`translate(${(290-80*k).toFixed(1)} ${(186-146*k).toFixed(1)}) scale(${k})`); g.appendChild(t);
+    const t=/^smil/.test(String(opt.you)) ? null : learnerCard().querySelector(".nametag"); if(t){ const k=1; t.setAttribute("transform",`translate(${(290-80*k).toFixed(1)} ${(190-146*k).toFixed(1)}) scale(${k})`); g.appendChild(t);
       const pic=document.getElementById("actPic1"); if(pic) pic.setAttribute("transform","translate(12.8 2.2) scale(.84)"); }
-    BOUNDS.actMarie={x:30,y:24,w:160,h:190,r:16}; BOUNDS.actYou={x:210,y:24,w:160,h:190,r:16}; delete BOUNDS.actBox; g.setAttribute("opacity",1); return; }
+    BOUNDS.actMarie={x:30,y:28,w:160,h:190,r:16}; BOUNDS.actYou={x:210,y:28,w:160,h:190,r:16}; delete BOUNDS.actBox; g.setAttribute("opacity",1); return; }
   const BX = opt.left ? 28 : 120;      // (.25) opt.left: the box stands at the left, a picture of one person beside it (setPortraits)
   const pair = opt.pair || (who==="both" ? ["you","marie"] : null);
   const key=[who, act, opt.still?"still":"", opt.stopped?"stopped":opt.will?"will":"", opt.face||"", opt.alsoWill||"", BX, opt.withP||"", pair?pair.join(","):""].join("|");
-  BOUNDS.actBox={x:BX,y:24,w:160,h:190,r:16}; delete BOUNDS.actMarie; delete BOUNDS.actYou;
+  BOUNDS.actBox={x:BX,y:28,w:160,h:190,r:16}; delete BOUNDS.actMarie; delete BOUNDS.actYou;
   if(key===ACTBOX.key && S.learnerGender===ACTBOX.sex) return; ACTBOX.key=key; ACTBOX.sex=S.learnerGender;
   const nameOf = w => w==="marie" ? VOCAB.claire.name : (VOCAB[w] ? VOCAB[w].name : w);
   const mine = who==="you" || (who==="both" && pair && pair.includes("you"));
   const label = who==="both" ? (pair && pair[0]==="you" ? nameOf(pair[1])+" and you:" : pair ? nameOf(pair[0])+" and "+nameOf(pair[1])+":" : VOCAB.claire.name+" and you:") : who==="you" ? (opt.withP && VOCAB[opt.withP] ? VOCAB[opt.withP].name+" and you:" : "You:") : (who==="paul" || who==="julie") ? VOCAB[who].name+":" : (opt.withP && VOCAB[opt.withP] ? VOCAB.claire.name+" and "+VOCAB[opt.withP].name+":" : VOCAB.claire.name+":");
-  g.innerHTML=`<text x="${BX+80}" y="14" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ink,#2b3a4a)">${label}</text>
-    <g transform="translate(${BX},24)">${CARD(160,190,16)}<g id="actPic"></g></g>`;      // (.24: no green frame round the learner's figure: green means "speak", and nothing is asked)
+  g.innerHTML=`<text x="${BX+80}" y="13" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink,#2b3a4a)">${label}</text>
+    <g transform="translate(${BX},28)">${CARD(160,190,16)}<g clip-path="url(#cardClip)"><g id="actPic"></g></g></g>`;      // (.24: no green frame round the learner's figure: green means "speak", and nothing is asked)
   try{ document.getElementById("actPic").appendChild(actPicture(who, act, opt)); }catch(e){ trace("FAULT action picture "+act+": "+e.message); }
   /* the learner's own name tag under their figure (.24), as on their card in own-name tasks: the figure is the learner */
   /* (.50; Jon, 14 Nov: a tester took "Souris." to mean "myself") no name tag on a smile: "You:" + a face + a name says "this is me";
@@ -5628,11 +5662,17 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   ph(retest? "retest" : "test");
   const expect = t.expect || expectOf(t.target);
   curCue = (t.questionUnits||[]).join(" "); KEEP_THIS = Array.isArray(t.soundPair) && ["le|les","la|les","des|deux"].includes(t.soundPair.map(x=>String(x).toLowerCase()).sort().join("|"));      // the recording of a le / les, la / les, deux / des answer is always kept (ruled on by ear)
-  let r = await askAndListen(t, expect, think, t.alsoOk||[], cued);
+  /* (.108; Jon 29 Nov 09:42 L7E12-a10: "C'est quoi ?" -> "Une maison.", Jon answered "C'est une maison." and was corrected)
+     Accept full-sentence "C'est un/une/le/la <object>." alongside bare article+noun on every "C'est quoi ?" test. */
+  const alsoOk = (t.alsoOk||[]).slice();
+  if(/(?:^| )C'est quoi \?$/.test((curCue||t.teacher||"").trim()) && expect.length===2 && ["UN","UNE","LE","LA"].includes(expect[0]) && VOCAB[expect[1]] && VOCAB[expect[1]].kind==="object"){
+    alsoOk.push(["CEST", ...expect]);
+  }
+  let r = await askAndListen(t, expect, think, alsoOk, cued);
   if(r.status==="silence" || r.status==="echo"){   // once more, unscored, in case the microphone failed or heard only the app
     if(r.swamped && !ctx.swampSaid){ ctx.swampSaid=true; await explain(["swamped"]); }      // before asking again: the learner can put the phone down
     logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, result:(r.status==="echo"?"only the app's own words heard":"silence")+" (repeated, unscored)", heard:r.heard.slice(0,6), ...lx(r), delayed:!!ctx.delayedRec});
-    r = await askAndListen(t, expect, think, t.alsoOk||[]);
+    r = await askAndListen(t, expect, think, alsoOk);
   }
   await litStill();      // (.59) the answer has come: the lit card goes still (once a whole loop has been seen)
   rest();
@@ -5670,7 +5710,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
         const how = other && judge(heardText, swapped, [], []).ok ? "the OTHER form was heard" : (without.length ? judge(heardText, without, [], []).ok : !!heardText.trim()) ? "the pair word was not heard" : null;
         if(how){ trace("FAULT SOUND UNSURE: "+how+" (heard \""+heardText+"\", expected \""+t.answerUnits.join(" ")+"\", pair "+t.soundPair.join(" / ")+"); accepted, not judged on the form; the recording is kept");
           r={...r, ok:true, unsure:true, soundJudged:how+"; accepted, not judged on the form", reason:"sound pair: "+how}; } } } }
-  if(fullExpect && r && r.status==="heard" && !r.ok && !r.repeatedCue){ const _ht=(r.heard||[])[0]||""; const _fr=judge(_ht, fullExpect, [], []);
+  if(fullExpect && r && r.status==="heard" && !r.repeatedCue){ const _ht=(r.heard||[])[0]||""; const _fr=judge(_ht, fullExpect, [], []);
     if(_fr.ok){ trace("full sentence given straight away on chain head (heard \""+_ht+"\"): accepted; skipping redundant La phrase entière.");
       r={...r, ok:true, fullChainDone:true, reason:"full sentence given straight away"}; } }
   if(W1_LENIENT && r && r.status==="heard" && !r.ok && !r.repeatedCue && t.w1 && (t.expect||[]).length===1 && !(VOCAB[t.expect[0]] && ["person","number","object","frag"].includes(VOCAB[t.expect[0]].kind))){
@@ -6550,7 +6590,11 @@ function courseGrammar(expect){
       if(ws.length===1) return ws[0]==="et" || PPL.has(ws[0]);
       if(ws.length===3 && ws[1]==="et") return PPL.has(ws[0]) && PPL.has(ws[2]);
       if(ws.length===4 && ws[0]==="c'est" && ws[2]==="et") return PPL.has(ws[1]) && PPL.has(ws[3]);
-      return false; }); }
+      return false; });
+    /* (.108; Helen 29 Nov 10:08 L2E10-a3: "C'est qui ?" -> "Pierre et Sylvie." with alsoOk "C'est Pierre et Sylvie.";
+       c'est X et Y was allowed by the filter above but absent from base, so "C'est Pierre et Sylvie." was forced onto "sylvie pierre et sylvie") */
+    const p0=norm(VOCAB[expect[0]].say[0]), p2=norm(VOCAB[expect[2]].say[0]);
+    base = base.concat([`${p0} et ${p2}`, `${p2} et ${p0}`, `c'est ${p0} et ${p2}`, `c'est ${p2} et ${p0}`]); }
   /* (.104; Jon 25 Nov 17:21 L2E21-a6: "Moi, c'est Jon." heard 4 times as "danse je") Own-name "Moi, c'est…" is heard against
      moi/toi/c'est frames and reached people only (no verbs, numbers or objects). */
   if((expect||[]).length===2 && expect[0]==="moicest" && expect[1]==="REST"){
@@ -6564,13 +6608,18 @@ function courseGrammar(expect){
   /* A count ("Un, deux, trois, quatre.") is heard against number counts only (.24; tester H 11 Nov 21:08: her "trois" in a count
      came out as "lève-toi"; .99, the owner's L11 run of 23 Nov 09:22: single number tokens broke a fluent 1..6 count; keep multi-word
      counts and every shorter prefix from 2 words up so a count stopped early is still heard and refused). */
-  if((expect||[]).length>=2 && expect.every(e=>VOCAB[e] && VOCAB[e].kind==="number")){
+  /* (.108; Jon 29 Nov 09:27 L6E8-b5: "Un, deux." heard as "un deux [unk] deux" because standalone "deux" stayed in 2-word count grammar,
+     and "Une, deux." (["UNE","n2"]) was not matched as a count; keep multi-word counts plus "un"/"une" only for 2-word counts) */
+  const isCount = (expect||[]).length>=2 && (expect[0]==="UNE" || (VOCAB[expect[0]] && VOCAB[expect[0]].kind==="number")) && expect.slice(1).every(e=>VOCAB[e] && VOCAB[e].kind==="number");
+  if(isCount){
     const NUMW=new Set(Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="number").map(k=>norm(VOCAB[k].say[0])));
-    base = base.filter(p=>(expect.length<3 || p.includes(" ")) && p.split(" ").every(w=>NUMW.has(w)));
-    const nw=expect.map(e=>norm(VOCAB[e].say[0]));
-    for(let i=2;i<nw.length;i++) base.push(nw.slice(0,i).join(" ")); }
+    if(expect.length===2 || expect[0]==="UNE") NUMW.add("une");
+    base = base.filter(p=>p.includes(" ") && p.split(" ").every(w=>NUMW.has(w)));
+    const nw=expect.map(e=>e==="UNE"?"une":norm(VOCAB[e].say[0]));
+    for(let i=2;i<nw.length;i++) base.push(nw.slice(0,i).join(" "));
+    if(expect.length===2) base.push("un", "une", "un deux", "une deux"); }
   const own = (expect||[]).length ? norm(phraseOf(expect)) : "";
-  if(own && !frag_(own)) { base=base.concat([own]); const w=own.split(" "); if(w.length<=2) base=base.concat(w.filter(x=>x!=="je" && x!=="m'appelle")); }
+  if(own && !frag_(own)) { base=base.concat([own]); const w=own.split(" "); if(w.length<=2 && !isCount) base=base.concat(w.filter(x=>x!=="je" && x!=="m'appelle")); }
   /* (.90) "Tu" heard against "toi". The owner's run of 20 Nov 2026 10:47 (Lesson 5 on the live .89): his "too c'est Pierre" at L5E5-b2 (an
      English "too", [tu], where "toi" [twa] was asked) was written "toi c'est pierre" and accepted; "tu" was not in the list there, so the
      listener could write nothing else. Its vowel: F1 260 Hz against 395-585 in his 22 right "toi" that day. Replayed offline with "tu" and
