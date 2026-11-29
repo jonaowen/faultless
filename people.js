@@ -2904,33 +2904,53 @@ function closeUp(name, c, o){
       const s = name === "smile" ? (card ? 1 : sm01c((ph - 0.1) / 0.18) * (1 - sm01c((ph - 0.8) / 0.15))) : 0;
       E.smile = 1.32 * s; E.grin = s; E.mouth = [0, 0.42 + 0.12 * s, 0, 1, 0, 0, 0]; E.eyes = s > 0.02 ? { squint: 0.8 * s, lid: 0.012 * s } : null; headTo(k, -0.02 * s, 0, 0); }
     else if (name === "eat"){
-      /* the apple brought up to the mouth, bitten, taken a little away while the mouth chews */
-      const up = card ? 1 : sm01c(ph / 0.3) * (1 - 0.35 * sm01c((ph - 0.55) / 0.2)) , bite = card ? 1 : Math.max(0, Math.sin(Math.min(1, Math.max(0, (ph - 0.28) / 0.2)) * Math.PI));
-      headTo(k, -0.04 - 0.05 * bite, 0, -0.1); J = skeleton(k, B); const M = mouthAt(J), rA = 0.55 * hh;
-      const A = add(add(M, mul(J.Bh.z, rA * 0.75)), [-0.045 - 0.02 * (1 - up), -0.02 - 0.16 * (1 - up), 0.02 * (1 - up)]), hd = nrm([0.35, 0.82, 0.25]), pn = nrm([0.25, -0.15, 0.95]);
-      const wr = sub(sub(A, mul(hd, B.hand * 0.42)), mul(nrm(sub(pn, mul(hd, dot(pn, hd)))), rA * 0.95));
-      arm(k, J, "R", wr, hd, pn, [-0.6, -1, 0.25]); E.hands.R = hand("ball");
+      /* (.110) the apple held naturally from underneath/side in the right hand: wrist below-left flowing from the forearm,
+         palm cradling the lower-back of the apple, fingers curling up across the front-lower curve while the top & bite stay clear */
+      const up = card ? 1 : sm01c(ph / 0.3) * (1 - 0.35 * sm01c((ph - 0.55) / 0.2)), bite = card ? 1 : Math.max(0, Math.sin(Math.min(1, Math.max(0, (ph - 0.28) / 0.2)) * Math.PI));
+      headTo(k, -0.04 - 0.05 * bite, 0, -0.1); J = skeleton(k, B); const M = mouthAt(J), rA = 0.52 * hh, HL = B.hand, PW = HL * (B.pwk || 0.235);
+      const A0 = add(add(M, mul(J.Bh.z, rA * 0.85)), [-0.045 - 0.02 * (1 - up), -0.022 - 0.15 * (1 - up), 0.02 * (1 - up)]);
+      const rrA = rA * 0.86, th0 = nrm([-0.38, 0.88, -0.28]), pn1 = nrm(sub([0, 0, -1], mul(th0, dot([0, 0, -1], th0)))), hd1 = cross(pn1, th0);
+      // knuckles on lower-left-front, fingers sweeping UP-AND-RIGHT (+hd = +x,+y) across the front-lower cheek so the ends of the fingers wrap clearly around the far side of the apple
+      const pn0 = rot(pn1, th0, -0.58), hd0 = rot(hd1, th0, -0.58);
+      const gripAt = (w, hd, pn, th) => { const C = i => add(add(add(w, mul(hd, FING.KN[i] * HL)), mul(th, FING.OFF[i] * PW)), mul(pn, wrapR(HL, PW, rrA, i))); return mul(add(C(1), C(2)), 0.5); };
+      const gl = gripAt([0, 0, 0], hd0, pn0, th0), cOff = [0, -rA * 0.16, 0];
+      arm(k, J, "R", sub(add(A0, cOff), gl), hd0, pn0, [-0.65, -1, 0.15]);
+      const wh = wrapHand(HL * 1.08, PW * 1.08, rrA); wh.sp = 0.05; wh.th = [0.60, 0.60, 0.35]; E.hands.R = handFlat(wh).concat([1.08]);
+      J = skeleton(k, B); const th2 = cross(J.hdR, J.pnR), A2 = sub(gripAt(J.wrR, J.hdR, J.pnR, th2), cOff);
+      const Pz = p => cam.pt([p[0], p[1] - floor, p[2]])[2], za = Pz(A2) + 0.002;
+      E.grip = { R: (p, z0) => Pz(p) >= Pz(A2) - 0.005 ? Math.max(z0, za + 0.0015) : Math.min(z0, za - 0.0015) };
       const chew = card ? 0 : Math.max(0, Math.sin((ph - 0.45) * 6 * Math.PI)) * (ph > 0.45 ? 1 : 0);
       E.mouth = bite > 0.05 ? [0.32 * bite, 0.42, 0.05, 0, 0.9, 0, 0] : [0.04 + 0.1 * chew, 0.4, 0.1, chew > 0.3 ? 0 : 1, 0, 0, 0]; E.smile = 0.25;
-      E.extra.push((J2, P, S2) => { const A2 = A, q = P(A2), r = rA * S2, bt = disc([q[0] + r * 0.62, q[1] - r * 0.15], r * 0.48);
-        const warm = (() => { const h = hex(c.top[0]); return h[0] > 190 && h[1] < 175 && h[2] < 190; })(), L = ball("apple", A2, rA, warm ? "#9ccb58" : "#d8443a", warm ? "#6fa038" : "#a8302a", P, S2, P(A2)[2] + 0.004), st = P(add(A2, [0, rA * 1.05, 0])), st0 = P(add(A2, [0, rA * 0.7, 0]));
-        return [L, { id: "appleB", z: L.z + 0.0002, tag: "clip", clip: ellPath(disc(q, r), 0, 0, 0), d: ellPath(bt, 0, 0, 0), fill: "#f4e7c4" },
-          { id: "appleH", z: L.z + 0.0003, mat: "appleH", layers: [[ellPath({ c: [q[0] - r * 0.4, q[1] - r * 0.38], a: r * 0.22, b: r * 0.13, th: -0.6 }, 0, 0, 0), warm ? "#cfe89a" : "#f2a28f"]] },
-          { id: "appleS", z: L.z + 0.0004, mat: "appleS", layers: [[capsule(st0[0], st0[1], r * 0.07, st[0] + r * 0.12, st[1], r * 0.05), "#6b4a2a"], [ellPath({ c: [st[0] + r * 0.42, st[1] + r * 0.02], a: r * 0.34, b: r * 0.14, th: -0.35 }, 0, 0, 0), "#5aa04a"]] }]; }); }
+      E.extra.push((J2, P, S2) => { const q = P(A2), r = rA * S2, bt = disc([q[0] + r * 0.62, q[1] - r * 0.15], r * 0.48);
+        const warm = (() => { const h = hex(c.top[0]); return h[0] > 190 && h[1] < 175 && h[2] < 190; })(), L = ball("apple", A2, rA, warm ? "#9ccb58" : "#d8443a", warm ? "#6fa038" : "#a8302a", P, S2, za), st = P(add(A2, [0, rA * 1.05, 0])), st0 = P(add(A2, [0, rA * 0.7, 0]));
+        return [L, { id: "appleB", z: za + 0.0002, tag: "clip", clip: ellPath(disc(q, r), 0, 0, 0), d: ellPath(bt, 0, 0, 0), fill: "#f4e7c4" },
+          { id: "appleH", z: za + 0.0003, mat: "appleH", layers: [[ellPath({ c: [q[0] - r * 0.4, q[1] - r * 0.38], a: r * 0.22, b: r * 0.13, th: -0.6 }, 0, 0, 0), warm ? "#cfe89a" : "#f2a28f"]] },
+          { id: "appleS", z: za + 0.0004, mat: "appleS", layers: [[capsule(st0[0], st0[1], r * 0.07, st[0] + r * 0.12, st[1], r * 0.05), "#6b4a2a"], [ellPath({ c: [st[0] + r * 0.42, st[1] + r * 0.02], a: r * 0.34, b: r * 0.14, th: -0.35 }, 0, 0, 0), "#5aa04a"]] }]; }); }
     else if (name === "drink"){
-      /* the glass tipped at the lips, the head back a little */
+      /* (.110) natural drinking hold: glass lifted upright to the lips and tipped gently (~26 deg) so the rim meets the lower lip
+         (not tilted downward into the chin); wrist below-left flowing cleanly from the forearm, palm behind/side, four fingers
+         curling visibly across the front of the glass with per-bone depth sorting via E.grip */
       const up = card ? 1 : sm01c(ph / 0.28) * (1 - sm01c((ph - 0.78) / 0.18)), tip = up * (card ? 1 : sm01c((ph - 0.2) / 0.2));
-      headTo(k, -0.1 * tip, 0, -0.08); J = skeleton(k, B); const M = mouthAt(J), rg = 0.56 * hh, hg = 1.62 * hh;      // (the glass larger: it must read at 80 px)
-      const ax = nrm([0.8 * tip, 1 - 0.45 * tip, -0.35 * tip]), rim = add(add(M, mul(J.Bh.z, 0.01)), [-0.01, -0.012 - 0.15 * (1 - up), 0.03 * (1 - up)]), rc = add(rim, mul(ax, -rg * 0.15)), bc = sub(rim, mul(ax, hg));
-      const gc = add(rim, mul(ax, -hg * 0.55)), hd = nrm(cross(ax, [0, 0, 1])), hd2 = nrm([hd[0] > 0 ? hd[0] : -hd[0], 0.35, 0.15]), pn = nrm(sub([0, 0, -1], mul(ax, dot([0, 0, -1], ax))));
-      const wr = add(add(gc, mul(nrm([-1, -0.2, 0.3]), rg * 1.9)), [0, -0.01, 0.02]);
-      arm(k, J, "R", wr, nrm(add(hd2, mul(ax, 0.2))), nrm([0.2, 0.1, -1]), [-0.7, -1, 0.1]); E.hands.R = hand("grip");
-      E.mouth = [0.06, 0.32, 0.6, 0, 0, 0, 0]; E.smile = 0;
-      E.extra.push((J2, P, S2) => { const a1 = nrm(cross(ax, [1, 0, 0])), a2 = nrm(cross(ax, a1)), el = (p, r) => { const Q = ellipse(P(p), [cam.lin(mul(a1, r)), cam.lin(mul(a2, r)), [0, 0, 0]]); Q.n = 24; return Q; };
-        const Er = el(rc, rg), Eb = el(bc, rg * 0.82), lvl = add(bc, mul(ax, hg * 0.55)), Ew = el(lvl, rg * 0.92), z = P(gc)[2] + 0.01, Eb2 = el(add(bc, mul(ax, rg * 0.15)), rg * 0.78);
-        return [{ id: "glass", z, mat: "glass", layers: [[hullOf([Er, Eb], 0, 0, 0), "#cfe6f6"], [hullOf([Ew, Eb2], 0, 0, 0), "#7cc0ee"]] },
-          { id: "glassE", z: z + 0.0001, mat: "glassE", layers: [[ellPath(Er, 0, 0, 0), "#9cc4e4"], [ellPath(Er, -Math.max(0.6, rg * S2 * 0.12), 0, 0), "#e8f4fc"]] },
-          { id: "glassH", z: z + 0.0002, mat: "glassH", layers: [[capsule(...(p => [p[0], p[1]])(P(add(rc, mul(a1, rg * 0.55)))), Math.max(0.5, rg * S2 * 0.08), ...(p => [p[0], p[1]])(P(add(bc, mul(a1, rg * 0.5)))), Math.max(0.4, rg * S2 * 0.06)), "rgba(255,255,255,.75)"]] }]; }); }
+      headTo(k, -0.08 * tip, 0, -0.06); J = skeleton(k, B); const M = mouthAt(J), rg = 0.44 * hh, hg = 1.56 * hh, HL = B.hand, PW = HL * (B.pwk || 0.235);
+      const ax0 = nrm([0.44 * tip, 0.90 - 0.10 * tip, -0.18 * tip]), rim0 = add(add(M, mul(J.Bh.z, 0.016)), [-0.018, -0.008 - 0.13 * (1 - up), 0.025 * (1 - up)]);
+      const gc0 = add(rim0, mul(ax0, -hg * 0.56)), rgMid = rg * 0.90;
+      const th0 = ax0, pn1 = nrm(sub([0, 0, -1], mul(th0, dot([0, 0, -1], th0)))), hd1 = cross(pn1, th0);
+      // knuckles on front-left (-pn = +z,-x), all 4 fingers sweeping RIGHT (+hd = +x) visibly across the front face of the glass!
+      const pn0 = rot(pn1, th0, -0.52), hd0 = rot(hd1, th0, -0.52);
+      const gripOf = (w, hd, pn, th) => { const C = i => add(add(add(w, mul(hd, FING.KN[i] * HL)), mul(th, FING.OFF[i] * PW)), mul(pn, wrapR(HL, PW, rgMid, i))), c0 = C(0), c3 = C(3); return { mid: mul(add(C(1), C(2)), 0.5), ax: nrm(sub(c0, c3)) }; };
+      const gl = gripOf([0, 0, 0], hd0, pn0, th0);
+      arm(k, J, "R", sub(gc0, gl.mid), hd0, pn0, [-0.75, -1, 0.1]);
+      const wh = wrapHand(HL * 1.08, PW * 1.08, rgMid); wh.sp = 0.025; wh.th = [0.75, 0.70, 0.35]; E.hands.R = handFlat(wh).concat([1.08]);
+      J = skeleton(k, B); const g2 = gripOf(J.wrR, J.hdR, J.pnR, cross(J.hdR, J.pnR)), ax = g2.ax, gc = g2.mid;
+      const rim = add(gc, mul(ax, hg * 0.56)), rc = add(rim, mul(ax, -rg * 0.12)), bc = sub(rim, mul(ax, hg));
+      const Pz = p => cam.pt([p[0], p[1] - floor, p[2]])[2], zg = Pz(gc) + 0.002;
+      E.grip = { R: (p, z0) => { const t = Math.max(0, Math.min(hg, dot(sub(p, bc), ax))), X = add(bc, mul(ax, t)); return Pz(p) >= Pz(X) - 0.001 ? Math.max(z0, zg + 0.0015) : Math.min(z0, zg - 0.0015); } };
+      E.mouth = [0.06, 0.30, 0.55, 0, 0, 0, 0]; E.smile = 0;
+      E.extra.push((J2, P, S2) => { const a1 = nrm(cross(ax, [0, 0, 1])), a2 = nrm(cross(ax, a1)), el = (p, r) => { const Q = ellipse(P(p), [cam.lin(mul(a1, r)), cam.lin(mul(a2, r)), [0, 0, 0]]); Q.n = 24; return Q; };
+        const Er = el(rc, rg), Eb = el(bc, rg * 0.80), lvl = add(bc, mul(ax, hg * 0.58)), Ew = el(lvl, rg * 0.90), Eb2 = el(add(bc, mul(ax, rg * 0.14)), rg * 0.76);
+        return [{ id: "glass", z: zg, mat: "glass", layers: [[hullOf([Er, Eb], 0, 0, 0), "#cfe6f6"], [hullOf([Ew, Eb2], 0, 0, 0), "#7cc0ee"]] },
+          { id: "glassE", z: zg + 0.0001, mat: "glassE", layers: [[ellPath(Er, 0, 0, 0), "#9cc4e4"], [ellPath(Er, -Math.max(0.6, rg * S2 * 0.12), 0, 0), "#e8f4fc"]] },
+          { id: "glassH", z: zg + 0.0002, mat: "glassH", layers: [[capsule(...(p => [p[0], p[1]])(P(add(rc, mul(a1, -rg * 0.58)))), Math.max(0.5, rg * S2 * 0.07), ...(p => [p[0], p[1]])(P(add(bc, mul(a1, -rg * 0.48)))), Math.max(0.4, rg * S2 * 0.05)), "rgba(255,255,255,.72)"]] }]; }); }
     else if (name === "sleep"){
       /* the head laid over on a pillow, the eyes shut, breathing */
       const br = card ? 0 : Math.sin(tw) * 0.5 + 0.5; headTo(k, 0.06, 0.36, 0.1); J = skeleton(k, B);

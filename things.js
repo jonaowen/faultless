@@ -822,12 +822,20 @@ function fish(k){
    (white, coloured stripes, a thick white sole) | "high-heeled" (a woman's court shoe, red) | "child's" (small, a strap) */
 function shoe(k){
   const tr = k.has("trainer", "sports", "running"), hh = k.has("high-heeled", "heel", "high", "woman's"), ch = k.has("child's", "child");
-  if (hh){                                                  // a court shoe: the pointed toe on the ground at the right, the arch rising to a thin heel at the left
-    const B = k.cn && C[k.cn] ? C[k.cn] : C.red, DK = mix(B.s, INK, 0.45);
-    const up = "M22 86Q22 78 30 78Q40 80 46 92Q60 116 92 134Q112 142 136 142Q150 144 150 152Q150 158 140 158H96Q70 154 52 134Q40 118 36 110Q30 104 28 112L26 118Z";
-    return ground(88, 164, 62, 6) + fill("M28 112L36 108L40 166H34Z", DK) + fill("M32 162H42V168H32Z", INK) + solid(up, B, { k: 5, rim: 1.4 }) +
-      fill("M30 82Q38 84 44 96Q58 118 86 132Q60 126 44 106Q36 94 30 92Z", mix(B.s, INK, 0.3)) + fill("M96 158H140Q150 158 150 152L148 160H98Z", DK) +
-      line("M24 84Q24 80 30 80", B.r, 1.4);
+  if (hh){                                                  // (.110) classic high-heeled court pump: continuous sculpted heel joined seamlessly to heel cup, clean collar & insole, pointed-almond toe
+    const B = k.cn && C[k.cn] ? C[k.cn] : C.red, DK = mix(B.s, INK, 0.48), IN = P("#E8D6BE", "#C9B193");
+    const whole = "M24 72Q28 66 36 68Q42 70 46 84Q56 112 86 128Q108 138 134 138Q150 140 152 150Q152 158 138 159H92Q70 156 54 134Q44 120 38 122L36 162H28L27 114Q20 104 20 88Q20 76 24 72Z";
+    const insole = "M30 74Q38 76 44 90Q56 116 88 132Q106 140 126 141Q100 144 80 135Q52 122 38 96Q32 84 30 74Z";
+    const heelSh = "M27 114Q33 118 38 122L36 162H28Z";
+    const sole = "M92 159H138Q151 158 152 152Q151 161 138 162H90Q68 159 52 136Q44 124 38 124L38 120Q46 122 54 134Q70 156 92 159Z";
+    return ground(86, 164, 66, 6)
+      + solid(whole, B, { k: 5, rim: 1.4 })
+      + fill(heelSh, B.s, 'opacity=".55"')
+      + fill("M27 158H37V164H27Z", INK)
+      + fill(insole, IN.l) + line("M33 78Q44 102 68 122Q86 135 112 140", IN.s, 1.4, 'opacity=".7"')
+      + fill(sole, DK)
+      + line("M24 76Q22 86 24 100", B.r, 1.5)
+      + line("M96 141Q118 142 142 145", B.r, 1.3, 'opacity=".85"');
   }
   const B = tr ? P("#F8F6F1", "#B6BECB") : k.cn && C[k.cn] ? C[k.cn] : P("#A0603A", "#723F24"), S2 = tr ? (k.cn && C[k.cn] ? C[k.cn] : C.blue) : null, SOLE = tr ? C.white : P("#4A3B36", "#2F2522");
   const up = tr ? "M18 146Q12 118 20 100Q30 90 44 96Q56 102 66 96Q76 90 86 96Q110 108 132 116Q150 124 150 140L148 148H18Z"
