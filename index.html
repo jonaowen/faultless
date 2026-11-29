@@ -419,7 +419,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-11-29.108";      // must equal version.json
+const APP_VERSION="2026-11-29.109";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1012,7 +1012,7 @@ const USERS=loadUsers();
 const saveUsers=()=>{ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); }catch(e){} };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:108, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:109, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1074,6 +1074,7 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=106)) migrate106();      // (.106) Lessons 6-10 added; written choice boards and task-only own-name frame in L1-L5
   if(!(s.courseRev>=107)) migrate107();      // (.107) L6-L10 field-test & sequence fixes: article alignment, aimer+NP before aimer+inf, expansion discrimination, Stage 2 mastery check, combined On cards, action-card gold border, targeted Go for Perfect
   if(!(s.courseRev>=108)) migrate108();      // (.108) Lessons 11-15 added (Stage 3: near future, negation, location, past, colours, plural, mastery checkpoint)
+  if(!(s.courseRev>=109)) migrate109();      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   if((S.lesson||0)>=LESSONS.length){ S.log.push({t:new Date().toISOString(), result:"PLACE NOT SERVED for version "+APP_VERSION+": Lesson "+(S.lesson+1)+" is not served yet; the start of Lesson "+LESSONS.length, heard:[]}); S.lesson=LESSONS.length-1; S.ex=0; S.detour=null; }
@@ -1240,6 +1241,8 @@ const CHANGED_107 = ["L6E10", "L6E13", "L7E5", "L7E7", "L7E11", "L7E12", "L8E6",
 function migrate107(){ carryOn(107, 10, CHANGED_107); }
 const CHANGED_108 = [];
 function migrate108(){ carryOn(108, 10, CHANGED_108); }
+const CHANGED_109 = [];
+function migrate109(){ carryOn(109, 15, CHANGED_109); }
 const NEW_BEHIND = [].concat(NEW_93, NEW_96);
 /* (.93) newFirst(rev, fresh): fresh = [[lesson index, exercise id], ...], the exercises a release adds to lessons already served. The learner
    whose place is in a later lesson does each of them once, in order, then goes back to that place (S.detour: main() runs it; a detour
@@ -1256,7 +1259,7 @@ function newFirst(rev, fresh){
   else S.detour={lesson:legs[0].lesson, ids:legs[0].ids, more:legs.slice(1), back:{lesson:place.lesson, ex:place.ex}};
   (S.log=S.log||[]).push({t:new Date().toISOString(), result:"NEW EXERCISES FIRST for version "+APP_VERSION+": this learner does "+legs.map(l=>l.ids.join(", ")).join(", ")+" first (new since they passed those lessons), then goes back to Lesson "+(place.lesson+1)+", exercise "+goesOnAt(place.lesson, place.ex), heard:[]});
 }
-const FIX_REVS = [92, 93, 95, 99, 104, 105, 107];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
+const FIX_REVS = [92, 93, 95, 99, 104, 105, 107, 109];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
 function carryOn(rev, served, changed){
   const ch = k => changed.includes(String(k).replace(/^(L\d+E\d+).*$/,"$1"));
   const keep = o => Object.fromEntries(Object.entries(o||{}).filter(([k])=>!ch(k)));
@@ -2542,6 +2545,8 @@ function tokensOf(text){
        s'appelle souris" 2, "souris et pierre" 1 (the verb "souris" is never followed by a verb or "et", nor said after
        "salut" or "s'appelle"). */
   n = n.replace(/(^| )(va|vas|vais) apprend(?= |$)/g, "$1$2 pas");
+  // (.109; Jon 29 Nov L9E6) English-accented "c'est pas un/une ..." decoded by Vosk as "c'est train un/une ..."; "train" never stands between "c'est" and an article
+  n = n.replace(/(^| )c'est train (?=(?:un|une|des)(?: |$))/g, "$1c'est pas ");
   n = n.replace(/(^| )(va|vas|vais|pas) (?:un |il )?c'était$/g, "$1$2 sauter");
   /* "chat va danser", "ça va pas sauter": "je vais …" from English voices (je vais danser: chat va danser 5 of 16; je vais
      sauter: chat va / vais sauter 8; je vais marcher: ça va marcher 4, chat vais marcher 4; je vais pas sauter: chat / ça va
@@ -3650,8 +3655,21 @@ function handSign(L){
    rule's pixel mask and its checks: dev/design/tools/heart84/heart_mask.js, heart_check.py). */
 const HEART_D = "M0 9 C-3 4 -14 -2 -14 -9 C-14 -15 -9 -18 -5 -18 C-2 -18 0 -16 0 -13 C0 -16 2 -18 5 -18 C9 -18 14 -15 14 -9 C14 -2 3 4 0 9 Z";
 function heartMark(cx, cy, k){
+  // (.109) Smiling face + thumbs-up cue for aimer ("like"), reserving hearts for adorer ("love")
+  const thumb="M2 -6 L5 -6 L7 -14 C7.5 -16 9.8 -16 10.2 -13.6 L9.8 -7.2 L13.4 -7.2 C14.8 -7.2 15.4 -5.8 14.9 -4.5 L13.4 2.8 C13 4.4 11.7 5.2 10 5.2 L4.5 5.2 L4.5 -5.2 Z";
+  const cuff="M1 -5.5 L4.5 -5.5 L4.5 5.6 L1 5.6 Z";
   const g=document.createElementNS(svgNS,"g"); g.setAttribute("data-p","heart84");
-  g.innerHTML=`<g transform="translate(${cx} ${cy}) scale(${k})"><path d="${HEART_D}" fill="#ffffff" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/><path data-p="heart84" d="${HEART_D}" fill="#e0245e" stroke="#a3123f" stroke-width="1.6" stroke-linejoin="round"/><path d="M-8 -12 C-10 -10 -10 -7 -9 -5" stroke="#ffd0dd" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`;
+  g.innerHTML=`<g transform="translate(${cx} ${cy}) scale(${k})">`
+    +`<circle cx="-5.5" cy="-4.5" r="10.2" fill="#ffffff" stroke="#ffffff" stroke-width="4.5"/>`
+    +`<path d="${thumb}" fill="#ffffff" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>`
+    +`<g data-p="heart84">`
+    +`<circle cx="-5.5" cy="-4.5" r="9.6" fill="#ffd24c" stroke="#b87800" stroke-width="1.6"/>`
+    +`<circle cx="-8.8" cy="-6.6" r="1.25" fill="#4a3100"/><circle cx="-2.2" cy="-6.6" r="1.25" fill="#4a3100"/>`
+    +`<ellipse cx="-10.6" cy="-3.6" rx="1.6" ry="1.0" fill="#f7927a" opacity=".65"/><ellipse cx="-0.4" cy="-3.6" rx="1.6" ry="1.0" fill="#f7927a" opacity=".65"/>`
+    +`<path d="M-9.6 -2.6 C-8.2 1.2 -2.8 1.2 -1.4 -2.6" fill="none" stroke="#4a3100" stroke-width="1.65" stroke-linecap="round"/>`
+    +`<path d="${thumb}" fill="#ffe08a" stroke="#996100" stroke-width="1.45" stroke-linejoin="round"/>`
+    +`<path d="${cuff}" fill="#2b8a57" stroke="#1b5e3a" stroke-width="1.25" stroke-linejoin="round"/>`
+    +`</g></g>`;
   return g;
 }
 function heartOver(card){                 // F-INF-01: the heart on the card's top right corner, half over it: clear of the figure and of its signs (a note, a speech bubble)
@@ -4980,6 +4998,8 @@ const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that
   q: {t: "Questions", parts: [
     {pic: (it) => XPIC.learner(Object.assign({turn: "speak", pose: {R: palmUp("R")}, crop: [130, PHONE_H], k: 0.42, label: "Marie asks; the learner says only the answer"}, xRowOf(it)), xExample(it)),
      h: `<p>Say only the answer.</p>`}]},
+  phrase_entiere: {t: "The whole sentence", parts: [
+    {h: `<p>Sometimes Marie asks for the whole sentence in two steps:</p><p>1. Marie: <b lang="fr">C'est qui ?</b> ("Who is this?") → You: <b lang="fr">Pierre.</b></p><p>2. Marie: <b lang="fr">La phrase entière.</b> ("The whole sentence.") → You: <b lang="fr">C'est Pierre.</b> ("This is Pierre.")</p>`}]},
   onlyanswer: {t: "Just the answer", parts: [
     {pic: (it) => XPIC.learner(Object.assign({turn: "speak", pose: {R: palmUp("R")}, crop: [130, PHONE_H], k: 0.42, label: "Only the answer"}, xRowOf(it)), xExample(it)),
      h: `<p>Say only the answer, not the question.</p>`}]},
@@ -5032,6 +5052,9 @@ const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that
   mirror_intro3: {t: "Asking while doing", parts: [
     {pic: () => XPIC.box("marie", "jump", {}),
      h: `<p>The one doing it asks. Watch first; then they ask you.</p>`}]},
+  dis_cava: {t: "Asking Pierre or Sylvie", parts: [
+    {pic: () => XPIC.learner({turn: "speak", row: [{person: "paul"}, {person: "julie"}], lit: 0, crop: [130, PHONE_H], k: 0.42, label: "You ask Pierre"}, ""),
+     h: `<p>When Marie says <b lang="fr">Dis : ça va ?</b>, she is telling you to <b>ask Pierre or Sylvie</b> how they are — not to answer about yourself.</p><p>Say <b lang="fr">Ça va ?</b> to them, and listen to their reply.</p>`}]},
   ask_intro: {t: "Your turn to ask", parts: [
     {pic: () => XPIC.learner({turn: "speak", row: [{person: "paul"}], lit: 0, crop: [130, PHONE_H], k: 0.42, label: "You ask Pierre"}, ""),
      h: `<p>Marie tells you to ask: ask Pierre or Sylvie yourself. When she asks you, answer her.</p>`}]},
@@ -5048,7 +5071,7 @@ const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that
 };
 const PHONE_H = 908;
 /* the cards that say how lessons work, for the You tab ("How lessons work"): every card a lesson can show, in the order they come */
-const XCARDS_ALL = ["intro", "q", "touche_model", "touche_tap", "touches_en", "you_do", "count", "words", "blue", "underline", "wavy", "lis", "asker", "dis_intro", "doing_intro", "mirror_intro3", "ask_intro", "futur_intro", "futur_q_intro", "dis_moi_de_intro"];
+const XCARDS_ALL = ["intro", "q", "phrase_entiere", "touche_model", "touche_tap", "touches_en", "you_do", "count", "words", "blue", "underline", "wavy", "lis", "asker", "dis_intro", "doing_intro", "mirror_intro3", "dis_cava", "ask_intro", "futur_intro", "futur_q_intro", "dis_moi_de_intro"];
 const XCARD = {open: false, done: null, el: null, saying: false};
 function xcardEl(){
   if (XCARD.el) return XCARD.el;
@@ -5159,6 +5182,8 @@ async function convIntro0(it){
   if(it.type==="tapshow" && /\bTouche\b/.test((it.questionUnits||[]).join(" "))) await convOnce("touche_model");      // (.84; the reader, B2) only before the first cue that says Touche (Lesson 3: Touche Pierre.), never where the name alone cues the tap; (.86) the card quotes no French
   if(it.tapTask){ if(it.ear && isCommandTap(it)) await youDoIntro(); await convOnce("touche_tap"); }
   if(isTouchesEn(it)) await convOnce("touches_en");      // (.82, R-158) the first "Touches-en un." / "Touches-en une."
+  if(isPhraseEntiere(it)) await convOnce("phrase_entiere");      // (.109) first "La phrase entière." two-step convention
+  if(isDisCava(it)) await convOnce("dis_cava");      // (.109) first "Dis : ça va ?" asking Pierre/Sylvie convention
   /* (.28; Jon, 11:40: "The explanation needs to come before the first time the learner has to do the thing") every line plays
      before the FIRST task that uses its convention, models included: the two counting lines together before the first count of
      any kind ("À toi." is first said to Pierre in a model); "asker" before the first item in which Pierre or Sylvie asks */
@@ -5174,12 +5199,14 @@ async function convIntro0(it){
 // the conventions an item uses (what convIntro must have introduced before it), defined apart from the triggers above
 function convUsed(it){ const u=[], P=(it.board && it.board.parts)||[], has=k=>P.some(q=>(q[k]||[]).length);
   if(boardOn(it)){ u.push("words"); if(has(2)) u.push("blue"); if(has(3)) u.push("underline"); if(has(4)) u.push("wavy"); }
-  if(it.type==="tapshow" && /\bTouche\b/.test((it.questionUnits||[]).join(" "))) u.push("touche_model"); if(it.tapTask) u.push("touche_tap"); if(isTouchesEn(it)) u.push("touches_en");      // (.84; the second reader, S-new-2: touche_model as its trigger in convIntro; the third, S-3rd-1: the line whole again)
+  if(it.type==="tapshow" && /\bTouche\b/.test((it.questionUnits||[]).join(" "))) u.push("touche_model"); if(it.tapTask) u.push("touche_tap"); if(isTouchesEn(it)) u.push("touches_en"); if(isPhraseEntiere(it)) u.push("phrase_entiere"); if(isDisCava(it)) u.push("dis_cava");      // (.84; .109)
   if(typeof it.intro==="string") u.push(it.intro);
   if(it.touch && !it.touch.silent) u.push("count"); if(it.cueVoice) u.push("asker");
   if(it.scene && it.at==="you" && (it.type==="task" || it.type==="test")){ if(it.scene.learnerDoing) u.push("you_now"); if(it.scene.learnerDid) u.push("you_before"); }
   return u; }
 const isTouchesEn = it => !!it && (it.tapTask || it.type==="tapshow") && /^touches-en\b/i.test(String((it.teacherUnits||[])[0]||""));      // (.82)
+const isPhraseEntiere = it => !!it && (it.questionUnits||[]).join(" ").trim()==="La phrase entière.";      // (.109)
+const isDisCava = it => !!it && /^dis\s*:\s*ça va\s*\?$/i.test((it.questionUnits||[]).join(" ").trim());      // (.109)
 // a command answered by a tap ("Danse." with picture cards of actions): the learner's figure then does it
 const isCommandTap = t => !!(t.scene && t.scene.row && t.targets.some(s=>{ const m=/^s(\d+)$/.exec(s), x=m && t.scene.row[+m[1]]; return x && x.is==="picture card"; }));
 /* (.27; Jon's run of 12 Nov 10:59: "in the model [the hand] doesn't [move]") The counting hand of a model was moved by the written
@@ -6065,8 +6092,14 @@ const isFigureAfterNaming = (it, prev) => it && it.type==="act" && it.kind==="fi
 /* (.59) what goes with the task AFTER it (taken when that task is asked again, walking back from it), and what goes with the task BEFORE
    it (walking on). Until .58 both walks asked goesWith, so step 5 and step 3 also took, before a task, the figure of the tap before it
    (a figure doing an action nobody had asked for); with a figure after every "Dis." test that would have come before every one. */
-const goesBefore = (it, i, a) => isCountBefore(it, a[i+1]) || isNameModel(it, a[i+1]) || isActBefore(it, a[i+1]) || isStop(it);
-const goesAfter = (it, i, a) => isStop(it) || isReply(it, a[i-1]) || isFigureAfterTap(it, a[i-1]) || isFigureAfterNaming(it, a[i-1]);
+// (.109) Atomic multi-response task chains (e.g. "C'est qui ?"/"C'est un train ?" + "La phrase entière.", or touch-count + "Combien ?"):
+// a linked system of responses is ONE indivisible task unit across Steps 2, 3, 5, and 7.
+const isChainFollow = (it, prev) => !!it && !!prev && it.type==="task" && it.kind==="test" && prev.type==="task" && prev.kind==="test" &&
+  ((it.questionUnits||[]).join(" ").trim()==="La phrase entière." || (prev.touch && !prev.touch.silent && /\bcombien\b/i.test((it.questionUnits||[]).join(" "))));
+const isCestFullChain = (head, follow) => !!head && !!follow && isChainFollow(follow, head) && (follow.questionUnits||[]).join(" ").trim()==="La phrase entière." &&
+  Array.isArray(follow.expect) && follow.expect[0]==="CEST" && Array.isArray(head.expect) && follow.expect.length===head.expect.length+1 && head.expect.every((e,k)=>follow.expect[k+1]===e);
+const goesBefore = (it, i, a) => isCountBefore(it, a[i+1]) || isNameModel(it, a[i+1]) || isActBefore(it, a[i+1]) || isStop(it) || isChainFollow(a[i+1], it);
+const goesAfter = (it, i, a) => isStop(it) || isReply(it, a[i-1]) || isFigureAfterTap(it, a[i-1]) || isFigureAfterNaming(it, a[i-1]) || isChainFollow(it, a[i-1]);
 const goesWith = (it, i, a) => goesBefore(it, i, a) || goesAfter(it, i, a);
 const isNameModel = (it, next) => it && it.type==="model" && it.voice && it.voice!=="teacher" && next && next.type==="task" && next.cue==="you";
 // which items a run of a part presents
@@ -6170,21 +6203,32 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
         i++; prevTest=false; continue;
       }
 
-      // part-firming correction: give the answer, repeat the task (build from the end on a second error at this task)
-      let fixed=false, tries=0;
+      // part-firming correction: give the answer, repeat the entire task (atomic multi-response chains repeat from their opening prompt)
+      const chainHead = isChainFollow(it, items[i-1]) ? items[i-1] : null;
+      const chainFollow = !chainHead && isChainFollow(items[i+1], it) ? items[i+1] : null;
+      const cH = chainHead || (chainFollow ? it : null), cF = chainFollow || (chainHead ? it : null);
+      const cFull = !!(cH && cF && isCestFullChain(cH, cF));
+      let fixed=false, tries=0, missIt=it;
       while(!fixed){
         errorsByTask[it.id]=(errorsByTask[it.id]||0)+1; tries++;
         // DISE: about seven trials on an item, then model it, move on, and bring it back at the next lesson. Counted over the
         // whole exercise, not per correction (a test of 9 Nov 2026 with scattered errors corrected one task 82 times)
         if(tries>=TRIAL_LIMIT || errorsByTask[it.id]>=TRIAL_LIMIT) break;
-        await correction(it, errorsByTask[it.id]);
-        fixed=await presentTest(it, retestOpts(it));
+        await correction(missIt, errorsByTask[it.id]);
+        if(cH && cF){
+          const hOk=await presentTest(cH, Object.assign(retestOpts(cH), cFull ? {fullExpect: cF.expect} : {}));
+          if(!hOk){ missIt=cH; fixed=false; }
+          else if(cFull && LAST_TEST.fullChainDone){ fixed=true; }
+          else { const fOk=await presentTest(cF, retestOpts(cF)); if(fOk) fixed=true; else { missIt=cF; fixed=false; } }
+        } else {
+          fixed=await presentTest(it, retestOpts(it));
+        }
         // (until .23 a right retest was followed by two more, "immediate repeat 1, 2": gone (Jon, 11 Nov 2026); the part's
         // repeat below and its delayed tests are the firming check)
       }
-      if(!fixed){ await trialLimit(it, part, anchor); limited.add(it.id);
+      if(!fixed){ await trialLimit(missIt, part, anchor); limited.add(it.id); if(chainFollow) limited.add(chainFollow.id);
         if(isOwnName(it)){ limitedParts.add(part.id); trace("part "+part.id+": own-name seven-trial limit, on to the next part (no further model learner's own-name model in it)"); break; }
-        i++; prevTest=false; continue; }
+        i+=(chainFollow?2:1); prevTest=false; continue; }
       // DISE correction step 6: before leaving a corrected statement, the learner hears it said correctly once more
       ph("final confirmation"); rest();
       if(isModelReply(items[i+1]) && isReply(items[i+1], it)) await presentSay(items[i+1]);      // (.60) the model learner's reply, once the question is right
@@ -6206,7 +6250,7 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
         // expand from the single delayed task to the full part's test tasks and repeat from the start of the part
         run="test"; items=ask(itemsFor(part, "test", shown)); i=0;
         trace("step 3 (delayed escalation): back to the start of part "+part.id+" ("+items.filter(x=>x.type==="task").length+" tasks)");
-      } else { let j=i, back=0; while(j>0 && back<2){ j--; if(items[j].type==="task") back++; }
+      } else { let j=chainHead?i-1:i, back=0; while(j>0 && back<2){ j--; if(items[j].type==="task" && !isChainFollow(items[j], items[j-1])) back++; }
         if(back<2){ items = ask(itemsFor(part, run==="first" ? "repeat" : run, shown)); i=0; trace("step 3: back to the start of the part"); }
         else { while(j>0 && goesBefore(items[j-1], j-1, items)) j--; i=j; rewound=true; trace("step 3: back two tasks, to "+(items[j].id||items[j].type)); } }
       prevTest=false; prevTarget=null; prevItem=null;
@@ -6580,6 +6624,27 @@ function courseGrammar(expect){
   /* (.99; the owner's L11 run of 23 Nov 09:22: "Un livre." with a bark before it heard as "elle") A noun with its front word ("Un livre.",
      "Une voiture.") is not heard against il / elle phrases. */
   if((expect||[]).length===2 && ["UN","UNE"].includes(expect[0])) base = base.filter(p=>!/^(il|elle)( |$)/.test(p));
+  /* (.109; Jon 29 Nov 10:56 & 11:28 L9E6: "C'est pas une maison." / "C'est pas un train." heard as "c'est train une maison" / "c'est train un maison"
+     because bare "train" and bare "c'est" collided in the "pas" slot while "pas" / "c'est pas" were absent)
+     Scope "C'est pas un/une <noun>" to full positive & negative c'est + article + noun phrases over reached objects (so wrong noun, wrong gender,
+     and dropped "pas" are still heard and refused, without bare nouns hijacking "pas"). */
+  if((expect||[]).length===4 && expect[0]==="CEST" && expect[1]==="PAS" && ["UN","UNE"].includes(expect[2]) && VOCAB[expect[3]] && VOCAB[expect[3]].kind==="object"){
+    const reachedNouns=Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="object" && (k===expect[3] || (VOSK.from.has(norm(VOCAB[k].name)) && reached(VOSK.from.get(norm(VOCAB[k].name)))))).map(k=>norm(VOCAB[k].name));
+    const neg=[];
+    for(const n of reachedNouns){ neg.push(`c'est pas un ${n}`, `c'est pas une ${n}`, `c'est un ${n}`, `c'est une ${n}`, `un ${n}`, `une ${n}`); }
+    base = ["c'est pas", "pas", "non", "oui"].concat(neg); }
+  /* (.109; Jon 29 Nov 11:28 L9E14-a2: "Elle aime sauter." heard as "elle aime il sauter" / "elle aime il saute" because standalone "il"/"elle"
+     split "aime" from the infinitive) Scope "Il/Elle aime <inf>" and "Il/Elle aime le/la <noun>" to full subject+verb phrases without bare
+     standalone "il"/"elle" or bare conjugated verbs splitting the phrase. */
+  if((expect||[]).length>=3 && ["IL","ELLE"].includes(expect[0]) && expect[1]==="aime"){
+    const rInfs=Object.keys(VOCAB).filter(k=>VOCAB[k].inf && (k===expect[2] || [...VOSK.from.entries()].some(([p,pos])=>reached(pos) && (p===norm(VOCAB[k].name) || p.endsWith(" "+norm(VOCAB[k].name)))))).map(k=>norm(VOCAB[k].name));
+    const rVerbs=Object.keys(VOCAB).filter(k=>VOCAB[k].verb && ((VOSK.from.has(norm(VOCAB[k].name)) && reached(VOSK.from.get(norm(VOCAB[k].name)))) || (VOCAB[k].il && VOSK.from.has(norm(VOCAB[k].il)) && reached(VOSK.from.get(norm(VOCAB[k].il)))))).map(k=>norm(VOCAB[k].il||VOCAB[k].name));
+    const rNouns=Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="object" && (k===expect[3] || (VOSK.from.has(norm(VOCAB[k].name)) && reached(VOSK.from.get(norm(VOCAB[k].name)))))).map(k=>norm(VOCAB[k].name));
+    const ap=[];
+    for(const inf of rInfs) ap.push(`il aime ${inf}`, `elle aime ${inf}`);
+    for(const cj of rVerbs) ap.push(`il ${cj}`, `elle ${cj}`);
+    for(const n of rNouns) ap.push(`il aime le ${n}`, `il aime la ${n}`, `elle aime le ${n}`, `elle aime la ${n}`, `il aime un ${n}`, `il aime une ${n}`, `elle aime un ${n}`, `elle aime une ${n}`);
+    base = ap; }
   /* (.99; a tester's L2 run of 23 Nov 09:59: "Pierre et Sylvie." heard 4 times as "pierre c'est sylvie" / "pierre c'est") A pair of people
      joined by "et" is not heard against bare "c'est", "moi c'est", or single-word "c'est <name>" (the names alone and "c'est X et Y" stay). */
   /* (.104; Jon 25 Nov 17:18 L2E18-a5: "Pierre et Sylvie." heard as "pierre et saute" / "saute deux" / "saute") A pair of people
