@@ -1,3 +1,10 @@
+2026-11-29.111
+- Fixed 12 static Pierre/Sylvie F-PRON-03 review items (L11E11, L12E12, L13E13) so both characters animate their actions on every question.
+- Contextual doorway animations (zero English): full-scale cutaway house with swinging door for arrive/leave (no walking arrow), and social doorway waving scenes for Bonjour, Salut, and Au revoir.
+- Sur vs. sous audio and contrast (L11E10): re-recorded slower, clearer sur/sous tap sentences and added slow back-to-back Sur la table / Sous la table minimal-pair models.
+- Infinitive transformation (L10E11): paired conjugated-to-infinitive models and tests (Il danse. -> Il aime danser., Elle saute. -> Elle aime sauter.) ahead of mixed review.
+- Listener disambiguation: accept matching-gender definite article alongside indefinite article on single-object "Je touche quoi ?" turns (Tu touches un/le ...), while strictly rejecting wrong gender.
+
 2026-11-29.110
 - Strict le/la gender judgement: removed 'la'/'là' from SLOT.LE so feminine articles are never accepted for masculine 'le' (e.g. 'Il aime le livre.').
 - Lesson 10-11 listener fixes: scoped lone-colour recognition to reached colours ('Bleu.'), scoped number + noun recognition to reached numbers and nouns ('Trois voitures.', 'Trois trains.' no longer heard as 'toi'), accepted onset-dropped 'revoir' for 'au revoir' (with full name still required), and removed bare 'pas' from the 'C'est pas' grammar.
