@@ -1,3 +1,10 @@
+2026-11-29.110
+- Strict le/la gender judgement: removed 'la'/'là' from SLOT.LE so feminine articles are never accepted for masculine 'le' (e.g. 'Il aime le livre.').
+- Lesson 10-11 listener fixes: scoped lone-colour recognition to reached colours ('Bleu.'), scoped number + noun recognition to reached numbers and nouns ('Trois voitures.', 'Trois trains.' no longer heard as 'toi'), accepted onset-dropped 'revoir' for 'au revoir' (with full name still required), and removed bare 'pas' from the 'C'est pas' grammar.
+- L10E4 speaker swap: Sylvie answers about Pierre and Pierre answers about Sylvie so neither character speaks about themselves in the third person.
+- Visual refinements: wrapped fingers around glass and apple for drinking and eating animations, and continuous sculpted high-heeled shoe.
+- Lesson HUD & summary: show lesson/exercise/task ID badge at the top of the lesson screen for testing, and match the lesson-complete perfect exercise count to the actual green dots.
+
 # Faultless French: handoff (12 Nov 2026)
 
 For the next Claude session working with Jon Owen. (The copy in the dev bundle, `faultless-dev/HANDOFF.md`, is the

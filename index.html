@@ -118,7 +118,7 @@ body.inLesson #chrome{display:flex}
 #bar:after{content:"";position:absolute;inset:-4px;border-radius:10px;box-shadow:0 0 0 3px var(--sun);opacity:0;pointer-events:none}
 #bar.exDone:after{animation:exDone .7s var(--ease-out)}
 @keyframes exDone{0%{opacity:0;transform:scale(.99)}25%{opacity:.95}100%{opacity:0;transform:scale(1.02,1.5)}}
-#lessonTag{display:none}
+#lessonTag{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink-2);background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:4px 8px;white-space:nowrap;flex:none;letter-spacing:.02em;opacity:.85}
 /* leaving: a sheet that asks once */
 #leaveSheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(var(--shade),.38);padding:0 12px calc(12px + var(--sab))}
 #leaveSheet[hidden]{display:none}
@@ -419,7 +419,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-11-29.109";      // must equal version.json
+const APP_VERSION="2026-11-29.110";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -512,7 +512,7 @@ const VOCAB = {
   // "il y en a": one unit, like "je m'appelle" (tokensOf joins it)
   ilyena: {name:"il y en a", kind:"phrase", say:["Il y en a…"], accept:["ilyena"]},
   ilya: {name:"il y a", kind:"phrase", say:["Il y a…"], accept:["ilya"]},      // (Lesson 13, F-ID-06 "Il y a un livre.")
-  aurevoir: {name:"au revoir", kind:"phrase", say:["Au revoir…"], accept:["aurevoir"]},      // (Lesson 13, F-CONV-19)
+  aurevoir: {name:"au revoir", kind:"phrase", say:["Au revoir…"], accept:["aurevoir","revoir"]},      // (Lesson 13, F-CONV-19)
   voila: {name:"voilà", kind:"word", say:["Voilà."], accept:["voila","voilà"]},      // (Lesson 13, F-CONV-04)
   merci: {name:"merci", kind:"word", say:["Merci."], accept:["merci"]},      // (Lesson 13, F-CONV-04)
   fr_ange: {name:"ange", kind:"frag", say:["Ange."], gram:["ange","anges","en","an"], accept:["ange","anges","hange","anche"]},        // the end of "mange"
@@ -659,7 +659,7 @@ const SLOT = { CEST, UN:["un","1","hun","hein","a"],   /* "a": what the listener
   CA:["ça","ca","sa","ç'a"], VA:["va","vas","vat"],
   JE:["je","j'","jeu","jeux"], TU:["tu","tue","tus","t'"],
   // Lessons 5-10 (.20): not, the plural front word, we, and, the / of / to in fixed answers, "it was"
-  PAS:["pas","pa"], DES:["des","dès","dés"], ON:["on","ont"], ET:["et","eh","hé"], BIEN:["bien","biens"], LE:["le","la","là"],      /* "le français" came out as "la français" for 8 of 16 English voices; no answer of the course sets le against la for a word (ruling of 11 Nov 2026) */ LA:["la","là"],
+  PAS:["pas","pa"], DES:["des","dès","dés"], ON:["on","ont"], ET:["et","eh","hé"], BIEN:["bien","biens"], LE:["le","leu"],      /* (.110; Jon 29 Nov 14:06 L10E11-b2: "il aime la livre" wrongly accepted for "Il aime le livre.") judge le strictly against la everywhere */ LA:["la","là"],
   DE:["de","d'"], A:["à","a","ah","un"],     /* "un": "à cinq" came out as "un cinq" for 5 of 16 English voices (10 Nov 2026); no answer is "un cinq" */ CETAIT:["c'était","c'étaient","s'était","c'etait","cétait"],
   VAIS:["vais"], LES:["les","lès"], A1:["à","a","ah"],
   LE1:["le","leu"], LA1:["la","là"] };      // (.84, F-ART-09 "Le ou la ?" -> "La.", F-ART-02 "Tu touches quoi ?" -> "La voiture.": le and la judged exactly where they are what is asked; LE keeps "la" elsewhere: the ruling of 11 Nov 2026)      // A1 (.25): "À." said alone       // .24: "les" (the sound-discrimination format: le livre / les livres)          // je vais + verb (Lesson 9). "tu vas" and "il va" are the slot VA above ("vas" and "va" sound the same; phraseOf writes "vas" after "tu")
@@ -1012,7 +1012,7 @@ const USERS=loadUsers();
 const saveUsers=()=>{ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); }catch(e){} };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:109, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:110, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1074,7 +1074,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=106)) migrate106();      // (.106) Lessons 6-10 added; written choice boards and task-only own-name frame in L1-L5
   if(!(s.courseRev>=107)) migrate107();      // (.107) L6-L10 field-test & sequence fixes: article alignment, aimer+NP before aimer+inf, expansion discrimination, Stage 2 mastery check, combined On cards, action-card gold border, targeted Go for Perfect
   if(!(s.courseRev>=108)) migrate108();      // (.108) Lessons 11-15 added (Stage 3: near future, negation, location, past, colours, plural, mastery checkpoint)
-  if(!(s.courseRev>=109)) migrate109();      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=109)) migrate109();
+  if(!(s.courseRev>=110)) migrate110();      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   if((S.lesson||0)>=LESSONS.length){ S.log.push({t:new Date().toISOString(), result:"PLACE NOT SERVED for version "+APP_VERSION+": Lesson "+(S.lesson+1)+" is not served yet; the start of Lesson "+LESSONS.length, heard:[]}); S.lesson=LESSONS.length-1; S.ex=0; S.detour=null; }
@@ -1243,6 +1244,8 @@ const CHANGED_108 = [];
 function migrate108(){ carryOn(108, 10, CHANGED_108); }
 const CHANGED_109 = [];
 function migrate109(){ carryOn(109, 15, CHANGED_109); }
+const CHANGED_110 = ["L10E4"];
+function migrate110(){ carryOn(110, 15, CHANGED_110); }
 const NEW_BEHIND = [].concat(NEW_93, NEW_96);
 /* (.93) newFirst(rev, fresh): fresh = [[lesson index, exercise id], ...], the exercises a release adds to lessons already served. The learner
    whose place is in a later lesson does each of them once, in order, then goes back to that place (S.detour: main() runs it; a detour
@@ -1259,7 +1262,7 @@ function newFirst(rev, fresh){
   else S.detour={lesson:legs[0].lesson, ids:legs[0].ids, more:legs.slice(1), back:{lesson:place.lesson, ex:place.ex}};
   (S.log=S.log||[]).push({t:new Date().toISOString(), result:"NEW EXERCISES FIRST for version "+APP_VERSION+": this learner does "+legs.map(l=>l.ids.join(", ")).join(", ")+" first (new since they passed those lessons), then goes back to Lesson "+(place.lesson+1)+", exercise "+goesOnAt(place.lesson, place.ex), heard:[]});
 }
-const FIX_REVS = [92, 93, 95, 99, 104, 105, 107, 109];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
+const FIX_REVS = [92, 93, 95, 99, 104, 105, 107, 109, 110];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
 function carryOn(rev, served, changed){
   const ch = k => changed.includes(String(k).replace(/^(L\d+E\d+).*$/,"$1"));
   const keep = o => Object.fromEntries(Object.entries(o||{}).filter(([k])=>!ch(k)));
@@ -5159,7 +5162,8 @@ XCARDS.check = {t: "A quick look back", parts: [
   {h: o => `<div class="xc-checkdemo"><div class="xk-demo">${checkHtml(o && o.checkFrom ? checkLabel(o.checkFrom) : "From earlier", "")}</div></div><p>Something from earlier, asked again.</p>`}]};
 XCARDS_ALL.push("check");
 const partsHave = (w, k) => ["t","a","p"].some(x=>(w[x]||[]).some(q=>(q[k]||[]).length));
-async function convIntro(it){
+function taskTag(it){ const el=document.getElementById("lessonTag"); if(el && it && it.id) el.textContent=it.id; }
+async function convIntro(it){ taskTag(it);
   if(!it || S.settings.manual && S.settings.noConv) return;
   XQ.on=true; XQ.keys=[];
   try{ await convIntro0(it); } finally { XQ.on=false; }
@@ -6621,9 +6625,21 @@ function courseGrammar(expect){
   else if(lone && VOCAB[lone] && VOCAB[lone].kind==="number"){
     const NUMW=new Set(Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="number").map(k=>norm(VOCAB[k].say[0])));
     base = base.filter(p=>!p.includes(" ") && NUMW.has(p)); }
+  /* (.110; Jon 29 Nov 14:06 L10E6-b3: crisp "Bleu." heard as "le")
+     A lone colour ("Rouge.", "Bleu.", "Vert.", "Jaune."…) is heard against the reached single-word colours only, not against "le"/"la". */
+  else if(lone && ["rouge","bleu","vert","jaune","noir","blanc","blanche"].includes(lone)){
+    const COLW=new Set(["rouge","bleu","vert","jaune","noir","blanc","blanche"]);
+    base = base.filter(p=>!p.includes(" ") && COLW.has(p)); }
   /* (.99; the owner's L11 run of 23 Nov 09:22: "Un livre." with a bark before it heard as "elle") A noun with its front word ("Un livre.",
      "Une voiture.") is not heard against il / elle phrases. */
   if((expect||[]).length===2 && ["UN","UNE"].includes(expect[0])) base = base.filter(p=>!/^(il|elle)( |$)/.test(p));
+  /* (.110; Jon 29 Nov 14:48-14:51 L11E4/L11E5: "Trois voitures." / "Trois trains." heard 21/21 times as "toi voiture" / "toi train")
+     A number + noun phrase ("Deux voitures.", "Trois trains."...) is heard against reached number + noun phrases only, never against "toi". */
+  if((expect||[]).length===2 && VOCAB[expect[0]] && VOCAB[expect[0]].kind==="number" && VOCAB[expect[1]] && VOCAB[expect[1]].kind==="object"){
+    const rNums=Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="number" && (k===expect[0] || (VOSK.from.has(norm(VOCAB[k].say[0])) && reached(VOSK.from.get(norm(VOCAB[k].say[0])))))).map(k=>norm(VOCAB[k].say[0]));
+    const rNouns=Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="object" && (k===expect[1] || (VOSK.from.has(norm(VOCAB[k].name)) && reached(VOSK.from.get(norm(VOCAB[k].name)))))).map(k=>norm(VOCAB[k].name));
+    const np=[]; for(const num of rNums) for(const n of rNouns){ np.push(`${num} ${n}`, `${num} ${n}s`); }
+    base = rNums.concat(np); }
   /* (.109; Jon 29 Nov 10:56 & 11:28 L9E6: "C'est pas une maison." / "C'est pas un train." heard as "c'est train une maison" / "c'est train un maison"
      because bare "train" and bare "c'est" collided in the "pas" slot while "pas" / "c'est pas" were absent)
      Scope "C'est pas un/une <noun>" to full positive & negative c'est + article + noun phrases over reached objects (so wrong noun, wrong gender,
@@ -6632,7 +6648,7 @@ function courseGrammar(expect){
     const reachedNouns=Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="object" && (k===expect[3] || (VOSK.from.has(norm(VOCAB[k].name)) && reached(VOSK.from.get(norm(VOCAB[k].name)))))).map(k=>norm(VOCAB[k].name));
     const neg=[];
     for(const n of reachedNouns){ neg.push(`c'est pas un ${n}`, `c'est pas une ${n}`, `c'est un ${n}`, `c'est une ${n}`, `un ${n}`, `une ${n}`); }
-    base = ["c'est pas", "pas", "non", "oui"].concat(neg); }
+    base = ["c'est pas", "non", "oui"].concat(neg); }
   /* (.109; Jon 29 Nov 11:28 L9E14-a2: "Elle aime sauter." heard as "elle aime il sauter" / "elle aime il saute" because standalone "il"/"elle"
      split "aime" from the infinitive) Scope "Il/Elle aime <inf>" and "Il/Elle aime le/la <noun>" to full subject+verb phrases without bare
      standalone "il"/"elle" or bare conjugated verbs splitting the phrase. */
