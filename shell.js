@@ -692,11 +692,45 @@ const SHELL = (()=>{
       <rect x="7" y="32" width="46" height="38" rx="9" fill="url(#rkPl)" stroke="#8A6A1E" stroke-width="2.6"/><path d="M12 38h36" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
       <circle cx="30" cy="48" r="5" fill="#5A4210"/><path d="M27.6 50h4.8l1.6 10h-8z" fill="#5A4210"/></svg>`;
     const unlockCards = P=>{ const its=WARDROBE.filter(it=>it.tier===P.tier.n).slice(0, 4);
-      return (its.length ? its : [null, null, null]).map((it, i)=>`<div class="rk-c${it && it.show ? " show" : ""}" data-id="${it ? it.id : ""}" style="--i:${i}"><span class="th"></span><span class="rk-q" aria-hidden="true"><span class="rq">?</span></span><span class="pr">${it ? tokenIcon()+`<b>${it.price}</b>` : "…"}</span></div>`).join(""); };
+      return (its.length ? its : [null, null, null]).map((it, i)=>`<button type="button" class="rk-c${it && it.show ? " show" : ""}" data-id="${it ? it.id : ""}" style="--i:${i}" disabled aria-label="${it ? esc(it.fr+", "+it.en+", "+it.price+" "+pl(it.price,"token")) : ""}"><span class="th"></span><span class="rk-q" aria-hidden="true"><span class="rq">?</span></span><span class="pr">${it ? tokenIcon()+`<b>${it.price}</b>` : "…"}</span></button>`).join(""); };
+    function syncUnlockCards(r){
+      const w=W(), tok=G.tokens||0;
+      const nEl=r.querySelector(".rk-n"); if(nEl && r.classList.contains("lit")) nEl.textContent=String(tok);
+      r.querySelectorAll(".rk-c").forEach(cd=>{
+        const it=WARDROBE.find(x=>x.id===cd.dataset.id); if(!it) return;
+        const on=w.worn[it.slot]===it.id, own=!!w.owned[it.id], rev=cd.classList.contains("rev");
+        cd.disabled=!rev;
+        cd.classList.toggle("on", on); cd.classList.toggle("own", own && !on);
+        const pr=cd.querySelector(".pr");
+        if(pr) pr.innerHTML = on ? `<span class="rk-on">✓ Wearing</span>` : own ? `<span class="rk-own">Wear</span>` : tokenIcon()+`<b>${it.price}</b>`;
+        cd.setAttribute("aria-label", `${it.fr}, ${it.en}: ${on ? "wearing, tap to take off" : own ? "owned, tap to wear" : it.price+" "+pl(it.price,"token")+", tap to buy and wear"}`);
+      });
+    }
+    function bindUnlockCards(r){
+      r.querySelectorAll(".rk-c").forEach(cd=>{
+        cd.onclick=e=>{ e.stopPropagation(); if(!cd.classList.contains("rev")) return;
+          const it=WARDROBE.find(x=>x.id===cd.dataset.id); if(!it) return;
+          const w=W(), on=w.worn[it.slot]===it.id, own=!!w.owned[it.id];
+          if(on){ delete w.worn[it.slot]; tick(); }
+          else if(own){ w.worn[it.slot]=it.id; if(it.slot==="outfit"){ for(const s of ["top","head"]) delete w.worn[s]; } else if(["top","head"].includes(it.slot)) delete w.worn.outfit; tick(); }
+          else if((G.tokens||0)>=it.price){
+            G.tokens-=it.price; w.owned[it.id]=new Date().toISOString(); w.worn[it.slot]=it.id;
+            if(it.slot==="outfit"){ for(const s of ["top","head"]) delete w.worn[s]; } else if(["top","head"].includes(it.slot)) delete w.worn.outfit;
+            if(w.goal===it.id) delete w.goal;
+            try{ SFX.ting(3); }catch(_){} try{ UI.haptic("done"); }catch(_){}
+            try{ trace("rank unlock: bought & wore "+it.id+" for "+it.price+" token(s); "+G.tokens+" left"); }catch(_){}
+          } else {
+            try{ cd.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:220}); }catch(_){}
+            return;
+          }
+          store(); wearSync(); syncUnlockCards(r);
+        };
+      });
+    }
     function unlockThumbs(c){ const r=c.root; [...r.querySelectorAll(".rk-c")].forEach((cd, n)=>c.at(120+n*70, ()=>{ const th=cd.querySelector(".th"), it=WARDROBE.find(x=>x.id===cd.dataset.id); if(!it || th.firstChild) return; th.innerHTML=wardThumb(it); const v=th.querySelector("svg"); if(v){ try{ v.pauseAnimations(); v.setCurrentTime(0.9); }catch(e){} } })); }
     // the end state (calm, skip): open, the padlock gone, every card revealed, the words
     function unlockEnd(c){ const r=c.root; r.querySelectorAll(".rk-c").forEach(cd=>{ try{ cd.getAnimations().forEach(a=>a.cancel()); }catch(e){} cd.classList.add("rev"); const th=cd.querySelector(".th"), it=WARDROBE.find(x=>x.id===cd.dataset.id); if(it && !th.firstChild) th.innerHTML=wardThumb(it); });
-      const lk=r.querySelector(".rk-lock"); if(lk){ try{ lk.getAnimations({subtree:true}).forEach(a=>a.cancel()); }catch(e){} lk.classList.add("gone"); } r.classList.add("lit"); }
+      const lk=r.querySelector(".rk-lock"); if(lk){ try{ lk.getAnimations({subtree:true}).forEach(a=>a.cancel()); }catch(e){} lk.classList.add("gone"); } r.classList.add("lit"); syncUnlockCards(r); }
     // the play, from the start of stage D (ms); returns when it ends
     function unlockPlay(c){ const r=c.root, at=(ms,f)=>c.at(ms,f), lk=r.querySelector(".rk-lock"), shk=r.querySelector(".rk-shk"), cards=[...r.querySelectorAll(".rk-c")];
       const T0=1350, TURN=T0+520, POP=TURN+260, FLIP=POP+260, STEP=170, END=FLIP+(cards.length-1)*STEP+290;
@@ -714,7 +748,7 @@ const SHELL = (()=>{
       cards.forEach((cd, i)=>at(FLIP+i*STEP, ()=>{ try{ cd.animate([{transform:"rotateY(0)"},{transform:"rotateY(90deg)"}], {duration:110, easing:"ease-in"}).onfinish=()=>{ cd.classList.add("rev");
           try{ cd.animate([{transform:"rotateY(-90deg) scale(1.04)"},{transform:"rotateY(8deg) scale(1.06)", offset:.7},{transform:"rotateY(0) scale(1)"}], {duration:190, easing:"ease-out"}); }catch(e){} }; }catch(e){ cd.classList.add("rev"); } SFX.ting(i+1); }));
       // the words: unlocked; a chord
-      at(END, ()=>{ r.classList.add("lit"); SFX.stamp(true); });
+      at(END, ()=>{ r.classList.add("lit"); syncUnlockCards(r); SFX.stamp(true); });
       return END; }
     function run(o, got, done, tokNow){ stop(); if(!got || !got.length || !o || o.hidden===undefined){ if(done) done("none"); return; }
       const k1=got[got.length-1], k0=got[0]-1, kind=kindOf(k0, k1), calm=lessMotion(), add=got.reduce((a,j)=>a+tokensFor(j),0), tok1=tokNow!=null ? tokNow : G.tokens||0, tok0=Math.max(0, tok1-add);
@@ -724,7 +758,7 @@ const SHELL = (()=>{
       const name = rankName(k1);
       // (ward2) the tier this rank opens: its cards, dark, under a padlock
       const more = P && P.tiers.length>1 ? ` and ${P.tiers.length-1} more` : "", from = P ? tierFrom(P.tier.n) : 0;
-      const cap = !P ? "" : `<b>Tier ${P.tier.n}: ${esc(P.tier.cat)}${more}, unlocked</b>`;      // (owner, 17 Nov: "The subtitle about '7 things to wear' etc should be removed")
+      const cap = !P ? "" : `<b>Tier ${P.tier.n}: ${esc(P.tier.cat)}${more}, unlocked</b><small>Tap an item above to wear it now</small>`;      // (owner, 17 Nov: "The subtitle about '7 things to wear' etc should be removed")
       const say = `${lab}: ${rankLabel(k1)}, ${matName(k1).toLowerCase()}. Plus ${add} token${add>1?"s":""}: you have ${tok1}. `+(!P ? "" : `Tier ${P.tier.n} is unlocked: ${P.tier.cat}.`);
       const root=el(`<div class="rkc k-${kind}${calm?" calm":""}" role="dialog" aria-modal="true" aria-label="${esc(lab)}" tabindex="-1">
         <div class="rk-bg"></div><div class="rk-bg2"></div>
@@ -744,7 +778,7 @@ const SHELL = (()=>{
       try{ trace("the rank ceremony: "+rankName(k0)+" to "+rankName(k1)+" ("+kind+"), +"+add+" token(s), "+tok1+" now; opened: "+(P ? "Tier "+P.tier.n+" ("+P.tier.cat+")" : "nothing")); }catch(e){}
       setTimeout(()=>{ const lv=root.querySelector(".rk-live"); if(lv) lv.textContent=say; }, 250);
       // the pictures of the strip, one at a time while the first stages play (the one to show first)
-      if(P) unlockThumbs(c);      // (ward2) the tier's pictures, drawn under their dark cards while the stamp plays
+      if(P){ unlockThumbs(c); bindUnlockCards(root); }      // (ward2) the tier's pictures, drawn under their dark cards while the stamp plays
       root.addEventListener("click", e=>{ if(e.target.closest("button")) return; if(!c.settled && c.skippable) skip(); });
       root.addEventListener("keydown", e=>{ if(e.key==="Escape"){ e.preventDefault(); if(!c.settled) skip(); else close("go"); } });
       const sk=root.querySelector("#rkSkip"); sk.onclick=()=>{ if(!c.settled) skip(); };

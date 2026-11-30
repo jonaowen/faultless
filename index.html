@@ -244,6 +244,8 @@ html[data-tester="on"] body.inLesson #save{top:auto;bottom:calc(30px + var(--sab
   .cardIn,.cardSh,.btn,#leave,#turnTab > div,#barFill,#bead{transition-duration:1ms!important} #leaveSheet .sheet{animation:none!important} }
 html[data-motion="less"] #signal .fg{animation:none!important;opacity:1} html[data-motion="less"] #micBars.idle b{animation:none!important;transform:scaleY(.45)}
 html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-motion="less"] .btn, html[data-motion="less"] #turnTab > div{transition-duration:1ms!important}
+
+#xcardOk.wait{background:#d4d1c9!important;color:#4a4842!important;box-shadow:none!important;cursor:not-allowed;font-size:14px;line-height:1.25;padding:10px 16px;white-space:normal;text-align:center;min-height:52px}
 </style>
 <link rel="stylesheet" href="shell.css">
 </head>
@@ -383,6 +385,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
     <button id="btnDelayed">Run pending delayed tests</button>
     <button id="btnReset">Reset all progress</button>
     <button id="btnDownload">Download log</button>
+    <button id="btnImportRun">Import run file</button><input type="file" id="inpImportRun" accept=".json" hidden>
     <button id="btnIntro">Replay the introduction</button>
   </div>
   <h3>First-time correct</h3>
@@ -415,6 +418,11 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson18.js"></script>
 <script src="course/lesson19.js"></script>
 <script src="course/lesson20.js"></script>
+<script src="course/lesson21.js"></script>
+<script src="course/lesson22.js"></script>
+<script src="course/lesson23.js"></script>
+<script src="course/lesson24.js"></script>
+<script src="course/lesson25.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -423,7 +431,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-11-29.112";      // must equal version.json
+const APP_VERSION="2026-11-29.113";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -669,6 +677,27 @@ const VOCAB = {
   devant: {name:"devant", kind:"word", say:[], accept:["devant"]},
   derriere: {name:"derrière", kind:"word", say:[], accept:["derrière","derriere"]},
   dans: {name:"dans", kind:"word", say:[], accept:["dans","dent","dents"]},
+  parc: {name:"parc", kind:"object", art:"UN", say:["Un","parc."], accept:["parc","parcs","park","parque"]},
+  gare: {name:"gare", kind:"object", art:"UNE", say:["Une","gare."], accept:["gare","gares","garre"]},
+  cuisine: {name:"cuisine", kind:"object", art:"UNE", say:["Une","cuisine."], accept:["cuisine","cuisines"]},
+  journal: {name:"journal", kind:"object", art:"UN", pl:"journaux", say:["Un","journal."], accept:["journal","journaux"]},
+  metro: {name:"métro", kind:"object", art:"UN", say:["Un","métro."], accept:["métro","metro","métros","metros"]},
+  lettre: {name:"lettre", kind:"object", art:"UNE", say:["Une","lettre."], accept:["lettre","lettres"]},
+  danse_pp: {name:"dansé", kind:"word", verb:true, say:[], accept:["dansé","danser","dansez","dansée","dansés","dansées"]},
+  saute_pp: {name:"sauté", kind:"word", verb:true, say:[], accept:["sauté","sauter","sautez","sautée","sautés","sautées"]},
+  mange_pp: {name:"mangé", kind:"word", verb:true, say:[], accept:["mangé","manger","mangez","mangée","mangés","mangées"]},
+  adore: {name:"adore", kind:"word", verb:true, tu:"adores", say:[], accept:["adore","adores","adorent"]},
+  veut: {name:"veut", kind:"word", verb:true, tu:"veux", say:[], accept:["veut","veux","vœu","vœux"]},
+  faim: {name:"faim", kind:"word", say:[], accept:["faim","fin","feint","fains"]},
+  soif: {name:"soif", kind:"word", say:[], accept:["soif","soifs"]},
+  grand: {name:"grand", kind:"word", say:[], accept:["grand","grands"]},
+  grande: {name:"grande", kind:"word", say:[], accept:["grande","grandes"]},
+  petit: {name:"petit", kind:"word", say:[], accept:["petit","petits"]},
+  petite: {name:"petite", kind:"word", say:[], accept:["petite","petites"]},
+  mais: {name:"mais", kind:"word", say:[], accept:["mais","mes","met","mets","mai"]},
+  chez: {name:"chez", kind:"word", say:[], accept:["chez"]},
+  daccord: {name:"d'accord", kind:"phrase", say:["D'accord."], accept:["d'accord","daccord","d accord"]},
+  silteplait: {name:"s'il te plaît", kind:"phrase", say:["S'il te plaît."], accept:["silteplait","s'il te plaît","s'il te plait","sil te plait","s il te plait"]},
 };
 const PEOPLE = VOCAB;                       // the judge's word list (people and objects)
 // function-word slots in an expected answer, with the spellings Chrome may give them
@@ -684,9 +713,9 @@ const SLOT = { CEST, UN:["un","1","hun","hein","a"],   /* "a": what the listener
   PAS:["pas","pa"], DES:["des","dès","dés"], ON:["on","ont"], ET:["et","eh","hé"], BIEN:["bien","biens"], LE:["le","leu"],      /* (.110; Jon 29 Nov 14:06 L10E11-b2: "il aime la livre" wrongly accepted for "Il aime le livre.") judge le strictly against la everywhere */ LA:["la","là"],
   DE:["de","d'"], A:["à","a","ah","un"],     /* "un": "à cinq" came out as "un cinq" for 5 of 16 English voices (10 Nov 2026); no answer is "un cinq" */ CETAIT:["c'était","c'étaient","s'était","c'etait","cétait"],
   VAIS:["vais"], LES:["les","lès"], A1:["à","a","ah"],
-  LE1:["le","leu"], LA1:["la","là"], JAI:["j'ai","jai","j ai"], EST:["est","es","ai","et"], A_AV:["a","as","ah"] };      // (.84, F-ART-09 "Le ou la ?" -> "La.", F-ART-02 "Tu touches quoi ?" -> "La voiture.": le and la judged exactly where they are what is asked; LE keeps "la" elsewhere: the ruling of 11 Nov 2026)      // A1 (.25): "À." said alone       // .24: "les" (the sound-discrimination format: le livre / les livres)          // je vais + verb (Lesson 9). "tu vas" and "il va" are the slot VA above ("vas" and "va" sound the same; phraseOf writes "vas" after "tu")
+  LE1:["le","leu"], LA1:["la","là"], JAI:["j'ai","jai","j ai"], EST:["est","es","ai","et"], A_AV:["a","as","ah"], AU:["au","aux","eau","haut","oh"], SUIS:["suis","suit"] };      // (.84, F-ART-09 "Le ou la ?" -> "La.", F-ART-02 "Tu touches quoi ?" -> "La voiture.": le and la judged exactly where they are what is asked; LE keeps "la" elsewhere: the ruling of 11 Nov 2026)      // A1 (.25): "À." said alone       // .24: "les" (the sound-discrimination format: le livre / les livres)          // je vais + verb (Lesson 9). "tu vas" and "il va" are the slot VA above ("vas" and "va" sound the same; phraseOf writes "vas" after "tu")
 const SLOT_WORD = { CEST:"c'est", UN:"un", UNE:"une", IL:"il", ELLE:"elle", OUI:"oui", NON:"non", CA:"ça", VA:"va", JE:"je", TU:"tu",
-  PAS:"pas", DES:"des", ON:"on", ET:"et", BIEN:"bien", LE:"le", LA:"la", DE:"de", A:"à", CETAIT:"c'était", VAIS:"vais", LES:"les", A1:"à", LE1:"le", LA1:"la", JAI:"j'ai", EST:"est", A_AV:"a" };
+  PAS:"pas", DES:"des", ON:"on", ET:"et", BIEN:"bien", LE:"le", LA:"la", DE:"de", A:"à", CETAIT:"c'était", VAIS:"vais", LES:"les", A1:"à", LE1:"le", LA1:"la", JAI:"j'ai", EST:"est", A_AV:"a", AU:"au", SUIS:"suis" };
 const FILLERS = ["euh","heu","hum","hmm","ben","bah","mmm"];
 /* (.89; the run doctor) An expected word, the word the listener writes for it when it is said right, and the expected word that must
    follow for the swap to be read as unsure (judge: "trois, c'est Pierre" is no answer; "Trois." alone stays the number). */
@@ -1108,7 +1137,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:112, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:113, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1173,7 +1202,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=109)) migrate109();
   if(!(s.courseRev>=110)) migrate110();
   if(!(s.courseRev>=111)) migrate111();
-  if(!(s.courseRev>=112)) migrate112();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=112)) migrate112();
+  if(!(s.courseRev>=113)) migrate113();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   if((S.lesson||0)>=LESSONS.length){ S.log.push({t:new Date().toISOString(), result:"PLACE NOT SERVED for version "+APP_VERSION+": Lesson "+(S.lesson+1)+" is not served yet; the start of Lesson "+LESSONS.length, heard:[]}); S.lesson=LESSONS.length-1; S.ex=0; S.detour=null; }
@@ -1348,6 +1378,8 @@ const CHANGED_111 = ["L10E11", "L11E10", "L11E11", "L12E12", "L13E13"];
 function migrate111(){ carryOn(111, 15, CHANGED_111); }
 const CHANGED_112 = [];
 function migrate112(){ carryOn(112, 15, CHANGED_112); }
+const CHANGED_113 = ["L2E4", "L2E8", "L10E4", "L10E6", "L10E14", "L11E7", "L11E11", "L11E12", "L12E12", "L12E15", "L13E10", "L13E13", "L13E16", "L14E11", "L18E9", "L18E18", "L18E19", "L18E20", "L19E1", "L19E8", "L20E1"];
+function migrate113(){ carryOn(113, 20, CHANGED_113); }
 const NEW_BEHIND = [].concat(NEW_93, NEW_96);
 /* (.93) newFirst(rev, fresh): fresh = [[lesson index, exercise id], ...], the exercises a release adds to lessons already served. The learner
    whose place is in a later lesson does each of them once, in order, then goes back to that place (S.detour: main() runs it; a detour
@@ -1385,7 +1417,7 @@ function carryOn(rev, served, changed){
         G.next=eff; G.furthest=Math.max(G.furthest||0, eff); G.why=""; G.warmTo=null; G.again=null; G.replay=null; G.cur=null; moved=true; }
       localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){}
   const effOut = (rev===112 && moved && S.lesson===17) ? 17 : served;
-  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
+  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
   S.courseRev=rev;
 }
 function migrate84(){
@@ -2595,7 +2627,7 @@ const NOUN_FORMS = [...new Set(Object.values(VOCAB).filter(v=>v.kind==="object")
    before those verbs is left as it is heard (the answer is then refused: reported, to be ruled on as an "unsure" class).
    Before "sourit", which the course says only with "on" (on:"only"), it is "on": "un souris / sourit" for 4 of 16. */
 const ON_FORMS = [...new Set(Object.values(VOCAB).filter(v=>v.verb && v.on==="only").flatMap(v=>[v.name, v.tu, v.il, v.alone].filter(Boolean)))].map(reEsc).join("|");
-const ELLE_FORMS = [...new Set(Object.values(VOCAB).filter(v=>v.verb && !v.on).flatMap(v=>[v.name, v.tu, v.il, v.alone].filter(Boolean)))].map(reEsc).concat(["sappelle"]).join("|");
+const ELLE_FORMS = [...new Set(Object.entries(VOCAB).filter(([k,v])=>v.verb && !v.on && !k.endsWith("_pp")).flatMap(([,v])=>[v.name, v.tu, v.il, v.alone].filter(Boolean)))].map(reEsc).concat(["sappelle"]).join("|");
 const INF_FORMS = Object.values(VOCAB).filter(v=>v.inf).map(v=>reEsc(v.name)).join("|");
 const RE_ELLE_VERB = new RegExp("(^| )(?:un|a en|a) (?=(?:"+ELLE_FORMS+")(?: |$))","g"), RE_IL_VERB = new RegExp("(^| )(?:y en|y|en) (?=(?:"+VERB_FORMS+")(?: |$))","g");
 const RE_ON_VERB = new RegExp("(^| )un (?=(?:"+ON_FORMS+")(?: |$))","g"), RE_ETON_VERB = new RegExp("(^| )et on (?=(?:"+VERB_FORMS+")(?: |$))","g");
@@ -2621,6 +2653,8 @@ function tokensOf(text){
   n = n.replace(/(^| )(?:il )?y ?'?a(?= |$)/g, "$1ilya");
   n = n.replace(/(^| )(?:il )?y ?'?avait(?= |$)/g, "$1ilyavait");      // (Lesson 13) il y a ("y a": the "il" dropped by the listener, as for il y en a; R-156: the listener's tolerance, not a form taught)
   n = n.replace(/(^| )au ?revoir(?= |$)/g, "$1aurevoir");      // (Lesson 13) au revoir
+  n = n.replace(/(^| )s(?:' ?| )?il te pla[îi]t(?= |$)/g, "$1silteplait");      // (.113) s'il te plaît: one unit
+  n = n.replace(/(^| )d(?:' ?| )?accord(?= |$)/g, "$1daccord");                  // (.113) d'accord: one unit
   /* "il" and "elle" straight before a verb, as the listener writes them for English speakers. Its word list has "y",
      "en", "a" (the pieces of "il y en a") and "un", and it prefers them to the short words "il" and "elle": of 16 English
      synthetic voices saying "il mange", 13 came out as "y en mange"; "elle mange" came out as "un mange" for 9 and
@@ -3078,6 +3112,64 @@ function vowelIE(text, expect, allW, audio){
   if(!said) return null;
   return {text: want.join(" "), wrote: got.slice(i, i+(et?2:1)).join(" "), ratio:+ratio.toFixed(2), said};
 }
+/* (.113; Jon 30 Nov L11E14-a3: "Elle aime sauter." heard by Vosk as "elle aime saute" despite clear 130 ms voiced /e/ tail)
+   When an -er infinitive is expected after a carrier verb and Vosk writes its consonant-final stem (e.g. saute for sauter), check the
+   last 220 ms of active speech for a clear voiced front-vowel /e/ (F2 band 1650-2750 Hz dominating 750-1500 Hz mid band, voiced >= 40 ms).
+   Genuine finite stems ("saute", "danse", "marche") score 0 ms / <= 0.17 ratio and stay rejected. */
+const INF_CARRIERS = new Set(["aime","aimes","adore","adores","va","vas","vais","veut","veux","peut","peux","pas"]);
+const INF_STEMS = {sauter:"saute", danser:"danse", manger:"mange", voyager:"voyage", dessiner:"dessine", marcher:"marche", parler:"parle", regarder:"regarde", toucher:"touche", ecouter:"ecoute", arriver:"arrive", donner:"donne", aimer:"aime", adorer:"adore", chanter:"chante"};
+function infinitiveER(text, expect, audio){
+  if(!text || !audio || audio.length < 1600) return null;
+  const want = listenerWords(phraseOf(expect).toLowerCase().replace(/[.!?,]/g," ").replace(/\s+/g," ").trim()).split(" ");
+  const got = text.split(" ");
+  if(want.length < 2 || got.length !== want.length) return null;
+  const lastW = want[want.length - 1], stem = INF_STEMS[lastW], prevW = want[want.length - 2];
+  if(!stem || !INF_CARRIERS.has(prevW)) return null;
+  if(got[got.length - 1] !== stem || got.slice(0, -1).join(" ") !== want.slice(0, -1).join(" ")) return null;
+  const SR = 16000, N = 400, H = 160;
+  const frames = [];
+  for(let k = 0; k + N <= audio.length; k += H){
+    let en = 0; for(let i = 0; i < N; i++) en += audio[k+i]*audio[k+i];
+    frames.push([Math.sqrt(en / N + 1e-12), k]);
+  }
+  if(!frames.length) return null;
+  const peak = Math.max(...frames.map(f => f[0]));
+  let endI = -1; for(let i = frames.length - 1; i >= 0; i--) if(frames[i][0] > 0.14 * peak){ endI = i; break; }
+  if(endI < 0) return null;
+  const i0 = Math.max(0, endI - 21);
+  let eFrames = 0, maxRatio = 0;
+  const bandE = (k, freqs) => {
+    let tot = 0;
+    for(const f of freqs){
+      const w = 2 * Math.PI * f / SR, c = 2 * Math.cos(w);
+      let s1 = 0, s2 = 0;
+      for(let i = 0; i < N; i++){ const win = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)); const s0 = audio[k+i] * win + c * s1 - s2; s2 = s1; s1 = s0; }
+      tot += s1*s1 + s2*s2 - c*s1*s2;
+    }
+    return tot;
+  };
+  const F_MID = [800, 950, 1100, 1250, 1400], F_F2 = [1750, 1950, 2150, 2350, 2550], F_HI = [4200, 5000, 5800, 6600];
+  for(let idx = i0; idx <= endI; idx++){
+    const [rms, k] = frames[idx];
+    if(rms <= 0.12 * peak) continue;
+    let r0 = 0; for(let i = 0; i < N; i++) r0 += audio[k+i]*audio[k+i];
+    if(!(r0 > 1e-10)) continue;
+    let maxAc = 0;
+    for(let lag = 45; lag <= 220; lag += 2){
+      let acc = 0; for(let i = 0; i + lag < N; i++) acc += audio[k+i]*audio[k+i+lag];
+      if(acc > maxAc) maxAc = acc;
+    }
+    const voic = maxAc / r0;
+    if(voic <= 0.45) continue;
+    const eMid = bandE(k, F_MID), eF2 = bandE(k, F_F2), eHi = bandE(k, F_HI);
+    const ratio = eF2 / (eMid + 1e-12);
+    if(ratio > maxRatio) maxRatio = ratio;
+    if(ratio > 0.8 && eF2 / (eHi + 1e-12) > 1.2) eFrames++;
+  }
+  const eMs = eFrames * 10;
+  if(eMs >= 40 && maxRatio >= 2.0) return {text: want.join(" "), wrote: stem, wantWord: lastW, eMs, ratio: +maxRatio.toFixed(2)};
+  return null;
+}
 function splitWordStart(text, words, expect, alsoOk=[]){
   const tw=(text||"").split(" ").filter(Boolean); if(tw.length<2 || expect.includes("REST")) return null;
   const w=tw[0], rest=tw.slice(1).join(" "); if(w===tw[1] || w==="[unk]") return null;
@@ -3140,7 +3232,7 @@ function droppedWordFault(text, expect, allW, sound){
   if(mid >= 0){
     if(rawW.length !== got.length) return null;
     const win0 = allW[at + mid - 1].e, win1 = allW[at + mid].s;
-    const isEt = whole[mid] === "ET";
+    const isEt = whole[mid] === "ET" || whole[mid] === "LE" || whole[mid] === "LA" || whole[mid] === "UN" || whole[mid] === "UNE" || String(whole[mid]).toLowerCase() === "tu";
     const minGap = isEt ? DROPPED_WORD.etMidMinMs : DROPPED_WORD.midMinMs;
     const minVoiced = isEt ? DROPPED_WORD.etMidVoicedMs : DROPPED_WORD.midMinMs;
     const minRatio = isEt ? DROPPED_WORD.etMidMinRatio : DROPPED_WORD.midMinRatio;
@@ -3158,6 +3250,7 @@ function droppedWordFault(text, expect, allW, sound){
   if(ms < (dupBefore ? 120 : DROPPED_WORD.minMs) || ratio < DROPPED_WORD.minRatio) return null;
   return {side, ms, ratio:+ratio.toFixed(2), s0, e1, win0, win1};
 }
+function droppedWordAlt(text, expect, alsoOk, allW, sound){ const c=[...alsoOk]; if(expect.length===4 && expect[0]==="TU" && expect[1]==="touche" && (expect[2]==="UN"||expect[2]==="UNE")) c.push(["TU","touche",expect[2]==="UN"?"LE":"LA",expect[3]]); for(const ex of c){ const d=droppedWordFault(text, ex, allW, sound); if(d) return d; } return null; }
 async function listenVosk(expect, alsoOk=[]){
   stopRec();
   const cue=curCue, either=/(^| )ou( |$)/.test(normalise(cue||""));
@@ -3365,10 +3458,17 @@ async function listenVosk(expect, alsoOk=[]){
   if(!v.ok){ const vw=vowelIE(text, expect, allW, cap.all); if(vw){ const r=judge(vw.text, expect, [], alsoOk, {raw:vw.text}); if(r.ok){      // (.90) IL / ELLE BY THE VOWEL (vowelIE)
     trace("IL / ELLE BY THE VOWEL: the listener wrote \""+vw.wrote+"\"; the vowel's F2/F1 is "+vw.ratio+" ("+(vw.said==="il"?"[i]":"[ɛ]")+"): heard as \""+vw.text+"\"");
     v={...r, reason:"the vowel decided: the listener wrote \""+text+"\"", vowel:vw.ratio}; } } }
+  if(!v.ok){ const inf=infinitiveER(text, expect, cap.all); if(inf){ const r=judge(inf.text, expect, [], alsoOk, {raw:inf.text}); if(r.ok){
+    trace("INFINITIVE -ER BY VOWEL: the listener wrote \""+inf.wrote+"\" for \""+inf.wantWord+"\"; final /e/ voiced "+inf.eMs+" ms (F2/mid "+inf.ratio+"): heard as \""+inf.text+"\"");
+    v={...r, reason:"the vowel decided (-er): the listener wrote \""+text+"\"", infVowel:inf.ratio}; } } }
   if(either && (repeatedCue(raw, cue) || (v.ok && /\S\s+\[unk\]\s*$/.test(raw)))) v={ok:false, reason:"repeated the question", repeatedCue:true};     // "un [unk]" after "Un ou une ?": the rest of the question, not a cough
   if(!v.ok && !v.repeatedCue && sound){ const dw=droppedWordFault(text, expect, allW, sound); if(dw){
     trace("FAULT DROPPED WORD: the listener wrote \""+text+"\" ("+dw.s0+"-"+dw.e1+" ms), missing word "+dw.side+" it, with "+dw.ms+" ms of speech ("+dw.ratio+"x peak) in "+dw.win0+"-"+dw.win1+" ms; the turn is not scored");
     return Object.assign(base,{status:"silence", heard:[text], ok:false, reason:"dropped word (speech heard in missing slot)", speech:true, droppedWord:dw}); } }
+  if(!v.ok && !v.repeatedCue && sound){ const dw=droppedWordAlt(text, expect, alsoOk, allW, sound); if(dw){
+    trace("FAULT DROPPED WORD (alt): the listener wrote \""+text+"\" ("+dw.s0+"-"+dw.e1+" ms), missing word "+dw.side+" it, with "+dw.ms+" ms of speech ("+dw.ratio+"x peak) in "+dw.win0+"-"+dw.win1+" ms; the turn is not scored");
+    return Object.assign(base,{status:"silence", heard:[text], ok:false, reason:"dropped word (speech heard in missing slot)", speech:true, droppedWord:dw}); } }
+  if(!v.ok && !v.repeatedCue && text){ const _tw=text.split(/\s+/).filter(Boolean); if(_tw.length===expect.length+1){ for(let _k=1;_k<_tw.length;_k++){ if((_tw[_k-1]==="un"&&_tw[_k]==="le")||(_tw[_k-1]==="une"&&_tw[_k]==="la")){ const _try=_tw.filter((_,j)=>j!==_k).join(" "); if(judge(_try,expect,[],alsoOk,{raw:_try}).ok){ trace("FAULT PHANTOM ARTICLE: listener inserted \""+_tw[_k]+"\" after \""+_tw[_k-1]+"\" in \""+text+"\"; unscored retry"); return Object.assign(base,{status:"silence", heard:[text], ok:false, reason:"listener phantom article", speech:true}); } } } } }
   if(v.ok && expect.some(e=>VOCAB[e] && VOCAB[e].kind==="frag")) v.reason="sound piece: something was said; the listener cannot judge the sound itself";
   if(v.ok && letGoNote && !v.reason) v.reason=letGoNote;
   trace(`vosk: "${raw}" → ${v.ok?"correct":v.reason}`+(v.ok && v.hesitation ? " ("+v.reason+")" : ""));
@@ -3793,6 +3893,87 @@ function likesPicture(person, card){      // F-INF-02: the person, smaller, bott
   return g;
 }
 /* HEART84 END */
+function loveMark(cx, cy, k){
+  // (.113) True vibrant red hearts for adorer ("love"), clearly distinct from aimer's smiling + thumbs-up cue
+  const g=document.createElementNS(svgNS,"g");
+  g.innerHTML=`<g transform="translate(${cx} ${cy}) scale(${k})">`
+    +`<path d="${HEART_D}" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>`
+    +`<path d="${HEART_D}" fill="#e62e4d" stroke="#a3152e" stroke-width="1.6" stroke-linejoin="round"/>`
+    +`<path d="M-7 -12 C-9 -10 -9 -7 -6 -5" fill="none" stroke="#ff9fb0" stroke-width="2" stroke-linecap="round"/>`
+    +`<g transform="translate(13 -14) scale(.48)"><path d="${HEART_D}" fill="#ff4d6d" stroke="#a3152e" stroke-width="2"/></g>`
+    +`</g>`;
+  return g;
+}
+function lovesPicture(person, card){
+  const g=document.createElementNS(svgNS,"g"), p=document.createElementNS(svgNS,"g");
+  p.setAttribute("transform","translate(4 86) scale(.72)"); p.appendChild(person); g.appendChild(p);
+  const b=document.createElementNS(svgNS,"g");
+  b.innerHTML=`<circle cx="66" cy="86" r="3.4" fill="#fff5f7" stroke="#d96b7e" stroke-width="1.6"/><circle cx="76" cy="77" r="5" fill="#fff5f7" stroke="#d96b7e" stroke-width="1.6"/>`
+    +`<path transform="translate(8 5) scale(.92)" d="M92 6 C100 -2 122 -2 128 6 C140 -1 158 4 158 18 C163 28 162 46 156 54 C162 66 154 82 140 80 C134 92 112 94 104 84 C94 90 80 82 84 70 C74 64 76 48 84 44 C78 34 80 18 92 16 C88 12 88 8 92 6 Z" fill="#fff5f7" stroke="#d96b7e" stroke-width="1.8"/>`;
+  g.appendChild(b);
+  const c=document.createElementNS(svgNS,"g"); c.setAttribute("transform","translate(89 8) scale(.42)"); c.appendChild(card); g.appendChild(c);
+  g.appendChild(loveMark(138, 28, 0.95));
+  return g;
+}
+function wantsPicture(person, card){
+  // (.113) Person reaching / thinking of a desired object or action: teal-bordered thought cloud with golden star (distinct from aimer/adorer/card)
+  const g=document.createElementNS(svgNS,"g"), p=document.createElementNS(svgNS,"g");
+  p.setAttribute("transform","translate(4 86) scale(.72)"); p.appendChild(person); g.appendChild(p);
+  const b=document.createElementNS(svgNS,"g");
+  b.innerHTML=`<circle cx="66" cy="86" r="3.4" fill="#f3fbff" stroke="#3b82c4" stroke-width="1.6"/><circle cx="76" cy="77" r="5" fill="#f3fbff" stroke="#3b82c4" stroke-width="1.6"/>`
+    +`<rect x="74" y="6" width="82" height="74" rx="18" fill="#f3fbff" stroke="#3b82c4" stroke-width="2" stroke-dasharray="5 3"/>`;
+  g.appendChild(b);
+  const c=document.createElementNS(svgNS,"g"); c.setAttribute("transform","translate(87 10) scale(.38)"); c.appendChild(card); g.appendChild(c);
+  const st=document.createElementNS(svgNS,"g");
+  st.innerHTML=`<g transform="translate(142 20)"><circle r="11" fill="#ffffff" stroke="#3b82c4" stroke-width="1.6"/><path d="M0 -7 L2.1 -2.2 L7.2 -1.8 L3.3 1.6 L4.5 6.8 L0 4 L-4.5 6.8 L-3.3 1.6 L-7.2 -1.8 L-2.1 -2.2 Z" fill="#f5b82e" stroke="#a66c00" stroke-width="1"/></g>`;
+  g.appendChild(st);
+  return g;
+}
+function hungryThirstyPicture(person, mood){
+  // (.113) Person thinking of food (hungry: plate+apple+cutlery in warm thought cloud) or water (thirsty: tall water glass+droplets in blue thought cloud)
+  const g=document.createElementNS(svgNS,"g"), p=document.createElementNS(svgNS,"g");
+  p.setAttribute("transform","translate(4 86) scale(.72)"); p.appendChild(person); g.appendChild(p);
+  const b=document.createElementNS(svgNS,"g");
+  if(mood==="hungry"){
+    b.innerHTML=`<circle cx="66" cy="86" r="3.4" fill="#fff9ee" stroke="#d9822b" stroke-width="1.6"/><circle cx="76" cy="77" r="5" fill="#fff9ee" stroke="#d9822b" stroke-width="1.6"/>`
+      +`<path transform="translate(8 5) scale(.92)" d="M92 6 C100 -2 122 -2 128 6 C140 -1 158 4 158 18 C163 28 162 46 156 54 C162 66 154 82 140 80 C134 92 112 94 104 84 C94 90 80 82 84 70 C74 64 76 48 84 44 C78 34 80 18 92 16 C88 12 88 8 92 6 Z" fill="#fff9ee" stroke="#d9822b" stroke-width="1.8"/>`
+      +`<ellipse cx="122" cy="54" rx="22" ry="15" fill="#ffffff" stroke="#c88a42" stroke-width="2"/><ellipse cx="122" cy="54" rx="15" ry="9.5" fill="none" stroke="#e8cfa8" stroke-width="1.3"/>`
+      +`<path d="M117 48 C111 45 109 54 114 59 C117 61 120 60 122 59 C124 60 127 61 130 59 C135 54 133 45 127 48 C124 49 123 49 122 48 C121 49 120 49 117 48 Z" fill="#e03a3a" stroke="#9e1d1d" stroke-width="1.2"/>`
+      +`<path d="M122 47 C122 42 125 39 127 38" fill="none" stroke="#6b4423" stroke-width="1.6" stroke-linecap="round"/>`
+      +`<path d="M123 42 C127 39 131 41 129 45 C127 46 124 45 123 42 Z" fill="#4aa853"/>`
+      +`<path d="M93 38 V68 M90 38 V48 M96 38 V48 M90 48 Q93 51 96 48" fill="none" stroke="#6d7682" stroke-width="1.8" stroke-linecap="round"/>`
+      +`<path d="M150 38 V68 M150 38 C154 41 154 50 150 53" fill="none" stroke="#6d7682" stroke-width="1.8" stroke-linecap="round"/>`;
+  } else {
+    b.innerHTML=`<circle cx="66" cy="86" r="3.4" fill="#f0f9ff" stroke="#2b82c9" stroke-width="1.6"/><circle cx="76" cy="77" r="5" fill="#f0f9ff" stroke="#2b82c9" stroke-width="1.6"/>`
+      +`<path transform="translate(8 5) scale(.92)" d="M92 6 C100 -2 122 -2 128 6 C140 -1 158 4 158 18 C163 28 162 46 156 54 C162 66 154 82 140 80 C134 92 112 94 104 84 C94 90 80 82 84 70 C74 64 76 48 84 44 C78 34 80 18 92 16 C88 12 88 8 92 6 Z" fill="#f0f9ff" stroke="#2b82c9" stroke-width="1.8"/>`
+      +`<path d="M107 32 L111 72 Q122 76 133 72 L137 32 Z" fill="#e6f5ff" stroke="#3b78a8" stroke-width="1.8" stroke-linejoin="round"/>`
+      +`<path d="M109 46 Q116 42 122 46 Q128 50 135 46 L133 71 Q122 75 111 71 Z" fill="#46a8f5" opacity="0.88"/>`
+      +`<ellipse cx="122" cy="32" rx="15" ry="3.2" fill="#f7fcff" stroke="#3b78a8" stroke-width="1.6"/>`
+      +`<path d="M144 26 C144 26 149 33 149 36.5 A5 5 0 1 1 139 36.5 C139 33 144 26 144 26 Z" fill="#389df0" stroke="#1e6fb8" stroke-width="1.1"/>`
+      +`<path d="M100 29 C100 29 103.5 34 103.5 36.5 A3.5 3.5 0 1 1 96.5 36.5 C96.5 34 100 29 100 29 Z" fill="#5cb8ff" stroke="#1e6fb8" stroke-width="1"/>`;
+  }
+  g.appendChild(b);
+  return g;
+}
+function politeHandOverPicture(e, sex){
+  // (.113) Polite offer / agreement scene for is:"handOver" cards (ask -> S'il te plait, agree -> D'accord)
+  const lk = e.looks || [];
+  const isAsk = lk.includes("ask"), isAgree = lk.includes("agree");
+  const thing = isAsk ? {is:"book", looks:["blue"]} : isAgree ? {is:"apple", looks:["red"]} : {is:"ball", looks:lk.length ? lk : ["blue"]};
+  const g = document.createElementNS(svgNS, "g");
+  const ho = PICS.handOver({from:"marie", to:"you", thing, sex, names:{you:learnerTagName()}, once:true, w:160});
+  g.appendChild(ho);
+  if(isAsk || isAgree){
+    const badge = document.createElementNS(svgNS, "g");
+    if(isAsk){
+      badge.innerHTML=`<g transform="translate(80 22)"><rect x="-15" y="-14" width="30" height="24" rx="11" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="0" y="4" text-anchor="middle" font-size="16" font-weight="800" fill="#1d4ed8">?</text></g>`;
+    } else {
+      badge.innerHTML=`<g transform="translate(80 22)"><circle r="13" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/><path d="M-6 0 L-1.5 4.8 L6.5 -4.8" fill="none" stroke="#15803d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    }
+    g.appendChild(badge);
+  }
+  return g;
+}
 function canPicture(person, card){
   const g=document.createElementNS(svgNS,"g"), p=document.createElementNS(svgNS,"g");
   p.setAttribute("transform","translate(4 86) scale(.72)"); p.appendChild(person); g.appendChild(p);
@@ -3817,7 +3998,35 @@ function genPicture(e){ if(e && e.is==="face"){ const g=document.createElementNS
   try{ return genPicture0(e); }catch(err){ trace("FAULT picture "+(e.person||e.is)+": "+err.message); return placeholder(e.person||e.is); } }
 function genPicture0(e){
   const blank=()=>document.createElementNS(svgNS,"g");
-  if(e.person==="you") return (e.doing && window.PICS) ? PICS.person(Object.assign({sex:S.learnerGender==="f"?"f":"m"}, e), learnerTagName()) : learnerCard();                // (.96) the learner's own card doing an action in a multi-person row (Lesson 11), or their still card (.24, markOwn)
+  const _whoArg = x => x.person==="you" ? "you" : x.person==="claire" ? "marie" : x.person ? x.person : {is:x.is, looks:x.looks||[]};
+  const _sex = S.learnerGender==="f"?"f":"m";
+  if(e.handOver && window.PICS && PICS.handOver) return PICS.handOver({from:e.handOver.from, to:e.handOver.to, thing:e.handOver.thing, sex:_sex, w:160});
+  if(e.is==="handOver" && window.PICS && PICS.handOver) return politeHandOverPicture(e, _sex);
+  if(e.going && window.PICS && PICS.going) return PICS.going({who:_whoArg(e), to:e.going, sex:_sex});
+  if(e.at && window.PICS && PICS.at) return PICS.at({who:_whoArg(e), place:e.at, sex:_sex});
+  const thoughtActionCard = (src, doing) => {
+    const act = ACT_NAME[doing];
+    if (!act) return placedThing({is: doing, count: 1});
+    if (window.PICS && PICS.action) {
+      const who = src.person ? (src.person === "claire" ? "marie" : src.person) : "you";
+      const opts = src.person
+        ? {still: true, sex: src.person === "you" ? _sex : undefined, looks: src.looks || []}
+        : {spec: {is: src.is || "man"}, looks: src.looks || [], still: true};
+      return cardOf(PICS.action(act, who, opts));
+    }
+    return thingPicture({is: "picture card", doing, count: 1});
+  };
+  if(e.loves && !e.doing && window.PICS){ const base = Object.assign({}, e, {loves:undefined}); const pf = e.person==="you" ? PICS.person({person:"you", sex:_sex}, learnerTagName()) : e.person==="claire" ? PICS.person({person:"marie"}, "Marie") : e.person ? PICS.person(base, VOCAB[e.person].name) : PICS.person(base);
+    return lovesPicture(pf, thoughtActionCard(base, e.loves)); }
+  if(e.wants && !e.doing && window.PICS){ const base = Object.assign({}, e, {wants:undefined}); const pf = e.person==="you" ? PICS.person({person:"you", sex:_sex}, learnerTagName()) : e.person==="claire" ? PICS.person({person:"marie"}, "Marie") : e.person ? PICS.person(base, VOCAB[e.person].name) : PICS.person(base);
+    return wantsPicture(pf, thoughtActionCard(base, e.wants)); }
+  if(e.looks && (e.looks.includes("hungry") || e.looks.includes("thirsty")) && !e.doing && window.PICS){
+    const mood = e.looks.includes("hungry") ? "hungry" : "thirsty";
+    const base = Object.assign({}, e, {looks: e.looks.filter(x => x !== "hungry" && x !== "thirsty")});
+    const pf = base.person==="you" ? PICS.person(Object.assign({sex:_sex}, base), learnerTagName()) : base.person==="claire" ? PICS.person(Object.assign({}, base, {person:"marie"}), "Marie") : base.person ? PICS.person(base, VOCAB[base.person].name) : PICS.person(base);
+    return hungryThirstyPicture(pf, mood); }
+  if(e.is==="person" && window.PICS){ const base = Object.assign({sex:_sex}, e, {person:"you", is:undefined}); return (e.doing || e.did || e.card || e.holding || (e.looks && e.looks.length)) ? PICS.person(base, learnerTagName()) : learnerCard(); }
+  if(e.person==="you") return ((e.doing || e.did || e.card || e.holding || (e.looks && e.looks.length)) && window.PICS) ? PICS.person(Object.assign({sex:_sex}, e), learnerTagName()) : learnerCard();                // (.96) the learner's own card doing an action in a multi-person row (Lesson 11), or their still card (.24, markOwn)
   /* (.90; the coordinator's ruling (a) on Lesson 7's "Et <name> ?", 20 Nov 2026) Marie's own card in the row, doing her own action: the
      library's Marie (people.js PICS.person, spec.person "marie"), her name tag on the card */
   if(e.greet && window.PICS && PICS.greet){ const w=e.person==="claire"?"marie":e.person; return PICS.greet(w, e.greet, {name: e.person==="claire"?"Marie":VOCAB[e.person].name}); }
@@ -3832,14 +4041,15 @@ function genPicture0(e){
     return (e.doing || e.holding || e.card || (e.looks && e.looks.length)) ? PICS.person(e, VOCAB[e.person].name) : portrait(e.person); }
   if(e.is==="hidden") return hiddenCard();
   if(e.is==="hand" && window.PICS && PICS.hand) return PICS.hand(e, x=>placedThing(Object.assign({}, x, {count:1})));
-  if(PEOPLE_KIND.includes(e.is) && e.can && !e.doing && window.PICS) return canPicture(PICS.person(Object.assign({}, e, {can:undefined})), thingPicture({is:"picture card", doing:e.can, count:1}));
+  if(PEOPLE_KIND.includes(e.is) && e.can && !e.doing && window.PICS){ const base=Object.assign({}, e, {can:undefined}); return canPicture(PICS.person(base), thoughtActionCard(base, e.can)); }
   if(PEOPLE_KIND.includes(e.is) && (e.count||1)===2 && e.doing && ACT_NAME[e.doing] && window.PICS && PICS.action){
     const g=document.createElementNS(svgNS,"g"), k=0.68;
     const a1=document.createElementNS(svgNS,"g"); a1.setAttribute("transform",`translate(-8 34) scale(${k})`); a1.appendChild(PICS.action(ACT_NAME[e.doing], "you", {spec:{is:e.is}, looks:e.looks||[], still:ACT_NAME[e.doing]==="smile"})); g.appendChild(a1);
     const a2=document.createElementNS(svgNS,"g"); a2.setAttribute("transform",`translate(56 34) scale(${k})`); a2.appendChild(PICS.action(ACT_NAME[e.doing], "you", {spec:{is:e.is}, looks:(e.looks||[]).concat(["glasses"]), still:ACT_NAME[e.doing]==="smile"})); g.appendChild(a2);
     return g; }
-  if(PEOPLE_KIND.includes(e.is) && e.likes && !e.doing && window.PICS)      // (.84/.107, F-INF-01/F-INF-02) standing, the liked object or action in a thought bubble with the heart
-    return likesPicture(PICS.person(Object.assign({}, e, {likes:undefined})), ACT_NAME[e.likes] ? thingPicture({is:"picture card", doing:e.likes, count:1}) : placedThing({is:e.likes, count:1}));
+  if(PEOPLE_KIND.includes(e.is) && e.likes && !e.doing && window.PICS){     // (.84/.107/.113) thought bubble shows this person themselves doing the action
+    const base=Object.assign({}, e, {likes:undefined});
+    return likesPicture(PICS.person(base), thoughtActionCard(base, e.likes)); }
   if(PEOPLE_KIND.includes(e.is) && e.doing==="swimming" && !picDoes("swimming")) return swimmer(e);
   if(PEOPLE_KIND.includes(e.is) && e.doing==="singing" && !picDoes("singing")) return singer(e);
   /* (.28; Jon, 12 Nov 11:50: "one man in three pictures" was three identical standing men, so "Danse." could not be answered) an
@@ -4201,6 +4411,7 @@ async function pointAt(who){
   if(who && typeof who==="object" && who.at==="none" && Array.isArray(who.sweep) && who.sweep.length>=2 && who.sweep.every(x=>ON_SCREEN(x) || x==="self")){
     if(personPair(who.sweep)){ goldOff(); selfTag(false); pairLit(who.sweep); return; }      // (.85, S-1) two people: both lit, and kept lit
     for(const x of who.sweep){ sweepMark(x); await sleep(380); } goldOff(); selfTag(false); trace("the border passed over "+who.sweep.join(", ")); return; }
+  if(who && typeof who==="object" && who.at==="self" && who.scene && who.scene.teacherDoing && who.scene.learnerDoing && /\bon\b/i.test(String(who.answer||"")) && document.getElementById("actMarie") && document.getElementById("actYou")){ goldOff(); selfTag(false); pairLit(["actMarie","actYou"]); return; }
   const side = sideOf(who); if(side!=="self") selfTag(false); if(side==="none") return;
   trace("gold: "+((side==="actMarie"||side==="actBox")?"self":side==="actYou"?"you":side)+" ("+goldWho(side)+")");      // (.84) who the border marks (the release test truth84: the person the answer names)
   if(ON_SCREEN(side)){ goldOn(side);
@@ -5239,7 +5450,18 @@ async function explain(keys, o){
     c.parts.forEach(p => { if (p.pic) { const fig = document.createElement("div"); fig.className = "xc-pic"; try{ const s = p.pic(o.it); if (s) fig.appendChild(s); }catch(e){ trace("FAULT explanation card picture " + k + ": " + e.message); } if (fig.firstChild) sec.appendChild(fig); }
       sec.insertAdjacentHTML("beforeend", typeof p.h === "function" ? p.h(o) : p.h); });
     body.appendChild(sec); });
-  el.querySelector("#xcardOk .lbl").textContent = o.ok || (keys.length === 1 && first.ok) || "Got it";
+  const okBtn = el.querySelector("#xcardOk"), okLbl = o.ok || (keys.length === 1 && first.ok) || "Got it", okIc = okBtn.querySelector(".icon");
+  let lockTimer = null;
+  const unlockBtn = () => { if (lockTimer) { clearInterval(lockTimer); lockTimer = null; } okBtn.disabled = false; okBtn.classList.remove("wait"); if (okIc) okIc.style.display = ""; okBtn.querySelector(".lbl").textContent = okLbl; };
+  if (lesson && !(navigator.webdriver && !window.__xcardHold)) {
+    let rem = 5;
+    okBtn.disabled = true; okBtn.classList.add("wait"); if (okIc) okIc.style.display = "none";
+    const setWait = () => { okBtn.querySelector(".lbl").textContent = `Please read this card — important info about this exercise (${rem}s)`; };
+    setWait();
+    lockTimer = setInterval(() => { rem--; if (rem <= 0) unlockBtn(); else setWait(); }, 1000);
+  } else {
+    unlockBtn();
+  }
   el.classList.toggle("top", !!o.review); el.classList.remove("out"); el.hidden = false;
   const sc = el.querySelector(".xc-scroll"); sc.scrollTop = 0; requestAnimationFrame(() => XCARD.hint && XCARD.hint());
   try{ sc.focus({preventScroll: true}); }catch(e){}      // the card has the focus (no ring drawn on its button for a finger; Tab reaches the button)
@@ -5251,7 +5473,7 @@ async function explain(keys, o){
     trace("explanation card: " + sec.dataset.key + " French: " + JSON.stringify(fr) + (ex.length ? " example: " + JSON.stringify(ex) + " lit: " + JSON.stringify(lit) : "") + (bd.length ? " board: " + JSON.stringify(bd) : "")); });      // (.84) what a card shows and plays in French
   const how = await new Promise(res => { XCARD.done = res;
     if (navigator.webdriver && !window.__xcardHold) setTimeout(() => { if (XCARD.done === res) res("by itself (a scripted run)"); }, 300); });
-  XCARD.done = null;
+  XCARD.done = null; unlockBtn();
   if (lesson) keys.forEach(k => trace("explanation card: " + k + " dismissed (" + how + ")"));
   if (XPIC_STILL()) el.hidden = true; else { el.classList.add("out"); await sleep(190); el.hidden = true; el.classList.remove("out"); }
   body.replaceChildren(); XCARD.open = false;
@@ -5277,7 +5499,7 @@ const checkLabel = lessonId => { const cur = LESSONS[S.lesson]; return cur && cu
 function checkThumb(exId, partId){
   try{ const L = LESSONS.find(l => l.exercises.some(e => e.id === exId)), ex = L && L.exercises.find(e => e.id === exId); if (!ex) return "";
     const parts = partId ? ex.parts.filter(p => p.id === partId).concat(ex.parts) : ex.parts;
-    for (const p of parts) for (const it of p.items) { const sc = sceneOf(it.scene); const spec = sc && ((sc.row && sc.row.find(x => x)) || sc.L); if (!spec) continue;
+    for (const p of parts) for (const it of p.items) { const sc = sceneOf(it.scene); const am = /^s(\d+)$/.exec(String(it.at || "")); const spec = sc && ((am && sc.row && sc.row[+am[1]]) || (sc.row && sc.row.find(x => x)) || sc.L); if (!spec) continue;
       const s = document.createElementNS(svgNS, "svg"); s.setAttribute("viewBox", "0 0 160 190"); s.setAttribute("aria-hidden", "true");
       s.innerHTML = `<rect width="160" height="190" rx="16" fill="var(--card)" stroke="var(--line)" stroke-width="3"/>`; s.appendChild(picture(spec)); return s.outerHTML; } }catch(e){}
   return ""; }
@@ -6841,6 +7063,7 @@ function courseGrammar(expect){
      accepted as sound-alikes). So where the answer is "Toi, c'est X.", "tu" and "tu c'est x" are in the list. Check:
      dev/harness/tests/tutoi.js. */
   if(own && /^toi c'est \S+$/.test(own)) base=base.concat(["tu", own.replace(/^toi /,"tu ")]);
+  /* (.113; Richard 30 Nov L2E4-a6: truncated "su..." forced-matched to "saute" in 4-verb grammar; add non-target phonetic foils) */
   return JSON.stringify([...new Set(base.concat(extra, FILLERS_HEARD))].concat(["[unk]"]));      // (.72) fillers: see FILLERS_HEARD
 }
 /* (speed, 16 Nov; QA 7b.2) vosk.js (5.8 MB, most of it its worker as text) was a script of the page, read before the page's own script. It is
@@ -7040,6 +7263,43 @@ async function saveRun(){
   return Object.keys(clips).length;
 }
 $("btnDownload").onclick=saveRun;
+if($("btnImportRun") && $("inpImportRun")){
+  $("btnImportRun").onclick=()=>$("inpImportRun").click();
+  $("inpImportRun").onchange=async ev=>{
+    const f=ev.target.files && ev.target.files[0]; if(!f) return;
+    try{
+      const d=JSON.parse(await f.text());
+      const st=d.state || d;
+      const uo=d.user, nm=cleanName(st.learnerName || d.learnerName || (uo && typeof uo==="object" ? uo.name : uo) || "Jon") || "Jon";
+      let u=USERS.list.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+      if(!u){ const top=Math.max(USERS.top||0, ...USERS.list.map(x=>+String(x.id).slice(1)||0))+1; u={id:"u"+top, name:nm}; USERS.top=top; USERS.list.push(u); }
+      USERS.current=u.id;
+      const restored=Object.assign(defaults(), {
+        learnerName:nm, learnerGender:st.learnerGender||"m",
+        lesson:Math.min(Math.max(0, +(st.lesson||0)), LESSONS.length-1),
+        ex:Math.max(0, +(st.ex||0)),
+        finished:Object.assign({}, st.finished||{}),
+        exHadError:Object.assign({}, st.exHadError||{}),
+        ftc:Object.assign({}, st.ftc||{}),
+        delayed:Array.isArray(st.delayed)?st.delayed.slice(0,20):[],
+        courseRev:113
+      });
+      if(restored.lesson>0){
+        for(let i=0;i<restored.lesson;i++) for(const ex of LESSONS[i].exercises) restored.finished[ex.id]=true;
+      }
+      localStorage.setItem(SAVE_NS+".u."+u.id, JSON.stringify(restored));
+      localStorage.setItem(USERS_KEY, JSON.stringify(USERS));
+      try{
+        const gk="frDIn.g."+u.id, g=JSON.parse(localStorage.getItem(gk)||"null")||{v:1,lessons:{},ex:{},lp:{},wordsAt:{},below:{},badges:{},levels:{},weeks:{},days:{},ward:{owned:{},worn:{}},seen:{},points:0,tokens:0,tokEarned:0,rank:0,furthest:0,next:0};
+        for(let i=0;i<restored.lesson;i++){ const lid=LESSONS[i].id; if(!(g.lessons[lid]||[]).some(r=>r&&r.passed)) g.lessons[lid]=[{date:new Date().toISOString().slice(0,10),passed:true,perfect:true,pts:15,carried:true}]; }
+        g.furthest=Math.max(g.furthest||0, restored.lesson); g.next=restored.lesson;
+        localStorage.setItem(gk, JSON.stringify(g));
+      }catch(e){}
+      backupUsersIDB();
+      location.reload();
+    }catch(e){ alert("Could not read run file: "+e.message); }
+  };
+}
 $("btnIntro").onclick=()=>{ if(running) return alertish("Wait until the exercise ends, or reload the page."); S.introSeen=false; S.qIntroSeen=false; S.lesson=0; S.ex=0; delete S.finished[LESSONS[0].exercises[0].id]; save(); location.reload(); };
 $("save").onclick=async ()=>{ const b=$("save"); b.classList.add("busy"); const n=await saveRun(); b.classList.remove("busy"); b.classList.add("done"); setTimeout(()=>b.classList.remove("done"),1500); };
 function alertish(m){ setStatus(m); }

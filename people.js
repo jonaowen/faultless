@@ -1203,7 +1203,7 @@ function act(name, c, o){
   if (o.post){ k = (o.post === "short" ? 0.66 : 1) * (c.kid ? 0.86 : 1) * 156 / ((0.866 + 1.84 * B.hh) * B.H); x = 90; }      // tall / short: the same person at two heights on the same floor
   if (o.card){ k = 0.66; x = 46; }
   if (o.door){ k = 0.6; x = 34 + (o.ox || 0); }
-  if (C.trav && !o.bare && !o.door){                        // the ground goes by: marks on it, one stride's length to the loop, so that a foot on the ground does not slide
+  if (C.trav && !o.bare && !o.door && !o.house){                        // the ground goes by: marks on it, one stride's length to the loop, so that a foot on the ground does not slide
     const yaw = C.yaw * Math.PI / 180, cam = camera(yaw, 7 * Math.PI / 180, B.H * k, x, o.y != null ? o.y : GY), T = C.trav * (B.thigh + B.shin), m = Math.max(1, Math.round(T * B.H * k * Math.sin(yaw) / 24)), sp = T / m;
     const a = cam.pt([-0.2, 0, 0]), b = cam.pt([-0.2, 0, 0.07]), d = cam.lin([0, 0, -sp]); let marks = "";
     for (let i = -8; i <= 8; i++) marks += `M${f1(a[0] - d[0] * i)} ${f1(a[1] - d[1] * i)}L${f1(b[0] - d[0] * i)} ${f1(b[1] - d[1] * i)}`;
@@ -1215,7 +1215,7 @@ function act(name, c, o){
     back += `<g opacity=".5"><g transform="translate(-22 66) scale(.6)">${oneThing({ is: "mountain" }).outerHTML}</g><g transform="translate(92 92) scale(.44)">${oneThing({ is: "mountain" }).outerHTML}</g></g><g opacity=".8" transform="translate(4 10) scale(.27)">${oneThing({ is: "plane" }).outerHTML}</g>`;
   }
   if (o.house){                                              // (.111) arriving / leaving: full-scale cutaway house with swinging front door (no ambiguous walking arrow)
-    const left = o.house === "left", DUR = 1.9, T1 = 0.72;
+    const left = o.house === "left", DUR = left ? 1.9 : 2.5, T1 = left ? 0.72 : 0.56;
     k = 0.6; x = left ? 34 : 18;
     const GO = left ? 94 : 98;
     if (!o.bare){
@@ -1243,8 +1243,19 @@ function act(name, c, o){
     }
     const fg = figure(c, Object.assign({}, o, { clip: name, x, y: GY, k, phase: still ? 0.52 : o.phase }));
     const wrap = mk(still ? "" : `<animateTransform attributeName="transform" type="translate" values="0 0;${GO} 0;${GO} 0" keyTimes="0;${T1};1" dur="${DUR}s" repeatCount="indefinite"/><animate attributeName="opacity" values="${left ? "1;1;0;0" : "0.2;1;1;1"}" keyTimes="${left ? "0;0.82;0.94;1" : "0;0.1;0.85;1"}" dur="${DUR}s" repeatCount="indefinite"/>`);
-    if (still) wrap.setAttribute("transform", `translate(${left ? GO * 0.55 : GO * 0.62} 0)`);
-    wrap.appendChild(fg); g.innerHTML = back; g.appendChild(wrap); const f0 = mk(front); while (f0.firstChild) g.appendChild(f0.firstChild); return g;
+    if (still){
+      wrap.setAttribute("transform", `translate(${left ? GO * 0.55 : GO * 0.62} 0)`);
+      wrap.appendChild(fg);
+    } else if (!left){
+      // (.113) Arriving: walk through the door (0..T1), then STOP walking and stand cleanly inside the room (T1..1)
+      const stFig = figure(c, Object.assign({}, o, { clip: "stand", x, y: GY, k, still: true, yaw: C.yaw, smile: 0.7 }));
+      const wL = mk(`<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;${(T1 - 0.01).toFixed(2)};${(T1 + 0.01).toFixed(2)};1" dur="${DUR}s" repeatCount="indefinite"/>`);
+      const sL = mk(`<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${(T1 - 0.01).toFixed(2)};${(T1 + 0.01).toFixed(2)};1" dur="${DUR}s" repeatCount="indefinite"/>`);
+      wL.appendChild(fg); sL.appendChild(stFig); wrap.appendChild(wL); wrap.appendChild(sL);
+    } else {
+      wrap.appendChild(fg);
+    }
+    g.innerHTML = back; g.appendChild(wrap); const f0 = mk(front); while (f0.firstChild) g.appendChild(f0.firstChild); return g;
   }
   if ((name === "standup" || name === "sitdown") && !o.bare){ // the chair, seen by the figure's own camera, under the hips of the seated key; in the frozen frame an arrow says which way
     const yaw = (o.yaw != null ? o.yaw : C.yaw) * Math.PI / 180, cam = camera(yaw, 7 * Math.PI / 180, B.H * k, x, o.y != null ? o.y : GY), K = skeleton(C.keys[name === "standup" ? 0 : C.n - 1], B), fl = floorOf(C, B);
@@ -2803,7 +2814,7 @@ const sm01c = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t)
 /* (figures 12; Jon: "the sleeping one is too long and the smiling one is too long ... It gets boring") the loops brought to the range of
    jump / stand up / sit down (0.67 / 1.3 s): smile 3.2 -> 1.6 s, eat 2.2 -> 1.4, drink 2.4 -> 1.5, sleep 2.8 -> 1.6, sing 2.8 -> 1.6, write 1.6 -> 1.4 */
 const CLOSE = { hold: { dur: 0, still: 0, at: [112, 62, 50], yaw: -10 }, smile: { dur: 1.6, still: 0.5, at: [80, 74, 146], yaw: -8 }, neutral: { dur: 1.6, still: 0, at: [80, 74, 146], yaw: -8 },
-  eat: { dur: 1.4, still: 0.42, at: [84, 66, 64] }, drink: { dur: 1.5, still: 0.45, at: [86, 66, 64] }, sleep: { dur: 1.6, still: 0.3, at: [86, 74, 64] },
+  eat: { dur: 1.4, still: 0.42, at: [84, 66, 64] }, drink: { dur: 2.2, still: 0.44, at: [86, 66, 64] }, sleep: { dur: 1.6, still: 0.3, at: [86, 74, 64] },
   sing: { dur: 1.6, still: 0.25, at: [82, 64, 64] }, read: { dur: 0, still: 0.3, at: [80, 58, 62] }, write: { dur: 1.4, still: 0.6, at: [80, 52, 60], pitch: 16 } };
 /* ---------- the moods (figures10): how a person feels, on the new head ----------
    FIG.close("feel", c, {mood, frame}): frame "face" (the face card: the head and the tops of the shoulders, no hands: the face, and what is
@@ -2954,30 +2965,66 @@ function closeUp(name, c, o){
           { id: "appleH", z: za + 0.0003, mat: "appleH", layers: [[ellPath({ c: [q[0] - r * 0.4, q[1] - r * 0.38], a: r * 0.22, b: r * 0.13, th: -0.6 }, 0, 0, 0), warm ? "#cfe89a" : "#f2a28f"]] },
           { id: "appleS", z: za + 0.0004, mat: "appleS", layers: [[capsule(st0[0], st0[1], r * 0.07, st[0] + r * 0.12, st[1], r * 0.05), "#6b4a2a"], [ellPath({ c: [st[0] + r * 0.42, st[1] + r * 0.02], a: r * 0.34, b: r * 0.14, th: -0.35 }, 0, 0, 0), "#5aa04a"]] }]; }); }
     else if (name === "drink"){
-      /* (.110) natural drinking hold: glass lifted upright to the lips and tipped gently (~26 deg) so the rim meets the lower lip
-         (not tilted downward into the chin); wrist below-left flowing cleanly from the forearm, palm behind/side, four fingers
-         curling visibly across the front of the glass with per-bone depth sorting via E.grip */
-      const up = card ? 1 : sm01c(ph / 0.28) * (1 - sm01c((ph - 0.78) / 0.18)), tip = up * (card ? 1 : sm01c((ph - 0.2) / 0.2));
-      headTo(k, -0.08 * tip, 0, -0.06); J = skeleton(k, B); const M = mouthAt(J), rg = 0.44 * hh, hg = 1.56 * hh, HL = B.hand, PW = HL * (B.pwk || 0.235);
-      const ax0 = nrm([0.44 * tip, 0.90 - 0.10 * tip, -0.18 * tip]), rim0 = add(add(M, mul(J.Bh.z, 0.016)), [-0.018, -0.008 - 0.13 * (1 - up), 0.025 * (1 - up)]);
+      /* (.113) 5-step drinking cycle:
+         1. Lift upright glass smoothly to lips (0..0.22)
+         2. Tip glass ~52 deg pivoting around the lower lip contact point (0.22..0.38)
+         3. Gravity-level blue water rises to the lip edge and meets the lips (0.36..0.68)
+         4. Water level inside the glass visibly drops from 78% full to 22% low as they drink
+         5. Rotate glass back upright (0.68..0.82) while visibly low, then lower back down (0.82..1.0) */
+      const up = card ? 1 : sm01c(ph / 0.22) * (1 - sm01c((ph - 0.82) / 0.18));
+      const tip = card ? 1 : sm01c((ph - 0.20) / 0.16) * (1 - sm01c((ph - 0.68) / 0.14));
+      const sip = card ? 0.35 : sm01c((ph - 0.34) / 0.34);
+      headTo(k, -0.16 * tip, 0.02, -0.05); J = skeleton(k, B);
+      const M = mouthAt(J), rg = 0.42 * hh, hg = 1.56 * hh, HL = B.hand, PW = HL * (B.pwk || 0.235);
+      // Tilt glass toward mouth (+x is toward mouth from right hand on -x side); pivot around mouth-side rim edge!
+      const ang = 0.90 * tip;
+      const ax0 = nrm([Math.sin(ang), Math.cos(ang), -0.10 * tip]);
+      // Radial unit vector perpendicular to ax0 pointing toward the mouth (+x, -y)
+      const rad0 = nrm([Math.cos(ang), -Math.sin(ang), 0]);
+      // Pin mouth-facing rim edge directly against the lower lip M when raised, lowering down-left when at rest
+      const lipPt = add(add(M, mul(J.Bh.z, 0.008)), [0.002, -0.005 + 0.003 * tip, 0.002]);
+      const rimAtLip = sub(lipPt, mul(rad0, rg * 0.86));
+      const rim0 = add(rimAtLip, [-0.048 * (1 - up), -0.145 * (1 - up), 0.026 * (1 - up)]);
       const gc0 = add(rim0, mul(ax0, -hg * 0.56)), rgMid = rg * 0.90;
       const th0 = ax0, pn1 = nrm(sub([0, 0, -1], mul(th0, dot([0, 0, -1], th0)))), hd1 = cross(pn1, th0);
-      // knuckles on front-left (-pn = +z,-x), all 4 fingers sweeping RIGHT (+hd = +x) visibly across the front face of the glass!
       const pn0 = rot(pn1, th0, -0.52), hd0 = rot(hd1, th0, -0.52);
       const gripOf = (w, hd, pn, th) => { const C = i => add(add(add(w, mul(hd, FING.KN[i] * HL)), mul(th, FING.OFF[i] * PW)), mul(pn, wrapR(HL, PW, rgMid, i))), c0 = C(0), c3 = C(3); return { mid: mul(add(C(1), C(2)), 0.5), ax: nrm(sub(c0, c3)) }; };
       const gl = gripOf([0, 0, 0], hd0, pn0, th0);
       arm(k, J, "R", sub(gc0, gl.mid), hd0, pn0, [-0.75, -1, 0.1]);
       const wh = wrapHand(HL * 1.08, PW * 1.08, rgMid); wh.sp = 0.025; wh.th = [0.75, 0.70, 0.35]; E.hands.R = handFlat(wh).concat([1.08]);
       J = skeleton(k, B); const g2 = gripOf(J.wrR, J.hdR, J.pnR, cross(J.hdR, J.pnR)), ax = g2.ax, gc = g2.mid;
-      const rim = add(gc, mul(ax, hg * 0.56)), rc = add(rim, mul(ax, -rg * 0.12)), bc = sub(rim, mul(ax, hg));
+      const rim = add(gc, mul(ax, hg * 0.56)), rc = add(rim, mul(ax, -rg * 0.06)), bc = sub(rim, mul(ax, hg));
       const Pz = p => cam.pt([p[0], p[1] - floor, p[2]])[2], zg = Pz(gc) + 0.002;
       E.grip = { R: (p, z0) => { const t = Math.max(0, Math.min(hg, dot(sub(p, bc), ax))), X = add(bc, mul(ax, t)); return Pz(p) >= Pz(X) - 0.001 ? Math.max(z0, zg + 0.0015) : Math.min(z0, zg - 0.0015); } };
-      E.mouth = [0.06, 0.30, 0.55, 0, 0, 0, 0]; E.smile = 0;
-      E.extra.push((J2, P, S2) => { const a1 = nrm(cross(ax, [0, 0, 1])), a2 = nrm(cross(ax, a1)), el = (p, r) => { const Q = ellipse(P(p), [cam.lin(mul(a1, r)), cam.lin(mul(a2, r)), [0, 0, 0]]); Q.n = 24; return Q; };
-        const Er = el(rc, rg), Eb = el(bc, rg * 0.80), lvl = add(bc, mul(ax, hg * 0.58)), Ew = el(lvl, rg * 0.90), Eb2 = el(add(bc, mul(ax, rg * 0.14)), rg * 0.76);
-        return [{ id: "glass", z: zg, mat: "glass", layers: [[hullOf([Er, Eb], 0, 0, 0), "#cfe6f6"], [hullOf([Ew, Eb2], 0, 0, 0), "#7cc0ee"]] },
-          { id: "glassE", z: zg + 0.0001, mat: "glassE", layers: [[ellPath(Er, 0, 0, 0), "#9cc4e4"], [ellPath(Er, -Math.max(0.6, rg * S2 * 0.12), 0, 0), "#e8f4fc"]] },
-          { id: "glassH", z: zg + 0.0002, mat: "glassH", layers: [[capsule(...(p => [p[0], p[1]])(P(add(rc, mul(a1, -rg * 0.58)))), Math.max(0.5, rg * S2 * 0.07), ...(p => [p[0], p[1]])(P(add(bc, mul(a1, -rg * 0.48)))), Math.max(0.4, rg * S2 * 0.05)), "rgba(255,255,255,.72)"]] }]; }); }
+      E.mouth = [0.06 + 0.08 * tip, 0.28, 0.45 + 0.15 * tip, 0, 0, 0, 0]; E.smile = 0;
+      const wFill = 0.78 - 0.56 * sip;
+      E.extra.push((J2, P, S2) => {
+        const a1 = nrm(cross(ax, [0, 0, 1])), a2 = nrm(cross(ax, a1)), el = (p, r) => { const Q = ellipse(P(p), [cam.lin(mul(a1, r)), cam.lin(mul(a2, r)), [0, 0, 0]]); Q.n = 24; return Q; };
+        // Ensure rad points toward mouth (+x)
+        const rad = a1[0] >= 0 ? a1 : mul(a1, -1);
+        const Er = el(rc, rg), Eb = el(bc, rg * 0.80);
+        // Gravity-level water inside the glass: rises to rim on mouth side (+rad) when tipped, and drops steadily as wFill goes 0.78 -> 0.22
+        const hMouth = Math.min(0.99, wFill + 0.46 * tip);
+        const hFar = Math.max(0.05, wFill - 0.34 * tip);
+        const rAt = h => rg * (0.78 + 0.18 * h);
+        const pMouth = add(add(bc, mul(ax, hg * hMouth)), mul(rad, rAt(hMouth)));
+        const pFar = add(add(bc, mul(ax, hg * hFar)), mul(rad, -rAt(hFar)));
+        const bMouth = add(add(bc, mul(ax, hg * 0.04)), mul(rad, rg * 0.75));
+        const bFar = add(add(bc, mul(ax, hg * 0.04)), mul(rad, -rg * 0.75));
+        const bMid = add(bc, mul(ax, hg * 0.01));
+        const qM = P(pMouth), qF = P(pFar), qBM = P(bMouth), qBF = P(bFar), qBC = P(bMid);
+        const wSurfMid = [(qM[0] + qF[0]) / 2, (qM[1] + qF[1]) / 2];
+        const wPath = `M${F1(qF[0])} ${F1(qF[1])}L${F1(qM[0])} ${F1(qM[1])}L${F1(qBM[0])} ${F1(qBM[1])}Q${F1(qBC[0])} ${F1(qBC[1] + 2)} ${F1(qBF[0])} ${F1(qBF[1])}Z`;
+        const wTop = `M${F1(qF[0])} ${F1(qF[1])}Q${F1(wSurfMid[0])} ${F1(wSurfMid[1] + 2.2)} ${F1(qM[0])} ${F1(qM[1])}`;
+        // Subtle water contact sheen right where water meets the lips while tipping
+        const lipStream = (tip > 0.45 && hMouth >= 0.94 && sip < 0.85)
+          ? capsule(qM[0], qM[1], Math.max(1.2, rg * S2 * 0.16), P(M)[0] - 1, P(M)[1] + 1, Math.max(0.8, rg * S2 * 0.11))
+          : "";
+        return [{ id: "glass", z: zg, mat: "glass", layers: [[hullOf([Er, Eb], 0, 0, 0), "#d6ebf8"], [wPath, "#4aa8ec"]] },
+          { id: "glassW", z: zg + 0.00005, mat: "glassW", stroke: [wTop, "#1f78c4", F1(Math.max(1.1, rg * S2 * 0.11))] },
+          { id: "glassL", z: zg + 0.00008, mat: "glassL", layers: [[lipStream || "M0 0", "#5ab8f5"]] },
+          { id: "glassE", z: zg + 0.0001, mat: "glassE", layers: [[ellPath(Er, 0, 0, 0), "#9cc4e4"], [ellPath(Er, -Math.max(0.6, rg * S2 * 0.12), 0, 0), "#eaf5fd"]] },
+          { id: "glassH", z: zg + 0.0002, mat: "glassH", layers: [[capsule(...(p => [p[0], p[1]])(P(add(rc, mul(rad, -rg * 0.56)))), Math.max(0.5, rg * S2 * 0.07), ...(p => [p[0], p[1]])(P(add(bc, mul(rad, -rg * 0.46)))), Math.max(0.4, rg * S2 * 0.05)), "rgba(255,255,255,.75)"]] }]; }); }
     else if (name === "sleep"){
       /* the head laid over on a pillow, the eyes shut, breathing */
       const br = card ? 0 : Math.sin(tw) * 0.5 + 0.5; headTo(k, 0.06, 0.36, 0.1); J = skeleton(k, B);
@@ -3563,7 +3610,7 @@ function action0(act, who, opts){
   if (opts.sex === "f" && spec.person === "you") spec.sex = "f";      // the learner as a woman (opts.sex "f"; "m", the default, is the man)
   const F = figOf(spec, undefined, { hold: !opts.card && !CLOSEFIG[act] && (opts.clip || FIGCLIP[act]) === "stand" });      // (figures 17: held things only where he stands with the arms free)
   if (opts.card)                                            // about to do it: standing still, the picture card of the action held up
-    return FIG.act("stand", F.c, { still: true, legs: F.legs, tag, smile: 0.5, card: cardArt({ doing: opts.card, sex: spec.sex }).innerHTML });
+    return FIG.act("stand", F.c, { still: true, legs: F.legs, tag, smile: 0.5, card: cardArt({ doing: opts.card, sex: spec.sex, who: spec.person || "you", holderSpec: spec.person ? null : spec, holderLooks: opts.looks }).innerHTML });
   if (opts.size) return FIG.act("stand", F.c, { still: true, legs: F.legs, tag, smile: 0.5, post: opts.size === "short" ? "short" : "tall" });
   if (CLOSEFIG[act]) return FIG.close(CLOSEFIG[act], F.c, { still: act === "not smiling" || still, tag, phase: opts.phase, reading: opts.reading, box: opts.box });
   const buddy = opts.buddy && act === "swim" ? (() => { const b2 = opts.buddy === "you" || opts.buddy === "marie" || opts.buddy === "paul" || opts.buddy === "julie" ? opts.buddy : "marie", F2 = figOf({ person: b2 }); return { c: F2.c, legs: F2.legs, tag: b2 === "you" ? "" : WHO_NAME[b2] || "" }; })() : null;      // (figures 15) a second swimmer in the far lane (PICS.together)
@@ -3767,7 +3814,7 @@ function cardArt(spec){
   const g = mk(`<g transform="rotate(-3 80 95)"><rect x="15" y="14" width="136" height="170" rx="9" fill="#1d2233" opacity=".12"/><rect x="12" y="10" width="136" height="170" rx="9" fill="#fffdf8" stroke="${k.cn ? TINT[k.cn][1] : "#aeb5c0"}" stroke-width="${k.cn ? 6 : 2.4}"/>
     <clipPath id="${u}c"><rect x="14" y="12" width="132" height="166" rx="7"/></clipPath><g clip-path="url(#${u}c)"><g transform="translate(${r2(80 - 80 * s)} ${close ? r2(95 - 95 * s) : face ? r2(181 - 190 * s) : r2(172 - 186 * s)}) scale(${s})"></g></g></g>`);
   const moves = !!spec.moving && typeof window !== "undefined" && window.FIG_CARDS_MOVE === true;
-  g.firstChild.lastChild.firstChild.appendChild(action(a, "you", { still: !moves, arrow: true, sex: spec.sex === "f" ? "f" : "m" }));
+  const cOpts = { still: !moves, arrow: true, sex: spec.sex === "f" ? "f" : "m" }; if (spec.holderSpec) cOpts.spec = spec.holderSpec; if (spec.holderLooks) cOpts.looks = spec.holderLooks; g.firstChild.lastChild.firstChild.appendChild(action(a, spec.who || "you", cOpts));
   return g;
 }
 /* --- helpers to put a thing somewhere at a size, whole or as a faint ghost in a dashed outline (it was there) --- */
@@ -3987,24 +4034,40 @@ function greetPic(who, dir, opts){
   const hostKey = sp.person === "julie" ? "paul" : "julie";
   const H = figOf({ person: hostKey });
   const hostEl = FIG.act("stand", Object.assign({}, H.c), { k: 0.64, ox: 46, y: GY, bare: true, still: true, smile: 0.8, yaw: -52, legs: H.legs });
-  // Waving greeter/leaver walking IN through the open doorway (in) or waving goodbye & walking OUT (out)
-  const figOpts = { k: 0.68, ox: -8, y: GY, bare: true, still, smile: isIn ? 0.9 : 0.7, yaw: isIn ? 34 : -46, legs: F.legs, tag };
-  const figEl = FIG.act("raise", c, figOpts);
+  // (.113) Two-phase greeting: real walking stride through the doorway + stationary standing wave (zero sliding!)
+  const GDUR = 2.8;
+  const waveOpts = { k: 0.68, ox: -8, y: GY, bare: true, still, smile: isIn ? 0.9 : 0.7, yaw: isIn ? 34 : -34, legs: F.legs, tag };
+  const waveEl = FIG.act("raise", c, waveOpts);
   const wrap = document.createElementNS(NS, "g");
-  const xStart = isIn ? -44 : 18, xEnd = isIn ? 10 : -46;
-  if (still){
-    wrap.setAttribute("transform", `translate(${isIn ? 4 : -22} 0)`);
-  } else {
-    wrap.innerHTML = `<animateTransform attributeName="transform" type="translate" values="${xStart} 0;${xEnd} 0;${xEnd} 0" keyTimes="0;0.58;1" dur="${DUR}s" repeatCount="indefinite"/>`
-      + (isIn ? `<animate attributeName="opacity" values="0.2;1;1;1" keyTimes="0;0.14;0.88;1" dur="${DUR}s" repeatCount="indefinite"/>`
-              : `<animate attributeName="opacity" values="1;1;0.18;0.18" keyTimes="0;0.55;0.84;1" dur="${DUR}s" repeatCount="indefinite"/>`);
-  }
-  // Friendly wave motion arcs positioned directly beside the raised hand
   const wx = isIn ? 66 : 48, wy = 78;
   const waveArcs = `<g opacity=".85"><path d="M${wx} ${wy - 8}q-5 5 0 10M${wx - 5} ${wy - 12}q-6 9 0 18" stroke="#4489C8" stroke-width="2.2" fill="none" stroke-linecap="round">`
-    + (still ? "" : `<animate attributeName="opacity" values="0.2;1;0.2;1;0.2" dur="0.9s" repeatCount="indefinite"/>`) + `</path></g>`;
-  wrap.appendChild(figEl);
-  const wv = document.createElementNS(NS, "g"); wv.innerHTML = waveArcs; wrap.appendChild(wv);
+    + (still ? "" : `<animate attributeName="opacity" values="0.2;1;0.2;1;0.2" dur="0.8s" repeatCount="indefinite"/>`) + `</path></g>`;
+  if (still){
+    wrap.setAttribute("transform", `translate(${isIn ? 4 : -14} 0)`);
+    wrap.appendChild(waveEl);
+    const wv = document.createElementNS(NS, "g"); wv.innerHTML = waveArcs; wrap.appendChild(wv);
+  } else if (isIn){
+    // Bonjour: walk IN (0..0.48), then stop walking and wave hello (0.48..1)
+    const walkEl = FIG.act("walk", c, { k: 0.68, ox: -8, y: GY, bare: true, still: false, smile: 0.85, yaw: 64, legs: F.legs, tag });
+    wrap.innerHTML = `<animateTransform attributeName="transform" type="translate" values="-46 0;10 0;10 0" keyTimes="0;0.48;1" dur="${GDUR}s" repeatCount="indefinite"/>`
+      + `<animate attributeName="opacity" values="0.25;1;1;1" keyTimes="0;0.14;0.90;1" dur="${GDUR}s" repeatCount="indefinite"/>`;
+    const walkL = mk(`<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.47;0.49;1" dur="${GDUR}s" repeatCount="indefinite"/>`);
+    const waveL = mk(`<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.47;0.49;1" dur="${GDUR}s" repeatCount="indefinite"/>`);
+    walkL.appendChild(walkEl); waveL.appendChild(waveEl);
+    const wv = document.createElementNS(NS, "g"); wv.innerHTML = waveArcs; waveL.appendChild(wv);
+    wrap.appendChild(walkL); wrap.appendChild(waveL);
+  } else {
+    // Au revoir: stand & wave goodbye (0..0.42), then turn & walk OUT through the doorway (0.42..1)
+    const walkEl = FIG.act("walk", c, { k: 0.68, ox: -8, y: GY, bare: true, still: false, smile: 0.5, yaw: -64, legs: F.legs, tag });
+    wrap.innerHTML = `<animateTransform attributeName="transform" type="translate" values="18 0;18 0;-46 0" keyTimes="0;0.42;1" dur="${GDUR}s" repeatCount="indefinite"/>`
+      + `<animate attributeName="opacity" values="1;1;0.15;0.15" keyTimes="0;0.74;0.94;1" dur="${GDUR}s" repeatCount="indefinite"/>`;
+    const waveL = mk(`<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.41;0.43;1" dur="${GDUR}s" repeatCount="indefinite"/>`);
+    const walkL = mk(`<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.41;0.43;1" dur="${GDUR}s" repeatCount="indefinite"/>`);
+    waveL.appendChild(waveEl);
+    const wv = document.createElementNS(NS, "g"); wv.innerHTML = waveArcs; waveL.appendChild(wv);
+    walkL.appendChild(walkEl);
+    wrap.appendChild(waveL); wrap.appendChild(walkL);
+  }
   const clipG = document.createElementNS(NS, "g");
   clipG.setAttribute("clip-path", `url(#grt_${gid})`);
   clipG.appendChild(hostEl);
