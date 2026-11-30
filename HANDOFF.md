@@ -1,3 +1,10 @@
+2026-11-29.112
+- Stage 4 lessons (Lessons 16-20) and Stage 4 mastery gate (L20): near-future negation (Non, il va pas danser.), non-er infinitives (dormir, boire, lire), plural des, dans / devant / derrière, pouvoir + infinitive (Il peut danser.), il y avait, full spatial sentences (Le livre est sur la table.), vert / blanc and gender agreement (vert / verte), Je sais pas., avoir (Il a / J'ai / Tu as / pas de), ils / elles, learner-asked questions (Dis : c'est quoi ? / qui ? / tu fais quoi ?), and numbers up to dix.
+- Audio clarity for sur vs. sous (L11E10 and Stage 4): rebuilt sur and sous clips with stronger acoustic separation on sur/sous minimal-pair items.
+- Strict colour gender acceptance (vert vs. verte) and fais vocabulary support in the listener.
+- Mobile top bar layout fix: moved #lessonTag inside #chrome so the lesson/item badge never clips off the top-left edge.
+- User profile persistence: added orphan-key auto-recovery in loadUsers(), quota-safe saveUsers(), navigator.storage.persist(), and an IndexedDB backup mirror so learner profiles survive storage pressure.
+
 2026-11-29.111
 - Fixed 12 static Pierre/Sylvie F-PRON-03 review items (L11E11, L12E12, L13E13) so both characters animate their actions on every question.
 - Contextual doorway animations (zero English): full-scale cutaway house with swinging door for arrive/leave (no walking arrow), and social doorway waving scenes for Bonjour, Salut, and Au revoir.
