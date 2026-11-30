@@ -956,3 +956,11 @@ html[data-motion="less"] #tlyHost > .rkc,html[data-motion="less"] #tlyHost > .rk
 #lessonsL .step.coming .lrow{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 #home .hsoon{display:flex;align-items:center;gap:8px;margin:6px 0 0;font:600 15px/1.35 var(--font-ui);color:var(--ink-3);cursor:pointer}
 #home .hsoon .icon{width:15px;height:15px;flex:none}
+
+/* (.113) interactive tier unlock cards */
+.rk-c{padding:0;font:inherit;color:inherit;cursor:pointer;transition:transform 140ms,border-color 140ms,box-shadow 140ms}
+.rk-c:disabled,.rk-c:not(.rev){cursor:default}
+.rk-c.rev:hover{transform:translateY(-2px);border-color:var(--green)}
+.rk-c.on{border-color:var(--green);box-shadow:0 0 0 2px rgba(27,122,74,.32)}
+.rk-c .rk-on{color:var(--green);font:800 11px/1 var(--font-ui)}
+.rk-c .rk-own{color:var(--ink-2);font:700 11px/1 var(--font-ui)}

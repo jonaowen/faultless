@@ -1,3 +1,7 @@
+2026-11-29.113
+- Stage 5 lessons (Lessons 21-25) and Stage 5 mastery checkpoint: a/va, il y a/il a, au/un, je/j'ai, as/vas, and veut/va ear contrasts; Qui a...?; colour agreement contrast (rouge vs. vert/verte); mais; passe compose (Il a / J'ai / Tu as / Il a pas danse/saute/mange) and 3-time contrast (va faire / fait / a fait); avoir faim/soif; polite request exchange (S'il te plait / D'accord / Voila / Merci); adorer (hearts) contrasted side-by-side with aimer (smile and thumbs-up); places with aller and etre (au parc, a la gare, a la maison, chez Pierre/Sylvie); Il y a pas de and C'est pas un vs. J'ai pas de; vouloir + noun/infinitive; On va + infinitive; and grand(e)/petit(e).
+- Tester panel profile restore: added Import run file to restore any saved faultless-run JSON directly into a learner profile.
+
 2026-11-29.112
 - Stage 4 lessons (Lessons 16-20) and Stage 4 mastery gate (L20): near-future negation (Non, il va pas danser.), non-er infinitives (dormir, boire, lire), plural des, dans / devant / derrière, pouvoir + infinitive (Il peut danser.), il y avait, full spatial sentences (Le livre est sur la table.), vert / blanc and gender agreement (vert / verte), Je sais pas., avoir (Il a / J'ai / Tu as / pas de), ils / elles, learner-asked questions (Dis : c'est quoi ? / qui ? / tu fais quoi ?), and numbers up to dix.
 - Audio clarity for sur vs. sous (L11E10 and Stage 4): rebuilt sur and sous clips with stronger acoustic separation on sur/sous minimal-pair items.
