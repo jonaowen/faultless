@@ -423,7 +423,13 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson23.js"></script>
 <script src="course/lesson24.js"></script>
 <script src="course/lesson25.js"></script>
+<script src="course/lesson26.js"></script>
+<script src="course/lesson27.js"></script>
+<script src="course/lesson28.js"></script>
+<script src="course/lesson29.js"></script>
+<script src="course/lesson30.js"></script>
 <script src="course/hashes113.js"></script>
+<script src="course/hashes114.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -432,7 +438,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-11-30.114";      // must equal version.json
+const APP_VERSION="2026-12-01.115";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -699,6 +705,16 @@ const VOCAB = {
   chez: {name:"chez", kind:"word", say:[], accept:["chez"]},
   daccord: {name:"d'accord", kind:"phrase", say:["D'accord."], accept:["d'accord","daccord","d accord"]},
   silteplait: {name:"s'il te plaît", kind:"phrase", say:["S'il te plaît."], accept:["silteplait","s'il te plaît","s'il te plait","sil te plait","s il te plait"]},
+  n11: {name:"onze", kind:"number", say:["Onze."], accept:["onze","11"]},
+  n12: {name:"douze", kind:"number", say:["Douze."], accept:["douze","12"]},
+  froid: {name:"froid", kind:"word", say:[], accept:["froid","froide","frois"]},
+  chaud: {name:"chaud", kind:"word", say:[], accept:["chaud","chaude","chaux"]},
+  ou: {name:"où", kind:"word", say:[], accept:["où","ou","août"]},
+  feuille: {name:"feuille", kind:"object", art:"UNE", say:["Une","feuille."], accept:["feuille","feuilles"]},
+  jardin: {name:"jardin", kind:"object", art:"UN", say:["Un","jardin."], accept:["jardin","jardins"]},
+  bouteille: {name:"bouteille", kind:"object", art:"UNE", say:["Une","bouteille."], accept:["bouteille","bouteilles"]},
+  drapeau: {name:"drapeau", kind:"object", art:"UN", pl:"drapeaux", say:["Un","drapeau."], accept:["drapeau","drapeaux"]},
+  assiette: {name:"assiette", kind:"object", art:"UNE", say:["Une","assiette."], accept:["assiette","assiettes"]},
 };
 const PEOPLE = VOCAB;                       // the judge's word list (people and objects)
 // function-word slots in an expected answer, with the spellings Chrome may give them
@@ -712,7 +728,7 @@ const SLOT = { CEST, UN:["un","1","hun","hein","a"],   /* "a": what the listener
   JE:["je","j'","jeu","jeux"], TU:["tu","tue","tus","t'"],
   // Lessons 5-10 (.20): not, the plural front word, we, and, the / of / to in fixed answers, "it was"
   PAS:["pas","pa"], DES:["des","dès","dés"], ON:["on","ont"], ET:["et","eh","hé"], BIEN:["bien","biens"], LE:["le","leu"],      /* (.110; Jon 29 Nov 14:06 L10E11-b2: "il aime la livre" wrongly accepted for "Il aime le livre.") judge le strictly against la everywhere */ LA:["la","là"],
-  DE:["de","d'"], A:["à","a","ah","un"],     /* "un": "à cinq" came out as "un cinq" for 5 of 16 English voices (10 Nov 2026); no answer is "un cinq" */ CETAIT:["c'était","c'étaient","s'était","c'etait","cétait"],
+  DE:["de","d'"], DU:["du"], A:["à","a","ah","un"],     /* "un": "à cinq" came out as "un cinq" for 5 of 16 English voices (10 Nov 2026); no answer is "un cinq" */ CETAIT:["c'était","c'étaient","s'était","c'etait","cétait"],
   VAIS:["vais"], LES:["les","lès"], A1:["à","a","ah"],
   LE1:["le","leu"], LA1:["la","là"], JAI:["j'ai","jai","j ai"], EST:["est","es","ai","et"], A_AV:["a","as","ah"], AU:["au","aux","eau","haut","oh"], SUIS:["suis","suit"] };      // (.84, F-ART-09 "Le ou la ?" -> "La.", F-ART-02 "Tu touches quoi ?" -> "La voiture.": le and la judged exactly where they are what is asked; LE keeps "la" elsewhere: the ruling of 11 Nov 2026)      // A1 (.25): "À." said alone       // .24: "les" (the sound-discrimination format: le livre / les livres)          // je vais + verb (Lesson 9). "tu vas" and "il va" are the slot VA above ("vas" and "va" sound the same; phraseOf writes "vas" after "tu")
 const SLOT_WORD = { CEST:"c'est", UN:"un", UNE:"une", IL:"il", ELLE:"elle", OUI:"oui", NON:"non", CA:"ça", VA:"va", JE:"je", TU:"tu",
@@ -863,7 +879,7 @@ function markOwn(o){
    the learner's own lesson first (genRest); whatever needs every lesson (the listener's word list, preloadLearner) simply reads them. */
 const GEN_HOOKS=[], GEN_MADE=[], GEN_ALL=[];
 const genEach = h => { GEN_HOOKS.push(h); GEN_MADE.slice().forEach(h); };
-function genLesson(c){ return {id:c.id, gen:true, exercises:c.exercises.map(e=>{ const E={id:e.id, title:e.title, track:e.track}; let parts=null;
+function genLesson(c){ return {id:c.id, gen:true, exercises:c.exercises.map(e=>{ const E={id:e.id, title:e.title, track:e.track, h:e.h}; let parts=null;
   Object.defineProperty(E, "parts", {enumerable:true, configurable:true, set(v){ parts=v; },
     get(){ if(!parts){ parts=e.parts.map(p=>({id:p.id, label:p.label, items:p.items.map(genItem).map(markOwn)})); GEN_MADE.push(E); for(const h of GEN_HOOKS) h(E); } return parts; }});
   GEN_ALL.push(E); return E; })}; }
@@ -1144,7 +1160,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:114, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:115, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1213,7 +1229,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=113)) migrate113();
   const _pf=Object.assign({},S.finished||{}),_pfh=Object.assign({},S.finishedH||{}),_rb=s.courseRev||0;
   if(!(s.courseRev>=114)) migrate114();
-  if(!(_rb>=114)) reconcileShadow(_pf,_pfh,_rb);      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=115)) migrate115();
+  if(!(_rb>=115)) reconcileShadow(_pf,_pfh,_rb);      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   if((S.lesson||0)>=LESSONS.length){ S.log.push({t:new Date().toISOString(), result:"PLACE NOT SERVED for version "+APP_VERSION+": Lesson "+(S.lesson+1)+" is not served yet; the start of Lesson "+LESSONS.length, heard:[]}); S.lesson=LESSONS.length-1; S.ex=0; S.detour=null; }
@@ -1392,6 +1409,8 @@ const CHANGED_113 = ["L2E4", "L2E8", "L10E4", "L10E6", "L10E14", "L11E7", "L11E1
 function migrate113(){ carryOn(113, 20, CHANGED_113); }
 const CHANGED_114 = ["L3E3", "L3E8", "L3E9", "L4E2", "L4E4", "L4E8", "L4E9", "L5E1", "L5E3", "L5E5", "L5E6", "L5E9", "L6E4", "L6E6", "L6E9", "L6E11", "L6E12", "L6E13", "L7E10", "L7E11", "L7E12", "L8E10", "L8E12", "L9E8", "L9E11", "L10E8", "L10E12", "L10E13", "L11E12", "L12E2", "L12E3", "L12E4", "L12E5", "L12E6", "L12E7", "L12E8", "L12E9", "L12E10", "L12E11", "L12E12", "L12E13", "L12E14", "L12E15", "L12E16", "L13E2", "L13E3", "L13E4", "L13E5", "L13E6", "L13E7", "L13E8", "L13E9", "L13E10", "L13E11", "L13E12", "L13E13", "L13E14", "L13E15", "L13E16", "L13E17", "L13E18", "L14E2", "L14E12", "L14E13", "L14E17", "L14E18", "L15E2", "L15E3", "L15E4", "L15E5", "L15E6", "L15E7", "L15E8", "L15E9", "L15E10", "L15E11", "L15E12", "L15E13", "L15E14", "L15E15", "L15E16", "L15E17", "L15E18", "L15E19", "L15E20", "L16E2", "L16E3", "L16E4", "L16E5", "L16E6", "L16E7", "L16E8", "L16E9", "L16E10", "L16E11", "L16E12", "L16E13", "L16E14", "L16E15", "L16E16", "L16E17", "L16E18", "L17E13", "L17E15", "L17E17", "L17E21", "L18E13", "L18E15", "L18E16", "L18E17", "L18E18", "L18E19", "L18E23", "L19E15", "L19E16", "L19E17", "L19E18", "L20E2", "L20E3", "L20E4", "L20E5", "L20E6", "L20E7", "L20E8", "L20E9", "L20E10", "L20E11", "L20E12", "L20E13", "L20E14", "L20E15", "L20E16", "L21E11", "L21E17", "L21E18", "L21E19", "L21E20", "L22E5", "L22E6", "L22E7", "L22E8", "L22E9", "L22E10", "L22E11", "L22E12", "L22E13", "L22E14", "L22E15", "L22E16", "L22E17", "L22E18", "L22E19", "L22E20", "L22E21", "L22E22", "L22E23", "L23E10", "L23E12", "L23E17", "L23E19", "L23E20", "L23E21", "L23E22", "L23E23", "L23E24", "L23E25", "L24E4", "L24E5", "L24E6", "L24E7", "L24E8", "L24E9", "L24E10", "L24E11", "L24E12", "L24E13", "L24E14", "L24E15", "L24E16", "L24E17", "L24E18", "L24E19", "L24E20", "L24E21", "L24E22", "L24E23", "L25E10", "L25E12", "L25E17", "L25E18", "L25E19", "L25E20", "L25E21", "L25E22"];
 function migrate114(){ carryOn(114, 25, CHANGED_114); }
+const CHANGED_115 = ["L12E2", "L12E3", "L12E18", "L13E2", "L13E3", "L13E4", "L13E5", "L13E6", "L13E7", "L13E8", "L13E9", "L13E10", "L13E11", "L13E12", "L13E13", "L13E14", "L13E15", "L13E16", "L13E17", "L13E18", "L13E19", "L13E20", "L14E2", "L14E12", "L14E18", "L15E2", "L15E3", "L15E5", "L15E6", "L15E7", "L15E8", "L15E9", "L15E10", "L15E11", "L15E12", "L15E13", "L15E14", "L15E15", "L15E16", "L15E17", "L15E18", "L15E19", "L15E20", "L15E21", "L15E22", "L16E10", "L16E17", "L16E18", "L16E19", "L16E20", "L17E2", "L17E3", "L17E4", "L17E5", "L17E6", "L17E7", "L17E8", "L17E9", "L17E10", "L17E11", "L17E12", "L17E13", "L17E14", "L17E15", "L17E16", "L17E17", "L17E18", "L17E19", "L17E20", "L17E21", "L18E2", "L18E3", "L18E4", "L18E5", "L18E6", "L18E7", "L18E8", "L18E9", "L18E10", "L18E11", "L18E12", "L18E13", "L18E14", "L18E15", "L18E16", "L18E17", "L18E18", "L18E19", "L18E20", "L18E21", "L18E22", "L18E23", "L18E24", "L18E25", "L19E9", "L19E13", "L19E16", "L19E17", "L19E18", "L20E8", "L20E13", "L20E14", "L20E15", "L20E16", "L20E17", "L20E18", "L21E17", "L21E18", "L21E19", "L21E20", "L22E21", "L22E22", "L22E23", "L22E24", "L22E25", "L23E19", "L23E20", "L23E21", "L23E22", "L23E23", "L23E24", "L23E25", "L23E26", "L23E27", "L23E28", "L23E29", "L23E30", "L23E31", "L23E32", "L23E33", "L24E21", "L24E22", "L24E23", "L24E29", "L25E1", "L25E15", "L25E16", "L25E17", "L25E18", "L25E19", "L25E20", "L25E21", "L25E31", "L25E32", "L25E33", "L25E34", "L25E35", "L25E36"];
+function migrate115(){ carryOn(115, 25, CHANGED_115); }
 const NEW_BEHIND = [].concat(NEW_93, NEW_96);
 /* (.93) newFirst(rev, fresh): fresh = [[lesson index, exercise id], ...], the exercises a release adds to lessons already served. The learner
    whose place is in a later lesson does each of them once, in order, then goes back to that place (S.detour: main() runs it; a detour
@@ -1429,24 +1448,27 @@ function carryOn(rev, served, changed){
         G.next=eff; G.furthest=Math.max(G.furthest||0, eff); G.why=""; G.warmTo=null; G.again=null; G.replay=null; G.cur=null; moved=true; }
       localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){}
   const effOut = (rev===112 && moved && S.lesson===17) ? 17 : served;
-  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
+  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
   S.courseRev=rev;
 }
 /* (.114 Phase 2 Item 15) Shadow hashed-migration reconciler: compares hash-based drop set against carryOn(114, ...) and traces RECONCILE WOULD only on disagreement. */
 function reconcileShadow(prevFin, prevFinH, revBefore){
   try{
     const curH={}; LESSONS.forEach(L=>L.exercises.forEach(e=>{ if(e.h) curH[e.id]=e.h; }));
-    const h113 = window.HASHES_113 || {};
+    const h113 = window.HASHES_113 || {}, h114 = window.HASHES_114 || {};
     const wouldDrop = new Set();
+    let compared = 0;
     for(const id of Object.keys(prevFin||{})){
       if(!prevFin[id]) continue;
-      const oldH = (prevFinH && prevFinH[id]) || (revBefore<=113 ? h113[id] : null);
+      const oldH = (prevFinH && prevFinH[id]) || (revBefore<=113 ? h113[id] : (revBefore===114 ? h114[id] : null));
       if(!oldH) continue;
+      compared++;
       if(!curH[id] || curH[id]!==oldH) wouldDrop.add(id);
     }
     const actuallyDropped = new Set(Object.keys(prevFin||{}).filter(id=>prevFin[id] && !(S.finished||{})[id]));
     const onlyShadow = [...wouldDrop].filter(id=>!actuallyDropped.has(id));
     const onlyCarry = [...actuallyDropped].filter(id=>!wouldDrop.has(id));
+    trace("RECONCILE ran rev="+revBefore+" compared="+compared+" wouldDrop="+wouldDrop.size+" curH="+Object.keys(curH).length);
     if(onlyShadow.length || onlyCarry.length){
       trace("RECONCILE WOULD disagree (rev "+revBefore+"): onlyShadow="+JSON.stringify(onlyShadow)+" onlyCarry="+JSON.stringify(onlyCarry));
     }
@@ -2466,7 +2488,7 @@ async function speakTeacher(text, opts={}){ if(!(await playTeacher(text, opts.wi
 const VOICE_PREFIX = {paul:"", julie:"julie ", man:"man ", woman:"woman "};
 const voiceName = v => VOCAB[v] ? VOCAB[v].name : v==="man" ? "the man" : "the woman";
 const voiceLine = (v, units) => VOICE_PREFIX[v]+units.join(" ");
-const LEARNER_TWINS = ["ça_va"];
+const LEARNER_TWINS = ["ça_va", "je_vais_danser", "je_vais_sauter"];
 const LEARNER_CLIP = t => { const k=t.toLowerCase().replace(/œ/g,"oe").replace(/[’']/g,"").replace(/[^a-zà-ÿ ]/g,"").trim().replace(/\s+/g,"_");
   return "audio/learner/"+k+(/\?\s*$/.test(t) && LEARNER_TWINS.includes(k.replace(/^(?:julie|man|woman)_/,"")) ? "_q" : "")+".mp3"; };
 const clipBufs={};
@@ -2834,10 +2856,14 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   /* (.114; Jon 30 Nov L12E13-a2 "c'est une livre c'est un livre"): exact complete-phrase self-correction where the learner immediately
      re-says the whole sentence starting with the same opening word and finishes with an exact match (never triggers on single-phrase wrong answers). */
   if(t.length>=4 && t.length%2===0){
-    const half=t.length/2, tail=t.slice(half);
-    if(t[0]===tail[0]) for(const want of [expect, ...also2]){
+    const half=t.length/2, head=t.slice(0, half), tail=t.slice(half);
+    if(head.filter((w,i)=>w!==tail[i]).length===1) for(const want of [expect, ...also2]){
       if(want.length===half){ const nr=fits(want, tail); if(nr && !nr.length) return accept(want, tail, nr, "self-corrected mid-utterance"); }
     }
+  }
+  if(expect[expect.length-1]==="REST" && t.length>=2 && t[0]==="cest"){
+    const tRest=t.slice(1); const nr=fits(expect, tRest);
+    if(nr && !nr.length) return accept(expect, tRest, nr, "self-corrected mid-utterance");
   }
   const whole = expect.filter(x=>x!=="REST");
   // the start of the answer and then nothing more ("Salut." for "Salut, Marie !", "un" for "un livre"): not a wrong name
@@ -3415,11 +3441,11 @@ async function listenVosk(expect, alsoOk=[]){
      start of the answer: the learner is still answering, and gets the same extra wait as an answer that stopped part-way. */
   const hesitating = t => { const w=normalise(t||"").split(" ").filter(x=>x && !FILLERS.includes(x)); if(!w.length) return !!normalise(t||"");
     return HESIT_WORDS.includes(w[0]) && !hesitBlocked(w[0], [expect, ...alsoOk]) && (w.length===1 || partWay(w.slice(1).join(" "))); };
-  let stopNow=null, early=false, earlyWhy="";
+  let stopNow=null, early=false, earlyWhy="", earlyOkText="";
   const watch=setInterval(()=>{ if(!stopNow || expect.includes("REST")) return; const t=textNow(); if(!t) return;
     const still=Date.now()-rawSince, open=Date.now()-micAt, st=sound && sound.state();
     if(st && st.speechStart<0 && !nFinal && !(askedTimes && Date.now()-askedTimes>300)){ if(still>=450 && open>=700 && !askedTimes){ askedTimes=Date.now(); rec.retrieveFinalResult(); } return; }
-    if(still>=450 && open>=700 && judge(t, expect, [], alsoOk, {raw:rawAll()}).ok){ early=true; earlyWhy="the whole answer heard, unchanged for 0.45 s"; return stopNow(); }
+    if(still>=450 && open>=700 && judge(t, expect, [], alsoOk, {raw:rawAll()}).ok){ early=true; earlyWhy="the whole answer heard, unchanged for 0.45 s"; earlyOkText=t; return stopNow(); }
     if(st && st.speechStart<0 && open>=1100 && still>=(partWay(t) || hesitating(t)?2450:600)){ if(longTail()) return; early=true; earlyWhy="words said in the first 0.45 s, nothing since"; stopNow(); } }, 50);
   const cap = await LISTENER.capture({noSpeechMs:7000, endSilenceMs:450, extraSilenceMs:2000, longMs:LISTEN.longMs||0, ignoreMs:ECHO_MS, onAudio:feed, onStart:(s,snd)=>{ stopNow=s; sound=snd; },
     onSpeechEnd: async (audio, voice)=>{ await sleep(150); let t=textNow(); if(judge(t, expect, [], alsoOk, {raw:rawAll()}).ok && !expect.includes("REST")) return false;
@@ -3474,6 +3500,19 @@ async function listenVosk(expect, alsoOk=[]){
   let v=judge(text, expect, [], alsoOk, {raw});
   /* (.108; Jon 29 Nov 09:27 L6E8-b5: "Un, deux." heard as "un deux [unk] deux" while 1.80-2.34 s was flat room floor)
      If Vosk appends "[unk] <ghost>" in silence after a complete right answer, trim the quiet tail when its peak is < 0.25x the answer's peak. */
+  if(!v.ok && earlyOkText && !either && text.startsWith(earlyOkText+" ") && allW.length>=2){
+    const hr=judge(earlyOkText, expect, [], alsoOk, {raw:earlyOkText});
+    const nHead=earlyOkText.split(/\s+/).filter(Boolean).length;
+    if(hr.ok && allW.length>nHead){
+      const headW=allW.slice(0, nHead), tailW=allW.slice(nHead);
+      const hp=sound?sound.peak(headW[0].s, headW[headW.length-1].e):0, tp=sound?sound.peak(tailW[0].s, tailW[tailW.length-1].e):0;
+      const lowConf=tailW.every(x=>(+x.conf||0)<0.75 || ((x.e-x.s)<0.22));
+      if((hp>0 && tp<hp*0.35) || lowConf){
+        trace(`early-close ghost tail after "${earlyOkText}": "${tailW.map(x=>x.w).join(" ")}" trimmed`);
+        text=earlyOkText; v={...hr, reason: hr.reason || `early-close ghost tail trimmed (listener wrote "${raw}")`};
+      }
+    }
+  }
   if(!v.ok && sound && /\s\[unk\]\s/.test(raw) && allW.length>=2){
     const ui = allW.findIndex((x,idx)=>idx>0 && x.w==="[unk]");
     if(ui>0){
