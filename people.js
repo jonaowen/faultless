@@ -3603,7 +3603,7 @@ function action(act, who, opts){
 function action0(act, who, opts){
   opts = opts || {};
   const word = x => firstWord(String(x || "").trim());
-  act = ACT_OF[word(act)] || ACT2[word(act)] || "smile";
+  { const _a0 = act; act = ACT_OF[word(act)] || ACT2[word(act)] || ""; if (!act) { if (window.__strict) throw new Error("STRICT unknown act: " + _a0); act = "smile"; } }
   who = who === "marie" || who === "paul" || who === "julie" ? who : "you";
   const still = !!opts.still, spec = opts.spec && !opts.spec.person && opts.spec.is ? { is: opts.spec.is } : { person: who }, tag = spec.is ? "" : (opts.name || (who === "you" ? "" : WHO_NAME[who])) || "";
   if (opts.looks && opts.looks.length) spec.looks = opts.looks;
@@ -3911,7 +3911,7 @@ function oneThing(spec){
   { const T = window.THINGS && THINGS.one, ls = (spec.looks || []).map(x => String(x).trim()), sz = ls.find(x => /^(big|small)$/i.test(x)); let t = T && T(spec); if (t) return t;      // things.js: every thing that is not a person
     if (T && sz && (t = T(Object.assign({}, spec, { looks: ls.filter(x => x !== sz) })))) return sized(t, /^big$/i.test(sz), is); }      // (a size things.js has no picture of its own for, the big door: the same picture at that size)
   const f = OWN[is];
-  if (!f) return mk("");
+  if (!f) { if (window.__strict) throw new Error("STRICT unknown thing: " + is); return mk(""); }
   const sizable = is !== "face" && is !== "picture card" && is !== "card", k = lookOf(spec), size = !sizable ? 0 : k.has("big") ? 1 : k.has("small") ? -1 : 0;
   const el = f(size ? Object.assign({}, spec, { looks: (spec.looks || []).filter(x => !/^(big|small)$/i.test(String(x).trim())) }) : spec);
   return size ? sized(el, size > 0, is) : el;
@@ -4030,10 +4030,11 @@ function greetPic(who, dir, opts){
   const gid = seq++;
   const inner = document.createElementNS(NS, "g");
   inner.innerHTML = back;
-  // Host person already inside the room on the right, smiling and facing the doorway so the greeting/farewell is visibly social!
-  const hostKey = sp.person === "julie" ? "paul" : "julie";
-  const H = figOf({ person: hostKey });
-  const hostEl = FIG.act("stand", Object.assign({}, H.c), { k: 0.64, ox: 46, y: GY, bare: true, still: true, smile: 0.8, yaw: -52, legs: H.legs });
+  // (.114; Jon 30 Nov L12E15-a3) Host inside the room is the learner ('you'), smiling and facing the doorway (Marie only if 'you' is arriving/leaving)
+  const hostKey = sp.person === "you" ? "marie" : "you";
+  const H = figOf({ person: hostKey, sex: hostKey === "you" ? opts.sex : undefined });
+  const hostTag = hostKey === "you" ? (opts.learnerName || "") : (WHO_NAME[hostKey] || "");
+  const hostEl = FIG.act("stand", Object.assign({}, H.c), { k: 0.64, ox: 46, y: GY, bare: true, still: true, smile: 0.8, yaw: -52, legs: H.legs, tag: hostTag });
   // (.113) Two-phase greeting: real walking stride through the doorway + stationary standing wave (zero sliding!)
   const GDUR = 2.8;
   const waveOpts = { k: 0.68, ox: -8, y: GY, bare: true, still, smile: isIn ? 0.9 : 0.7, yaw: isIn ? 34 : -34, legs: F.legs, tag };

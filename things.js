@@ -1870,7 +1870,7 @@ function paint(f, k, spec, is){
 function one(spec){
   spec = spec || {};
   const is = String(spec.is || "").toLowerCase().trim(), f = DRAW[is];
-  if (!f) return null;
+  if (!f) { if (window.__strict && is && !["boy","girl","baby","foot","hand","head","arm","face","picture card","card"].includes(is)) throw new Error("STRICT unknown THINGS kind: " + is); return null; }
   const looks = (spec.looks || []).map(x => String(x).toLowerCase()), placed = looks.find(x => PLACED.test(x));
   try {
     if (placed){

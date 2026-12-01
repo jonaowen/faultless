@@ -423,6 +423,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson23.js"></script>
 <script src="course/lesson24.js"></script>
 <script src="course/lesson25.js"></script>
+<script src="course/hashes113.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -431,7 +432,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-11-29.113";      // must equal version.json
+const APP_VERSION="2026-11-30.114";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -970,10 +971,16 @@ const LESSONS_HANDBUILT = [{
     if(!it.scene) it.scene={row:[], side:{}};
     const row=it.scene.row || [];
     const idx=row.findIndex(x=>x && x.person===who);
-    if(idx>=0){ row[idx]=Object.assign({}, row[idx], {greet:dir}); }
-    else if(who==="claire" && (!it.at || it.at==="none") && !it.cueAt){
-      // Marie greets or says goodbye: show Marie's doorway card cleanly on stage!
-      it.scene=Object.assign({}, it.scene, {row:[{person:"claire", greet:dir}]});
+    // (.114; Jon 30 Nov L12E15-a3) Show ONLY the single greeting/departing speaker's doorway card — zero redundant bystanders!
+    if(idx>=0){
+      const card = Object.assign({}, row[idx], {greet:dir});
+      it.scene = Object.assign({}, it.scene, {row:[card]});
+      if(it.cueAt && /^s\d+$/.test(it.cueAt)) it.cueAt = "s0";
+      if(it.at && /^s\d+$/.test(it.at)) it.at = "s0";
+    } else if(who==="claire"){
+      it.scene = Object.assign({}, it.scene, {row:[{person:"claire", greet:dir}]});
+      if(it.cueAt && /^s\d+$/.test(it.cueAt)) delete it.cueAt;
+      if(it.at && /^s\d+$/.test(it.at)) it.at = "none";
     }
   }
 })();
@@ -1137,7 +1144,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:113, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:114, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1203,7 +1210,10 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=110)) migrate110();
   if(!(s.courseRev>=111)) migrate111();
   if(!(s.courseRev>=112)) migrate112();
-  if(!(s.courseRev>=113)) migrate113();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=113)) migrate113();
+  const _pf=Object.assign({},S.finished||{}),_pfh=Object.assign({},S.finishedH||{}),_rb=s.courseRev||0;
+  if(!(s.courseRev>=114)) migrate114();
+  if(!(_rb>=114)) reconcileShadow(_pf,_pfh,_rb);      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   if((S.lesson||0)>=LESSONS.length){ S.log.push({t:new Date().toISOString(), result:"PLACE NOT SERVED for version "+APP_VERSION+": Lesson "+(S.lesson+1)+" is not served yet; the start of Lesson "+LESSONS.length, heard:[]}); S.lesson=LESSONS.length-1; S.ex=0; S.detour=null; }
@@ -1380,6 +1390,8 @@ const CHANGED_112 = [];
 function migrate112(){ carryOn(112, 15, CHANGED_112); }
 const CHANGED_113 = ["L2E4", "L2E8", "L10E4", "L10E6", "L10E14", "L11E7", "L11E11", "L11E12", "L12E12", "L12E15", "L13E10", "L13E13", "L13E16", "L14E11", "L18E9", "L18E18", "L18E19", "L18E20", "L19E1", "L19E8", "L20E1"];
 function migrate113(){ carryOn(113, 20, CHANGED_113); }
+const CHANGED_114 = ["L3E3", "L3E8", "L3E9", "L4E2", "L4E4", "L4E8", "L4E9", "L5E1", "L5E3", "L5E5", "L5E6", "L5E9", "L6E4", "L6E6", "L6E9", "L6E11", "L6E12", "L6E13", "L7E10", "L7E11", "L7E12", "L8E10", "L8E12", "L9E8", "L9E11", "L10E8", "L10E12", "L10E13", "L11E12", "L12E2", "L12E3", "L12E4", "L12E5", "L12E6", "L12E7", "L12E8", "L12E9", "L12E10", "L12E11", "L12E12", "L12E13", "L12E14", "L12E15", "L12E16", "L13E2", "L13E3", "L13E4", "L13E5", "L13E6", "L13E7", "L13E8", "L13E9", "L13E10", "L13E11", "L13E12", "L13E13", "L13E14", "L13E15", "L13E16", "L13E17", "L13E18", "L14E2", "L14E12", "L14E13", "L14E17", "L14E18", "L15E2", "L15E3", "L15E4", "L15E5", "L15E6", "L15E7", "L15E8", "L15E9", "L15E10", "L15E11", "L15E12", "L15E13", "L15E14", "L15E15", "L15E16", "L15E17", "L15E18", "L15E19", "L15E20", "L16E2", "L16E3", "L16E4", "L16E5", "L16E6", "L16E7", "L16E8", "L16E9", "L16E10", "L16E11", "L16E12", "L16E13", "L16E14", "L16E15", "L16E16", "L16E17", "L16E18", "L17E13", "L17E15", "L17E17", "L17E21", "L18E13", "L18E15", "L18E16", "L18E17", "L18E18", "L18E19", "L18E23", "L19E15", "L19E16", "L19E17", "L19E18", "L20E2", "L20E3", "L20E4", "L20E5", "L20E6", "L20E7", "L20E8", "L20E9", "L20E10", "L20E11", "L20E12", "L20E13", "L20E14", "L20E15", "L20E16", "L21E11", "L21E17", "L21E18", "L21E19", "L21E20", "L22E5", "L22E6", "L22E7", "L22E8", "L22E9", "L22E10", "L22E11", "L22E12", "L22E13", "L22E14", "L22E15", "L22E16", "L22E17", "L22E18", "L22E19", "L22E20", "L22E21", "L22E22", "L22E23", "L23E10", "L23E12", "L23E17", "L23E19", "L23E20", "L23E21", "L23E22", "L23E23", "L23E24", "L23E25", "L24E4", "L24E5", "L24E6", "L24E7", "L24E8", "L24E9", "L24E10", "L24E11", "L24E12", "L24E13", "L24E14", "L24E15", "L24E16", "L24E17", "L24E18", "L24E19", "L24E20", "L24E21", "L24E22", "L24E23", "L25E10", "L25E12", "L25E17", "L25E18", "L25E19", "L25E20", "L25E21", "L25E22"];
+function migrate114(){ carryOn(114, 25, CHANGED_114); }
 const NEW_BEHIND = [].concat(NEW_93, NEW_96);
 /* (.93) newFirst(rev, fresh): fresh = [[lesson index, exercise id], ...], the exercises a release adds to lessons already served. The learner
    whose place is in a later lesson does each of them once, in order, then goes back to that place (S.detour: main() runs it; a detour
@@ -1396,7 +1408,7 @@ function newFirst(rev, fresh){
   else S.detour={lesson:legs[0].lesson, ids:legs[0].ids, more:legs.slice(1), back:{lesson:place.lesson, ex:place.ex}};
   (S.log=S.log||[]).push({t:new Date().toISOString(), result:"NEW EXERCISES FIRST for version "+APP_VERSION+": this learner does "+legs.map(l=>l.ids.join(", ")).join(", ")+" first (new since they passed those lessons), then goes back to Lesson "+(place.lesson+1)+", exercise "+goesOnAt(place.lesson, place.ex), heard:[]});
 }
-const FIX_REVS = [92, 93, 95, 99, 104, 105, 107, 109, 110, 111];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
+const FIX_REVS = [92, 93, 95, 99, 104, 105, 107, 109, 110, 111, 114];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
 function carryOn(rev, served, changed){
   const ch = k => changed.includes(String(k).replace(/^(L\d+E\d+).*$/,"$1"));
   const keep = o => Object.fromEntries(Object.entries(o||{}).filter(([k])=>!ch(k)));
@@ -1419,6 +1431,28 @@ function carryOn(rev, served, changed){
   const effOut = (rev===112 && moved && S.lesson===17) ? 17 : served;
   if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
   S.courseRev=rev;
+}
+/* (.114 Phase 2 Item 15) Shadow hashed-migration reconciler: compares hash-based drop set against carryOn(114, ...) and traces RECONCILE WOULD only on disagreement. */
+function reconcileShadow(prevFin, prevFinH, revBefore){
+  try{
+    const curH={}; LESSONS.forEach(L=>L.exercises.forEach(e=>{ if(e.h) curH[e.id]=e.h; }));
+    const h113 = window.HASHES_113 || {};
+    const wouldDrop = new Set();
+    for(const id of Object.keys(prevFin||{})){
+      if(!prevFin[id]) continue;
+      const oldH = (prevFinH && prevFinH[id]) || (revBefore<=113 ? h113[id] : null);
+      if(!oldH) continue;
+      if(!curH[id] || curH[id]!==oldH) wouldDrop.add(id);
+    }
+    const actuallyDropped = new Set(Object.keys(prevFin||{}).filter(id=>prevFin[id] && !(S.finished||{})[id]));
+    const onlyShadow = [...wouldDrop].filter(id=>!actuallyDropped.has(id));
+    const onlyCarry = [...actuallyDropped].filter(id=>!wouldDrop.has(id));
+    if(onlyShadow.length || onlyCarry.length){
+      trace("RECONCILE WOULD disagree (rev "+revBefore+"): onlyShadow="+JSON.stringify(onlyShadow)+" onlyCarry="+JSON.stringify(onlyCarry));
+    }
+    S.finishedH = S.finishedH || {};
+    for(const id of Object.keys(S.finished||{})){ if(S.finished[id] && !S.finishedH[id] && curH[id]) S.finishedH[id]=curH[id]; }
+  }catch(e){}
 }
 function migrate84(){
   const ch = k => { const m=/^L(\d+)E\d+/.exec(String(k)); return !!m && +m[1]>=1 && +m[1]<=14; };
@@ -2247,7 +2281,7 @@ async function warmPictures(quiet){      // quiet: the loading screen's bar and 
   const fig=(who, act, opt)=>{ if(who && act && window.PICS && PICS.action) add("fig|"+who+"|"+act+"|"+JSON.stringify(opt||{}), ()=>actPicture(who, act, opt||{})); };
   try{
     // Pierre's and Sylvie's own pictures, by name: the introduction before Lesson 1 and every scene of two (sceneOf "L" / "R") draw them so
-    ["paul","julie"].forEach(w=>add("who|"+w, ()=>picture(w)));
+    ["paul","julie"].forEach(w=>{ add("who|"+w, ()=>picture(w)); add("row|"+JSON.stringify({person:w}), ()=>picture({person:w})); });
     // (.99; truth99 PICTURE FIRST BUILT L14E2-a1) explanation cards (you_do / you_now / mirror_intro3) draw these figures before the lesson's first tap/action
     if(!S.youDoSeen) fig("you", "dance");
     if(!(S.conv && S.conv.mirror_intro3)) fig("marie", "jump");
@@ -2257,6 +2291,7 @@ async function warmPictures(quiet){      // quiet: the loading screen's bar and 
       row.forEach(x=>{ if(x) add("row|"+JSON.stringify(x), ()=>picture(x)); });
       const l3 = row.length===2 && row.every(x=>x && typeof x==="object" && x.person) && sc.learnerDoing && !sc.teacherDoing && !sc.bothDoing;
       if(l3){ const ing = Object.keys(ACT_NAME).find(k=>ACT_NAME[k]===sc.learnerDoing) || sc.learnerDoing; const y={person:"you", doing:ing}; add("row|"+JSON.stringify(y), ()=>picture(y)); }
+      if(sc.teacherDoing){ const ing = Object.keys(ACT_NAME).find(k=>ACT_NAME[k]===sc.teacherDoing) || sc.teacherDoing; const c={person:"claire", doing:ing}; add("row|"+JSON.stringify(c), ()=>picture(c)); }
       if(sc.strip){ const sp={is:sc.strip.is, looks:sc.strip.looks||[], count:1}; add("strip|"+JSON.stringify(sp), ()=>picture(sp)); add("strip|apple", ()=>picture({is:"apple", looks:[], count:1})); }
       const b=boxOf(sc);
       // (.91; truth91 PICTURE FIRST BUILT, Lesson 8 row 6's models) the box beside ONE person's card goes to the left half, as setScene draws it
@@ -2630,7 +2665,7 @@ const ON_FORMS = [...new Set(Object.values(VOCAB).filter(v=>v.verb && v.on==="on
 const ELLE_FORMS = [...new Set(Object.entries(VOCAB).filter(([k,v])=>v.verb && !v.on && !k.endsWith("_pp")).flatMap(([,v])=>[v.name, v.tu, v.il, v.alone].filter(Boolean)))].map(reEsc).concat(["sappelle"]).join("|");
 const INF_FORMS = Object.values(VOCAB).filter(v=>v.inf).map(v=>reEsc(v.name)).join("|");
 const RE_ELLE_VERB = new RegExp("(^| )(?:un|a en|a) (?=(?:"+ELLE_FORMS+")(?: |$))","g"), RE_IL_VERB = new RegExp("(^| )(?:y en|y|en) (?=(?:"+VERB_FORMS+")(?: |$))","g");
-const RE_ON_VERB = new RegExp("(^| )un (?=(?:"+ON_FORMS+")(?: |$))","g"), RE_ETON_VERB = new RegExp("(^| )et on (?=(?:"+VERB_FORMS+")(?: |$))","g");
+const RE_ON_VERB = new RegExp("(^| )un (?=(?:"+ON_FORMS+")(?: |$))","g"), RE_ETON_VERB = new RegExp("(^| )(?:et on|un et) (?=(?:"+VERB_FORMS+")(?: |$))","g");
 const RE_ELLE_VA = new RegExp("(^| )(?:un|à) (?=va (?:pas )?(?:"+INF_FORMS+")(?: |$))","g");
 const RE_JE_VAIS = new RegExp("(^| )(?:chat|chien|ça) (?:va|vais|vas) (?=(?:pas )?(?:"+INF_FORMS+")(?: |$))","g");
 const RE_DES_NOUN = new RegExp("(^| )table (?=(?:"+NOUN_FORMS+")(?: |$))","g"), RE_CETAIT_NOUN = new RegExp("(^| )c'était (?=(?:"+NOUN_FORMS+")(?: |$))","g");
@@ -2796,6 +2831,14 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
     const r2=tokensOf(said0.slice(k).join(" ")), t2=stripEcho(r2.filter((w,i)=> i===0 || w!==r2[i-1]), echoes);
     if(t2.length) for(const want of [expect, ...alsoOk]){ const nr=fits(want, t2); if(!nr || nr.length) continue;
       return accept(want, t2, nr, hesNote(t[0])); } }
+  /* (.114; Jon 30 Nov L12E13-a2 "c'est une livre c'est un livre"): exact complete-phrase self-correction where the learner immediately
+     re-says the whole sentence starting with the same opening word and finishes with an exact match (never triggers on single-phrase wrong answers). */
+  if(t.length>=4 && t.length%2===0){
+    const half=t.length/2, tail=t.slice(half);
+    if(t[0]===tail[0]) for(const want of [expect, ...also2]){
+      if(want.length===half){ const nr=fits(want, tail); if(nr && !nr.length) return accept(want, tail, nr, "self-corrected mid-utterance"); }
+    }
+  }
   const whole = expect.filter(x=>x!=="REST");
   // the start of the answer and then nothing more ("Salut." for "Salut, Marie !", "un" for "un livre"): not a wrong name
   if(t.length<whole.length && t.every((w,i)=> SLOT[whole[i]] ? SLOT[whole[i]].includes(w) : (VOCAB[whole[i]] && VOCAB[whole[i]].accept.includes(w)) || (nameOf(w)||{}).n===whole[i])) return {ok:false, reason:"only the start of the answer"};
@@ -3994,8 +4037,8 @@ function hiddenCard(){
     +`<circle cx="80" cy="95" r="34" fill="#3c537a"/><text x="80" y="112" text-anchor="middle" font-size="56" font-weight="800" fill="#f7e39c">?</text>`;
   return g;
 }
-function genPicture(e){ if(e && e.is==="face"){ const g=document.createElementNS(svgNS,"g"); try{ g.appendChild(genPicture0(e)); const h=handSign(e.looks||[]); if(h) g.appendChild(h); }catch(err){ trace("FAULT picture face: "+err.message); } return g; }
-  try{ return genPicture0(e); }catch(err){ trace("FAULT picture "+(e.person||e.is)+": "+err.message); return placeholder(e.person||e.is); } }
+function genPicture(e){ if(e && e.is==="face"){ const g=document.createElementNS(svgNS,"g"); try{ g.appendChild(genPicture0(e)); const h=handSign(e.looks||[]); if(h) g.appendChild(h); }catch(err){ if(window.__strict) throw err; trace("FAULT picture face: "+err.message); } return g; }
+  try{ return genPicture0(e); }catch(err){ if(window.__strict) throw err; trace("FAULT picture "+(e.person||e.is)+": "+err.message); return placeholder(e.person||e.is); } }
 function genPicture0(e){
   const blank=()=>document.createElementNS(svgNS,"g");
   const _whoArg = x => x.person==="you" ? "you" : x.person==="claire" ? "marie" : x.person ? x.person : {is:x.is, looks:x.looks||[]};
@@ -4029,7 +4072,7 @@ function genPicture0(e){
   if(e.person==="you") return ((e.doing || e.did || e.card || e.holding || (e.looks && e.looks.length)) && window.PICS) ? PICS.person(Object.assign({sex:_sex}, e), learnerTagName()) : learnerCard();                // (.96) the learner's own card doing an action in a multi-person row (Lesson 11), or their still card (.24, markOwn)
   /* (.90; the coordinator's ruling (a) on Lesson 7's "Et <name> ?", 20 Nov 2026) Marie's own card in the row, doing her own action: the
      library's Marie (people.js PICS.person, spec.person "marie"), her name tag on the card */
-  if(e.greet && window.PICS && PICS.greet){ const w=e.person==="claire"?"marie":e.person; return PICS.greet(w, e.greet, {name: e.person==="claire"?"Marie":VOCAB[e.person].name}); }
+  if(e.greet && window.PICS && PICS.greet){ const w=e.person==="claire"?"marie":e.person; return PICS.greet(w, e.greet, {name: e.person==="claire"?"Marie":VOCAB[e.person].name, sex:_sex, learnerName: learnerTagName()}); }
   if(e.person==="claire") return window.PICS ? PICS.person(Object.assign({}, e, {person:"marie"}), "Marie") : portrait("claire");
   if(e.person){
     if(!window.PICS) return portrait(e.person);
@@ -5797,8 +5840,10 @@ function actBox(who, act, opt){
 }
 async function presentAct(a){
   // (.84; the third reader, S-3rd-2) the phase says whose figure it is: a figure item on Pierre's or Sylvie's place is theirs, not the learner's
-  const byModel = a.kind==="figure" && a.at && !["you","none","self"].includes(a.at);
-  curTask=a.kind+" "+a.act; itemStart(a); ph("action: "+(a.kind==="show"?"the teacher does it":byModel?"a model learner's figure does it":"the learner does it")+" ("+a.act+")");
+  const _sc0=sceneOf(a.scene)||{};
+  const byTeacher = a.kind==="show" || (a.kind==="figure" && (a.at==="self" || (!!_sc0.teacherDoing && !_sc0.learnerDoing && !_sc0.bothDoing)));
+  const byModel = a.kind==="figure" && !byTeacher && a.at && !["you","none","self"].includes(a.at);
+  curTask=a.kind+" "+a.act; itemStart(a); ph("action: "+(byTeacher?"the teacher does it":byModel?"a model learner's figure does it":"the learner does it")+" ("+a.act+")");
   const sc=sceneOf(a.scene)||{}, cmd=a.teacherUnits||[], own=boxOf(sc);       // own: the scene itself says what the box shows (Lessons 5+)
   const bare=Object.assign({}, sc); BOX_KEYS.forEach(k=>delete bare[k]);
   /* (.25) kind "figure" with point on Pierre or Sylvie: it is THEIR figure that does it (they have just tapped the picture of the
@@ -5824,11 +5869,10 @@ async function presentAct(a){
     rest(); return;
   }
   await setPortraits(bare);
-  if(a.kind==="show"){
-    // she says the command and does it; or says nothing and does what she has just been told ("Danse."); or says what she
-    // is going to do ("Je vais marcher."), THEN does it: the box comes up only when she has finished speaking
+  if(byTeacher){
+    // (.114; Jon 30 Nov L12E2-b9/b10) Marie does both "show" and "figure" acts where at==="self" or sc.teacherDoing (never falls through to learner's figure!)
     gestureEar(); await pointAt("self"); if(cmd.length) await say(cmd);
-    actBox("marie", a.act); await sleep(wholeLoop(Math.round((ACT_TIME[a.act]||3000)*ACT_HALF)));
+    actBox("marie", a.act); await sleep(wholeLoop(a.kind==="figure" ? FIGURE_TIME(a.act) : Math.round((ACT_TIME[a.act]||3000)*ACT_HALF)));
     if(own) await setPortraits(sc); else actBox(null);        // she goes on doing it into the question that follows ("Je fais quoi ?")
     rest(); return;
   }
@@ -6053,6 +6097,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   if(/(?:^| )C'est quoi \?$/.test((curCue||t.teacher||"").trim()) && expect.length===2 && ["UN","UNE","LE","LA"].includes(expect[0]) && VOCAB[expect[1]] && VOCAB[expect[1]].kind==="object"){
     alsoOk.push(["CEST", ...expect]);
   }
+  if(fullExpect) alsoOk.push(fullExpect);
   let r = await askAndListen(t, expect, think, alsoOk, cued);
   if(r.status==="silence" || r.status==="echo"){   // once more, unscored, in case the microphone failed or heard only the app
     if(r.swamped && !ctx.swampSaid){ ctx.swampSaid=true; await explain(["swamped"]); }      // before asking again: the learner can put the phone down
@@ -6538,7 +6583,7 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
       if(it.kind==="lead"){ if(NO_LEADS){ trace("lead not presented (no lead steps): "+it.id); i++; continue; } await presentLead(it); prevTest=false; prevItem=it; i++; continue; }
       const firstOfItem = !NO_LEADS && run==="first" && prevItem && prevItem.kind==="lead" && prevItem.target===it.target;
       const _nx=items[i+1];
-      const _fc=(_nx && _nx.type==="task" && _nx.kind==="test" && (_nx.questionUnits||[]).join(" ").trim()==="La phrase entière." && Array.isArray(_nx.expect) && _nx.expect[0]==="CEST" && Array.isArray(it.expect) && _nx.expect.length===it.expect.length+1 && it.expect.every((e,k)=>_nx.expect[k+1]===e)) ? _nx : null;
+      const _fc=(_nx && _nx.type==="task" && _nx.kind==="test" && (_nx.questionUnits||[]).join(" ").trim()==="La phrase entière." && Array.isArray(_nx.expect) && _nx.expect.length>=2) ? _nx : null;
       const ok=await presentTest(it,{firstSeen, atoi:!prevTest, think:thinkTime(it,{prevTarget, firstOfItem}), fullExpect:_fc?_fc.expect:null});
       prevTest=true; prevTarget=it.target; prevItem=it;
       if(ok){ if(_fc && LAST_TEST.fullChainDone){ if(firstSeen) firstSeen.add(_fc.id); try{ UI.progTick && UI.progTick(); }catch(e){} i+=2; } else i++; continue; }
@@ -6640,7 +6685,7 @@ async function runExercise(li, ei){
   S.exErrors = S.exErrors || {};
   if(!hadError) delete S.exErrors[ex.id];
   else { const missed = Object.keys(errOut).filter(k=>!k.startsWith("__")); if(missed.length) S.exErrors[ex.id] = missed; }
-  S.exHadError[ex.id]=hadError; S.finished[ex.id]=true; save(); try{ UI.exerciseDone(); }catch(e){}
+  S.exHadError[ex.id]=hadError; S.finished[ex.id]=true; (S.finishedH=S.finishedH||{})[ex.id]=ex.h||""; save(); try{ UI.exerciseDone(); }catch(e){}
 }
 // an exercise's own run (every part, with its corrections) and, after an error, step 5; true when it had an error (runExercise; runCarried, R4c)
 async function exerciseRuns(ex, anchor, onlySet=null, errOut=null){
