@@ -1183,7 +1183,7 @@ function glass(k){
    A round plate seen from a little above: a rim and a well, the light on the rim. looks: (white, empty: the usual one; a colour: the rim)
    | "empty" (a few crumbs) ; spec.was (a ghost of what was on it) is left to people.js */
 function plate(k, spec){
-  if (spec && spec.was) return null;
+  const crumbs = (spec && spec.was) ? `<circle cx="64" cy="116" r="3" fill="#B88746"/><circle cx="88" cy="124" r="2.5" fill="#B88746"/><circle cx="76" cy="112" r="2" fill="#C99A5B"/><circle cx="96" cy="115" r="2.2" fill="#B88746"/>` : "";
   const col = k.cn && C[k.cn] && k.cn !== "white", B = col ? P("#FFFFFF", "#FFFFFF") : C.blue, W = col ? C[k.cn] : P("#FFFFFF", "#CFC6B4");
   return ground(84, 150, 78, 14, 0.2) + `<ellipse cx="80" cy="122" rx="72" ry="38" fill="${W.s}"/><ellipse cx="80" cy="116" rx="72" ry="38" fill="${W.l}"/>` +
     `<ellipse cx="80" cy="116" rx="65" ry="33.5" fill="none" stroke="${B.l}" stroke-width="3.6"/>` +
@@ -1852,7 +1852,110 @@ function lookOf(spec){
   const cn = S.trim().split(" ").find(x => C[x] && !/^(cream|stone|brick|wood|tile|slate|glass|leaf|grass|paper|steel|dark|gold|paving)$/.test(x));
   return { S, cn, has: (...w) => w.some(x => S.indexOf(" " + x + " ") >= 0) };
 }
-const DRAW = { house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather };
+
+function bridge(k){
+  const P1 = colour(k, "stone"), W = C.blue;
+  return ground(80, 162, 68, 9, 0.25)
+    + rect(12, 134, 136, 26, W.l, 6) + rect(12, 148, 136, 12, W.s, 4)
+    + `<path d="M14 138V92H146V138H126A22 22 0 0 0 82 138H78A22 22 0 0 0 34 138Z" fill="${P1.l}"/>`
+    + `<path d="M14 92H146V100H14Z" fill="${P1.r}"/>`
+    + `<path d="M14 100H146V106H14Z" fill="${P1.s}"/>`
+    + rect(20, 82, 120, 10, P1.s, 2) + rect(20, 80, 120, 4, P1.r, 2);
+}
+function bowl(k){
+  const P1 = colour(k, "blue");
+  return ground(80, 152, 46, 9, 0.3)
+    + `<path d="M22 92C22 134 44 152 80 152C116 152 138 134 138 92Z" fill="${P1.l}"/>`
+    + `<path d="M80 92H138C138 134 116 152 80 152Z" fill="${P1.s}" opacity="0.55"/>`
+    + `<ellipse cx="80" cy="92" rx="58" ry="15" fill="${P1.r}"/>`
+    + `<ellipse cx="80" cy="93" rx="49" ry="10" fill="${P1.s}"/>`
+    + rect(56, 148, 48, 7, P1.s, 3);
+}
+function wall(k){
+  const P1 = colour(k, "brick"), M = C.cream;
+  let s = ground(80, 162, 66, 9, 0.28) + rect(16, 46, 128, 114, M.s, 4);
+  for (let row = 0; row < 5; row++) {
+    const y = 50 + row * 22, off = (row % 2) * 16;
+    for (let col = 0; col < 4; col++) {
+      const x = 20 + col * 30 + (off ? (col === 0 ? 0 : off - 16) : 0);
+      const w = (off && col === 0) ? 14 : (off && col === 3) ? 26 : 26;
+      const bx = off ? (col === 0 ? 20 : 20 + 18 + (col - 1) * 30) : 20 + col * 30;
+      if (bx + w <= 142) s += rect(bx, y, w, 18, (row + col) % 2 ? P1.l : P1.m, 2);
+    }
+  }
+  return s + rect(14, 42, 132, 8, C.stone.r, 2);
+}
+function cup(k){
+  const P1 = colour(k, "red");
+  return ground(76, 156, 38, 8, 0.3)
+    + `<path d="M112 88C138 88 140 130 112 132" fill="none" stroke="${P1.s}" stroke-width="11" stroke-linecap="round"/>`
+    + `<path d="M112 88C135 88 137 128 112 130" fill="none" stroke="${P1.l}" stroke-width="6" stroke-linecap="round"/>`
+    + `<path d="M34 74H118L110 148C108 154 96 156 76 156C56 156 44 154 42 148Z" fill="${P1.l}"/>`
+    + `<path d="M78 74H118L110 148C108 154 96 156 78 156Z" fill="${P1.s}" opacity="0.45"/>`
+    + `<ellipse cx="76" cy="74" rx="42" ry="11" fill="${P1.r}"/>`
+    + `<ellipse cx="76" cy="75" rx="35" ry="7" fill="${C.brown.s}"/>${crumbs}`;
+}
+function sun(k){
+  const P1 = colour(k, "yellow"), O = C.orange;
+  let rays = "";
+  for (let i = 0; i < 12; i++) {
+    const a = i * 30 * RAD, x1 = 80 + Math.cos(a) * 44, y1 = 94 + Math.sin(a) * 44, x2 = 80 + Math.cos(a) * 62, y2 = 94 + Math.sin(a) * 62;
+    rays += line(`M${r1(x1)} ${r1(y1)}L${r1(x2)} ${r1(y2)}`, O.l, 7);
+  }
+  return rays + circ(80, 94, 36, P1.s) + circ(78, 92, 34, P1.l) + circ(68, 82, 12, P1.r, 'opacity="0.6"');
+}
+function suitcase(k){
+  const P1 = colour(k, "brown");
+  return ground(80, 162, 56, 8, 0.3)
+    + `<path d="M58 64V50C58 44 64 40 72 40H88C96 40 102 44 102 50V64" fill="none" stroke="${P1.s}" stroke-width="8" stroke-linecap="round"/>`
+    + rect(22, 62, 116, 94, P1.s, 12) + rect(22, 62, 108, 88, P1.l, 12)
+    + rect(40, 62, 10, 94, C.gold.l, 2) + rect(110, 62, 10, 94, C.gold.l, 2)
+    + rect(42, 62, 6, 94, C.gold.s, 1) + rect(112, 62, 6, 94, C.gold.s, 1);
+}
+function knife(k){
+  const H = colour(k, "wood"), B = C.steel;
+  return ground(80, 152, 54, 7, 0.25)
+    + `<path d="M22 118C26 96 54 84 96 86L96 116Z" fill="${B.l}"/>`
+    + `<path d="M24 116L96 106V116Z" fill="${B.s}"/>`
+    + `<path d="M26 112C34 96 58 88 94 89" fill="none" stroke="${B.r}" stroke-width="2.5" stroke-linecap="round"/>`
+    + rect(94, 88, 46, 26, H.l, 8) + rect(94, 102, 46, 12, H.s, 6)
+    + circ(108, 101, 3, B.r) + circ(126, 101, 3, B.r);
+}
+
+
+function truck(k){
+  const P1 = colour(k, "blue"), C1 = C.red, W = C.dark;
+  return ground(80, 152, 64, 9, 0.3)
+    + rect(16, 68, 80, 62, P1.l, 6) + rect(16, 114, 80, 16, P1.s, 4)
+    + rect(96, 86, 46, 44, C1.l, 6) + rect(104, 92, 26, 18, C.glass.l, 3)
+    + rect(16, 126, 128, 8, C.stone.s, 3)
+    + circ(42, 138, 13, W.s) + circ(42, 138, 6, C.silver.l)
+    + circ(118, 138, 13, W.s) + circ(118, 138, 6, C.silver.l);
+}
+
+
+function watch(k){
+  const P1 = colour(k, "brown"), M = C.silver;
+  return ground(80, 168, 32, 7, 0.25)
+    + rect(62, 22, 36, 140, P1.l, 8) + rect(80, 22, 18, 140, P1.s, 6)
+    + circ(80, 92, 34, M.s) + circ(78, 90, 32, M.l) + circ(78, 90, 26, C.white.l)
+    + line("M78 90V72", C.dark.l, 3.5) + line("M78 90L92 96", C.dark.l, 3) + circ(78, 90, 3, C.red.l);
+}
+function skirt(k){
+  const P1 = colour(k, "blue");
+  return ground(80, 164, 52, 8, 0.28)
+    + `<path d="M52 46H108L134 156H26Z" fill="${P1.l}"/>`
+    + `<path d="M80 46H108L134 156H80Z" fill="${P1.s}" opacity="0.45"/>`
+    + rect(50, 42, 60, 12, P1.s, 4);
+}
+function cloudPic(k){
+  const P1 = colour(k, "white");
+  return ground(80, 160, 56, 7, 0.16)
+    + circ(54, 108, 28, P1.s) + circ(86, 98, 34, P1.s) + circ(114, 112, 24, P1.s) + rect(48, 108, 68, 28, P1.s, 10)
+    + circ(52, 104, 26, P1.l) + circ(84, 94, 32, P1.l) + circ(112, 108, 22, P1.l) + rect(48, 104, 66, 26, P1.l, 10);
+}
+
+const DRAW = { house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic };
 const PLACED = /^(in an open box|on a table|under a table)$/;
 const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156 };      // where each stands in its card (the line a small one shares with a big one)
 /* T4: a white animal or a white shirt on the cream card: no outline in this style, so it gets form and contrast instead: a wider, cooler
