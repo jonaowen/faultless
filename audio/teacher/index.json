@@ -618,10 +618,6 @@
 "composed": [
 "repete",
 "paul"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_julie": {
@@ -677,10 +673,6 @@
 "composed": [
 "repete",
 "julie"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_un_livre": {
@@ -741,11 +733,6 @@
 "composed": [
 "repete",
 "un_livre"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_pomme": {
@@ -806,11 +793,6 @@
 "composed": [
 "repete",
 "une_pomme"
-],
-"w": [
-0,
-1010,
-1250
 ]
 },
 "claire": {
@@ -895,10 +877,6 @@
 "composed": [
 "repete",
 "claire"
-],
-"w": [
-0,
-980
 ]
 },
 "je_mappelle_claire": {
@@ -1080,11 +1058,6 @@
 "composed": [
 "repete",
 "je_mappelle"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "je_mappelle_comment": {
@@ -1301,11 +1274,6 @@
 "composed": [
 "repete",
 "un_stylo"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_une_chaussure": {
@@ -1376,11 +1344,6 @@
 "composed": [
 "repete",
 "une_chaussure"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "deux": {
@@ -1498,10 +1461,6 @@
 "composed": [
 "repete",
 "un"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_deux": {
@@ -1547,10 +1506,6 @@
 "composed": [
 "repete",
 "deux"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_trois": {
@@ -1606,10 +1561,6 @@
 "composed": [
 "repete",
 "trois"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_quatre": {
@@ -1665,10 +1616,6 @@
 "composed": [
 "repete",
 "quatre"
-],
-"w": [
-0,
-980
 ]
 },
 "un_deux_trois": {
@@ -1778,7 +1725,7 @@
 ]
 ],
 "w": [
-3,
+4,
 290,
 800,
 1160
@@ -2134,10 +2081,6 @@
 "composed": [
 "repete",
 "mappelle"
-],
-"w": [
-0,
-980
 ]
 },
 "je": {
@@ -2492,37 +2435,34 @@
 ],
 [
 "ʃ",
-1137,
-1157
+1180,
+1200
 ],
 [
 "o",
-1198,
-1218
+1241,
+1261
 ],
 [
 "s",
-1401,
-1422
+1423,
+1444
 ],
 [
 "y",
-1462,
-1483
+1504,
+1525
 ],
 [
 "ʁ",
-1625,
-1645
+1728,
+1748
 ]
 ],
 "composed": [
 "repete",
-"chaussure"
-],
-"w": [
-0,
-950
+"chaussure",
+343
 ]
 },
 "repete_ju": {
@@ -2556,7 +2496,7 @@
 ],
 [
 "ʒ",
-1159,
+1025,
 1180
 ],
 [
@@ -2568,10 +2508,6 @@
 "composed": [
 "repete",
 "ju"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_lut": {
@@ -2622,10 +2558,6 @@
 "composed": [
 "repete",
 "lut"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_sure": {
@@ -2659,7 +2591,7 @@
 ],
 [
 "s",
-1157,
+1035,
 1177
 ],
 [
@@ -2676,10 +2608,6 @@
 "composed": [
 "repete",
 "sure"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_u": {
@@ -2720,10 +2648,6 @@
 "composed": [
 "repete",
 "u"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_un_deux_trois_quatre": {
@@ -2814,13 +2738,6 @@
 "composed": [
 "repete",
 "un_deux_trois_quatre"
-],
-"w": [
-0,
-1042,
-1310,
-1820,
-2150
 ]
 },
 "salut": {
@@ -3631,10 +3548,6 @@
 "composed": [
 "repete",
 "marie"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_erre": {
@@ -3680,10 +3593,6 @@
 "composed": [
 "repete",
 "erre"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_pierre": {
@@ -3739,10 +3648,6 @@
 "composed": [
 "repete",
 "pierre"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_sylvie": {
@@ -3803,10 +3708,6 @@
 "composed": [
 "repete",
 "sylvie"
-],
-"w": [
-0,
-950
 ]
 },
 "il_fait_quoi": {
@@ -5384,10 +5285,6 @@
 "composed": [
 "repete",
 "ange"
-],
-"w": [
-0,
-1040
 ]
 },
 "repete_or": {
@@ -5421,7 +5318,7 @@
 ],
 [
 "ɔ",
-1203,
+1025,
 1224
 ],
 [
@@ -5433,10 +5330,6 @@
 "composed": [
 "repete",
 "or"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_il_mange": {
@@ -5497,11 +5390,6 @@
 "composed": [
 "repete",
 "il_mange"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_il_dort": {
@@ -5555,18 +5443,13 @@
 ],
 [
 "ʁ",
-1520,
-1540
+1515,
+1535
 ]
 ],
 "composed": [
 "repete",
 "il_dort"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "repete_elle_mange": {
@@ -5627,11 +5510,6 @@
 "composed": [
 "repete",
 "elle_mange"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_elle_dort": {
@@ -5692,11 +5570,6 @@
 "composed": [
 "repete",
 "elle_dort"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_oui": {
@@ -5742,10 +5615,6 @@
 "composed": [
 "repete",
 "oui"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_une_cle": {
@@ -5806,11 +5675,6 @@
 "composed": [
 "repete",
 "une_cle"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_cinq": {
@@ -5861,10 +5725,6 @@
 "composed": [
 "repete",
 "cinq"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_six": {
@@ -5915,10 +5775,6 @@
 "composed": [
 "repete",
 "six"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_sept": {
@@ -5952,7 +5808,7 @@
 ],
 [
 "s",
-1179,
+1035,
 1199
 ],
 [
@@ -5969,10 +5825,6 @@
 "composed": [
 "repete",
 "sept"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_cest": {
@@ -6006,7 +5858,7 @@
 ],
 [
 "s",
-1179,
+1035,
 1199
 ],
 [
@@ -6018,10 +5870,6 @@
 "composed": [
 "repete",
 "cest"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_cest_un_livre": {
@@ -6097,12 +5945,6 @@
 "composed": [
 "repete",
 "cest_un_livre"
-],
-"w": [
-0,
-920,
-1250,
-1370
 ]
 },
 "repete_cest_un_stylo": {
@@ -6183,12 +6025,6 @@
 "composed": [
 "repete",
 "cest_un_stylo"
-],
-"w": [
-0,
-920,
-1250,
-1340
 ]
 },
 "repete_cest_une_pomme": {
@@ -6264,12 +6100,6 @@
 "composed": [
 "repete",
 "cest_une_pomme"
-],
-"w": [
-0,
-950,
-1250,
-1400
 ]
 },
 "repete_cest_une_chaussure": {
@@ -6355,12 +6185,6 @@
 "composed": [
 "repete",
 "cest_une_chaussure"
-],
-"w": [
-0,
-950,
-1250,
-1400
 ]
 },
 "pi_erre": {
@@ -6540,11 +6364,6 @@
 "composed": [
 "repete",
 "il_boit"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_non": {
@@ -6590,10 +6409,6 @@
 "composed": [
 "repete",
 "non"
-],
-"w": [
-0,
-980
 ]
 },
 "danse": {
@@ -7717,10 +7532,6 @@
 "composed": [
 "repete",
 "danse"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_saute": {
@@ -7771,10 +7582,6 @@
 "composed": [
 "repete",
 "saute"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_souris": {
@@ -7830,10 +7637,6 @@
 "composed": [
 "repete",
 "souris"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_marche": {
@@ -7889,10 +7692,6 @@
 "composed": [
 "repete",
 "marche"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_leve_toi": {
@@ -7958,10 +7757,6 @@
 "composed": [
 "repete",
 "leve_toi"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_assieds_toi": {
@@ -8032,10 +7827,6 @@
 "composed": [
 "repete",
 "assieds_toi"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_leve": {
@@ -8086,10 +7877,6 @@
 "composed": [
 "repete",
 "leve"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_toi": {
@@ -8140,10 +7927,6 @@
 "composed": [
 "repete",
 "toi"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_assieds": {
@@ -8244,10 +8027,6 @@
 "composed": [
 "repete",
 "ris"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_tappelles": {
@@ -8308,10 +8087,6 @@
 "composed": [
 "repete",
 "tappelles"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_tu_tappelles": {
@@ -8382,11 +8157,6 @@
 "composed": [
 "repete",
 "tu_tappelles"
-],
-"w": [
-0,
-950,
-1130
 ]
 },
 "repete_je_danse": {
@@ -8447,11 +8217,6 @@
 "composed": [
 "repete",
 "je_danse"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "repete_je_saute": {
@@ -8512,11 +8277,6 @@
 "composed": [
 "repete",
 "je_saute"
-],
-"w": [
-0,
-980,
-1280
 ]
 },
 "repete_je_marche": {
@@ -8582,11 +8342,6 @@
 "composed": [
 "repete",
 "je_marche"
-],
-"w": [
-0,
-950,
-1220
 ]
 },
 "repete_tu_marches": {
@@ -8652,11 +8407,6 @@
 "composed": [
 "repete",
 "tu_marches"
-],
-"w": [
-0,
-980,
-1190
 ]
 },
 "pierre_ou_sylvie": {
@@ -17199,12 +16949,6 @@
 "composed": [
 "repete",
 "sylvie_mange_pas"
-],
-"w": [
-0,
-920,
-1400,
-1640
 ]
 },
 "repete_bon": {
@@ -17250,10 +16994,6 @@
 "composed": [
 "repete",
 "bon"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_bonjour": {
@@ -17314,10 +17054,6 @@
 "composed": [
 "repete",
 "bonjour"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_cest_bon": {
@@ -17373,11 +17109,6 @@
 "composed": [
 "repete",
 "cest_bon"
-],
-"w": [
-0,
-950,
-1280
 ]
 },
 "repete_cest_des_livres": {
@@ -17453,12 +17184,6 @@
 "composed": [
 "repete",
 "cest_des_livres"
-],
-"w": [
-0,
-920,
-1130,
-1310
 ]
 },
 "repete_cest_des_stylos": {
@@ -17539,12 +17264,6 @@
 "composed": [
 "repete",
 "cest_des_stylos"
-],
-"w": [
-0,
-920,
-1160,
-1280
 ]
 },
 "repete_cest_pas_bon": {
@@ -17610,12 +17329,6 @@
 "composed": [
 "repete",
 "cest_pas_bon"
-],
-"w": [
-0,
-950,
-1220,
-1370
 ]
 },
 "repete_cest_pas_un_livre": {
@@ -17701,13 +17414,6 @@
 "composed": [
 "repete",
 "cest_pas_un_livre"
-],
-"w": [
-0,
-950,
-1220,
-1460,
-1610
 ]
 },
 "repete_cest_pas": {
@@ -17763,11 +17469,6 @@
 "composed": [
 "repete",
 "cest_pas"
-],
-"w": [
-0,
-950,
-1190
 ]
 },
 "repete_cetait_bon": {
@@ -17833,11 +17534,6 @@
 "composed": [
 "repete",
 "cetait_bon"
-],
-"w": [
-0,
-920,
-1310
 ]
 },
 "repete_compte_de_deux_a_cinq": {
@@ -17933,14 +17629,6 @@
 "composed": [
 "repete",
 "compte_de_deux_a_cinq"
-],
-"w": [
-0,
-980,
-1340,
-1460,
-1640,
-1730
 ]
 },
 "repete_de_deux_a_cinq": {
@@ -18014,20 +17702,13 @@
 ],
 [
 "k",
-1890,
-1910
+1885,
+1905
 ]
 ],
 "composed": [
 "repete",
 "de_deux_a_cinq"
-],
-"w": [
-0,
-980,
-1190,
-1460,
-1580
 ]
 },
 "repete_des_livres": {
@@ -18093,11 +17774,6 @@
 "composed": [
 "repete",
 "des_livres"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "repete_dix": {
@@ -18148,10 +17824,6 @@
 "composed": [
 "repete",
 "dix"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_elle_sappelle_sylvie": {
@@ -18247,12 +17919,6 @@
 "composed": [
 "repete",
 "elle_sappelle_sylvie"
-],
-"w": [
-0,
-1010,
-1190,
-1640
 ]
 },
 "repete_huit": {
@@ -18286,7 +17952,7 @@
 ],
 [
 "yi",
-1159,
+1035,
 1179
 ],
 [
@@ -18298,10 +17964,6 @@
 "composed": [
 "repete",
 "huit"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_il_lit": {
@@ -18335,33 +17997,24 @@
 ],
 [
 "i",
-1076,
-1096
+1101,
+1121
 ],
 [
 "l",
-1178,
-1198
-],
-[
-"l",
-1259,
-1279
+1304,
+1325
 ],
 [
 "i",
-1340,
-1361
+1345,
+1365
 ]
 ],
 "composed": [
 "repete",
-"il_lit"
-],
-"w": [
-0,
-1010,
-1220
+"il_lit",
+321
 ]
 },
 "repete_il_mange_pas": {
@@ -18432,12 +18085,6 @@
 "composed": [
 "repete",
 "il_mange_pas"
-],
-"w": [
-0,
-980,
-1250,
-1550
 ]
 },
 "repete_il_marche": {
@@ -18503,11 +18150,6 @@
 "composed": [
 "repete",
 "il_marche"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "repete_il_sappelle_pierre": {
@@ -18591,19 +18233,13 @@
 ],
 [
 "ʁ",
-2020,
-2040
+2075,
+2095
 ]
 ],
 "composed": [
 "repete",
 "il_sappelle_pierre"
-],
-"w": [
-0,
-1010,
-1220,
-1640
 ]
 },
 "repete_japprends_le_francais": {
@@ -18699,12 +18335,6 @@
 "composed": [
 "repete",
 "japprends_le_francais"
-],
-"w": [
-0,
-980,
-1460,
-1580
 ]
 },
 "repete_japprends": {
@@ -18765,10 +18395,6 @@
 "composed": [
 "repete",
 "japprends"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_je_leve_la_main": {
@@ -18849,13 +18475,6 @@
 "composed": [
 "repete",
 "je_leve_la_main"
-],
-"w": [
-0,
-980,
-1220,
-1460,
-1610
 ]
 },
 "repete_je_saute_pas": {
@@ -18926,12 +18545,6 @@
 "composed": [
 "repete",
 "je_saute_pas"
-],
-"w": [
-0,
-950,
-1190,
-1490
 ]
 },
 "repete_la_main": {
@@ -18987,11 +18600,6 @@
 "composed": [
 "repete",
 "la_main"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_le_francais": {
@@ -19062,11 +18670,6 @@
 "composed": [
 "repete",
 "le_francais"
-],
-"w": [
-0,
-980,
-1190
 ]
 },
 "repete_leve_la_main": {
@@ -19137,12 +18740,6 @@
 "composed": [
 "repete",
 "leve_la_main"
-],
-"w": [
-0,
-980,
-1370,
-1520
 ]
 },
 "repete_neuf": {
@@ -19193,10 +18790,6 @@
 "composed": [
 "repete",
 "neuf"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_on_saute": {
@@ -19252,11 +18845,6 @@
 "composed": [
 "repete",
 "on_saute"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_trois_livres": {
@@ -19332,11 +18920,6 @@
 "composed": [
 "repete",
 "trois_livres"
-],
-"w": [
-0,
-950,
-1310
 ]
 },
 "repete_tu_danses": {
@@ -19397,11 +18980,6 @@
 "composed": [
 "repete",
 "tu_danses"
-],
-"w": [
-0,
-950,
-1190
 ]
 },
 "repete_tu_sautes_pas": {
@@ -19472,12 +19050,6 @@
 "composed": [
 "repete",
 "tu_sautes_pas"
-],
-"w": [
-0,
-980,
-1190,
-1430
 ]
 },
 "repete_tu_souris": {
@@ -19511,43 +19083,39 @@
 ],
 [
 "t",
-1056,
-1076
+1065,
+1085
 ],
 [
 "y",
-1116,
-1137
+1127,
+1147
 ],
 [
 "s",
-1279,
-1299
+1250,
+1271
 ],
 [
 "u",
-1340,
-1360
+1333,
+1354
 ],
 [
 "ʁ",
-1461,
-1482
+1457,
+1477
 ],
 [
 "i",
-1502,
-1522
+1498,
+1519
 ]
 ],
 "composed": [
 "repete",
-"tu_souris"
-],
-"w": [
-0,
-950,
-1190
+"tu_souris",
+329
 ]
 },
 "repete_un_cafe": {
@@ -19608,11 +19176,6 @@
 "composed": [
 "repete",
 "un_cafe"
-],
-"w": [
-0,
-1010,
-1160
 ]
 },
 "repete_un_chat": {
@@ -19663,54 +19226,40 @@
 "composed": [
 "repete",
 "un_chat"
-],
-"w": [
-0,
-1010,
-1160
 ]
 },
 "repete_un_chien": {
 "text": "Répète : un chien.",
-"composed": [
-"repete",
-"un_chien"
-],
 "dur": 1663,
 "phones": [
 [
 "ʁ",
-81,
-101
+82,
+102
 ],
 [
 "e",
-142,
-162
+143,
+163
 ],
 [
 "p",
-304,
-324
+306,
+327
 ],
 [
-"e",
-345,
-365
+"ɛ",
+347,
+368
 ],
 [
 "t",
-568,
-588
-],
-[
-"ə",
-1075,
-1095
+572,
+592
 ],
 [
 "n",
-1197,
+1025,
 1217
 ],
 [
@@ -19721,18 +19270,17 @@
 [
 "j",
 1440,
-1460
+1461
 ],
 [
-"ɑ̃",
-1501,
-1521
+"a",
+1481,
+1501
 ]
 ],
-"w": [
-0,
-1010,
-1250
+"composed": [
+"repete",
+"un_chien"
 ]
 },
 "repete_un_gateau": {
@@ -19793,11 +19341,6 @@
 "composed": [
 "repete",
 "un_gateau"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_un_homme": {
@@ -19853,11 +19396,6 @@
 "composed": [
 "repete",
 "un_homme"
-],
-"w": [
-0,
-1010,
-1250
 ]
 },
 "repete_un_sac": {
@@ -19906,18 +19444,13 @@
 ],
 [
 "k",
-1420,
-1440
+1425,
+1445
 ]
 ],
 "composed": [
 "repete",
 "un_sac"
-],
-"w": [
-0,
-1010,
-1160
 ]
 },
 "repete_une_banane": {
@@ -19988,11 +19521,6 @@
 "composed": [
 "repete",
 "une_banane"
-],
-"w": [
-0,
-1010,
-1250
 ]
 },
 "repete_une_boite": {
@@ -20051,88 +19579,73 @@
 ],
 [
 "t",
-1480,
-1500
+1485,
+1505
 ]
 ],
 "composed": [
 "repete",
 "une_boite"
-],
-"w": [
-0,
-1010,
-1250
 ]
 },
 "repete_une_chaise": {
 "text": "Répète : une chaise.",
-"composed": [
-"repete",
-"une_chaise"
-],
 "dur": 1764,
 "phones": [
 [
-"r",
-81,
-101
+"ʁ",
+82,
+102
 ],
 [
 "e",
-142,
-162
+143,
+163
 ],
 [
 "p",
-304,
-324
+306,
+327
 ],
 [
-"eː",
-345,
-365
+"ɛ",
+347,
+368
 ],
 [
 "t",
-568,
-588
+572,
+592
 ],
 [
-"ɪ",
-1075,
-1095
+"y",
+1055,
+1076
 ],
 [
 "n",
-1156,
-1176
+1136,
+1157
 ],
 [
 "ʃ",
-1318,
-1338
+1298,
+1319
 ],
 [
 "ɛ",
 1379,
-1399
+1400
 ],
 [
 "z",
-1602,
-1622
-],
-[
-"ə",
-1642,
-1663
+1582,
+1602
 ]
 ],
-"w": [
-0,
-1010,
-1190
+"composed": [
+"repete",
+"une_chaise"
 ]
 },
 "repete_une_femme": {
@@ -20193,11 +19706,6 @@
 "composed": [
 "repete",
 "une_femme"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_maison": {
@@ -20263,11 +19771,6 @@
 "composed": [
 "repete",
 "une_maison"
-],
-"w": [
-0,
-1010,
-1250
 ]
 },
 "repete_une_porte": {
@@ -20333,11 +19836,6 @@
 "composed": [
 "repete",
 "une_porte"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_table": {
@@ -20403,11 +19901,6 @@
 "composed": [
 "repete",
 "une_table"
-],
-"w": [
-0,
-1010,
-1250
 ]
 },
 "repete_une_voiture": {
@@ -20483,11 +19976,6 @@
 "composed": [
 "repete",
 "une_voiture"
-],
-"w": [
-0,
-1010,
-1280
 ]
 },
 "repete_a_cinq": {
@@ -20536,18 +20024,13 @@
 ],
 [
 "k",
-1450,
-1470
+1455,
+1475
 ]
 ],
 "composed": [
 "repete",
 "a_cinq"
-],
-"w": [
-0,
-1010,
-1160
 ]
 },
 "repete_ca_va_bien": {
@@ -20618,12 +20101,6 @@
 "composed": [
 "repete",
 "ca_va_bien"
-],
-"w": [
-0,
-950,
-1220,
-1370
 ]
 },
 "repete_ca_va_pas": {
@@ -20689,12 +20166,6 @@
 "composed": [
 "repete",
 "ca_va_pas"
-],
-"w": [
-0,
-920,
-1160,
-1310
 ]
 },
 "ba_suite": {
@@ -21194,7 +20665,7 @@
 ],
 [
 "f",
-1184,
+1055,
 1205
 ],
 [
@@ -21206,10 +20677,6 @@
 "composed": [
 "repete",
 "fe"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_nane": {
@@ -21260,10 +20727,6 @@
 "composed": [
 "repete",
 "nane"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_ble": {
@@ -21309,10 +20772,6 @@
 "composed": [
 "repete",
 "ble"
-],
-"w": [
-0,
-1010
 ]
 },
 "elle_va_danser": {
@@ -22756,12 +22215,6 @@
 "composed": [
 "repete",
 "on_saute_pas"
-],
-"w": [
-0,
-1010,
-1160,
-1400
 ]
 },
 "repete_une": {
@@ -22807,10 +22260,6 @@
 "composed": [
 "repete",
 "une"
-],
-"w": [
-0,
-1010
 ]
 },
 "a": {
@@ -24448,8 +23897,8 @@
 "phones": [
 [
 "m",
-63,
-84
+160,
+180
 ],
 [
 "w",
@@ -29018,7 +28467,7 @@
 ],
 "w": [
 0,
-203
+204
 ]
 },
 "une_fille": {
@@ -30853,7 +30302,7 @@
 "w": [
 0,
 230,
-770,
+740,
 890,
 1010
 ]
@@ -31823,7 +31272,7 @@
 ],
 "w": [
 0,
-620,
+650,
 830
 ]
 },
@@ -31874,7 +31323,7 @@
 ],
 "w": [
 0,
-680,
+650,
 860
 ]
 },
@@ -34328,7 +33777,7 @@
 "w": [
 0,
 230,
-800,
+770,
 1130
 ]
 },
@@ -34563,7 +34012,7 @@
 0,
 260,
 620,
-1220,
+1250,
 1490,
 1820
 ]
@@ -36055,7 +35504,7 @@
 "w": [
 0,
 290,
-1280,
+1310,
 1790
 ]
 },
@@ -36647,11 +36096,6 @@
 "composed": [
 "repete",
 "des_cles"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "repete_des_cles_deux_cles": {
@@ -36737,13 +36181,6 @@
 "composed": [
 "repete",
 "des_cles_deux_cles"
-],
-"w": [
-0,
-980,
-1250,
-1820,
-2090
 ]
 },
 "repete_il_y_en_a_deux": {
@@ -36824,14 +36261,6 @@
 "composed": [
 "repete",
 "il_y_en_a_deux"
-],
-"w": [
-0,
-980,
-1220,
-1310,
-1430,
-1520
 ]
 },
 "repete_il_y_en_a_trois": {
@@ -36922,14 +36351,6 @@
 "composed": [
 "repete",
 "il_y_en_a_trois"
-],
-"w": [
-0,
-980,
-1190,
-1280,
-1370,
-1460
 ]
 },
 "repete_non_ca_va_pas": {
@@ -37005,13 +36426,6 @@
 "composed": [
 "repete",
 "non_ca_va_pas"
-],
-"w": [
-0,
-980,
-1460,
-1730,
-1880
 ]
 },
 "repete_sylvie_mange": {
@@ -37087,11 +36501,6 @@
 "composed": [
 "repete",
 "sylvie_mange"
-],
-"w": [
-0,
-950,
-1460
 ]
 },
 "repete_je": {
@@ -37137,10 +36546,6 @@
 "composed": [
 "repete",
 "je"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_a": {
@@ -37181,10 +36586,6 @@
 "composed": [
 "repete",
 "a"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_apprend": {
@@ -37240,10 +36641,6 @@
 "composed": [
 "repete",
 "apprend"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_bien": {
@@ -37294,10 +36691,6 @@
 "composed": [
 "repete",
 "bien"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_bois": {
@@ -37348,10 +36741,6 @@
 "composed": [
 "repete",
 "bois"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_boit": {
@@ -37402,10 +36791,6 @@
 "composed": [
 "repete",
 "boit"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_ca": {
@@ -37451,10 +36836,6 @@
 "composed": [
 "repete",
 "ca"
-],
-"w": [
-0,
-920
 ]
 },
 "repete_cetait": {
@@ -37510,10 +36891,6 @@
 "composed": [
 "repete",
 "cetait"
-],
-"w": [
-0,
-920
 ]
 },
 "repete_chante": {
@@ -37564,10 +36941,6 @@
 "composed": [
 "repete",
 "chante"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_comment": {
@@ -37623,10 +36996,6 @@
 "composed": [
 "repete",
 "comment"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_comment_ca_va": {
@@ -37702,12 +37071,6 @@
 "composed": [
 "repete",
 "comment_ca_va"
-],
-"w": [
-0,
-950,
-1340,
-1550
 ]
 },
 "repete_compte": {
@@ -37758,10 +37121,6 @@
 "composed": [
 "repete",
 "compte"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_compte_jusqua_quatre": {
@@ -37857,12 +37216,6 @@
 "composed": [
 "repete",
 "compte_jusqua_quatre"
-],
-"w": [
-0,
-950,
-1280,
-1610
 ]
 },
 "repete_danses": {
@@ -37913,10 +37266,6 @@
 "composed": [
 "repete",
 "danses"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_de": {
@@ -37962,10 +37311,6 @@
 "composed": [
 "repete",
 "de"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_des_boites": {
@@ -38031,11 +37376,6 @@
 "composed": [
 "repete",
 "des_boites"
-],
-"w": [
-0,
-980,
-1190
 ]
 },
 "repete_des_chiens": {
@@ -38096,11 +37436,6 @@
 "composed": [
 "repete",
 "des_chiens"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "repete_des_nombres": {
@@ -38166,11 +37501,6 @@
 "composed": [
 "repete",
 "des_nombres"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_des_sacs": {
@@ -38224,18 +37554,13 @@
 ],
 [
 "k",
-1510,
-1530
+1505,
+1525
 ]
 ],
 "composed": [
 "repete",
 "des_sacs"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "repete_des_stylos": {
@@ -38306,11 +37631,6 @@
 "composed": [
 "repete",
 "des_stylos"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "repete_deux_cles": {
@@ -38371,11 +37691,6 @@
 "composed": [
 "repete",
 "deux_cles"
-],
-"w": [
-0,
-1010,
-1310
 ]
 },
 "repete_dort": {
@@ -38426,10 +37741,6 @@
 "composed": [
 "repete",
 "dort"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_elle": {
@@ -38475,10 +37786,6 @@
 "composed": [
 "repete",
 "elle"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_et": {
@@ -38519,10 +37826,6 @@
 "composed": [
 "repete",
 "et"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_il": {
@@ -38568,10 +37871,6 @@
 "composed": [
 "repete",
 "il"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_il_apprend_le_francais": {
@@ -38672,13 +37971,6 @@
 "composed": [
 "repete",
 "il_apprend_le_francais"
-],
-"w": [
-0,
-980,
-1220,
-1460,
-1580
 ]
 },
 "repete_il_y_en_a": {
@@ -38749,13 +38041,6 @@
 "composed": [
 "repete",
 "il_y_en_a"
-],
-"w": [
-0,
-1010,
-1190,
-1280,
-1430
 ]
 },
 "repete_jusqua": {
@@ -38816,10 +38101,6 @@
 "composed": [
 "repete",
 "jusqua"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_les_livres": {
@@ -38885,11 +38166,6 @@
 "composed": [
 "repete",
 "les_livres"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_leves": {
@@ -38940,10 +38216,6 @@
 "composed": [
 "repete",
 "leves"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_lit": {
@@ -38989,10 +38261,6 @@
 "composed": [
 "repete",
 "lit"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_mange": {
@@ -39043,10 +38311,6 @@
 "composed": [
 "repete",
 "mange"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_manges": {
@@ -39097,10 +38361,6 @@
 "composed": [
 "repete",
 "manges"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_marches": {
@@ -39156,10 +38416,6 @@
 "composed": [
 "repete",
 "marches"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_on": {
@@ -39200,10 +38456,6 @@
 "composed": [
 "repete",
 "on"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_on_sourit": {
@@ -39264,11 +38516,6 @@
 "composed": [
 "repete",
 "on_sourit"
-],
-"w": [
-0,
-1010,
-1160
 ]
 },
 "repete_pas": {
@@ -39314,10 +38561,6 @@
 "composed": [
 "repete",
 "pas"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_salut": {
@@ -39373,10 +38616,6 @@
 "composed": [
 "repete",
 "salut"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_sappelle": {
@@ -39437,10 +38676,6 @@
 "composed": [
 "repete",
 "sappelle"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_sautes": {
@@ -39491,10 +38726,6 @@
 "composed": [
 "repete",
 "sautes"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_sourit": {
@@ -39550,10 +38781,6 @@
 "composed": [
 "repete",
 "sourit"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_touche": {
@@ -39604,10 +38831,6 @@
 "composed": [
 "repete",
 "touche"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_touche_un_livre": {
@@ -39641,54 +38864,49 @@
 ],
 [
 "t",
-1076,
-1096
+952,
+973
 ],
 [
 "u",
-1117,
-1137
+993,
+1013
 ],
 [
 "ʃ",
-1279,
-1299
+1196,
+1217
 ],
 [
 "œ̃",
-1340,
-1360
+1257,
+1278
 ],
 [
 "l",
-1502,
-1523
+1420,
+1441
 ],
 [
 "i",
-1543,
-1563
+1481,
+1502
 ],
 [
 "v",
-1685,
-1705
+1664,
+1685
 ],
 [
 "ʁ",
-1746,
-1766
+1725,
+1746
 ]
 ],
 "composed": [
 "repete",
-"touche_un_livre"
-],
-"w": [
-0,
-950,
-1340,
-1430
+"touche_un_livre",
+217
 ]
 },
 "repete_touches": {
@@ -39739,10 +38957,6 @@
 "composed": [
 "repete",
 "touches"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_trois_pommes": {
@@ -39813,11 +39027,6 @@
 "composed": [
 "repete",
 "trois_pommes"
-],
-"w": [
-0,
-950,
-1310
 ]
 },
 "repete_tu": {
@@ -39863,10 +39072,6 @@
 "composed": [
 "repete",
 "tu"
-],
-"w": [
-0,
-920
 ]
 },
 "repete_tu_leves_la_main": {
@@ -39947,13 +39152,6 @@
 "composed": [
 "repete",
 "tu_leves_la_main"
-],
-"w": [
-0,
-950,
-1160,
-1430,
-1550
 ]
 },
 "repete_tu_manges": {
@@ -40014,11 +39212,6 @@
 "composed": [
 "repete",
 "tu_manges"
-],
-"w": [
-0,
-950,
-1220
 ]
 },
 "repete_tu_sautes": {
@@ -40079,11 +39272,6 @@
 "composed": [
 "repete",
 "tu_sautes"
-],
-"w": [
-0,
-950,
-1190
 ]
 },
 "repete_tu_touches_un_livre": {
@@ -40117,48 +39305,48 @@
 ],
 [
 "t",
-1056,
-1076
+974,
+995
 ],
 [
 "y",
-1097,
-1117
+1015,
+1036
 ],
 [
 "t",
-1240,
-1261
+1138,
+1159
 ],
 [
 "u",
-1302,
-1322
+1200,
+1220
 ],
 [
 "ʃ",
-1404,
-1424
+1343,
+1363
 ],
 [
 "z",
-1424,
-1445
+1384,
+1404
 ],
 [
 "œ̃",
-1465,
-1486
+1404,
+1425
 ],
 [
 "l",
-1588,
-1609
+1568,
+1588
 ],
 [
 "i",
-1629,
-1649
+1609,
+1629
 ],
 [
 "v",
@@ -40173,14 +39361,8 @@
 ],
 "composed": [
 "repete",
-"tu_touches_un_livre"
-],
-"w": [
-0,
-950,
-1190,
-1490,
-1550
+"tu_touches_un_livre",
+239
 ]
 },
 "repete_tu_vas_marcher": {
@@ -40261,12 +39443,6 @@
 "composed": [
 "repete",
 "tu_vas_marcher"
-],
-"w": [
-0,
-950,
-1160,
-1280
 ]
 },
 "repete_va": {
@@ -40312,10 +39488,6 @@
 "composed": [
 "repete",
 "va"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_vas_danser": {
@@ -40381,11 +39553,6 @@
 "composed": [
 "repete",
 "vas_danser"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_vas_marcher": {
@@ -40456,11 +39623,6 @@
 "composed": [
 "repete",
 "vas_marcher"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "oui_un": {
@@ -41053,19 +40215,13 @@
 ],
 [
 "k",
-1810,
-1830
+1805,
+1825
 ]
 ],
 "composed": [
 "repete",
 "deux_a_cinq"
-],
-"w": [
-0,
-1010,
-1370,
-1460
 ]
 },
 "il_danse_elle_danse": {
@@ -41533,12 +40689,6 @@
 "composed": [
 "repete",
 "tu_tappelles_marie"
-],
-"w": [
-0,
-950,
-1130,
-1460
 ]
 },
 "une_ville": {
@@ -41968,11 +41118,6 @@
 "composed": [
 "repete",
 "un_train"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "un_train": {
@@ -42235,11 +41380,6 @@
 "composed": [
 "repete",
 "une_ville"
-],
-"w": [
-0,
-1010,
-1250
 ]
 },
 "repete_un_pied": {
@@ -42295,11 +41435,6 @@
 "composed": [
 "repete",
 "un_pied"
-],
-"w": [
-0,
-1010,
-1160
 ]
 },
 "repete_une_tete": {
@@ -42353,18 +41488,13 @@
 ],
 [
 "t",
-1490,
-1510
+1485,
+1505
 ]
 ],
 "composed": [
 "repete",
 "une_tete"
-],
-"w": [
-0,
-1010,
-1250
 ]
 },
 "repete_un_restaurant": {
@@ -42440,11 +41570,6 @@
 "composed": [
 "repete",
 "un_restaurant"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_deux_maisons": {
@@ -42510,11 +41635,6 @@
 "composed": [
 "repete",
 "deux_maisons"
-],
-"w": [
-0,
-1010,
-1310
 ]
 },
 "deux_maisons": {
@@ -42663,7 +41783,7 @@
 ]
 ],
 "w": [
-20,
+0,
 320
 ]
 },
@@ -42735,12 +41855,6 @@
 "composed": [
 "repete",
 "cest_un_train"
-],
-"w": [
-0,
-950,
-1280,
-1382
 ]
 },
 "cest_un_train": {
@@ -42877,12 +41991,6 @@
 "composed": [
 "repete",
 "cest_une_voiture"
-],
-"w": [
-0,
-920,
-1220,
-1370
 ]
 },
 "repete_cest_une_maison": {
@@ -42963,12 +42071,6 @@
 "composed": [
 "repete",
 "cest_une_maison"
-],
-"w": [
-0,
-950,
-1250,
-1370
 ]
 },
 "un_coeur": {
@@ -43095,7 +42197,7 @@
 ],
 "w": [
 0,
-260
+470
 ]
 },
 "touche_la_rue": {
@@ -43197,10 +42299,6 @@
 "composed": [
 "repete",
 "parle"
-],
-"w": [
-0,
-980
 ]
 },
 "parle": {
@@ -43285,10 +42383,6 @@
 "composed": [
 "repete",
 "arrive"
-],
-"w": [
-0,
-1010
 ]
 },
 "arrive": {
@@ -43477,11 +42571,6 @@
 "composed": [
 "repete",
 "trois_voitures"
-],
-"w": [
-0,
-950,
-1250
 ]
 },
 "cest_un_pied": {
@@ -43603,11 +42692,6 @@
 "composed": [
 "repete",
 "un_telephone"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "cest_un_telephone": {
@@ -43805,11 +42889,6 @@
 "composed": [
 "repete",
 "il_parle"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "il_parle": {
@@ -43915,11 +42994,6 @@
 "composed": [
 "repete",
 "elle_arrive"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "elle_arrive": {
@@ -44038,7 +43112,7 @@
 ]
 ],
 "w": [
-20,
+0,
 230
 ]
 },
@@ -44557,11 +43631,6 @@
 "composed": [
 "repete",
 "il_arrive"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "des_voitures_deux_voitures": {
@@ -44779,11 +43848,6 @@
 "composed": [
 "repete",
 "des_voitures"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_des_voitures_deux_voitures": {
@@ -44899,13 +43963,6 @@
 "composed": [
 "repete",
 "des_voitures_deux_voitures"
-],
-"w": [
-0,
-980,
-1220,
-2030,
-2360
 ]
 },
 "des_tetes": {
@@ -45101,33 +44158,29 @@
 ],
 [
 "y",
-1077,
-1098
+1081,
+1102
 ],
 [
 "n",
-1222,
-1242
+1226,
+1246
 ],
 [
 "ʁ",
-1346,
-1366
+1350,
+1370
 ],
 [
 "y",
-1387,
-1408
+1391,
+1412
 ]
 ],
 "composed": [
 "repete",
-"une_rue"
-],
-"w": [
-0,
-1010,
-1280
+"une_rue",
+304
 ]
 },
 "on_parle": {
@@ -45676,10 +44729,6 @@
 "composed": [
 "repete",
 "pars"
-],
-"w": [
-0,
-980
 ]
 },
 "pars": {
@@ -45844,7 +44893,7 @@
 ]
 ],
 "w": [
-20,
+0,
 620,
 770
 ]
@@ -46813,11 +45862,6 @@
 "composed": [
 "repete",
 "je_souris"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "dis_danse": {
@@ -47041,10 +46085,6 @@
 "composed": [
 "repete",
 "danser"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_sauter": {
@@ -47100,10 +46140,6 @@
 "composed": [
 "repete",
 "sauter"
-],
-"w": [
-0,
-950
 ]
 },
 "cest_pas_une_voiture": {
@@ -47251,12 +46287,6 @@
 "composed": [
 "repete",
 "cest_un_pied"
-],
-"w": [
-0,
-950,
-1280,
-1370
 ]
 },
 "repete_ca_va": {
@@ -47312,11 +46342,6 @@
 "composed": [
 "repete",
 "ca_va"
-],
-"w": [
-0,
-920,
-1220
 ]
 },
 "repete_salut_marie": {
@@ -47392,11 +46417,6 @@
 "composed": [
 "repete",
 "salut_marie"
-],
-"w": [
-0,
-950,
-1670
 ]
 },
 "maison": {
@@ -47544,10 +46564,6 @@
 "composed": [
 "repete",
 "maison"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_train": {
@@ -47598,10 +46614,6 @@
 "composed": [
 "repete",
 "train"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_voiture": {
@@ -47667,10 +46679,6 @@
 "composed": [
 "repete",
 "voiture"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_livre": {
@@ -47726,10 +46734,6 @@
 "composed": [
 "repete",
 "livre"
-],
-"w": [
-0,
-980
 ]
 },
 "sur": {
@@ -48035,10 +47039,6 @@
 "composed": [
 "repete",
 "dors"
-],
-"w": [
-0,
-980
 ]
 },
 "sous_slow": {
@@ -48293,11 +47293,6 @@
 "composed": [
 "repete",
 "salut_pierre"
-],
-"w": [
-0,
-950,
-1700
 ]
 },
 "dis": {
@@ -48432,10 +47427,6 @@
 "composed": [
 "repete",
 "restaurant"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_ville": {
@@ -48469,7 +47460,7 @@
 ],
 [
 "v",
-1161,
+1025,
 1182
 ],
 [
@@ -48486,10 +47477,6 @@
 "composed": [
 "repete",
 "ville"
-],
-"w": [
-0,
-980
 ]
 },
 "restaurant": {
@@ -48784,11 +47771,6 @@
 "composed": [
 "repete",
 "elle_saute"
-],
-"w": [
-0,
-1010,
-1250
 ]
 },
 "repete_il_danse": {
@@ -48849,11 +47831,6 @@
 "composed": [
 "repete",
 "il_danse"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_il_saute": {
@@ -48914,11 +47891,6 @@
 "composed": [
 "repete",
 "il_saute"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_elle_danse": {
@@ -48979,11 +47951,6 @@
 "composed": [
 "repete",
 "elle_danse"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "dis_moi_danse": {
@@ -49083,7 +48050,7 @@
 ],
 "w": [
 0,
-740
+710
 ]
 },
 "dis_moi_mange": {
@@ -49693,7 +48660,7 @@
 ],
 "w": [
 0,
-770
+800
 ]
 },
 "ecris": {
@@ -50172,10 +49139,6 @@
 "composed": [
 "repete",
 "ecris"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_elle_parle": {
@@ -50241,11 +49204,6 @@
 "composed": [
 "repete",
 "elle_parle"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_elle_sourit": {
@@ -50311,11 +49269,6 @@
 "composed": [
 "repete",
 "elle_sourit"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_fille": {
@@ -50349,7 +49302,7 @@
 ],
 [
 "f",
-1178,
+1045,
 1199
 ],
 [
@@ -50371,10 +49324,6 @@
 "composed": [
 "repete",
 "fille"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_il_sourit": {
@@ -50440,11 +49389,6 @@
 "composed": [
 "repete",
 "il_sourit"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_telephone": {
@@ -50515,10 +49459,6 @@
 "composed": [
 "repete",
 "telephone"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_tu_dors": {
@@ -50579,11 +49519,6 @@
 "composed": [
 "repete",
 "tu_dors"
-],
-"w": [
-0,
-950,
-1190
 ]
 },
 "repete_tu_parles": {
@@ -50649,11 +49584,6 @@
 "composed": [
 "repete",
 "tu_parles"
-],
-"w": [
-0,
-980,
-1190
 ]
 },
 "coeur": {
@@ -50816,7 +49746,7 @@
 ],
 [
 "d",
-1159,
+1035,
 1180
 ],
 [
@@ -50843,11 +49773,6 @@
 "composed": [
 "repete",
 "deux_trains"
-],
-"w": [
-0,
-1010,
-1310
 ]
 },
 "repete_elle_chante": {
@@ -50881,38 +49806,34 @@
 ],
 [
 "ɛ",
-1055,
-1075
+1044,
+1064
 ],
 [
 "l",
-1136,
-1156
+1146,
+1167
 ],
 [
 "ʃ",
-1317,
-1337
+1310,
+1330
 ],
 [
 "ɑ̃",
-1378,
-1398
+1371,
+1392
 ],
 [
 "t",
-1660,
-1680
+1657,
+1678
 ]
 ],
 "composed": [
 "repete",
-"elle_chante"
-],
-"w": [
-0,
-1010,
-1220
+"elle_chante",
+288
 ]
 },
 "repete_femme": {
@@ -50963,10 +49884,6 @@
 "composed": [
 "repete",
 "femme"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_on_danse": {
@@ -51022,11 +49939,6 @@
 "composed": [
 "repete",
 "on_danse"
-],
-"w": [
-0,
-1010,
-1160
 ]
 },
 "repete_pierre_et_sylvie": {
@@ -51060,64 +49972,59 @@
 ],
 [
 "p",
-1036,
-1056
+1034,
+1054
 ],
 [
 "j",
-1077,
-1097
+1094,
+1115
 ],
 [
 "ɛ",
-1118,
-1138
+1155,
+1175
 ],
 [
 "ʁ",
-1282,
-1303
+1316,
+1336
 ],
 [
 "e",
-1323,
-1344
+1356,
+1376
 ],
 [
 "s",
-1487,
-1508
+1517,
+1537
 ],
 [
 "i",
-1549,
-1570
+1557,
+1577
 ],
 [
 "l",
-1631,
-1652
+1638,
+1678
 ],
 [
 "v",
-1734,
-1754
+1718,
+1738
 ],
 [
 "i",
-1775,
-1796
+1758,
+1779
 ]
 ],
 "composed": [
 "repete",
-"pierre_et_sylvie"
-],
-"w": [
-0,
-950,
-1310,
-1400
+"pierre_et_sylvie",
+299
 ]
 },
 "repete_trois_maisons": {
@@ -51193,11 +50100,6 @@
 "composed": [
 "repete",
 "trois_maisons"
-],
-"w": [
-0,
-950,
-1280
 ]
 },
 "repete_trois_trains": {
@@ -51268,11 +50170,6 @@
 "composed": [
 "repete",
 "trois_trains"
-],
-"w": [
-0,
-950,
-1280
 ]
 },
 "repete_tu_chantes": {
@@ -51326,18 +50223,13 @@
 ],
 [
 "t",
-1530,
-1550
+1535,
+1555
 ]
 ],
 "composed": [
 "repete",
 "tu_chantes"
-],
-"w": [
-0,
-950,
-1190
 ]
 },
 "repete_un_livre_et_une_maison": {
@@ -51433,14 +50325,6 @@
 "composed": [
 "repete",
 "un_livre_et_une_maison"
-],
-"w": [
-0,
-1010,
-1250,
-1970,
-2120,
-2210
 ]
 },
 "touche_un_train": {
@@ -52108,7 +50992,7 @@
 "w": [
 0,
 260,
-800,
+830,
 980,
 1100
 ]
@@ -52483,11 +51367,6 @@
 "composed": [
 "repete",
 "ca_va_q"
-],
-"w": [
-0,
-950,
-1250
 ]
 },
 "repete_une_voiture_et_un_train": {
@@ -52588,14 +51467,6 @@
 "composed": [
 "repete",
 "une_voiture_et_un_train"
-],
-"w": [
-0,
-1010,
-1220,
-1970,
-2150,
-2270
 ]
 },
 "un_livre_et_une_voiture": {
@@ -53222,11 +52093,6 @@
 "composed": [
 "repete",
 "bonjour_marie"
-],
-"w": [
-0,
-980,
-1760
 ]
 },
 "repete_bonjour_pierre": {
@@ -53300,18 +52166,13 @@
 ],
 [
 "ʁ",
-2190,
-2210
+2195,
+2215
 ]
 ],
 "composed": [
 "repete",
 "bonjour_pierre"
-],
-"w": [
-0,
-980,
-1730
 ]
 },
 "repete_cafe": {
@@ -53367,10 +52228,6 @@
 "composed": [
 "repete",
 "cafe"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_jarrive": {
@@ -53431,10 +52288,6 @@
 "composed": [
 "repete",
 "jarrive"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_joue": {
@@ -53468,7 +52321,7 @@
 ],
 [
 "ʒ",
-1159,
+1025,
 1180
 ],
 [
@@ -53480,10 +52333,6 @@
 "composed": [
 "repete",
 "joue"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_porte": {
@@ -53527,22 +52376,18 @@
 ],
 [
 "ʁ",
-1230,
-1250
+1304,
+1325
 ],
 [
 "t",
-1250,
-1270
+1304,
+1304
 ]
 ],
 "composed": [
 "repete",
 "porte"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_tombe": {
@@ -53593,10 +52438,6 @@
 "composed": [
 "repete",
 "tombe"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_tu_lis": {
@@ -53652,11 +52493,6 @@
 "composed": [
 "repete",
 "tu_lis"
-],
-"w": [
-0,
-950,
-1190
 ]
 },
 "repete_tu_touches_un_train": {
@@ -53742,13 +52578,6 @@
 "composed": [
 "repete",
 "tu_touches_un_train"
-],
-"w": [
-0,
-950,
-1190,
-1490,
-1550
 ]
 },
 "repete_tu_touches_une_maison": {
@@ -53844,13 +52673,6 @@
 "composed": [
 "repete",
 "tu_touches_une_maison"
-],
-"w": [
-0,
-980,
-1160,
-1430,
-1550
 ]
 },
 "repete_tu_touches_une_voiture": {
@@ -53956,13 +52778,6 @@
 "composed": [
 "repete",
 "tu_touches_une_voiture"
-],
-"w": [
-0,
-950,
-1190,
-1490,
-1580
 ]
 },
 "repete_tu_vas_danser": {
@@ -54038,12 +52853,6 @@
 "composed": [
 "repete",
 "tu_vas_danser"
-],
-"w": [
-0,
-950,
-1160,
-1280
 ]
 },
 "repete_tu_vas_sauter": {
@@ -54119,12 +52928,6 @@
 "composed": [
 "repete",
 "tu_vas_sauter"
-],
-"w": [
-0,
-950,
-1190,
-1340
 ]
 },
 "tombe": {
@@ -55353,102 +54156,91 @@
 "composed": [
 "repete",
 "bus"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_cest_pas_un_train": {
 "text": "Répète : c'est pas un train.",
-"composed": [
-"repete",
-"cest_pas_un_train"
-],
 "dur": 1998,
 "phones": [
 [
 "ʁ",
-81,
-101
+82,
+102
 ],
 [
 "e",
-141,
-161
+143,
+163
 ],
 [
 "p",
-303,
-323
+306,
+327
 ],
 [
-"e",
-343,
-363
+"ɛ",
+347,
+368
 ],
 [
 "t",
-565,
-585
+572,
+592
 ],
 [
 "s",
-1090,
-1110
+1076,
+1097
 ],
 [
 "e",
-1130,
-1150
+1138,
+1158
 ],
 [
 "p",
-1231,
-1251
+1240,
+1261
 ],
 [
 "a",
-1292,
-1312
+1281,
+1302
 ],
 [
 "z",
-1393,
-1413
+1384,
+1404
 ],
 [
-"ə",
-1433,
-1453
+"e",
+1425,
+1445
 ],
 [
 "n",
-1514,
-1534
+1507,
+1527
 ],
 [
 "t",
-1655,
-1675
+1650,
+1670
 ],
 [
 "ʁ",
-1736,
-1756
+1732,
+1752
 ],
 [
 "aː",
-1796,
-1816
+1793,
+1814
 ]
 ],
-"w": [
-0,
-950,
-1190,
-1400,
-1610
+"composed": [
+"repete",
+"cest_pas_un_train"
 ]
 },
 "repete_cest_pas_une_maison": {
@@ -55539,13 +54331,6 @@
 "composed": [
 "repete",
 "cest_pas_une_maison"
-],
-"w": [
-0,
-950,
-1250,
-1430,
-1610
 ]
 },
 "repete_cest_pas_une_voiture": {
@@ -55646,13 +54431,6 @@
 "composed": [
 "repete",
 "cest_pas_une_voiture"
-],
-"w": [
-0,
-950,
-1280,
-1520,
-1640
 ]
 },
 "repete_cours": {
@@ -55703,10 +54481,6 @@
 "composed": [
 "repete",
 "cours"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_elle_ecrit": {
@@ -55772,11 +54546,6 @@
 "composed": [
 "repete",
 "elle_ecrit"
-],
-"w": [
-0,
-1010,
-1250
 ]
 },
 "repete_elle_lit": {
@@ -55809,34 +54578,25 @@
 592
 ],
 [
-"ɛ",
-1056,
-1076
+"e",
+907,
+927
 ],
 [
 "l",
-1137,
-1157
-],
-[
-"l",
-1239,
-1259
+1149,
+1169
 ],
 [
 "i",
-1280,
-1300
+1209,
+1229
 ]
 ],
 "composed": [
 "repete",
-"elle_lit"
-],
-"w": [
-0,
-1010,
-1250
+"elle_lit",
+120
 ]
 },
 "repete_elle_marche": {
@@ -55902,11 +54662,6 @@
 "composed": [
 "repete",
 "elle_marche"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_il_ecrit": {
@@ -55972,11 +54727,6 @@
 "composed": [
 "repete",
 "il_ecrit"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "repete_il_y_en_a_sept": {
@@ -56055,21 +54805,13 @@
 ],
 [
 "t",
-1700,
-1720
+1705,
+1725
 ]
 ],
 "composed": [
 "repete",
 "il_y_en_a_sept"
-],
-"w": [
-0,
-980,
-1190,
-1280,
-1370,
-1460
 ]
 },
 "repete_il_y_en_a_six": {
@@ -56155,14 +54897,6 @@
 "composed": [
 "repete",
 "il_y_en_a_six"
-],
-"w": [
-0,
-1010,
-1190,
-1280,
-1370,
-1460
 ]
 },
 "repete_je_vais_chanter": {
@@ -56238,12 +54972,6 @@
 "composed": [
 "repete",
 "je_vais_chanter"
-],
-"w": [
-0,
-950,
-1220,
-1400
 ]
 },
 "repete_je_vais_parler": {
@@ -56324,12 +55052,6 @@
 "composed": [
 "repete",
 "je_vais_parler"
-],
-"w": [
-0,
-950,
-1220,
-1340
 ]
 },
 "repete_oui_elle_mange": {
@@ -56363,7 +55085,7 @@
 ],
 [
 "w",
-1157,
+1025,
 1178
 ],
 [
@@ -56400,12 +55122,6 @@
 "composed": [
 "repete",
 "oui_elle_mange"
-],
-"w": [
-0,
-1010,
-1550,
-1730
 ]
 },
 "repete_oui_elle_parle": {
@@ -56439,7 +55155,7 @@
 ],
 [
 "w",
-1158,
+1025,
 1178
 ],
 [
@@ -56481,12 +55197,6 @@
 "composed": [
 "repete",
 "oui_elle_parle"
-],
-"w": [
-0,
-980,
-1550,
-1760
 ]
 },
 "repete_oui_il_mange": {
@@ -56557,12 +55267,6 @@
 "composed": [
 "repete",
 "oui_il_mange"
-],
-"w": [
-0,
-1010,
-1550,
-1760
 ]
 },
 "repete_oui_il_parle": {
@@ -56596,7 +55300,7 @@
 ],
 [
 "w",
-1158,
+1025,
 1178
 ],
 [
@@ -56638,12 +55342,6 @@
 "composed": [
 "repete",
 "oui_il_parle"
-],
-"w": [
-0,
-1010,
-1460,
-1700
 ]
 },
 "repete_photo": {
@@ -56699,10 +55397,6 @@
 "composed": [
 "repete",
 "photo"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_tu_touches_un_restaurant": {
@@ -56808,13 +55502,6 @@
 "composed": [
 "repete",
 "tu_touches_un_restaurant"
-],
-"w": [
-0,
-950,
-1160,
-1464,
-1580
 ]
 },
 "repete_tu_vas_chanter": {
@@ -56890,12 +55577,6 @@
 "composed": [
 "repete",
 "tu_vas_chanter"
-],
-"w": [
-0,
-950,
-1190,
-1340
 ]
 },
 "repete_tu_vas_parler": {
@@ -56976,12 +55657,6 @@
 "composed": [
 "repete",
 "tu_vas_parler"
-],
-"w": [
-0,
-950,
-1160,
-1340
 ]
 },
 "sylvie_parle": {
@@ -57458,7 +56133,7 @@
 0,
 200,
 710,
-889,
+888,
 980
 ]
 },
@@ -57965,7 +56640,7 @@
 ],
 [
 "n",
-1177,
+1025,
 1197
 ],
 [
@@ -58002,12 +56677,6 @@
 "composed": [
 "repete",
 "non_elle_mange"
-],
-"w": [
-0,
-980,
-1580,
-1820
 ]
 },
 "repete_non_elle_parle": {
@@ -58083,12 +56752,6 @@
 "composed": [
 "repete",
 "non_elle_parle"
-],
-"w": [
-0,
-980,
-1580,
-1790
 ]
 },
 "repete_non_il_mange": {
@@ -58122,7 +56785,7 @@
 ],
 [
 "n",
-1156,
+1025,
 1176
 ],
 [
@@ -58159,12 +56822,6 @@
 "composed": [
 "repete",
 "non_il_mange"
-],
-"w": [
-0,
-980,
-1610,
-1820
 ]
 },
 "repete_non_il_parle": {
@@ -58240,12 +56897,6 @@
 "composed": [
 "repete",
 "non_il_parle"
-],
-"w": [
-0,
-980,
-1520,
-1760
 ]
 },
 "touche_une_ville": {
@@ -60134,7 +58785,7 @@
 ],
 "w": [
 0,
-500,
+470,
 710
 ]
 },
@@ -60413,19 +59064,13 @@
 ],
 [
 "ʁ",
-2040,
-2060
+2045,
+2065
 ]
 ],
 "composed": [
 "repete",
 "au_revoir_pierre"
-],
-"w": [
-0,
-1010,
-1160,
-1610
 ]
 },
 "repete_au_revoir_sylvie": {
@@ -60521,12 +59166,6 @@
 "composed": [
 "repete",
 "au_revoir_sylvie"
-],
-"w": [
-0,
-1010,
-1190,
-1730
 ]
 },
 "repete_cheval": {
@@ -60587,10 +59226,6 @@
 "composed": [
 "repete",
 "cheval"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_des_trains": {
@@ -60651,11 +59286,6 @@
 "composed": [
 "repete",
 "des_trains"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_elle_danse_pas": {
@@ -60726,12 +59356,6 @@
 "composed": [
 "repete",
 "elle_danse_pas"
-],
-"w": [
-0,
-1010,
-1220,
-1550
 ]
 },
 "repete_elle_saute_pas": {
@@ -60802,12 +59426,6 @@
 "composed": [
 "repete",
 "elle_saute_pas"
-],
-"w": [
-0,
-1010,
-1220,
-1550
 ]
 },
 "repete_elle_va_danser": {
@@ -60883,12 +59501,6 @@
 "composed": [
 "repete",
 "elle_va_danser"
-],
-"w": [
-0,
-1010,
-1190,
-1340
 ]
 },
 "repete_elle_va_sauter": {
@@ -60964,12 +59576,6 @@
 "composed": [
 "repete",
 "elle_va_sauter"
-],
-"w": [
-0,
-1010,
-1220,
-1370
 ]
 },
 "repete_il_danse_pas": {
@@ -61040,12 +59646,6 @@
 "composed": [
 "repete",
 "il_danse_pas"
-],
-"w": [
-0,
-1010,
-1220,
-1520
 ]
 },
 "repete_il_saute_pas": {
@@ -61116,12 +59716,6 @@
 "composed": [
 "repete",
 "il_saute_pas"
-],
-"w": [
-0,
-1010,
-1220,
-1640
 ]
 },
 "repete_il_va_danser": {
@@ -61197,12 +59791,6 @@
 "composed": [
 "repete",
 "il_va_danser"
-],
-"w": [
-0,
-980,
-1220,
-1370
 ]
 },
 "repete_il_va_sauter": {
@@ -61278,12 +59866,6 @@
 "composed": [
 "repete",
 "il_va_sauter"
-],
-"w": [
-0,
-980,
-1250,
-1400
 ]
 },
 "repete_il_y_a_un_livre": {
@@ -61369,14 +59951,6 @@
 "composed": [
 "repete",
 "il_y_a_un_livre"
-],
-"w": [
-0,
-1010,
-1190,
-1310,
-1370,
-1460
 ]
 },
 "repete_il_y_a_un_train": {
@@ -61457,14 +60031,6 @@
 "composed": [
 "repete",
 "il_y_a_un_train"
-],
-"w": [
-0,
-980,
-1250,
-1370,
-1458,
-1520
 ]
 },
 "repete_il_y_a_une_maison": {
@@ -61555,14 +60121,6 @@
 "composed": [
 "repete",
 "il_y_a_une_maison"
-],
-"w": [
-0,
-980,
-1220,
-1400,
-1670,
-1910
 ]
 },
 "repete_il_y_a_une_voiture": {
@@ -61663,14 +60221,6 @@
 "composed": [
 "repete",
 "il_y_a_une_voiture"
-],
-"w": [
-0,
-980,
-1220,
-1310,
-1400,
-1460
 ]
 },
 "repete_il_y_en_a_huit": {
@@ -61751,14 +60301,6 @@
 "composed": [
 "repete",
 "il_y_en_a_huit"
-],
-"w": [
-0,
-1010,
-1220,
-1310,
-1400,
-1520
 ]
 },
 "repete_il_y_en_a_neuf": {
@@ -61837,21 +60379,13 @@
 ],
 [
 "f",
-1700,
-1720
+1695,
+1715
 ]
 ],
 "composed": [
 "repete",
 "il_y_en_a_neuf"
-],
-"w": [
-0,
-1010,
-1190,
-1310,
-1400,
-1490
 ]
 },
 "repete_mer": {
@@ -61902,10 +60436,6 @@
 "composed": [
 "repete",
 "mer"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_merci": {
@@ -61966,10 +60496,6 @@
 "composed": [
 "repete",
 "merci"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_montagne": {
@@ -62003,37 +60529,34 @@
 ],
 [
 "m",
-1076,
-1096
+1054,
+1074
 ],
 [
 "ɔ̃",
-1117,
-1137
+1094,
+1115
 ],
 [
 "t",
-1299,
-1320
+1258,
+1278
 ],
 [
 "a",
-1360,
-1381
+1339,
+1359
 ],
 [
 "ɲ",
-1584,
-1604
+1563,
+1584
 ]
 ],
 "composed": [
 "repete",
-"montagne"
-],
-"w": [
-0,
-980
+"montagne",
+257
 ]
 },
 "repete_nage": {
@@ -62084,10 +60607,6 @@
 "composed": [
 "repete",
 "nage"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_non_il_chante": {
@@ -62158,12 +60677,6 @@
 "composed": [
 "repete",
 "non_il_chante"
-],
-"w": [
-0,
-980,
-1460,
-1670
 ]
 },
 "repete_oui_elle_chante": {
@@ -62234,12 +60747,6 @@
 "composed": [
 "repete",
 "oui_elle_chante"
-],
-"w": [
-0,
-980,
-1610,
-1790
 ]
 },
 "repete_oui_il_chante": {
@@ -62310,12 +60817,6 @@
 "composed": [
 "repete",
 "oui_il_chante"
-],
-"w": [
-0,
-980,
-1490,
-1700
 ]
 },
 "repete_sylvie_et_pierre": {
@@ -62406,12 +60907,6 @@
 "composed": [
 "repete",
 "sylvie_et_pierre"
-],
-"w": [
-0,
-950,
-1520,
-1550
 ]
 },
 "repete_tu_bois": {
@@ -62472,11 +60967,6 @@
 "composed": [
 "repete",
 "tu_bois"
-],
-"w": [
-0,
-950,
-1160
 ]
 },
 "repete_tu_ecris": {
@@ -62542,11 +61032,6 @@
 "composed": [
 "repete",
 "tu_ecris"
-],
-"w": [
-0,
-950,
-1190
 ]
 },
 "repete_tu_touches_un_telephone": {
@@ -62652,13 +61137,6 @@
 "composed": [
 "repete",
 "tu_touches_un_telephone"
-],
-"w": [
-0,
-950,
-1190,
-1520,
-1580
 ]
 },
 "repete_tu_touches_une_ville": {
@@ -62749,13 +61227,6 @@
 "composed": [
 "repete",
 "tu_touches_une_ville"
-],
-"w": [
-0,
-980,
-1190,
-1520,
-1640
 ]
 },
 "repete_un_bus": {
@@ -62811,11 +61282,6 @@
 "composed": [
 "repete",
 "un_bus"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_un_train_et_une_voiture": {
@@ -62916,14 +61382,6 @@
 "composed": [
 "repete",
 "un_train_et_une_voiture"
-],
-"w": [
-0,
-1010,
-1220,
-1790,
-1940,
-2090
 ]
 },
 "repete_une_mer": {
@@ -62984,11 +61442,6 @@
 "composed": [
 "repete",
 "une_mer"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_photo": {
@@ -63054,11 +61507,6 @@
 "composed": [
 "repete",
 "une_photo"
-],
-"w": [
-0,
-1010,
-1550
 ]
 },
 "repete_voila": {
@@ -63119,10 +61567,6 @@
 "composed": [
 "repete",
 "voila"
-],
-"w": [
-0,
-980
 ]
 },
 "saute_slow": {
@@ -66389,11 +64833,6 @@
 "composed": [
 "repete",
 "cest_qui"
-],
-"w": [
-0,
-950,
-1250
 ]
 },
 "repete_cest_quoi": {
@@ -66454,11 +64893,6 @@
 "composed": [
 "repete",
 "cest_quoi"
-],
-"w": [
-0,
-950,
-1250
 ]
 },
 "repete_elle_touche_un_train": {
@@ -66539,13 +64973,6 @@
 "composed": [
 "repete",
 "elle_touche_un_train"
-],
-"w": [
-0,
-1010,
-1220,
-1610,
-1790
 ]
 },
 "repete_elle_touche_une_maison": {
@@ -66636,13 +65063,6 @@
 "composed": [
 "repete",
 "elle_touche_une_maison"
-],
-"w": [
-0,
-1010,
-1220,
-1490,
-1640
 ]
 },
 "repete_elle_touche_une_voiture": {
@@ -66736,20 +65156,13 @@
 ],
 [
 "ʁ",
-2120,
-2140
+2125,
+2145
 ]
 ],
 "composed": [
 "repete",
 "elle_touche_une_voiture"
-],
-"w": [
-0,
-1010,
-1220,
-1490,
-1580
 ]
 },
 "repete_il_touche_un_livre": {
@@ -66835,13 +65248,6 @@
 "composed": [
 "repete",
 "il_touche_un_livre"
-],
-"w": [
-0,
-1010,
-1250,
-1550,
-1670
 ]
 },
 "repete_il_touche_un_train": {
@@ -66922,13 +65328,6 @@
 "composed": [
 "repete",
 "il_touche_un_train"
-],
-"w": [
-0,
-1010,
-1220,
-1490,
-1580
 ]
 },
 "repete_il_touche_une_voiture": {
@@ -67029,13 +65428,6 @@
 "composed": [
 "repete",
 "il_touche_une_voiture"
-],
-"w": [
-0,
-980,
-1220,
-1520,
-1610
 ]
 },
 "repete_je_danse_pas": {
@@ -67106,12 +65498,6 @@
 "composed": [
 "repete",
 "je_danse_pas"
-],
-"w": [
-0,
-950,
-1220,
-1490
 ]
 },
 "repete_magasin": {
@@ -67177,10 +65563,6 @@
 "composed": [
 "repete",
 "magasin"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_on_danse_pas": {
@@ -67246,12 +65628,6 @@
 "composed": [
 "repete",
 "on_danse_pas"
-],
-"w": [
-0,
-1010,
-1160,
-1490
 ]
 },
 "repete_un_cheval": {
@@ -67317,11 +65693,6 @@
 "composed": [
 "repete",
 "un_cheval"
-],
-"w": [
-0,
-1010,
-1130
 ]
 },
 "une_montagne": {
@@ -67437,11 +65808,6 @@
 "composed": [
 "repete",
 "une_montagne"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "joue_slow": {
@@ -67685,11 +66051,6 @@
 "composed": [
 "repete",
 "un_magasin"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_une_plage": {
@@ -67755,11 +66116,6 @@
 "composed": [
 "repete",
 "une_plage"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "sous_la_chaise": {
@@ -67804,8 +66160,8 @@
 ],
 "w": [
 0,
-230,
-350
+410,
+650
 ]
 },
 "sur_la_chaise": {
@@ -67855,8 +66211,8 @@
 ],
 "w": [
 0,
-350,
-440
+680,
+890
 ]
 },
 "touche_la_ou_il_y_a_des_livres": {
@@ -68430,12 +66786,12 @@
 ]
 ],
 "w": [
-140,
-470,
-590,
-1310,
-1580,
-1700
+0,
+290,
+410,
+1010,
+1430,
+1670
 ]
 },
 "touche_la_voiture_sous_la_table": {
@@ -68539,12 +66895,12 @@
 ]
 ],
 "w": [
-140,
-500,
-620,
-1250,
-1490,
-1640
+0,
+290,
+410,
+1010,
+1430,
+1670
 ]
 },
 "touche_la_voiture_sur_la_chaise": {
@@ -68648,12 +67004,12 @@
 ]
 ],
 "w": [
-140,
-530,
-650,
-1250,
-1520,
-1640
+0,
+290,
+410,
+1010,
+1700,
+1910
 ]
 },
 "touche_la_voiture_sur_la_table": {
@@ -68762,12 +67118,12 @@
 ]
 ],
 "w": [
-140,
-500,
-620,
-1220,
-1460,
-1610
+0,
+290,
+410,
+1010,
+1700,
+1910
 ]
 },
 "touche_le_cinq": {
@@ -69006,12 +67362,12 @@
 ]
 ],
 "w": [
-140,
-530,
-680,
-1070,
-1250,
-1370
+0,
+350,
+500,
+1010,
+1490,
+1700
 ]
 },
 "touche_le_livre_sur_la_chaise": {
@@ -69209,12 +67565,12 @@
 ]
 ],
 "w": [
-110,
-530,
-680,
-1070,
-1310,
-1430
+0,
+350,
+500,
+1040,
+1730,
+1970
 ]
 },
 "touche_le_sept": {
@@ -70533,8 +68889,8 @@
 ],
 "w": [
 0,
-320,
-470
+680,
+890
 ]
 },
 "sous_la_table": {
@@ -70584,8 +68940,8 @@
 ],
 "w": [
 0,
-260,
-440
+410,
+650
 ]
 },
 "applaudis": {
@@ -72290,10 +70646,6 @@
 "composed": [
 "repete",
 "applaudis"
-],
-"w": [
-0,
-1010
 ]
 },
 "repete_cest_pierre": {
@@ -72359,11 +70711,6 @@
 "composed": [
 "repete",
 "cest_pierre"
-],
-"w": [
-0,
-950,
-1280
 ]
 },
 "repete_cest_sylvie": {
@@ -72434,11 +70781,6 @@
 "composed": [
 "repete",
 "cest_sylvie"
-],
-"w": [
-0,
-950,
-1220
 ]
 },
 "repete_dessine": {
@@ -72499,10 +70841,6 @@
 "composed": [
 "repete",
 "dessine"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_elle_dessine": {
@@ -72573,11 +70911,6 @@
 "composed": [
 "repete",
 "elle_dessine"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_elle_grimpe": {
@@ -72636,18 +70969,13 @@
 ],
 [
 "p",
-1560,
-1580
+1614,
+1635
 ]
 ],
 "composed": [
 "repete",
 "elle_grimpe"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_grimpe": {
@@ -72708,10 +71036,6 @@
 "composed": [
 "repete",
 "grimpe"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_il_dessine": {
@@ -72782,11 +71106,6 @@
 "composed": [
 "repete",
 "il_dessine"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_il_grimpe": {
@@ -72852,11 +71171,6 @@
 "composed": [
 "repete",
 "il_grimpe"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_il_y_a_trois_trains": {
@@ -72952,14 +71266,6 @@
 "composed": [
 "repete",
 "il_y_a_trois_trains"
-],
-"w": [
-0,
-1010,
-1190,
-1310,
-1370,
-1640
 ]
 },
 "repete_il_y_a_un_livre_et_une_maison": {
@@ -73080,17 +71386,6 @@
 "composed": [
 "repete",
 "il_y_a_un_livre_et_une_maison"
-],
-"w": [
-0,
-980,
-1190,
-1280,
-1340,
-1430,
-2060,
-2210,
-2300
 ]
 },
 "repete_il_y_a_un_train_et_une_voiture": {
@@ -73216,17 +71511,6 @@
 "composed": [
 "repete",
 "il_y_a_un_train_et_une_voiture"
-],
-"w": [
-0,
-980,
-1190,
-1280,
-1369,
-1430,
-1790,
-1880,
-1940
 ]
 },
 "repete_je_dessine": {
@@ -73297,11 +71581,6 @@
 "composed": [
 "repete",
 "je_dessine"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "repete_je_grimpe": {
@@ -73360,18 +71639,13 @@
 ],
 [
 "p",
-1530,
-1550
+1525,
+1545
 ]
 ],
 "composed": [
 "repete",
 "je_grimpe"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_je_vais_pas_danser": {
@@ -73457,13 +71731,6 @@
 "composed": [
 "repete",
 "je_vais_pas_danser"
-],
-"w": [
-0,
-950,
-1220,
-1370,
-1550
 ]
 },
 "repete_je_vais_pas_sauter": {
@@ -73549,13 +71816,6 @@
 "composed": [
 "repete",
 "je_vais_pas_sauter"
-],
-"w": [
-0,
-980,
-1190,
-1310,
-1490
 ]
 },
 "repete_non_il_dessine": {
@@ -73589,7 +71849,7 @@
 ],
 [
 "n",
-1156,
+1025,
 1176
 ],
 [
@@ -73636,12 +71896,6 @@
 "composed": [
 "repete",
 "non_il_dessine"
-],
-"w": [
-0,
-980,
-1580,
-1790
 ]
 },
 "repete_non_il_saute_pas": {
@@ -73722,13 +71976,6 @@
 "composed": [
 "repete",
 "non_il_saute_pas"
-],
-"w": [
-0,
-980,
-1520,
-1730,
-2060
 ]
 },
 "repete_non_je_saute_pas": {
@@ -73809,13 +72056,6 @@
 "composed": [
 "repete",
 "non_je_saute_pas"
-],
-"w": [
-0,
-980,
-1490,
-1730,
-2000
 ]
 },
 "repete_non_on_danse_pas": {
@@ -73891,13 +72131,6 @@
 "composed": [
 "repete",
 "non_on_danse_pas"
-],
-"w": [
-0,
-980,
-1550,
-1700,
-2030
 ]
 },
 "repete_non_tu_sautes_pas": {
@@ -73978,13 +72211,6 @@
 "composed": [
 "repete",
 "non_tu_sautes_pas"
-],
-"w": [
-0,
-980,
-1520,
-1730,
-2030
 ]
 },
 "repete_oui_elle_danse": {
@@ -74055,12 +72281,6 @@
 "composed": [
 "repete",
 "oui_elle_danse"
-],
-"w": [
-0,
-980,
-1670,
-1880
 ]
 },
 "repete_oui_elle_dessine": {
@@ -74141,12 +72361,6 @@
 "composed": [
 "repete",
 "oui_elle_dessine"
-],
-"w": [
-0,
-980,
-1550,
-1730
 ]
 },
 "repete_oui_il_dessine": {
@@ -74227,12 +72441,6 @@
 "composed": [
 "repete",
 "oui_il_dessine"
-],
-"w": [
-0,
-980,
-1610,
-1790
 ]
 },
 "repete_salut_sylvie": {
@@ -74313,11 +72521,6 @@
 "composed": [
 "repete",
 "salut_sylvie"
-],
-"w": [
-0,
-920,
-1550
 ]
 },
 "repete_toi_cest_pierre": {
@@ -74391,19 +72594,13 @@
 ],
 [
 "ʁ",
-2110,
-2130
+2115,
+2135
 ]
 ],
 "composed": [
 "repete",
 "toi_cest_pierre"
-],
-"w": [
-0,
-950,
-1370,
-1700
 ]
 },
 "repete_toi_cest_sylvie": {
@@ -74489,12 +72686,6 @@
 "composed": [
 "repete",
 "toi_cest_sylvie"
-],
-"w": [
-0,
-950,
-1280,
-1460
 ]
 },
 "repete_tu_dessines": {
@@ -74565,11 +72756,6 @@
 "composed": [
 "repete",
 "tu_dessines"
-],
-"w": [
-0,
-950,
-1190
 ]
 },
 "repete_tu_grimpes": {
@@ -74603,43 +72789,39 @@
 ],
 [
 "t",
-1056,
-1076
+1097,
+1117
 ],
 [
 "y",
-1117,
-1138
+1138,
+1158
 ],
 [
 "ɡ",
-1199,
-1220
+1240,
+1261
 ],
 [
 "ʁ",
-1281,
-1302
-],
-[
-"ɛ̃",
 1343,
 1363
 ],
 [
+"ɛ̃",
+1384,
+1404
+],
+[
 "p",
-1609,
-1629
+1526,
+1546
 ]
 ],
 "composed": [
 "repete",
-"tu_grimpes"
-],
-"w": [
-0,
-950,
-1190
+"tu_grimpes",
+341
 ]
 },
 "repete_un_train_et_une_maison": {
@@ -74730,14 +72912,6 @@
 "composed": [
 "repete",
 "un_train_et_une_maison"
-],
-"w": [
-0,
-1010,
-1220,
-1610,
-1762,
-1849
 ]
 },
 "sylvie_dessine": {
@@ -75945,10 +74119,6 @@
 "composed": [
 "repete",
 "voyage"
-],
-"w": [
-0,
-980
 ]
 },
 "dis_dessine": {
@@ -76389,11 +74559,6 @@
 "composed": [
 "repete",
 "je_voyage"
-],
-"w": [
-0,
-980,
-1220
 ]
 },
 "un_livre_ou_un_train": {
@@ -77142,11 +75307,6 @@
 "composed": [
 "repete",
 "un_deux"
-],
-"w": [
-0,
-1010,
-1520
 ]
 },
 "repete_une_deux": {
@@ -77202,11 +75362,6 @@
 "composed": [
 "repete",
 "une_deux"
-],
-"w": [
-0,
-1010,
-1610
 ]
 },
 "je_mange": {
@@ -77854,7 +76009,7 @@
 ],
 [
 "ʒ",
-1157,
+1025,
 1177
 ],
 [
@@ -77876,11 +76031,6 @@
 "composed": [
 "repete",
 "je_lis"
-],
-"w": [
-0,
-980,
-1460
 ]
 },
 "un_livre_ou_un_restaurant": {
@@ -78579,11 +76729,6 @@
 "composed": [
 "repete",
 "je_parle"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "un_restaurant_ou_un_livre": {
@@ -80061,7 +78206,7 @@
 ],
 "w": [
 0,
-331,
+332,
 500
 ]
 },
@@ -81505,7 +79650,7 @@
 ],
 "w": [
 0,
-680,
+650,
 830
 ]
 },
@@ -82357,13 +80502,6 @@
 "composed": [
 "repete",
 "elle_aime_la_maison"
-],
-"w": [
-0,
-1010,
-1220,
-1370,
-1520
 ]
 },
 "repete_il_aime_le_train": {
@@ -82444,13 +80582,6 @@
 "composed": [
 "repete",
 "il_aime_le_train"
-],
-"w": [
-0,
-980,
-1220,
-1340,
-1460
 ]
 },
 "tu_voyages": {
@@ -83510,11 +81641,6 @@
 "composed": [
 "repete",
 "deux_voitures"
-],
-"w": [
-0,
-1040,
-1340
 ]
 },
 "repete_elle_touche_un_livre": {
@@ -83600,13 +81726,6 @@
 "composed": [
 "repete",
 "elle_touche_un_livre"
-],
-"w": [
-0,
-1010,
-1220,
-1670,
-1880
 ]
 },
 "repete_il_touche_une_maison": {
@@ -83697,13 +81816,6 @@
 "composed": [
 "repete",
 "il_touche_une_maison"
-],
-"w": [
-0,
-980,
-1220,
-1580,
-1700
 ]
 },
 "repete_jaune": {
@@ -83737,7 +81849,7 @@
 ],
 [
 "ʒ",
-1160,
+1025,
 1181
 ],
 [
@@ -83754,10 +81866,6 @@
 "composed": [
 "repete",
 "jaune"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_noir": {
@@ -83806,17 +81914,13 @@
 ],
 [
 "ʁ",
-1530,
-1550
+1525,
+1545
 ]
 ],
 "composed": [
 "repete",
 "noir"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_non_elle_danse_pas": {
@@ -83897,13 +82001,6 @@
 "composed": [
 "repete",
 "non_elle_danse_pas"
-],
-"w": [
-0,
-980,
-1520,
-1700,
-2000
 ]
 },
 "repete_oui_elle_va_sauter": {
@@ -83989,13 +82086,6 @@
 "composed": [
 "repete",
 "oui_elle_va_sauter"
-],
-"w": [
-0,
-980,
-1490,
-1670,
-1820
 ]
 },
 "repete_oui_il_va_danser": {
@@ -84081,13 +82171,6 @@
 "composed": [
 "repete",
 "oui_il_va_danser"
-],
-"w": [
-0,
-980,
-1400,
-1610,
-1730
 ]
 },
 "repete_oui_je_vais_danser": {
@@ -84173,13 +82256,6 @@
 "composed": [
 "repete",
 "oui_je_vais_danser"
-],
-"w": [
-0,
-980,
-1460,
-1700,
-1820
 ]
 },
 "repete_oui_je_vais_parler": {
@@ -84270,13 +82346,6 @@
 "composed": [
 "repete",
 "oui_je_vais_parler"
-],
-"w": [
-0,
-1010,
-1490,
-1700,
-1850
 ]
 },
 "repete_oui_je_vais_sauter": {
@@ -84362,13 +82431,6 @@
 "composed": [
 "repete",
 "oui_je_vais_sauter"
-],
-"w": [
-0,
-980,
-1580,
-1820,
-1940
 ]
 },
 "repete_oui_tu_vas_danser": {
@@ -84454,13 +82516,6 @@
 "composed": [
 "repete",
 "oui_tu_vas_danser"
-],
-"w": [
-0,
-1010,
-1760,
-1940,
-2120
 ]
 },
 "repete_oui_tu_vas_parler": {
@@ -84551,13 +82606,6 @@
 "composed": [
 "repete",
 "oui_tu_vas_parler"
-],
-"w": [
-0,
-1010,
-1700,
-1880,
-2030
 ]
 },
 "repete_oui_tu_vas_sauter": {
@@ -84643,13 +82691,6 @@
 "composed": [
 "repete",
 "oui_tu_vas_sauter"
-],
-"w": [
-0,
-1010,
-1580,
-1790,
-1940
 ]
 },
 "repete_sous_la_table": {
@@ -84725,12 +82766,6 @@
 "composed": [
 "repete",
 "sous_la_table"
-],
-"w": [
-0,
-980,
-1430,
-1670
 ]
 },
 "repete_sur_la_table": {
@@ -84811,12 +82846,6 @@
 "composed": [
 "repete",
 "sur_la_table"
-],
-"w": [
-0,
-980,
-1700,
-1910
 ]
 },
 "repete_un_poisson": {
@@ -84882,11 +82911,6 @@
 "composed": [
 "repete",
 "un_poisson"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_un_train_bleu": {
@@ -84957,12 +82981,6 @@
 "composed": [
 "repete",
 "un_train_bleu"
-],
-"w": [
-0,
-1010,
-1220,
-1460
 ]
 },
 "repete_un_velo": {
@@ -85023,11 +83041,6 @@
 "composed": [
 "repete",
 "un_velo"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_un_verre": {
@@ -85083,11 +83096,6 @@
 "composed": [
 "repete",
 "un_verre"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_fenetre": {
@@ -85163,11 +83171,6 @@
 "composed": [
 "repete",
 "une_fenetre"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_voiture_rouge": {
@@ -85258,12 +83261,6 @@
 "composed": [
 "repete",
 "une_voiture_rouge"
-],
-"w": [
-0,
-1010,
-1220,
-1610
 ]
 },
 "touche_le_ballon_sous_la_chaise": {
@@ -85352,12 +83349,12 @@
 ]
 ],
 "w": [
-140,
-500,
-620,
-1070,
-1370,
-1490
+0,
+290,
+410,
+800,
+1250,
+1460
 ]
 },
 "touche_un_chapeau": {
@@ -90744,7 +88741,7 @@
 440,
 650,
 980,
-1160
+1130
 ]
 },
 "non_jai_pas_de_livre": {
@@ -91107,10 +89104,6 @@
 "composed": [
 "repete",
 "blanc"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_cest_des_voitures": {
@@ -91196,12 +89189,6 @@
 "composed": [
 "repete",
 "cest_des_voitures"
-],
-"w": [
-0,
-950,
-1250,
-1370
 ]
 },
 "repete_dans_la_boite": {
@@ -91277,12 +89264,6 @@
 "composed": [
 "repete",
 "dans_la_boite"
-],
-"w": [
-0,
-980,
-1250,
-1400
 ]
 },
 "repete_derriere_la_maison": {
@@ -91378,12 +89359,6 @@
 "composed": [
 "repete",
 "derriere_la_maison"
-],
-"w": [
-0,
-980,
-1490,
-1610
 ]
 },
 "repete_devant_la_maison": {
@@ -91469,12 +89444,6 @@
 "composed": [
 "repete",
 "devant_la_maison"
-],
-"w": [
-0,
-980,
-1370,
-1490
 ]
 },
 "repete_elle_a_une_pomme": {
@@ -91550,13 +89519,6 @@
 "composed": [
 "repete",
 "elle_a_une_pomme"
-],
-"w": [
-0,
-1010,
-1190,
-1280,
-1400
 ]
 },
 "repete_elle_est_sous_la_chaise": {
@@ -91642,14 +89604,6 @@
 "composed": [
 "repete",
 "elle_est_sous_la_chaise"
-],
-"w": [
-0,
-1010,
-1190,
-1250,
-1430,
-1550
 ]
 },
 "repete_elle_peut_sauter": {
@@ -91725,12 +89679,6 @@
 "composed": [
 "repete",
 "elle_peut_sauter"
-],
-"w": [
-0,
-1010,
-1250,
-1460
 ]
 },
 "repete_elle_va_boire": {
@@ -91806,12 +89754,6 @@
 "composed": [
 "repete",
 "elle_va_boire"
-],
-"w": [
-0,
-1010,
-1220,
-1370
 ]
 },
 "repete_elles_sautent": {
@@ -91845,38 +89787,34 @@
 ],
 [
 "ɛ",
-1056,
-1076
+978,
+998
 ],
 [
 "l",
-1137,
-1157
+1059,
+1079
 ],
 [
 "s",
-1300,
-1320
+1222,
+1242
 ],
 [
 "o",
-1361,
-1381
+1283,
+1303
 ],
 [
 "t",
-1455,
-1475
+1377,
+1397
 ]
 ],
 "composed": [
 "repete",
-"elles_sautent"
-],
-"w": [
-0,
-950,
-1550
+"elles_sautent",
+222
 ]
 },
 "repete_il_a_un_livre": {
@@ -91952,13 +89890,6 @@
 "composed": [
 "repete",
 "il_a_un_livre"
-],
-"w": [
-0,
-980,
-1250,
-1460,
-1670
 ]
 },
 "repete_il_est_sur_la_table": {
@@ -92054,14 +89985,6 @@
 "composed": [
 "repete",
 "il_est_sur_la_table"
-],
-"w": [
-0,
-1010,
-1190,
-1250,
-1460,
-1610
 ]
 },
 "repete_il_peut_danser": {
@@ -92137,12 +90060,6 @@
 "composed": [
 "repete",
 "il_peut_danser"
-],
-"w": [
-0,
-980,
-1220,
-1370
 ]
 },
 "repete_il_peut_manger": {
@@ -92218,12 +90135,6 @@
 "composed": [
 "repete",
 "il_peut_manger"
-],
-"w": [
-0,
-980,
-1220,
-1400
 ]
 },
 "repete_il_va_dormir": {
@@ -92309,12 +90220,6 @@
 "composed": [
 "repete",
 "il_va_dormir"
-],
-"w": [
-0,
-1010,
-1190,
-1340
 ]
 },
 "repete_il_va_lire": {
@@ -92385,12 +90290,6 @@
 "composed": [
 "repete",
 "il_va_lire"
-],
-"w": [
-0,
-1010,
-1220,
-1430
 ]
 },
 "repete_ils_dansent": {
@@ -92451,11 +90350,6 @@
 "composed": [
 "repete",
 "ils_dansent"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_jai_un_livre": {
@@ -92526,12 +90420,6 @@
 "composed": [
 "repete",
 "jai_un_livre"
-],
-"w": [
-0,
-980,
-1310,
-1400
 ]
 },
 "repete_je_sais_pas": {
@@ -92597,12 +90485,6 @@
 "composed": [
 "repete",
 "je_sais_pas"
-],
-"w": [
-0,
-980,
-1220,
-1370
 ]
 },
 "repete_la_maison_est_bleue": {
@@ -92688,13 +90570,6 @@
 "composed": [
 "repete",
 "la_maison_est_bleue"
-],
-"w": [
-0,
-980,
-1220,
-1580,
-1640
 ]
 },
 "repete_la_voiture_est_sous_la_chaise": {
@@ -92810,15 +90685,6 @@
 "composed": [
 "repete",
 "la_voiture_est_sous_la_chaise"
-],
-"w": [
-0,
-950,
-1220,
-1700,
-1760,
-1940,
-2060
 ]
 },
 "repete_le_ballon_est_dans_la_boite": {
@@ -92929,15 +90795,6 @@
 "composed": [
 "repete",
 "le_ballon_est_dans_la_boite"
-],
-"w": [
-0,
-980,
-1220,
-1580,
-1640,
-1790,
-1910
 ]
 },
 "repete_le_livre_est_sur_la_table": {
@@ -93053,15 +90910,6 @@
 "composed": [
 "repete",
 "le_livre_est_sur_la_table"
-],
-"w": [
-0,
-980,
-1250,
-1880,
-2000,
-2210,
-2360
 ]
 },
 "repete_le_train_est_rouge": {
@@ -93142,13 +90990,6 @@
 "composed": [
 "repete",
 "le_train_est_rouge"
-],
-"w": [
-0,
-980,
-1220,
-1460,
-1550
 ]
 },
 "repete_non_elle_va_pas_sauter": {
@@ -93244,14 +91085,6 @@
 "composed": [
 "repete",
 "non_elle_va_pas_sauter"
-],
-"w": [
-0,
-980,
-1610,
-1790,
-1940,
-2090
 ]
 },
 "repete_non_il_a_pas_de_chien": {
@@ -93347,15 +91180,6 @@
 "composed": [
 "repete",
 "non_il_a_pas_de_chien"
-],
-"w": [
-0,
-1010,
-1670,
-1970,
-2420,
-2600,
-2750
 ]
 },
 "repete_non_il_va_pas_danser": {
@@ -93389,76 +91213,69 @@
 ],
 [
 "n",
-1116,
-1136
+960,
+980
 ],
 [
 "ɔ̃",
-1176,
-1196
+1020,
+1040
 ],
 [
 "i",
-1639,
-1659
+1483,
+1503
 ],
 [
 "l",
-1699,
-1719
+1543,
+1563
 ],
 [
 "v",
-1739,
-1759
+1583,
+1603
 ],
 [
 "a",
-1780,
-1800
+1624,
+1644
 ],
 [
 "p",
-1900,
-1920
+1744,
+1764
 ],
 [
 "a",
-1941,
-1961
+1785,
+1805
 ],
 [
 "d",
-2021,
-2061
+1865,
+1905
 ],
 [
 "ɑ̃",
-2081,
-2101
+1925,
+1945
 ],
 [
 "s",
-2303,
-2323
+2147,
+2167
 ],
 [
 "e",
-2363,
-2383
+2207,
+2227
 ]
 ],
 "composed": [
 "repete",
-"non_il_va_pas_danser"
-],
-"w": [
-20,
-830,
-1280,
-1490,
-1850,
-2000
+"non_il_va_pas_danser",
+144
 ]
 },
 "repete_non_jai_pas_de_livre": {
@@ -93554,14 +91371,6 @@
 "composed": [
 "repete",
 "non_jai_pas_de_livre"
-],
-"w": [
-0,
-980,
-1520,
-1820,
-2000,
-2150
 ]
 },
 "repete_tu_as_une_pomme": {
@@ -93642,13 +91451,6 @@
 "composed": [
 "repete",
 "tu_as_une_pomme"
-],
-"w": [
-0,
-980,
-1220,
-1370,
-1550
 ]
 },
 "repete_tu_fais_quoi": {
@@ -93719,12 +91521,6 @@
 "composed": [
 "repete",
 "tu_fais_quoi"
-],
-"w": [
-0,
-950,
-1160,
-1340
 ]
 },
 "repete_un_livre_blanc": {
@@ -93800,12 +91596,6 @@
 "composed": [
 "repete",
 "un_livre_blanc"
-],
-"w": [
-0,
-1010,
-1220,
-1580
 ]
 },
 "repete_un_pain": {
@@ -93856,11 +91646,6 @@
 "composed": [
 "repete",
 "un_pain"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_un_train_vert": {
@@ -93894,49 +91679,44 @@
 ],
 [
 "œ̃",
-1076,
-1096
+933,
+953
 ],
 [
 "t",
-1259,
-1279
+1116,
+1136
 ],
 [
 "ʁ",
-1319,
-1340
+1176,
+1197
 ],
 [
 "ɛ̃",
-1360,
-1380
+1217,
+1237
 ],
 [
 "v",
-1543,
-1563
+1400,
+1420
 ],
 [
 "ɛ",
-1624,
-1644
+1481,
+1501
 ],
 [
 "ʁ",
-1855,
-1875
+1712,
+1732
 ]
 ],
 "composed": [
 "repete",
-"un_train_vert"
-],
-"w": [
-24,
-860,
-1040,
-1460
+"un_train_vert",
+157
 ]
 },
 "repete_une_fleur": {
@@ -94002,11 +91782,6 @@
 "composed": [
 "repete",
 "une_fleur"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_maison_blanche": {
@@ -94092,12 +91867,6 @@
 "composed": [
 "repete",
 "une_maison_blanche"
-],
-"w": [
-0,
-1010,
-1250,
-1550
 ]
 },
 "repete_une_pizza": {
@@ -94168,11 +91937,6 @@
 "composed": [
 "repete",
 "une_pizza"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_robe": {
@@ -94233,11 +91997,6 @@
 "composed": [
 "repete",
 "une_robe"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_une_soupe": {
@@ -94298,11 +92057,6 @@
 "composed": [
 "repete",
 "une_soupe"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_tomate": {
@@ -94373,11 +92127,6 @@
 "composed": [
 "repete",
 "une_tomate"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_voiture_verte": {
@@ -94461,24 +92210,18 @@
 ],
 [
 "ʁ",
-1780,
-1800
+1853,
+1873
 ],
 [
 "t",
-1800,
-1820
+1853,
+1853
 ]
 ],
 "composed": [
 "repete",
 "une_voiture_verte"
-],
-"w": [
-0,
-1010,
-1220,
-1580
 ]
 },
 "repete_vert": {
@@ -94529,10 +92272,6 @@
 "composed": [
 "repete",
 "vert"
-],
-"w": [
-0,
-980
 ]
 },
 "touche_un_chat": {
@@ -96748,17 +94487,6 @@
 "composed": [
 "repete",
 "il_y_avait_un_train_et_une_voiture"
-],
-"w": [
-0,
-980,
-1190,
-1280,
-1460,
-1580,
-1820,
-1910,
-2000
 ]
 },
 "repete_il_y_avait_une_maison_et_un_livre": {
@@ -96894,17 +94622,6 @@
 "composed": [
 "repete",
 "il_y_avait_une_maison_et_un_livre"
-],
-"w": [
-0,
-980,
-1190,
-1280,
-1430,
-1610,
-2150,
-2360,
-2480
 ]
 },
 "cest_un_ballon": {
@@ -97026,11 +94743,6 @@
 "composed": [
 "repete",
 "un_pantalon"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "touche_un_pantalon": {
@@ -100394,7 +98106,7 @@
 ]
 ],
 "w": [
-15,
+14,
 200,
 530,
 620,
@@ -101973,7 +99685,7 @@
 0,
 260,
 462,
-560
+538
 ]
 },
 "non_elle_a_pas_saute": {
@@ -103112,12 +100824,6 @@
 "composed": [
 "repete",
 "a_la_maison"
-],
-"w": [
-0,
-1010,
-1130,
-1250
 ]
 },
 "repete_au_bus": {
@@ -103173,11 +100879,6 @@
 "composed": [
 "repete",
 "au_bus"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_chez_pierre": {
@@ -103236,18 +100937,13 @@
 ],
 [
 "ʁ",
-1727,
-1748
+1675,
+1695
 ]
 ],
 "composed": [
 "repete",
 "chez_pierre"
-],
-"w": [
-0,
-950,
-1250
 ]
 },
 "repete_chez_sylvie": {
@@ -103281,7 +100977,7 @@
 ],
 [
 "ʃ",
-1159,
+1035,
 1180
 ],
 [
@@ -103318,11 +101014,6 @@
 "composed": [
 "repete",
 "chez_sylvie"
-],
-"w": [
-0,
-950,
-1280
 ]
 },
 "repete_daccord": {
@@ -103376,17 +101067,13 @@
 ],
 [
 "ʁ",
-1660,
-1680
+1655,
+1675
 ]
 ],
 "composed": [
 "repete",
 "daccord"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_elle_a_danse": {
@@ -103457,12 +101144,6 @@
 "composed": [
 "repete",
 "elle_a_danse"
-],
-"w": [
-0,
-1010,
-1220,
-1280
 ]
 },
 "repete_elle_a_faim": {
@@ -103523,12 +101204,6 @@
 "composed": [
 "repete",
 "elle_a_faim"
-],
-"w": [
-0,
-1010,
-1190,
-1280
 ]
 },
 "repete_elle_a_saute": {
@@ -103599,12 +101274,6 @@
 "composed": [
 "repete",
 "elle_a_saute"
-],
-"w": [
-0,
-1010,
-1220,
-1280
 ]
 },
 "repete_elle_a_soif": {
@@ -103668,19 +101337,13 @@
 ],
 [
 "f",
-1580,
-1600
+1585,
+1605
 ]
 ],
 "composed": [
 "repete",
 "elle_a_soif"
-],
-"w": [
-0,
-1010,
-1190,
-1280
 ]
 },
 "repete_elle_adore_danser": {
@@ -103766,12 +101429,6 @@
 "composed": [
 "repete",
 "elle_adore_danser"
-],
-"w": [
-0,
-1010,
-1220,
-1520
 ]
 },
 "repete_elle_adore_sauter": {
@@ -103857,12 +101514,6 @@
 "composed": [
 "repete",
 "elle_adore_sauter"
-],
-"w": [
-0,
-1010,
-1220,
-1520
 ]
 },
 "repete_elle_danse_mais_elle_saute_pas": {
@@ -103973,15 +101624,6 @@
 "composed": [
 "repete",
 "elle_danse_mais_elle_saute_pas"
-],
-"w": [
-0,
-1010,
-1220,
-1970,
-2210,
-2360,
-2630
 ]
 },
 "repete_elle_est_a_la_maison": {
@@ -104072,14 +101714,6 @@
 "composed": [
 "repete",
 "elle_est_a_la_maison"
-],
-"w": [
-0,
-1010,
-1190,
-1340,
-1400,
-1520
 ]
 },
 "repete_elle_est_au_bus": {
@@ -104155,13 +101789,6 @@
 "composed": [
 "repete",
 "elle_est_au_bus"
-],
-"w": [
-0,
-1010,
-1190,
-1310,
-1400
 ]
 },
 "repete_elle_est_grande": {
@@ -104232,12 +101859,6 @@
 "composed": [
 "repete",
 "elle_est_grande"
-],
-"w": [
-0,
-1010,
-1220,
-1250
 ]
 },
 "repete_elle_est_petite": {
@@ -104313,12 +101934,6 @@
 "composed": [
 "repete",
 "elle_est_petite"
-],
-"w": [
-0,
-1010,
-1190,
-1280
 ]
 },
 "repete_elle_va_a_la_maison": {
@@ -104409,14 +102024,6 @@
 "composed": [
 "repete",
 "elle_va_a_la_maison"
-],
-"w": [
-0,
-1010,
-1220,
-1429,
-1460,
-1580
 ]
 },
 "repete_elle_va_au_bus": {
@@ -104492,13 +102099,6 @@
 "composed": [
 "repete",
 "elle_va_au_bus"
-],
-"w": [
-0,
-1010,
-1220,
-1400,
-1490
 ]
 },
 "repete_elle_veut_danser": {
@@ -104574,12 +102174,6 @@
 "composed": [
 "repete",
 "elle_veut_danser"
-],
-"w": [
-0,
-1010,
-1220,
-1400
 ]
 },
 "repete_elle_veut_sauter": {
@@ -104655,12 +102249,6 @@
 "composed": [
 "repete",
 "elle_veut_sauter"
-],
-"w": [
-0,
-1010,
-1190,
-1340
 ]
 },
 "repete_elle_veut_une_pomme": {
@@ -104746,13 +102334,6 @@
 "composed": [
 "repete",
 "elle_veut_une_pomme"
-],
-"w": [
-0,
-1010,
-1220,
-1430,
-1610
 ]
 },
 "repete_il_a_danse": {
@@ -104823,12 +102404,6 @@
 "composed": [
 "repete",
 "il_a_danse"
-],
-"w": [
-0,
-980,
-1220,
-1250
 ]
 },
 "repete_il_a_faim": {
@@ -104889,12 +102464,6 @@
 "composed": [
 "repete",
 "il_a_faim"
-],
-"w": [
-0,
-980,
-1250,
-1310
 ]
 },
 "repete_il_a_mange": {
@@ -104965,12 +102534,6 @@
 "composed": [
 "repete",
 "il_a_mange"
-],
-"w": [
-0,
-1010,
-1220,
-1280
 ]
 },
 "repete_il_a_soif": {
@@ -105034,19 +102597,13 @@
 ],
 [
 "f",
-1580,
-1600
+1585,
+1605
 ]
 ],
 "composed": [
 "repete",
 "il_a_soif"
-],
-"w": [
-0,
-980,
-1220,
-1310
 ]
 },
 "repete_il_adore_le_livre": {
@@ -105142,13 +102699,6 @@
 "composed": [
 "repete",
 "il_adore_le_livre"
-],
-"w": [
-0,
-980,
-1220,
-1490,
-1610
 ]
 },
 "repete_il_adore_le_train": {
@@ -105239,13 +102789,6 @@
 "composed": [
 "repete",
 "il_adore_le_train"
-],
-"w": [
-0,
-980,
-1220,
-1550,
-1670
 ]
 },
 "repete_il_est_a_la_maison": {
@@ -105336,14 +102879,6 @@
 "composed": [
 "repete",
 "il_est_a_la_maison"
-],
-"w": [
-0,
-980,
-1190,
-1310,
-1370,
-1490
 ]
 },
 "repete_il_est_au_bus": {
@@ -105419,13 +102954,6 @@
 "composed": [
 "repete",
 "il_est_au_bus"
-],
-"w": [
-0,
-980,
-1190,
-1280,
-1400
 ]
 },
 "repete_il_est_grand": {
@@ -105491,12 +103019,6 @@
 "composed": [
 "repete",
 "il_est_grand"
-],
-"w": [
-0,
-980,
-1220,
-1280
 ]
 },
 "repete_il_est_petit": {
@@ -105567,12 +103089,6 @@
 "composed": [
 "repete",
 "il_est_petit"
-],
-"w": [
-0,
-1010,
-1190,
-1250
 ]
 },
 "repete_il_mange_mais_il_boit_pas": {
@@ -105683,15 +103199,6 @@
 "composed": [
 "repete",
 "il_mange_mais_il_boit_pas"
-],
-"w": [
-0,
-980,
-1220,
-1880,
-2090,
-2180,
-2360
 ]
 },
 "repete_il_va_a_la_maison": {
@@ -105782,14 +103289,6 @@
 "composed": [
 "repete",
 "il_va_a_la_maison"
-],
-"w": [
-0,
-980,
-1220,
-1457,
-1490,
-1610
 ]
 },
 "repete_il_va_au_bus": {
@@ -105865,13 +103364,6 @@
 "composed": [
 "repete",
 "il_va_au_bus"
-],
-"w": [
-0,
-1010,
-1220,
-1400,
-1520
 ]
 },
 "repete_il_veut_boire": {
@@ -105940,19 +103432,13 @@
 ],
 [
 "ʁ",
-1820,
-1840
+1815,
+1835
 ]
 ],
 "composed": [
 "repete",
 "il_veut_boire"
-],
-"w": [
-0,
-980,
-1220,
-1400
 ]
 },
 "repete_il_veut_dormir": {
@@ -106038,12 +103524,6 @@
 "composed": [
 "repete",
 "il_veut_dormir"
-],
-"w": [
-0,
-1010,
-1220,
-1370
 ]
 },
 "repete_il_veut_un_livre": {
@@ -106129,13 +103609,6 @@
 "composed": [
 "repete",
 "il_veut_un_livre"
-],
-"w": [
-0,
-980,
-1190,
-1370,
-1558
 ]
 },
 "repete_jai_danse": {
@@ -106201,11 +103674,6 @@
 "composed": [
 "repete",
 "jai_danse"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_jai_mange": {
@@ -106271,11 +103739,6 @@
 "composed": [
 "repete",
 "jai_mange"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_jai_saute": {
@@ -106341,11 +103804,6 @@
 "composed": [
 "repete",
 "jai_saute"
-],
-"w": [
-0,
-980,
-1250
 ]
 },
 "repete_je_suis_a_la_maison": {
@@ -106441,14 +103899,6 @@
 "composed": [
 "repete",
 "je_suis_a_la_maison"
-],
-"w": [
-0,
-950,
-1190,
-1400,
-1460,
-1580
 ]
 },
 "repete_je_suis_au_cafe": {
@@ -106534,13 +103984,6 @@
 "composed": [
 "repete",
 "je_suis_au_cafe"
-],
-"w": [
-0,
-980,
-1250,
-1460,
-1520
 ]
 },
 "repete_je_veux_un_ballon": {
@@ -106626,13 +104069,6 @@
 "composed": [
 "repete",
 "je_veux_un_ballon"
-],
-"w": [
-0,
-980,
-1280,
-1550,
-1640
 ]
 },
 "repete_je_veux_un_livre": {
@@ -106718,13 +104154,6 @@
 "composed": [
 "repete",
 "je_veux_un_livre"
-],
-"w": [
-0,
-980,
-1280,
-1488,
-1550
 ]
 },
 "repete_non_elle_a_pas_saute": {
@@ -106815,14 +104244,6 @@
 "composed": [
 "repete",
 "non_elle_a_pas_saute"
-],
-"w": [
-0,
-980,
-1670,
-1850,
-1910,
-2030
 ]
 },
 "repete_non_il_a_pas_danse": {
@@ -106913,14 +104334,6 @@
 "composed": [
 "repete",
 "non_il_a_pas_danse"
-],
-"w": [
-0,
-980,
-1460,
-1730,
-2060,
-2240
 ]
 },
 "repete_non_il_y_a_pas_de_chien": {
@@ -107026,16 +104439,6 @@
 "composed": [
 "repete",
 "non_il_y_a_pas_de_chien"
-],
-"w": [
-0,
-980,
-1490,
-1670,
-1820,
-2360,
-2540,
-2660
 ]
 },
 "repete_non_il_y_a_pas_de_livre": {
@@ -107146,16 +104549,6 @@
 "composed": [
 "repete",
 "non_il_y_a_pas_de_livre"
-],
-"w": [
-0,
-980,
-1580,
-1790,
-1910,
-2390,
-2600,
-2750
 ]
 },
 "repete_on_va_danser": {
@@ -107226,12 +104619,6 @@
 "composed": [
 "repete",
 "on_va_danser"
-],
-"w": [
-0,
-1010,
-1160,
-1280
 ]
 },
 "repete_on_va_manger": {
@@ -107302,12 +104689,6 @@
 "composed": [
 "repete",
 "on_va_manger"
-],
-"w": [
-0,
-1010,
-1160,
-1340
 ]
 },
 "repete_on_va_sauter": {
@@ -107378,12 +104759,6 @@
 "composed": [
 "repete",
 "on_va_sauter"
-],
-"w": [
-0,
-1010,
-1160,
-1340
 ]
 },
 "repete_oui_jai_faim": {
@@ -107449,12 +104824,6 @@
 "composed": [
 "repete",
 "oui_jai_faim"
-],
-"w": [
-0,
-1010,
-1580,
-1850
 ]
 },
 "repete_oui_jai_soif": {
@@ -107523,19 +104892,13 @@
 ],
 [
 "f",
-1990,
-2010
+1995,
+2015
 ]
 ],
 "composed": [
 "repete",
 "oui_jai_soif"
-],
-"w": [
-0,
-1010,
-1460,
-1700
 ]
 },
 "repete_sil_te_plait": {
@@ -107611,12 +104974,6 @@
 "composed": [
 "repete",
 "sil_te_plait"
-],
-"w": [
-0,
-950,
-1370,
-1550
 ]
 },
 "repete_tu_as_danse": {
@@ -107687,12 +105044,6 @@
 "composed": [
 "repete",
 "tu_as_danse"
-],
-"w": [
-0,
-950,
-1220,
-1280
 ]
 },
 "repete_tu_as_mange": {
@@ -107763,12 +105114,6 @@
 "composed": [
 "repete",
 "tu_as_mange"
-],
-"w": [
-0,
-980,
-1190,
-1250
 ]
 },
 "repete_tu_as_saute": {
@@ -107839,12 +105184,6 @@
 "composed": [
 "repete",
 "tu_as_saute"
-],
-"w": [
-0,
-950,
-1220,
-1280
 ]
 },
 "repete_tu_es_a_la_maison": {
@@ -107935,14 +105274,6 @@
 "composed": [
 "repete",
 "tu_es_a_la_maison"
-],
-"w": [
-0,
-950,
-1220,
-1251,
-1282,
-1460
 ]
 },
 "repete_tu_es_au_cafe": {
@@ -108023,13 +105354,6 @@
 "composed": [
 "repete",
 "tu_es_au_cafe"
-],
-"w": [
-0,
-980,
-1250,
-1309,
-1400
 ]
 },
 "repete_tu_veux_une_pomme": {
@@ -108115,13 +105439,6 @@
 "composed": [
 "repete",
 "tu_veux_une_pomme"
-],
-"w": [
-0,
-950,
-1220,
-1400,
-1580
 ]
 },
 "repete_tu_veux_une_voiture": {
@@ -108222,13 +105539,6 @@
 "composed": [
 "repete",
 "tu_veux_une_voiture"
-],
-"w": [
-0,
-980,
-1190,
-1370,
-1490
 ]
 },
 "repete_un_fromage": {
@@ -108299,11 +105609,6 @@
 "composed": [
 "repete",
 "un_fromage"
-],
-"w": [
-0,
-1010,
-1160
 ]
 },
 "repete_un_journal": {
@@ -108374,11 +105679,6 @@
 "composed": [
 "repete",
 "un_journal"
-],
-"w": [
-0,
-1010,
-1160
 ]
 },
 "repete_un_livre_rouge": {
@@ -108454,12 +105754,6 @@
 "composed": [
 "repete",
 "un_livre_rouge"
-],
-"w": [
-0,
-1010,
-1190,
-1490
 ]
 },
 "repete_un_livre_vert": {
@@ -108535,12 +105829,6 @@
 "composed": [
 "repete",
 "un_livre_vert"
-],
-"w": [
-0,
-1010,
-1191,
-1580
 ]
 },
 "repete_un_parc": {
@@ -108601,11 +105889,6 @@
 "composed": [
 "repete",
 "un_parc"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_une_cuisine": {
@@ -108676,11 +105959,6 @@
 "composed": [
 "repete",
 "une_cuisine"
-],
-"w": [
-0,
-1010,
-1250
 ]
 },
 "repete_une_lettre": {
@@ -108746,11 +106024,6 @@
 "composed": [
 "repete",
 "une_lettre"
-],
-"w": [
-0,
-1010,
-1280
 ]
 },
 "repete_une_moto": {
@@ -108816,11 +106089,6 @@
 "composed": [
 "repete",
 "une_moto"
-],
-"w": [
-0,
-1010,
-1280
 ]
 },
 "sil_te_plait": {
@@ -113283,7 +110551,7 @@
 ],
 "w": [
 0,
-980,
+1010,
 1220,
 1400
 ]
@@ -113384,7 +110652,7 @@
 ],
 "w": [
 0,
-980,
+1010,
 1190,
 1460,
 1610
@@ -113449,7 +110717,7 @@
 ],
 "w": [
 0,
-950,
+980,
 1220,
 1430
 ]
@@ -116446,7 +113714,7 @@
 ],
 "w": [
 0,
-410,
+440,
 710
 ]
 },
@@ -116906,14 +114174,6 @@
 "composed": [
 "repete",
 "elle_a_mange_une_banane"
-],
-"w": [
-0,
-1010,
-1220,
-1280,
-1640,
-1730
 ]
 },
 "repete_elle_a_mange_une_pizza": {
@@ -117019,14 +114279,6 @@
 "composed": [
 "repete",
 "elle_a_mange_une_pizza"
-],
-"w": [
-0,
-1010,
-1220,
-1280,
-1640,
-1730
 ]
 },
 "repete_elle_appelle_pierre": {
@@ -117112,12 +114364,6 @@
 "composed": [
 "repete",
 "elle_appelle_pierre"
-],
-"w": [
-0,
-1010,
-1190,
-1520
 ]
 },
 "repete_elle_est_fatiguee": {
@@ -117198,12 +114444,6 @@
 "composed": [
 "repete",
 "elle_est_fatiguee"
-],
-"w": [
-0,
-1010,
-1190,
-1250
 ]
 },
 "repete_il_a_mange_un_gateau": {
@@ -117299,14 +114539,6 @@
 "composed": [
 "repete",
 "il_a_mange_un_gateau"
-],
-"w": [
-0,
-980,
-1190,
-1250,
-1670,
-1730
 ]
 },
 "repete_il_a_mange_une_pomme": {
@@ -117402,14 +114634,6 @@
 "composed": [
 "repete",
 "il_a_mange_une_pomme"
-],
-"w": [
-0,
-1010,
-1190,
-1250,
-1610,
-1730
 ]
 },
 "repete_il_a_pas_saute": {
@@ -117583,12 +114807,6 @@
 "composed": [
 "repete",
 "il_appelle_sylvie"
-],
-"w": [
-0,
-980,
-1220,
-1610
 ]
 },
 "repete_il_est_fatigue": {
@@ -117669,12 +114887,6 @@
 "composed": [
 "repete",
 "il_est_fatigue"
-],
-"w": [
-0,
-980,
-1190,
-1250
 ]
 },
 "repete_il_va_pas_sauter": {
@@ -117838,12 +115050,6 @@
 "composed": [
 "repete",
 "non_cest_petit"
-],
-"w": [
-0,
-980,
-1430,
-1700
 ]
 },
 "repete_non_un_chien_a_pas_de_portes": {
@@ -117954,16 +115160,6 @@
 "composed": [
 "repete",
 "non_un_chien_a_pas_de_portes"
-],
-"w": [
-0,
-980,
-1430,
-1580,
-2000,
-2090,
-2270,
-2390
 ]
 },
 "repete_oui_cest_grand": {
@@ -118034,12 +115230,6 @@
 "composed": [
 "repete",
 "oui_cest_grand"
-],
-"w": [
-0,
-1010,
-1610,
-1910
 ]
 },
 "repete_oui_une_maison_a_des_portes": {
@@ -118150,15 +115340,6 @@
 "composed": [
 "repete",
 "oui_une_maison_a_des_portes"
-],
-"w": [
-0,
-980,
-1580,
-1760,
-2090,
-2150,
-2270
 ]
 },
 "repete_quatorze": {
@@ -118224,10 +115405,6 @@
 "composed": [
 "repete",
 "quatorze"
-],
-"w": [
-0,
-980
 ]
 },
 "repete_treize": {
@@ -118283,10 +115460,6 @@
 "composed": [
 "repete",
 "treize"
-],
-"w": [
-0,
-950
 ]
 },
 "repete_tu_as_faim": {
@@ -118347,12 +115520,6 @@
 "composed": [
 "repete",
 "tu_as_faim"
-],
-"w": [
-0,
-950,
-1220,
-1280
 ]
 },
 "repete_tu_veux_danser": {
@@ -118403,12 +115570,6 @@
 "composed": [
 "repete",
 "tu_veux_danser"
-],
-"w": [
-0,
-950,
-1190,
-1370
 ]
 },
 "repete_un_bol": {
@@ -118464,11 +115625,6 @@
 "composed": [
 "repete",
 "un_bol"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_un_camion": {
@@ -118534,11 +115690,6 @@
 "composed": [
 "repete",
 "un_camion"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_un_drapeau": {
@@ -118604,11 +115755,6 @@
 "composed": [
 "repete",
 "un_drapeau"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_un_pont": {
@@ -118659,11 +115805,6 @@
 "composed": [
 "repete",
 "un_pont"
-],
-"w": [
-0,
-1010,
-1190
 ]
 },
 "repete_une_assiette": {
@@ -118727,18 +115868,13 @@
 ],
 [
 "t",
-1600,
-1620
+1753,
+1773
 ]
 ],
 "composed": [
 "repete",
 "une_assiette"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_radio": {
@@ -118809,11 +115945,6 @@
 "composed": [
 "repete",
 "une_radio"
-],
-"w": [
-0,
-1010,
-1220
 ]
 },
 "repete_une_valise": {
@@ -118884,11 +116015,6 @@
 "composed": [
 "repete",
 "une_valise"
-],
-"w": [
-0,
-1010,
-1280
 ]
 },
 "touche_un_bol": {
@@ -120733,6 +117859,4711 @@
 0,
 350,
 620
+]
+},
+"a_cote_de_la_maison": {
+"text": "À côté de la maison.",
+"dur": 1044,
+"w": [
+20,
+140,
+440,
+560,
+650
+],
+"phones": [
+[
+"a",
+41,
+61
+],
+[
+"k",
+164,
+184
+],
+[
+"o",
+205,
+225
+],
+[
+"t",
+328,
+348
+],
+[
+"e",
+368,
+389
+],
+[
+"d",
+471,
+491
+],
+[
+"ə",
+491,
+512
+],
+[
+"l",
+553,
+573
+],
+[
+"a",
+594,
+614
+],
+[
+"m",
+676,
+696
+],
+[
+"ɛ",
+716,
+737
+],
+[
+"z",
+819,
+839
+],
+[
+"ɔ̃",
+880,
+901
+]
+]
+},
+"a_cote_de_la_table": {
+"text": "À côté de la table.",
+"dur": 1227,
+"w": [
+0,
+140,
+500,
+590,
+710
+],
+"phones": [
+[
+"a",
+40,
+60
+],
+[
+"k",
+161,
+181
+],
+[
+"o",
+221,
+241
+],
+[
+"t",
+362,
+382
+],
+[
+"e",
+402,
+422
+],
+[
+"d",
+503,
+523
+],
+[
+"ə",
+523,
+543
+],
+[
+"l",
+583,
+603
+],
+[
+"a",
+624,
+644
+],
+[
+"t",
+764,
+784
+],
+[
+"a",
+845,
+865
+],
+[
+"b",
+1026,
+1046
+],
+[
+"l",
+1086,
+1106
+]
+]
+},
+"a_cote_de_la_voiture": {
+"text": "À côté de la voiture.",
+"dur": 1220,
+"w": [
+20,
+140,
+440,
+530,
+650
+],
+"phones": [
+[
+"a",
+41,
+61
+],
+[
+"k",
+163,
+183
+],
+[
+"o",
+203,
+224
+],
+[
+"t",
+325,
+346
+],
+[
+"e",
+366,
+386
+],
+[
+"d",
+447,
+468
+],
+[
+"ə",
+488,
+508
+],
+[
+"l",
+549,
+569
+],
+[
+"a",
+569,
+590
+],
+[
+"v",
+671,
+691
+],
+[
+"w",
+691,
+712
+],
+[
+"a",
+712,
+732
+],
+[
+"t",
+854,
+874
+],
+[
+"y",
+956,
+976
+],
+[
+"ʁ",
+1159,
+1200
+]
+]
+},
+"de_la_soupe": {
+"text": "De la soupe.",
+"dur": 643,
+"w": [
+0,
+200,
+350
+],
+"phones": [
+[
+"d",
+83,
+104
+],
+[
+"ə",
+145,
+166
+],
+[
+"l",
+228,
+249
+],
+[
+"a",
+270,
+290
+],
+[
+"s",
+456,
+477
+],
+[
+"u",
+519,
+539
+],
+[
+"p",
+570,
+590
+]
+]
+},
+"du_cafe": {
+"text": "Du café.",
+"dur": 708,
+"w": [
+0,
+200
+],
+"phones": [
+[
+"d",
+101,
+121
+],
+[
+"y",
+142,
+162
+],
+[
+"k",
+243,
+263
+],
+[
+"a",
+283,
+303
+],
+[
+"f",
+465,
+485
+],
+[
+"e",
+526,
+546
+]
+]
+},
+"il_aime_la_soupe": {
+"text": "Il aime la soupe.",
+"dur": 948,
+"w": [
+0,
+200,
+320,
+440
+],
+"phones": [
+[
+"i",
+40,
+61
+],
+[
+"l",
+141,
+161
+],
+[
+"ɛ",
+182,
+202
+],
+[
+"m",
+282,
+303
+],
+[
+"l",
+323,
+363
+],
+[
+"a",
+363,
+383
+],
+[
+"s",
+545,
+565
+],
+[
+"u",
+585,
+605
+],
+[
+"p",
+807,
+827
+]
+]
+},
+"il_aime_le_cafe": {
+"text": "Il aime le café.",
+"dur": 922,
+"w": [
+0,
+200,
+350,
+470
+],
+"phones": [
+[
+"i",
+41,
+61
+],
+[
+"l",
+164,
+184
+],
+[
+"ɛ",
+205,
+225
+],
+[
+"m",
+287,
+328
+],
+[
+"l",
+369,
+389
+],
+[
+"ə",
+389,
+410
+],
+[
+"k",
+492,
+512
+],
+[
+"a",
+533,
+553
+],
+[
+"f",
+717,
+738
+],
+[
+"e",
+758,
+779
+]
+]
+},
+"il_aime_le_pain": {
+"text": "Il aime le pain.",
+"dur": 756,
+"w": [
+0,
+170,
+320,
+440
+],
+"phones": [
+[
+"i",
+41,
+61
+],
+[
+"l",
+123,
+143
+],
+[
+"ɛ",
+184,
+204
+],
+[
+"m",
+266,
+286
+],
+[
+"l",
+306,
+327
+],
+[
+"ə",
+347,
+368
+],
+[
+"p",
+490,
+511
+],
+[
+"ɛ̃",
+572,
+593
+]
+]
+},
+"il_est_ou_le_chat": {
+"text": "Il est où, le chat ?",
+"dur": 1086,
+"w": [
+0,
+200,
+350,
+560,
+770
+],
+"phones": [
+[
+"i",
+40,
+60
+],
+[
+"l",
+121,
+141
+],
+[
+"ɛ",
+161,
+181
+],
+[
+"t",
+322,
+342
+],
+[
+"u",
+382,
+402
+],
+[
+"l",
+664,
+684
+],
+[
+"ə",
+684,
+704
+],
+[
+"ʃ",
+845,
+865
+],
+[
+"a",
+905,
+925
+]
+]
+},
+"il_faut_boire": {
+"text": "Il faut boire.",
+"dur": 839,
+"w": [
+0,
+170,
+350
+],
+"phones": [
+[
+"i",
+41,
+61
+],
+[
+"l",
+102,
+123
+],
+[
+"f",
+225,
+246
+],
+[
+"o",
+286,
+307
+],
+[
+"b",
+389,
+409
+],
+[
+"w",
+450,
+491
+],
+[
+"a",
+512,
+532
+],
+[
+"ʁ",
+720,
+740
+]
+]
+},
+"il_faut_dormir": {
+"text": "Il faut dormir.",
+"dur": 926,
+"w": [
+0,
+170,
+350
+],
+"phones": [
+[
+"i",
+40,
+60
+],
+[
+"l",
+101,
+141
+],
+[
+"f",
+221,
+242
+],
+[
+"o",
+262,
+282
+],
+[
+"d",
+362,
+382
+],
+[
+"ɔ",
+403,
+423
+],
+[
+"ʁ",
+483,
+503
+],
+[
+"m",
+584,
+604
+],
+[
+"i",
+624,
+644
+],
+[
+"ʁ",
+866,
+886
+]
+]
+},
+"il_faut_faire_quoi": {
+"text": "Il faut faire quoi ?",
+"dur": 946,
+"w": [
+0,
+170,
+320,
+590
+],
+"phones": [
+[
+"i",
+40,
+60
+],
+[
+"l",
+101,
+121
+],
+[
+"f",
+201,
+221
+],
+[
+"o",
+262,
+282
+],
+[
+"f",
+362,
+382
+],
+[
+"ɛ",
+423,
+443
+],
+[
+"ʁ",
+503,
+523
+],
+[
+"k",
+624,
+644
+],
+[
+"w",
+684,
+704
+],
+[
+"a",
+745,
+765
+]
+]
+},
+"il_faut_sauter": {
+"text": "Il faut sauter.",
+"dur": 845,
+"w": [
+0,
+170,
+320
+],
+"phones": [
+[
+"i",
+40,
+60
+],
+[
+"l",
+101,
+121
+],
+[
+"f",
+181,
+201
+],
+[
+"o",
+241,
+262
+],
+[
+"s",
+362,
+382
+],
+[
+"o",
+422,
+443
+],
+[
+"t",
+583,
+604
+],
+[
+"e",
+644,
+664
+]
+]
+},
+"il_veut_une_pomme": {
+"text": "Il veut une pomme.",
+"dur": 953,
+"w": [
+0,
+140,
+290,
+470
+],
+"phones": [
+[
+"i",
+41,
+61
+],
+[
+"l",
+101,
+122
+],
+[
+"v",
+162,
+182
+],
+[
+"ø",
+203,
+223
+],
+[
+"t",
+284,
+304
+],
+[
+"y",
+345,
+365
+],
+[
+"n",
+406,
+426
+],
+[
+"p",
+547,
+568
+],
+[
+"ɔ",
+608,
+629
+],
+[
+"m",
+791,
+811
+]
+]
+},
+"seize": {
+"text": "Seize.",
+"dur": 752,
+"w": [
+0
+],
+"phones": [
+[
+"s",
+20,
+203
+],
+[
+"ɛ",
+264,
+285
+],
+[
+"z",
+569,
+589
+]
+]
+},
+"touche_un_avion": {
+"text": "Touche un avion.",
+"dur": 797,
+"w": [
+0,
+290,
+380
+],
+"phones": [
+[
+"t",
+20,
+41
+],
+[
+"u",
+61,
+82
+],
+[
+"ʃ",
+204,
+225
+],
+[
+"œ̃",
+266,
+286
+],
+[
+"n",
+347,
+368
+],
+[
+"a",
+409,
+429
+],
+[
+"v",
+511,
+531
+],
+[
+"j",
+572,
+593
+],
+[
+"ɔ̃",
+634,
+654
+]
+]
+},
+"touche_un_nuage": {
+"text": "Touche un nuage.",
+"dur": 971,
+"w": [
+0,
+290,
+380
+],
+"phones": [
+[
+"t",
+20,
+40
+],
+[
+"u",
+61,
+81
+],
+[
+"ʃ",
+223,
+243
+],
+[
+"œ̃",
+283,
+303
+],
+[
+"n",
+384,
+425
+],
+[
+"y",
+465,
+486
+],
+[
+"a",
+566,
+587
+],
+[
+"ʒ",
+809,
+829
+]
+]
+},
+"touche_une_main": {
+"text": "Touche une main.",
+"dur": 737,
+"w": [
+0,
+320,
+470
+],
+"phones": [
+[
+"t",
+20,
+41
+],
+[
+"u",
+61,
+82
+],
+[
+"ʃ",
+266,
+287
+],
+[
+"y",
+328,
+348
+],
+[
+"n",
+409,
+430
+],
+[
+"m",
+512,
+532
+],
+[
+"ɛ̃",
+553,
+573
+]
+]
+},
+"touche_une_montre": {
+"text": "Touche une montre.",
+"dur": 1017,
+"w": [
+0,
+290,
+440
+],
+"phones": [
+[
+"t",
+20,
+41
+],
+[
+"u",
+61,
+81
+],
+[
+"ʃ",
+224,
+244
+],
+[
+"y",
+285,
+305
+],
+[
+"n",
+366,
+407
+],
+[
+"m",
+468,
+488
+],
+[
+"ɔ̃",
+529,
+549
+],
+[
+"t",
+732,
+753
+],
+[
+"ʁ",
+814,
+834
+]
+]
+},
+"touche_une_tasse": {
+"text": "Touche une tasse.",
+"dur": 948,
+"w": [
+0,
+260,
+410
+],
+"phones": [
+[
+"t",
+20,
+40
+],
+[
+"u",
+61,
+81
+],
+[
+"ʃ",
+202,
+222
+],
+[
+"y",
+262,
+282
+],
+[
+"n",
+343,
+363
+],
+[
+"t",
+484,
+504
+],
+[
+"a",
+545,
+565
+],
+[
+"s",
+807,
+847
+]
+]
+},
+"un_avion": {
+"text": "Un avion.",
+"dur": 615,
+"w": [
+0,
+170
+],
+"phones": [
+[
+"œ̃",
+41,
+62
+],
+[
+"n",
+144,
+164
+],
+[
+"a",
+184,
+205
+],
+[
+"v",
+308,
+328
+],
+[
+"j",
+390,
+410
+],
+[
+"ɔ̃",
+451,
+472
+]
+]
+},
+"un_camion_ou_une_radio": {
+"text": "Un camion ou une radio ?",
+"dur": 1291,
+"w": [
+0,
+140,
+590,
+710,
+830
+],
+"phones": [
+[
+"œ̃",
+40,
+61
+],
+[
+"k",
+182,
+202
+],
+[
+"a",
+242,
+262
+],
+[
+"m",
+343,
+363
+],
+[
+"j",
+403,
+424
+],
+[
+"ɔ̃",
+444,
+464
+],
+[
+"u",
+605,
+625
+],
+[
+"y",
+706,
+726
+],
+[
+"n",
+767,
+787
+],
+[
+"ʁ",
+847,
+867
+],
+[
+"a",
+888,
+908
+],
+[
+"d",
+988,
+1009
+],
+[
+"j",
+1029,
+1069
+],
+[
+"o",
+1089,
+1109
+]
+]
+},
+"un_couteau": {
+"text": "Un couteau.",
+"dur": 632,
+"w": [
+20,
+140
+],
+"phones": [
+[
+"œ̃",
+41,
+61
+],
+[
+"k",
+183,
+204
+],
+[
+"u",
+245,
+265
+],
+[
+"t",
+408,
+428
+],
+[
+"o",
+469,
+489
+]
+]
+},
+"un_nuage": {
+"text": "Un nuage.",
+"dur": 829,
+"w": [
+0,
+140
+],
+"phones": [
+[
+"œ̃",
+40,
+61
+],
+[
+"n",
+243,
+263
+],
+[
+"y",
+283,
+303
+],
+[
+"a",
+425,
+445
+],
+[
+"ʒ",
+667,
+687
+]
+]
+},
+"un_ordinateur": {
+"text": "Un ordinateur.",
+"dur": 1010,
+"w": [
+0,
+170
+],
+"phones": [
+[
+"œ̃",
+40,
+61
+],
+[
+"n",
+162,
+182
+],
+[
+"ɔ",
+202,
+222
+],
+[
+"ʁ",
+242,
+263
+],
+[
+"d",
+323,
+343
+],
+[
+"i",
+364,
+384
+],
+[
+"n",
+444,
+465
+],
+[
+"a",
+485,
+505
+],
+[
+"t",
+626,
+646
+],
+[
+"œ",
+707,
+727
+],
+[
+"ʁ",
+970,
+990
+]
+]
+},
+"un_pont_ou_une_ville": {
+"text": "Un pont ou une ville ?",
+"dur": 1316,
+"w": [
+0,
+170,
+620,
+800,
+950
+],
+"phones": [
+[
+"œ̃",
+61,
+81
+],
+[
+"p",
+223,
+243
+],
+[
+"ɔ̃",
+283,
+304
+],
+[
+"u",
+688,
+709
+],
+[
+"y",
+810,
+830
+],
+[
+"n",
+891,
+911
+],
+[
+"v",
+1012,
+1033
+],
+[
+"i",
+1053,
+1073
+],
+[
+"l",
+1195,
+1215
+]
+]
+},
+"une_grande_voiture_verte": {
+"text": "Une grande voiture verte.",
+"dur": 1363,
+"w": [
+0,
+230,
+560,
+890
+],
+"phones": [
+[
+"y",
+61,
+81
+],
+[
+"n",
+142,
+183
+],
+[
+"ɡ",
+244,
+264
+],
+[
+"ʁ",
+325,
+346
+],
+[
+"ɑ̃",
+387,
+407
+],
+[
+"d",
+509,
+529
+],
+[
+"v",
+570,
+590
+],
+[
+"w",
+590,
+610
+],
+[
+"a",
+610,
+631
+],
+[
+"t",
+692,
+712
+],
+[
+"y",
+753,
+773
+],
+[
+"ʁ",
+834,
+854
+],
+[
+"v",
+936,
+956
+],
+[
+"ɛ",
+997,
+1017
+],
+[
+"ʁ",
+1139,
+1160
+],
+[
+"t",
+1261,
+1282
+]
+]
+},
+"une_montre_ou_un_couteau": {
+"text": "Une montre ou un couteau ?",
+"dur": 1243,
+"w": [
+0,
+200,
+590,
+740,
+830
+],
+"phones": [
+[
+"y",
+41,
+61
+],
+[
+"n",
+143,
+163
+],
+[
+"m",
+224,
+245
+],
+[
+"ɔ̃",
+265,
+285
+],
+[
+"t",
+428,
+448
+],
+[
+"ʁ",
+489,
+509
+],
+[
+"u",
+632,
+652
+],
+[
+"œ̃",
+734,
+754
+],
+[
+"k",
+876,
+897
+],
+[
+"u",
+917,
+937
+],
+[
+"t",
+1060,
+1080
+],
+[
+"o",
+1100,
+1121
+]
+]
+},
+"une_petite_maison": {
+"text": "Une petite maison.",
+"dur": 1036,
+"w": [
+0,
+200,
+620
+],
+"phones": [
+[
+"y",
+41,
+61
+],
+[
+"n",
+122,
+142
+],
+[
+"p",
+264,
+284
+],
+[
+"ə",
+305,
+325
+],
+[
+"t",
+427,
+447
+],
+[
+"i",
+467,
+488
+],
+[
+"t",
+569,
+589
+],
+[
+"m",
+650,
+670
+],
+[
+"ɛ",
+691,
+711
+],
+[
+"z",
+813,
+833
+],
+[
+"ɔ̃",
+873,
+894
+]
+]
+},
+"une_petite_voiture_verte": {
+"text": "Une petite voiture verte.",
+"dur": 1399,
+"w": [
+0,
+200,
+500,
+890
+],
+"phones": [
+[
+"y",
+41,
+61
+],
+[
+"n",
+122,
+142
+],
+[
+"p",
+223,
+243
+],
+[
+"ə",
+264,
+284
+],
+[
+"t",
+324,
+365
+],
+[
+"i",
+365,
+385
+],
+[
+"t",
+446,
+466
+],
+[
+"v",
+507,
+527
+],
+[
+"w",
+527,
+547
+],
+[
+"a",
+547,
+568
+],
+[
+"t",
+649,
+689
+],
+[
+"y",
+730,
+750
+],
+[
+"ʁ",
+831,
+852
+],
+[
+"v",
+953,
+973
+],
+[
+"ɛ",
+993,
+1014
+],
+[
+"ʁ",
+1156,
+1176
+],
+[
+"t",
+1298,
+1318
+]
+]
+},
+"une_radio_ou_un_camion": {
+"text": "Une radio ou un camion ?",
+"dur": 1196,
+"w": [
+0,
+170,
+559,
+620,
+710
+],
+"phones": [
+[
+"y",
+41,
+61
+],
+[
+"n",
+122,
+142
+],
+[
+"ʁ",
+223,
+243
+],
+[
+"a",
+264,
+284
+],
+[
+"d",
+365,
+385
+],
+[
+"j",
+405,
+426
+],
+[
+"o",
+446,
+466
+],
+[
+"u",
+568,
+588
+],
+[
+"œ̃",
+628,
+649
+],
+[
+"k",
+750,
+770
+],
+[
+"a",
+811,
+831
+],
+[
+"m",
+892,
+912
+],
+[
+"j",
+953,
+973
+],
+[
+"ɔ̃",
+1014,
+1034
+]
+]
+},
+"une_tasse": {
+"text": "Une tasse.",
+"dur": 746,
+"w": [
+0,
+230
+],
+"phones": [
+[
+"y",
+40,
+60
+],
+[
+"n",
+141,
+161
+],
+[
+"t",
+282,
+302
+],
+[
+"a",
+343,
+363
+],
+[
+"s",
+520,
+540
+]
+]
+},
+"une_valise_ou_un_bol": {
+"text": "Une valise ou un bol ?",
+"dur": 1456,
+"w": [
+0,
+170,
+770,
+920,
+1040
+],
+"phones": [
+[
+"y",
+40,
+61
+],
+[
+"n",
+101,
+142
+],
+[
+"v",
+202,
+222
+],
+[
+"a",
+243,
+263
+],
+[
+"l",
+344,
+364
+],
+[
+"i",
+404,
+425
+],
+[
+"z",
+607,
+627
+],
+[
+"u",
+809,
+829
+],
+[
+"œ̃",
+910,
+930
+],
+[
+"b",
+1092,
+1112
+],
+[
+"ɔ",
+1153,
+1173
+],
+[
+"l",
+1335,
+1355
+]
+]
+},
+"une_ville_ou_un_pont": {
+"text": "Une ville ou un pont ?",
+"dur": 1375,
+"w": [
+0,
+230,
+740,
+920,
+1070
+],
+"phones": [
+[
+"y",
+61,
+81
+],
+[
+"n",
+182,
+202
+],
+[
+"v",
+344,
+364
+],
+[
+"i",
+404,
+425
+],
+[
+"l",
+566,
+586
+],
+[
+"u",
+789,
+809
+],
+[
+"œ̃",
+930,
+950
+],
+[
+"p",
+1112,
+1132
+],
+[
+"ɔ̃",
+1173,
+1193
+]
+]
+},
+"cest_un_grand_ou_un_petit_train": {
+"text": "C'est un grand ou un petit train ?",
+"dur": 1531,
+"phones": [
+[
+"s",
+60,
+81
+],
+[
+"ɛ",
+101,
+121
+],
+[
+"t",
+181,
+201
+],
+[
+"œ̃",
+242,
+262
+],
+[
+"ɡ",
+383,
+403
+],
+[
+"ʁ",
+443,
+463
+],
+[
+"ɑ̃",
+504,
+524
+],
+[
+"u",
+705,
+725
+],
+[
+"œ̃",
+745,
+765
+],
+[
+"p",
+906,
+927
+],
+[
+"ə",
+947,
+967
+],
+[
+"t",
+1027,
+1047
+],
+[
+"i",
+1068,
+1088
+],
+[
+"t",
+1188,
+1229
+],
+[
+"ʁ",
+1269,
+1289
+],
+[
+"ɛ̃",
+1329,
+1350
+]
+],
+"w": [
+0,
+238,
+350,
+620,
+770,
+860,
+1160
+]
+},
+"cest_une_grande_ou_une_petite_maison": {
+"text": "C'est une grande ou une petite maison ?",
+"dur": 2047,
+"phones": [
+[
+"s",
+60,
+80
+],
+[
+"ɛ",
+100,
+120
+],
+[
+"t",
+181,
+201
+],
+[
+"y",
+201,
+221
+],
+[
+"n",
+261,
+281
+],
+[
+"ɡ",
+361,
+381
+],
+[
+"ʁ",
+421,
+442
+],
+[
+"ɑ̃",
+462,
+502
+],
+[
+"d",
+743,
+763
+],
+[
+"u",
+983,
+1003
+],
+[
+"y",
+1104,
+1124
+],
+[
+"n",
+1164,
+1184
+],
+[
+"p",
+1264,
+1284
+],
+[
+"ə",
+1305,
+1325
+],
+[
+"t",
+1385,
+1405
+],
+[
+"i",
+1445,
+1465
+],
+[
+"t",
+1565,
+1586
+],
+[
+"m",
+1626,
+1666
+],
+[
+"ɛ",
+1686,
+1706
+],
+[
+"z",
+1786,
+1826
+],
+[
+"ɔ̃",
+1846,
+1887
+]
+],
+"w": [
+0,
+200,
+350,
+950,
+1100,
+1220,
+1610
+]
+},
+"il_faut_danser": {
+"text": "Il faut danser.",
+"dur": 989,
+"phones": [
+[
+"i",
+40,
+61
+],
+[
+"l",
+101,
+121
+],
+[
+"f",
+242,
+262
+],
+[
+"o",
+303,
+323
+],
+[
+"d",
+383,
+424
+],
+[
+"ɑ̃",
+444,
+464
+],
+[
+"s",
+706,
+726
+],
+[
+"e",
+767,
+787
+]
+],
+"w": [
+0,
+170,
+380
+]
+},
+"quinze": {
+"text": "Quinze.",
+"dur": 894,
+"phones": [
+[
+"k",
+203,
+223
+],
+[
+"a",
+284,
+305
+],
+[
+"z",
+508,
+528
+],
+[
+"ə",
+589,
+610
+]
+],
+"w": [
+0
+]
+},
+"touche_un_couteau": {
+"text": "Touche un couteau.",
+"dur": 866,
+"phones": [
+[
+"t",
+20,
+40
+],
+[
+"u",
+60,
+81
+],
+[
+"ʃ",
+202,
+222
+],
+[
+"œ̃",
+262,
+282
+],
+[
+"k",
+383,
+403
+],
+[
+"u",
+443,
+463
+],
+[
+"t",
+584,
+605
+],
+[
+"o",
+645,
+665
+]
+],
+"w": [
+0,
+260,
+350
+]
+},
+"touche_un_ordinateur": {
+"text": "Touche un ordinateur.",
+"dur": 1409,
+"phones": [
+[
+"t",
+180,
+200
+],
+[
+"u",
+180,
+200
+],
+[
+"ʃ",
+242,
+262
+],
+[
+"œ̃",
+403,
+423
+],
+[
+"n",
+523,
+564
+],
+[
+"ɔ",
+584,
+604
+],
+[
+"ʁ",
+624,
+644
+],
+[
+"d",
+704,
+725
+],
+[
+"i",
+745,
+765
+],
+[
+"n",
+805,
+825
+],
+[
+"a",
+865,
+886
+],
+[
+"t",
+1006,
+1026
+],
+[
+"œ",
+1067,
+1087
+],
+[
+"ʁ",
+1369,
+1389
+]
+],
+"w": [
+0,
+350,
+560
+]
+},
+"touche_une_jupe": {
+"text": "Touche une jupe.",
+"dur": 825,
+"phones": [
+[
+"t",
+20,
+40
+],
+[
+"u",
+60,
+80
+],
+[
+"ʃ",
+242,
+262
+],
+[
+"y",
+282,
+302
+],
+[
+"n",
+382,
+402
+],
+[
+"ʒ",
+483,
+503
+],
+[
+"y",
+543,
+564
+],
+[
+"p",
+640,
+660
+]
+],
+"w": [
+0,
+290,
+440
+]
+},
+"un_bol_ou_une_valise": {
+"text": "Un bol ou une valise ?",
+"dur": 1118,
+"phones": [
+[
+"œ̃",
+61,
+81
+],
+[
+"b",
+244,
+264
+],
+[
+"ɔ",
+285,
+305
+],
+[
+"l",
+407,
+427
+],
+[
+"u",
+447,
+468
+],
+[
+"y",
+508,
+528
+],
+[
+"n",
+569,
+589
+],
+[
+"v",
+650,
+671
+],
+[
+"a",
+691,
+711
+],
+[
+"l",
+793,
+813
+],
+[
+"i",
+833,
+854
+],
+[
+"z",
+1016,
+1037
+]
+],
+"w": [
+0,
+170,
+440,
+530,
+620
+]
+},
+"un_couteau_ou_une_montre": {
+"text": "Un couteau ou une montre ?",
+"dur": 1621,
+"phones": [
+[
+"œ̃",
+61,
+81
+],
+[
+"k",
+243,
+263
+],
+[
+"u",
+304,
+324
+],
+[
+"t",
+446,
+466
+],
+[
+"o",
+507,
+527
+],
+[
+"u",
+831,
+851
+],
+[
+"y",
+953,
+973
+],
+[
+"n",
+1034,
+1054
+],
+[
+"m",
+1115,
+1135
+],
+[
+"ɔ̃",
+1155,
+1176
+],
+[
+"t",
+1338,
+1358
+],
+[
+"ʁ",
+1399,
+1419
+]
+],
+"w": [
+0,
+200,
+770,
+950,
+1070
+]
+},
+"un_grand_train": {
+"text": "Un grand train.",
+"dur": 852,
+"phones": [
+[
+"œ̃",
+61,
+81
+],
+[
+"ɡ",
+223,
+244
+],
+[
+"ʁ",
+304,
+325
+],
+[
+"ɑ̃",
+345,
+365
+],
+[
+"t",
+507,
+528
+],
+[
+"ʁ",
+589,
+609
+],
+[
+"ɛ̃",
+629,
+649
+]
+],
+"w": [
+0,
+200,
+470
+]
+},
+"un_grand_train_rouge": {
+"text": "Un grand train rouge.",
+"dur": 1286,
+"phones": [
+[
+"œ̃",
+60,
+80
+],
+[
+"ɡ",
+221,
+241
+],
+[
+"ʁ",
+281,
+302
+],
+[
+"ɑ̃",
+342,
+362
+],
+[
+"t",
+503,
+523
+],
+[
+"ʁ",
+563,
+583
+],
+[
+"ɛ̃",
+623,
+643
+],
+[
+"ʁ",
+804,
+824
+],
+[
+"u",
+844,
+864
+],
+[
+"ʒ",
+1085,
+1126
+]
+],
+"w": [
+0,
+200,
+470,
+740
+]
+},
+"un_nuage_ou_une_jupe": {
+"text": "Un nuage ou une jupe ?",
+"dur": 1255,
+"phones": [
+[
+"œ̃",
+61,
+81
+],
+[
+"n",
+223,
+243
+],
+[
+"y",
+263,
+283
+],
+[
+"a",
+405,
+425
+],
+[
+"ʒ",
+607,
+628
+],
+[
+"u",
+668,
+688
+],
+[
+"y",
+729,
+749
+],
+[
+"n",
+790,
+810
+],
+[
+"ʒ",
+911,
+931
+],
+[
+"y",
+952,
+972
+],
+[
+"p",
+1010,
+1030
+]
+],
+"w": [
+0,
+200,
+680,
+740,
+860
+]
+},
+"un_petit_train": {
+"text": "Un petit train.",
+"dur": 891,
+"phones": [
+[
+"œ̃",
+61,
+81
+],
+[
+"p",
+283,
+304
+],
+[
+"ə",
+324,
+344
+],
+[
+"t",
+405,
+445
+],
+[
+"i",
+466,
+486
+],
+[
+"t",
+567,
+587
+],
+[
+"ʁ",
+648,
+668
+],
+[
+"ɛ̃",
+688,
+709
+]
+],
+"w": [
+0,
+200,
+530
+]
+},
+"un_petit_train_rouge": {
+"text": "Un petit train rouge.",
+"dur": 1516,
+"phones": [
+[
+"œ̃",
+61,
+81
+],
+[
+"p",
+323,
+344
+],
+[
+"ə",
+384,
+404
+],
+[
+"t",
+485,
+505
+],
+[
+"i",
+546,
+566
+],
+[
+"t",
+708,
+728
+],
+[
+"ʁ",
+789,
+809
+],
+[
+"ɛ̃",
+849,
+869
+],
+[
+"ʁ",
+1031,
+1051
+],
+[
+"u",
+1092,
+1132
+],
+[
+"ʒ",
+1334,
+1355
+]
+],
+"w": [
+0,
+230,
+650,
+950
+]
+},
+"une_grande_maison": {
+"text": "Une grande maison.",
+"dur": 966,
+"phones": [
+[
+"y",
+40,
+60
+],
+[
+"n",
+141,
+161
+],
+[
+"ɡ",
+242,
+262
+],
+[
+"ʁ",
+282,
+322
+],
+[
+"ɑ̃",
+342,
+362
+],
+[
+"d",
+483,
+503
+],
+[
+"m",
+564,
+584
+],
+[
+"ɛ",
+604,
+624
+],
+[
+"z",
+725,
+745
+],
+[
+"ɔ̃",
+765,
+785
+]
+],
+"w": [
+0,
+200,
+530
+]
+},
+"une_jupe": {
+"text": "Une jupe.",
+"dur": 602,
+"phones": [
+[
+"y",
+42,
+62
+],
+[
+"n",
+145,
+166
+],
+[
+"ʒ",
+291,
+311
+],
+[
+"y",
+332,
+353
+],
+[
+"p",
+390,
+410
+]
+],
+"w": [
+0,
+200
+]
+},
+"une_jupe_ou_un_nuage": {
+"text": "Une jupe ou un nuage ?",
+"dur": 1676,
+"phones": [
+[
+"y",
+40,
+61
+],
+[
+"n",
+141,
+162
+],
+[
+"ʒ",
+303,
+323
+],
+[
+"y",
+363,
+384
+],
+[
+"p",
+565,
+586
+],
+[
+"u",
+808,
+828
+],
+[
+"œ̃",
+949,
+969
+],
+[
+"n",
+1090,
+1111
+],
+[
+"y",
+1151,
+1171
+],
+[
+"a",
+1292,
+1313
+],
+[
+"ʒ",
+1555,
+1575
+]
+],
+"w": [
+0,
+200,
+770,
+950,
+1070
+]
+},
+"une_montre": {
+"text": "Une montre.",
+"dur": 832,
+"phones": [
+[
+"y",
+61,
+81
+],
+[
+"n",
+162,
+183
+],
+[
+"m",
+284,
+304
+],
+[
+"ɔ̃",
+345,
+365
+],
+[
+"t",
+548,
+568
+],
+[
+"ʁ",
+609,
+629
+]
+],
+"w": [
+0,
+230
+]
+},
+"repete_un_petit_train": {
+"text": "Répète : un petit train.",
+"dur": 1906,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"œ̃",
+1076,
+1096
+],
+[
+"p",
+1298,
+1319
+],
+[
+"ə",
+1339,
+1359
+],
+[
+"t",
+1420,
+1460
+],
+[
+"i",
+1481,
+1501
+],
+[
+"t",
+1582,
+1602
+],
+[
+"ʁ",
+1663,
+1683
+],
+[
+"ɛ̃",
+1703,
+1724
+]
+],
+"composed": [
+"repete",
+"un_petit_train"
+]
+},
+"repete_une_grande_maison": {
+"text": "Répète : une grande maison.",
+"dur": 1981,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"y",
+1055,
+1075
+],
+[
+"n",
+1156,
+1176
+],
+[
+"ɡ",
+1257,
+1277
+],
+[
+"ʁ",
+1297,
+1337
+],
+[
+"ɑ̃",
+1357,
+1377
+],
+[
+"d",
+1498,
+1518
+],
+[
+"m",
+1579,
+1599
+],
+[
+"ɛ",
+1619,
+1639
+],
+[
+"z",
+1740,
+1760
+],
+[
+"ɔ̃",
+1780,
+1800
+]
+],
+"composed": [
+"repete",
+"une_grande_maison"
+]
+},
+"repete_une_montre": {
+"text": "Répète : une montre.",
+"dur": 1847,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"y",
+1076,
+1096
+],
+[
+"n",
+1177,
+1198
+],
+[
+"m",
+1299,
+1319
+],
+[
+"ɔ̃",
+1360,
+1380
+],
+[
+"t",
+1563,
+1583
+],
+[
+"ʁ",
+1624,
+1644
+]
+],
+"composed": [
+"repete",
+"une_montre"
+]
+},
+"repete_un_couteau": {
+"text": "Répète : un couteau.",
+"dur": 1647,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"œ̃",
+1056,
+1076
+],
+[
+"k",
+1198,
+1219
+],
+[
+"u",
+1260,
+1280
+],
+[
+"t",
+1423,
+1443
+],
+[
+"o",
+1484,
+1504
+]
+],
+"composed": [
+"repete",
+"un_couteau"
+]
+},
+"repete_quinze": {
+"text": "Répète : quinze.",
+"dur": 1621,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"k",
+1035,
+1055
+],
+[
+"ɛ̃",
+1136,
+1156
+],
+[
+"z",
+1439,
+1459
+]
+],
+"composed": [
+"repete",
+"quinze"
+]
+},
+"repete_seize": {
+"text": "Répète : seize.",
+"dur": 1767,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"s",
+1198,
+1218
+],
+[
+"ɛ",
+1279,
+1300
+],
+[
+"z",
+1584,
+1604
+]
+],
+"composed": [
+"repete",
+"seize"
+]
+},
+"repete_une_jupe": {
+"text": "Répète : une jupe.",
+"dur": 1617,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"y",
+1057,
+1077
+],
+[
+"n",
+1160,
+1181
+],
+[
+"ʒ",
+1306,
+1326
+],
+[
+"y",
+1347,
+1368
+],
+[
+"p",
+1555,
+1575
+]
+],
+"composed": [
+"repete",
+"une_jupe"
+]
+},
+"repete_un_nuage": {
+"text": "Répète : un nuage.",
+"dur": 1844,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"œ̃",
+1055,
+1076
+],
+[
+"n",
+1258,
+1278
+],
+[
+"y",
+1298,
+1318
+],
+[
+"a",
+1440,
+1460
+],
+[
+"ʒ",
+1682,
+1702
+]
+],
+"composed": [
+"repete",
+"un_nuage"
+]
+},
+"repete_a_cote_de_la_table": {
+"text": "Répète : à côté de la table.",
+"dur": 2242,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"a",
+1055,
+1075
+],
+[
+"k",
+1176,
+1196
+],
+[
+"o",
+1236,
+1256
+],
+[
+"t",
+1377,
+1397
+],
+[
+"e",
+1417,
+1437
+],
+[
+"d",
+1518,
+1538
+],
+[
+"ə",
+1538,
+1558
+],
+[
+"l",
+1598,
+1618
+],
+[
+"a",
+1639,
+1659
+],
+[
+"t",
+1779,
+1799
+],
+[
+"a",
+1860,
+1880
+],
+[
+"b",
+2041,
+2061
+],
+[
+"l",
+2101,
+2121
+]
+],
+"composed": [
+"repete",
+"a_cote_de_la_table"
+]
+},
+"repete_a_cote_de_la_maison": {
+"text": "Répète : à côté de la maison.",
+"dur": 2059,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"a",
+1056,
+1076
+],
+[
+"k",
+1179,
+1199
+],
+[
+"o",
+1220,
+1240
+],
+[
+"t",
+1343,
+1363
+],
+[
+"e",
+1383,
+1404
+],
+[
+"d",
+1486,
+1506
+],
+[
+"ə",
+1506,
+1527
+],
+[
+"l",
+1568,
+1588
+],
+[
+"a",
+1609,
+1629
+],
+[
+"m",
+1691,
+1711
+],
+[
+"ɛ",
+1731,
+1752
+],
+[
+"z",
+1834,
+1854
+],
+[
+"ɔ̃",
+1895,
+1916
+]
+],
+"composed": [
+"repete",
+"a_cote_de_la_maison"
+]
+},
+"repete_il_faut_danser": {
+"text": "Répète : il faut danser.",
+"dur": 2004,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"i",
+1055,
+1076
+],
+[
+"l",
+1116,
+1136
+],
+[
+"f",
+1257,
+1277
+],
+[
+"o",
+1318,
+1338
+],
+[
+"d",
+1398,
+1439
+],
+[
+"ɑ̃",
+1459,
+1479
+],
+[
+"s",
+1721,
+1741
+],
+[
+"e",
+1782,
+1802
+]
+],
+"composed": [
+"repete",
+"il_faut_danser"
+]
+},
+"repete_il_faut_sauter": {
+"text": "Répète : il faut sauter.",
+"dur": 1860,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"i",
+1055,
+1075
+],
+[
+"l",
+1116,
+1136
+],
+[
+"f",
+1196,
+1216
+],
+[
+"o",
+1256,
+1277
+],
+[
+"s",
+1377,
+1397
+],
+[
+"o",
+1437,
+1458
+],
+[
+"t",
+1598,
+1619
+],
+[
+"e",
+1659,
+1679
+]
+],
+"composed": [
+"repete",
+"il_faut_sauter"
+]
+},
+"repete_une_tasse": {
+"text": "Répète : une tasse.",
+"dur": 1761,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"y",
+1055,
+1075
+],
+[
+"n",
+1156,
+1176
+],
+[
+"t",
+1297,
+1317
+],
+[
+"a",
+1358,
+1378
+],
+[
+"s",
+1600,
+1620
+]
+],
+"composed": [
+"repete",
+"une_tasse"
+]
+},
+"repete_un_ordinateur": {
+"text": "Répète : un ordinateur.",
+"dur": 2025,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"œ̃",
+1055,
+1076
+],
+[
+"n",
+1177,
+1197
+],
+[
+"ɔ",
+1217,
+1237
+],
+[
+"ʁ",
+1257,
+1278
+],
+[
+"d",
+1338,
+1358
+],
+[
+"i",
+1379,
+1399
+],
+[
+"n",
+1459,
+1480
+],
+[
+"a",
+1500,
+1520
+],
+[
+"t",
+1641,
+1661
+],
+[
+"œ",
+1722,
+1742
+],
+[
+"ʁ",
+1985,
+2005
+]
+],
+"composed": [
+"repete",
+"un_ordinateur"
+]
+},
+"repete_un_petit_train_rouge": {
+"text": "Répète : un petit train rouge.",
+"dur": 2531,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"œ̃",
+1076,
+1096
+],
+[
+"p",
+1338,
+1359
+],
+[
+"ə",
+1399,
+1419
+],
+[
+"t",
+1500,
+1520
+],
+[
+"i",
+1561,
+1581
+],
+[
+"t",
+1723,
+1743
+],
+[
+"ʁ",
+1804,
+1824
+],
+[
+"ɛ̃",
+1864,
+1884
+],
+[
+"ʁ",
+2046,
+2066
+],
+[
+"u",
+2107,
+2147
+],
+[
+"ʒ",
+2349,
+2370
+]
+],
+"composed": [
+"repete",
+"un_petit_train_rouge"
+]
+},
+"repete_une_grande_voiture_verte": {
+"text": "Répète : une grande voiture verte.",
+"dur": 2378,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"y",
+1076,
+1096
+],
+[
+"n",
+1157,
+1198
+],
+[
+"ɡ",
+1259,
+1279
+],
+[
+"ʁ",
+1340,
+1361
+],
+[
+"ɑ̃",
+1402,
+1422
+],
+[
+"d",
+1524,
+1544
+],
+[
+"v",
+1585,
+1605
+],
+[
+"w",
+1605,
+1625
+],
+[
+"a",
+1625,
+1646
+],
+[
+"t",
+1707,
+1727
+],
+[
+"y",
+1768,
+1788
+],
+[
+"ʁ",
+1849,
+1869
+],
+[
+"v",
+1951,
+1971
+],
+[
+"ɛ",
+2012,
+2032
+],
+[
+"ʁ",
+2154,
+2175
+],
+[
+"t",
+2276,
+2297
+]
+],
+"composed": [
+"repete",
+"une_grande_voiture_verte"
+]
+},
+"repete_il_aime_le_cafe": {
+"text": "Répète : il aime le café.",
+"dur": 1937,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"i",
+1056,
+1076
+],
+[
+"l",
+1179,
+1199
+],
+[
+"ɛ",
+1220,
+1240
+],
+[
+"m",
+1302,
+1343
+],
+[
+"l",
+1384,
+1404
+],
+[
+"ə",
+1404,
+1425
+],
+[
+"k",
+1507,
+1527
+],
+[
+"a",
+1548,
+1568
+],
+[
+"f",
+1732,
+1753
+],
+[
+"e",
+1773,
+1794
+]
+],
+"composed": [
+"repete",
+"il_aime_le_cafe"
+]
+},
+"repete_il_aime_la_soupe": {
+"text": "Répète : il aime la soupe.",
+"dur": 1963,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"i",
+1055,
+1076
+],
+[
+"l",
+1156,
+1176
+],
+[
+"ɛ",
+1197,
+1217
+],
+[
+"m",
+1297,
+1318
+],
+[
+"l",
+1338,
+1378
+],
+[
+"a",
+1378,
+1398
+],
+[
+"s",
+1560,
+1580
+],
+[
+"u",
+1600,
+1620
+],
+[
+"p",
+1822,
+1842
+]
+],
+"composed": [
+"repete",
+"il_aime_la_soupe"
+]
+},
+"repete_un_arbre": {
+"text": "Répète : un arbre.",
+"dur": 1800,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"œ̃",
+1056,
+1077
+],
+[
+"n",
+1221,
+1242
+],
+[
+"a",
+1283,
+1304
+],
+[
+"ʁ",
+1449,
+1469
+],
+[
+"b",
+1552,
+1573
+],
+[
+"ʁ",
+1614,
+1634
+]
+],
+"composed": [
+"repete",
+"un_arbre"
+]
+},
+"repete_une_main": {
+"text": "Répète : une main.",
+"dur": 1557,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"y",
+1057,
+1078
+],
+[
+"n",
+1203,
+1224
+],
+[
+"m",
+1307,
+1328
+],
+[
+"ɛ̃",
+1349,
+1370
+]
+],
+"composed": [
+"repete",
+"une_main"
+]
+},
+"repete_un_avion": {
+"text": "Répète : un avion.",
+"dur": 1630,
+"phones": [
+[
+"ʁ",
+82,
+102
+],
+[
+"e",
+143,
+163
+],
+[
+"p",
+306,
+327
+],
+[
+"ɛ",
+347,
+368
+],
+[
+"t",
+572,
+592
+],
+[
+"œ̃",
+1056,
+1077
+],
+[
+"n",
+1159,
+1179
+],
+[
+"a",
+1199,
+1220
+],
+[
+"v",
+1323,
+1343
+],
+[
+"j",
+1405,
+1425
+],
+[
+"ɔ̃",
+1466,
+1487
+]
+],
+"composed": [
+"repete",
+"un_avion"
 ]
 }
 }

@@ -108,7 +108,7 @@ let filling = false;
 async function fillVoices(){ if (filling) return; filling = true; try{ const c = await caches.open(CACHE), rel = await served(), R = rel && await caches.open(rel);
   for (const who of ["teacher", "learner"]){ const p = abs(UP + "audio/" + who + "/index.json");
     const r = (R && await R.match(p, { ignoreVary: true })) || await fetch(p).catch(() => null); if (!r || !r.ok) continue; const ix = await r.json();
-    const todo = Object.keys(ix).map(k => new URL(abs(UP + "audio/" + who + "/" + k + ".mp3") + "?s=" + clipSig(ix[k]))); let i = 0;
+    const todo = Object.keys(ix).filter(k => !(who === "teacher" && Array.isArray(ix[k] && ix[k].composed))).map(k => new URL(abs(UP + "audio/" + who + "/" + k + ".mp3") + "?s=" + clipSig(ix[k]))); let i = 0;
     await Promise.all([0, 1, 2].map(async () => { while (i < todo.length){ const u = todo[i++], k = await c.match(u.origin + u.pathname); if ((k && k.headers.get("x-ff-sig") === u.searchParams.get("s")) || await metaGet("none/" + u.pathname + u.search)) continue;
       while (Date.now() < hushUntil) await wait(100); await clip(c, u).catch(() => null); } })); } }catch(e){} filling = false; }
 

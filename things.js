@@ -1893,7 +1893,7 @@ function cup(k){
     + `<path d="M34 74H118L110 148C108 154 96 156 76 156C56 156 44 154 42 148Z" fill="${P1.l}"/>`
     + `<path d="M78 74H118L110 148C108 154 96 156 78 156Z" fill="${P1.s}" opacity="0.45"/>`
     + `<ellipse cx="76" cy="74" rx="42" ry="11" fill="${P1.r}"/>`
-    + `<ellipse cx="76" cy="75" rx="35" ry="7" fill="${C.brown.s}"/>${crumbs}`;
+    + `<ellipse cx="76" cy="75" rx="35" ry="7" fill="${C.brown.s}"/>`;
 }
 function sun(k){
   const P1 = colour(k, "yellow"), O = C.orange;
@@ -1957,7 +1957,7 @@ function cloudPic(k){
 
 const DRAW = { house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic };
 const PLACED = /^(in an open box|on a table|under a table)$/;
-const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156 };      // where each stands in its card (the line a small one shares with a big one)
+const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156 };      // where each stands in its card (the line a small one shares with a big one)
 /* T4: a white animal or a white shirt on the cream card: no outline in this style, so it gets form and contrast instead: a wider, cooler
    shade side (KMUL), and (an animal, when not put on / in something: spec.placed) a patch of lawn to stand on with its cast shadow. */
 const PALE = { dog: 1, cat: 1, horse: 1, shirt: 1 };

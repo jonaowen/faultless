@@ -433,9 +433,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson33.js"></script>
 <script src="course/lesson34.js"></script>
 <script src="course/lesson35.js"></script>
+<script src="course/lesson36.js"></script>
+<script src="course/lesson37.js"></script>
+<script src="course/lesson38.js"></script>
+<script src="course/lesson39.js"></script>
+<script src="course/lesson40.js"></script>
 <script src="course/hashes113.js"></script>
 <script src="course/hashes114.js"></script>
 <script src="course/hashes115.js"></script>
+<script src="course/hashes116.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -444,7 +450,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-01.116";      // must equal version.json
+const APP_VERSION="2026-12-01.117";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -740,6 +746,12 @@ const VOCAB = {
   n14: {name:"quatorze", kind:"number", say:["Quatorze."], accept:["quatorze","14"]},
   appelle: {name:"appelle", kind:"word", verb:true, say:[], accept:["appelle","appelles","appellent"]},
   jappelle: {name:"j'appelle", kind:"word", say:[], accept:["j'appelle","jappelle","j appelle"]},
+  avion: {name:"avion", kind:"object", art:"UN", say:["Un","avion."], accept:["avion","avions"]},
+  ordinateur: {name:"ordinateur", kind:"object", art:"UN", say:["Un","ordinateur."], accept:["ordinateur","ordinateurs"]},
+  n15: {name:"quinze", kind:"number", say:["Quinze."], accept:["quinze","15"]},
+  n16: {name:"seize", kind:"number", say:["Seize."], accept:["seize","16"]},
+  faut: {name:"faut", kind:"word", verb:true, say:[], accept:["faut","faux"]},
+  cote: {name:"côté", kind:"word", say:[], accept:["côté","cote","côtés","cotes"]},
 };
 const PEOPLE = VOCAB;                       // the judge's word list (people and objects)
 // function-word slots in an expected answer, with the spellings Chrome may give them
@@ -1185,7 +1197,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:116, servedN:35, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:117, servedN:40, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1255,7 +1267,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   const _pf=Object.assign({},S.finished||{}),_pfh=Object.assign({},S.finishedH||{}),_rb=s.courseRev||0;
   if(!(s.courseRev>=114)) migrate114();
   if(!(s.courseRev>=115)) migrate115();
-  if(!(s.courseRev>=116)) migrate116();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=116)) migrate116();
+  if(!(s.courseRev>=117)) migrate117();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   if((S.lesson||0)>=LESSONS.length){ S.log.push({t:new Date().toISOString(), result:"PLACE NOT SERVED for version "+APP_VERSION+": Lesson "+(S.lesson+1)+" is not served yet; the start of Lesson "+LESSONS.length, heard:[]}); S.lesson=LESSONS.length-1; S.ex=0; S.detour=null; }
@@ -1473,7 +1486,7 @@ function carryOn(rev, served, changed){
         G.next=eff; G.furthest=Math.max(G.furthest||0, eff); G.why=""; G.warmTo=null; G.again=null; G.replay=null; G.cur=null; moved=true; }
       localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){}
   const effOut = (rev===112 && moved && S.lesson===17) ? 17 : served;
-  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
+  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
   S.courseRev=rev;
 }
 /* (.114 Phase 2 Item 15) Shadow hashed-migration reconciler: compares hash-based drop set against carryOn(114, ...) and traces RECONCILE WOULD only on disagreement. */
@@ -1506,14 +1519,14 @@ function reconcileShadow(prevFin, prevFinH, revBefore){
    content hashes (e.h vs S.finishedH / HASHES_113..115) — no hand-maintained CHANGED_NN list needed from .116 on. */
 function reconcileActive(rev, prevServed, revBefore){
   const curH={}; LESSONS.forEach(L=>L.exercises.forEach(e=>{ if(e.h) curH[e.id]=e.h; }));
-  const h115 = (typeof HASHES_115!=="undefined" ? HASHES_115 : (typeof window!=="undefined" && window.HASHES_115) || {});
+  const hPrev = (typeof window!=="undefined" && window["HASHES_"+(rev-1)]) || (typeof HASHES_116!=="undefined" && rev===117 ? HASHES_116 : (typeof HASHES_115!=="undefined" ? HASHES_115 : {}));
   const changed = [];
   const seenIds = new Set([...Object.keys(S.finished||{}), ...Object.keys(S.exHadError||{}), ...Object.keys(S.ftc||{}), ...(S.delayed||[]).map(d=>d.ex||"")]);
   try{ const gk="frDIn.g."+USERS.current, raw=localStorage.getItem(gk);
     if(raw){ const G=JSON.parse(raw); if(G.ex) for(const k of Object.keys(G.ex)) seenIds.add(k); } }catch(e){}
   const baseIds = new Set([...seenIds].filter(Boolean).map(k => String(k).replace(/^(L\d+E\d+).*$/, "$1")));
   for(const id of baseIds){
-    const oldH = (S.finishedH && S.finishedH[id]) || h115[id];
+    const oldH = (S.finishedH && S.finishedH[id]) || hPrev[id];
     if(oldH && (!curH[id] || curH[id]!==oldH)) changed.push(id);
   }
   carryOn(rev, prevServed, changed);
@@ -1524,6 +1537,7 @@ function reconcileActive(rev, prevServed, revBefore){
   if(typeof trace==="function") trace("RECONCILE ACTIVE rev="+rev+" from="+revBefore+" dropped="+changed.length+" curH="+Object.keys(curH).length);
 }
 function migrate116(){ reconcileActive(116, 30, S.courseRev||0); }
+function migrate117(){ reconcileActive(117, 35, S.courseRev||0); }
 function reconcileLesson(L){
   if(!L || !L.exercises) return 0;
   let dropped = 0;
@@ -2207,6 +2221,7 @@ function clipRaw(url, ahead){
 function clipsAhead(urls, atOnce, onOne){ return new Promise(res=>{ const list=[...new Set(urls)]; let i=0, live=0, done=0; if(!list.length) return res(0);
   const next=()=>{ while(live<atOnce() && i<list.length){ const u=list[i++]; live++; clipRaw(u, true).then(()=>{ live--; done++; if(onOne) onOne(done, list.length, u); if(done===list.length) res(done); else next(); }); } }; next(); }); }
 const teacherUrl = k => "audio/teacher/"+k+".mp3";
+const teacherUrls = k => { const c = TEACHER.index && TEACHER.index[k] && TEACHER.index[k].composed; return (Array.isArray(c) && c.length>=2) ? [teacherUrl(c[0]), teacherUrl(c[1])] : [teacherUrl(k)]; };
 const teacherRaw = (k, ahead) => clipRaw(teacherUrl(k), ahead);
 /* which clip a line is said with: the question's own recording (<key>_q) when the line is a question and there is one, the slow one
    (<key>_slow) when it is to be said slowly and there is one. playTeacher says a line with this; lessonClips fetches by it. */
@@ -2260,7 +2275,7 @@ function runPlan(){ const out=[], seen=new Set(), push=e=>{ if(e && !seen.has(e.
 /* the clips of one exercise (or of any value: the strings in it) */
 function clipsOf(v, slow){ const tix=TEACHER.index, lix=LEARNER.index, urls=new Set(), read=new Set(); if(!tix) return urls;
   const learner=t=>{ if(!lix) return; for(const pre of ["", "julie ", "man ", "woman "]){ const u=LEARNER_CLIP(pre+t), k=u.replace(/^audio\/learner\//,"").replace(/\.mp3$/,""); if(lix[k]) urls.add(u); } };
-  const line=t=>{ for(const k of slow ? [teacherKey(t, false), teacherKey(t, true)] : [teacherKey(t, false)]) if(tix[k]) urls.add(teacherUrl(k)); learner(t); };      // the clip playTeacher will choose (and the slow one, in an exercise that says lines slowly)
+  const line=t=>{ for(const k of slow ? [teacherKey(t, false), teacherKey(t, true)] : [teacherKey(t, false)]) if(tix[k]) teacherUrls(k).forEach(u=>urls.add(u)); learner(t); };      // the clip playTeacher will choose (and the slow one, in an exercise that says lines slowly)
   const text=v=>{ if(v.length>200 || read.has(v)) return; read.add(v); line(v); const u=unitsOf(v); if(u.length>1) u.forEach(line);
     const c=countParts(v); if(c){ c.nums.forEach(line); line("Répète :"); }
     if(VOCAB[v]){ const W=VOCAB[v]; for(const f of [W.say, W.rep, W.name && [W.name], W.name && [W.name+"."]]) if(Array.isArray(f)) f.forEach(x=>{ if(typeof x==="string") text(x); }); } };
@@ -2443,7 +2458,24 @@ async function unitReady(ex){ if(!ex) return; let P=PLAN.now; if(!P) return; let
   const w=await waitClips(()=>urls, "Loading…"); try{ SPLASH.done(); }catch(e){}
   trace("loading: "+ex.id+"'s clips "+(urls.every(clipHere) ? "are on the phone" : "are not all there (let through)")+" ("+w.ms+" ms)"); }
 async function teacherBuf(k){
-  if(!(k in TEACHER.buf)) TEACHER.buf[k]=(async()=>{ audioUnlock(); const raw=await teacherRaw(k); if(!raw||!actx) return null; return await actx.decodeAudioData(raw.slice(0)); })().catch(()=>null);
+  if(!(k in TEACHER.buf)) TEACHER.buf[k]=(async()=>{
+    audioUnlock();
+    const comp = TEACHER.index && TEACHER.index[k] && TEACHER.index[k].composed;
+    if(Array.isArray(comp) && comp.length>=2){
+      const [a, b, gapMs=300] = comp;
+      const [ba, bb] = await Promise.all([teacherBuf(a), teacherBuf(b)]);
+      if(!ba || !bb || !actx) return null;
+      const sr = ba.sampleRate, gap = Math.max(0, Math.round(gapMs * sr / 1000));
+      const out = actx.createBuffer(1, ba.length + gap + bb.length, sr);
+      const dst = out.getChannelData(0);
+      dst.set(ba.getChannelData(0), 0);
+      if(bb.sampleRate === sr){ dst.set(bb.getChannelData(0), ba.length + gap); }
+      else { const src = bb.getChannelData(0), r = bb.sampleRate / sr;
+        for(let i=0; i<bb.length; i++){ const j = Math.min(src.length-1, Math.round(i*r)); if(ba.length+gap+i < dst.length) dst[ba.length+gap+i] = src[j]; } }
+      return out;
+    }
+    const raw=await teacherRaw(k); if(!raw||!actx) return null; return await actx.decodeAudioData(raw.slice(0));
+  })().catch(()=>null);
   return TEACHER.buf[k];
 }
 /* Lip-sync self-check (Jon 9 Nov: "how can you figure this out yourself?"). For every clip the app measures how far
@@ -2778,6 +2810,7 @@ function tokensOf(text){
   n = n.replace(/(^| )au ?revoir(?= |$)/g, "$1aurevoir");      // (Lesson 13) au revoir
   n = n.replace(/(^| )s(?:' ?| )?il te pla[îi]t(?= |$)/g, "$1silteplait");      // (.113) s'il te plaît: one unit
   n = n.replace(/(^| )d(?:' ?| )?accord(?= |$)/g, "$1daccord");                  // (.113) d'accord: one unit
+  n = n.replace(/(^| )ce n'? ?est pas(?= |$)/g, "$1c'est pas");                // (.117; Jon 1 Dec 21:48 L13E13-a4) formal "ce n'est pas" accepted as "c'est pas"
   /* "il" and "elle" straight before a verb, as the listener writes them for English speakers. Its word list has "y",
      "en", "a" (the pieces of "il y en a") and "un", and it prefers them to the short words "il" and "elle": of 16 English
      synthetic voices saying "il mange", 13 came out as "y en mange"; "elle mange" came out as "un mange" for 9 and
@@ -2901,8 +2934,10 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
     }
     return {ok:true, reason: nr.length? "accepted as near match: "+nr.join(", ") : (note||""), near:nr.length>0, ...(note?{hesitation:true}:{})}; };
   const lead0 = normalise(text).split(" ")[0];
+  const isLoc = expect.length===3 && ["sur","sous","dans","devant","derriere"].includes(expect[0]) && ["LE","LA"].includes(expect[1]);
   const also2 = (expect.length===4 && expect[0]==="TU" && expect[1]==="touche" && (expect[2]==="UN" || expect[2]==="UNE"))
-    ? [...alsoOk, ["TU","touche", expect[2]==="UN"?"LE":"LA", expect[3]]] : alsoOk;      // (.111) "Je touche quoi ?" over a single object: accept matching-gender le/la alongside un/une
+    ? [...alsoOk, ["TU","touche", expect[2]==="UN"?"LE":"LA", expect[3]]]
+    : isLoc ? [...alsoOk, ["IL","EST",...expect], ["ELLE","EST",...expect]] : alsoOk;      // (.111/.117) le/la on touche; full-sentence Il/Elle est sur/sous/dans... on Il/Elle est où ?
   for(const want of [expect, ...also2]){ let nr=fits(want); if(!nr && want[0]==="OUI" && t.length>=2 && t[0]==="n8") nr=fits(want, ["OUI", ...t.slice(1)]); if(!nr) continue;
     return accept(want, t, nr, fil.length ? (FILLERS.includes(lead0) ? hesNote(lead0) : "a filler left out (the listener wrote \""+fil.join(" ")+"\")") : ""); }
   /* (.72) A hesitation the listener wrote as a short course word (Jon, 16 Nov 2026 12:36:09, L4E19-a1: his "um" before "Tu t'appelles
@@ -3386,7 +3421,7 @@ function droppedWordFault(text, expect, allW, sound){
   if(ms < (dupBefore ? 120 : DROPPED_WORD.minMs) || ratio < DROPPED_WORD.minRatio) return null;
   return {side, ms, ratio:+ratio.toFixed(2), s0, e1, win0, win1};
 }
-function droppedWordAlt(text, expect, alsoOk, allW, sound){ const c=[...alsoOk]; if(expect.length===4 && expect[0]==="TU" && expect[1]==="touche" && (expect[2]==="UN"||expect[2]==="UNE")) c.push(["TU","touche",expect[2]==="UN"?"LE":"LA",expect[3]]); for(const ex of c){ const d=droppedWordFault(text, ex, allW, sound); if(d) return d; } return null; }
+function droppedWordAlt(text, expect, alsoOk, allW, sound){ const c=[...alsoOk]; if(expect.length===4 && expect[0]==="TU" && expect[1]==="touche" && (expect[2]==="UN"||expect[2]==="UNE")) c.push(["TU","touche",expect[2]==="UN"?"LE":"LA",expect[3]]); if(expect.length===3 && ["sur","sous","dans","devant","derriere"].includes(expect[0]) && ["LE","LA"].includes(expect[1])) c.push(["IL","EST",...expect], ["ELLE","EST",...expect]); for(const ex of c){ const d=droppedWordFault(text, ex, allW, sound); if(d) return d; } return null; }
 async function listenVosk(expect, alsoOk=[]){
   stopRec();
   const cue=curCue, either=/(^| )ou( |$)/.test(normalise(cue||""));
@@ -3469,7 +3504,11 @@ async function listenVosk(expect, alsoOk=[]){
     if(ws.length){
       if(!sawWord){ sawWord=true; const w=ws[0], s0=Math.round(w.start*1000), e0=Math.round(w.end*1000);
         if(s0<200 || e0<=460){ const pk=sound?sound.peak(s0,e0):0, lv=sound?sound.level(20,80):0;
-          if(e0<=TAIL_END_MS) spk=w.word;
+          const okS=new Set([want.split(" ")[0], ...alsoOk.map(a=>listenerWords(phraseOf(a).toLowerCase().replace(/[.!?]/g,"").trim()).split(" ")[0])]);
+          if((expect||[])[0]==="CEST") okS.add("ce");
+          if((expect||[]).length===3 && ["sur","sous","dans","devant","derriere"].includes(expect[0])){ okS.add("il"); okS.add("elle"); }
+          const keepFast = ws.length>=2 && (Math.round(ws[1].start*1000)-e0)<=120 && okS.has(w.word);
+          if(e0<=TAIL_END_MS && !keepFast) spk=w.word;
           // the words (after that one, if any) that were also over within 0.46 s of the microphone opening
           let k=spk?1:0; const er=[]; while(k<ws.length && Math.round(ws[k].end*1000)<=460) er.push(ws[k++].word);
           firstEarlyRaw=ws.slice(0,k).map(x=>x.word).join(" "); firstEarly=voskClean(er.join(" "))||null;
@@ -7170,11 +7209,22 @@ function courseGrammar(expect){
   if((expect||[]).length===4 && expect[0]==="CEST" && expect[1]==="PAS" && ["UN","UNE"].includes(expect[2]) && VOCAB[expect[3]] && VOCAB[expect[3]].kind==="object"){
     const reachedNouns=Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="object" && (k===expect[3] || (VOSK.from.has(norm(VOCAB[k].name)) && reached(VOSK.from.get(norm(VOCAB[k].name)))))).map(k=>norm(VOCAB[k].name));
     const neg=[];
-    for(const n of reachedNouns){ neg.push(`c'est pas un ${n}`, `c'est pas une ${n}`, `c'est un ${n}`, `c'est une ${n}`, `un ${n}`, `une ${n}`); }
+    for(const n of reachedNouns){ neg.push(`c'est pas un ${n}`, `c'est pas une ${n}`, `ce n'est pas un ${n}`, `ce n'est pas une ${n}`, `c'est un ${n}`, `c'est une ${n}`, `un ${n}`, `une ${n}`); }
     base = ["c'est pas", "non", "oui"].concat(neg); }
   /* (.109; Jon 29 Nov 11:28 L9E14-a2: "Elle aime sauter." heard as "elle aime il sauter" / "elle aime il saute" because standalone "il"/"elle"
      split "aime" from the infinitive) Scope "Il/Elle aime <inf>" and "Il/Elle aime le/la <noun>" to full subject+verb phrases without bare
      standalone "il"/"elle" or bare conjugated verbs splitting the phrase. */
+  /* (.117; Jon 1 Dec 21:40-21:52 L13E3/L13E17: "Sur la table." heard as "sur va table" and "Il est sous la table." heard as "il sous la table")
+     Scope spatial-preposition answers ("Sur la table.", "Sous la chaise.", "Dans la boîte."...) to reached prepositions x le/la x reached objects
+     plus full-sentence "il est / elle est <prep> <art> <noun>", keeping wrong prep/article/noun strictly in the grammar and excluding stray words like "va". */
+  if((expect||[]).length===3 && ["sur","sous","dans","devant","derriere"].includes(expect[0]) && ["LE","LA"].includes(expect[1]) && VOCAB[expect[2]] && VOCAB[expect[2]].kind==="object"){
+    const preps=["sur","sous","dans","devant","derriere"].filter(k=>k===expect[0] || (VOCAB[k] && [...VOSK.from.entries()].some(([p,pos])=>reached(pos) && p.startsWith(norm(VOCAB[k].name)+" ")))).map(k=>norm(VOCAB[k].name));
+    const rNouns=Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="object" && (k===expect[2] || (VOSK.from.has(norm(VOCAB[k].name)) && reached(VOSK.from.get(norm(VOCAB[k].name)))))).map(k=>norm(VOCAB[k].name));
+    const lp=[];
+    for(const pr of preps) for(const art of ["le","la"]) for(const n of rNouns){
+      lp.push(`${pr} ${art} ${n}`, `il est ${pr} ${art} ${n}`, `elle est ${pr} ${art} ${n}`);
+    }
+    base = preps.concat(lp); }
   if((expect||[]).length>=3 && ["IL","ELLE"].includes(expect[0]) && expect[1]==="aime"){
     const rInfs=Object.keys(VOCAB).filter(k=>VOCAB[k].inf && (k===expect[2] || [...VOSK.from.entries()].some(([p,pos])=>reached(pos) && (p===norm(VOCAB[k].name) || p.endsWith(" "+norm(VOCAB[k].name)))))).map(k=>norm(VOCAB[k].name));
     const rVerbs=Object.keys(VOCAB).filter(k=>VOCAB[k].verb && ((VOSK.from.has(norm(VOCAB[k].name)) && reached(VOSK.from.get(norm(VOCAB[k].name)))) || (VOCAB[k].il && VOSK.from.has(norm(VOCAB[k].il)) && reached(VOSK.from.get(norm(VOCAB[k].il)))))).map(k=>norm(VOCAB[k].il||VOCAB[k].name));
