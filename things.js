@@ -1955,9 +1955,96 @@ function cloudPic(k){
     + circ(52, 104, 26, P1.l) + circ(84, 94, 32, P1.l) + circ(112, 108, 22, P1.l) + rect(48, 104, 66, 26, P1.l, 10);
 }
 
-const DRAW = { house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic };
+
+function boat(k){
+  const P1 = colour(k, "red"), W = C.blue;
+  return ground(80, 162, 66, 9, 0.25)
+    + rect(12, 138, 136, 22, W.l, 8) + rect(12, 148, 136, 12, W.s, 6)
+    + `<path d="M22 114H138L122 144H38Z" fill="${P1.l}"/>`
+    + `<path d="M80 114H138L122 144H80Z" fill="${P1.s}" opacity="0.5"/>`
+    + rect(77, 32, 6, 82, C.wood.s, 2)
+    + `<path d="M83 36L128 106H83Z" fill="${C.white.l}"/>`
+    + `<path d="M77 44L38 106H77Z" fill="${C.cream.l}"/>`;
+}
+function cow(k){
+  const P1 = colour(k, "white"), D = C.dark, PK = C.pink;
+  return ground(80, 166, 56, 8, 0.25)
+    + rect(46, 122, 10, 40, P1.s, 3) + rect(102, 122, 10, 40, P1.s, 3)
+    + rect(56, 124, 10, 38, P1.l, 3) + rect(112, 124, 10, 38, P1.l, 3)
+    + rect(42, 74, 84, 54, P1.l, 22)
+    + `<ellipse cx="76" cy="94" rx="16" ry="12" fill="${D.l}"/><ellipse cx="106" cy="108" rx="12" ry="10" fill="${D.l}"/>`
+    + `<ellipse cx="38" cy="78" rx="20" ry="18" fill="${P1.l}"/>`
+    + `<ellipse cx="32" cy="88" rx="14" ry="10" fill="${PK.l}"/>`
+    + circ(27, 87, 2.2, D.s) + circ(37, 87, 2.2, D.s) + circ(33, 73, 2.8, D.s)
+    + `<path d="M26 62Q22 50 30 56M48 62Q52 50 44 56" fill="none" stroke="${C.cream.s}" stroke-width="4" stroke-linecap="round"/>`;
+}
+function rabbit(k){
+  const P1 = colour(k, "grey"), PK = C.pink, D = C.dark;
+  return ground(80, 166, 44, 8, 0.25)
+    + `<ellipse cx="66" cy="46" rx="10" ry="30" fill="${P1.l}"/><ellipse cx="66" cy="48" rx="5" ry="22" fill="${PK.l}"/>`
+    + `<ellipse cx="94" cy="46" rx="10" ry="30" fill="${P1.s}"/><ellipse cx="94" cy="48" rx="5" ry="22" fill="${PK.l}"/>`
+    + `<ellipse cx="82" cy="126" rx="34" ry="36" fill="${P1.l}"/><ellipse cx="116" cy="144" rx="12" ry="12" fill="${C.white.l}"/>`
+    + circ(80, 84, 26, P1.l)
+    + circ(70, 80, 3.2, D.s) + circ(90, 80, 3.2, D.s)
+    + `<ellipse cx="80" cy="90" rx="5" ry="3.5" fill="${PK.s}"/>`
+    + `<ellipse cx="66" cy="158" rx="14" ry="7" fill="${P1.s}"/><ellipse cx="96" cy="158" rx="14" ry="7" fill="${P1.s}"/>`;
+}
+function bird(k){
+  const P1 = colour(k, "blue"), Y = C.yellow, D = C.dark;
+  return ground(80, 164, 44, 7, 0.22)
+    + line("M72 132L66 156M88 132L94 156", Y.s, 4)
+    + `<path d="M108 106L142 94L134 118Z" fill="${P1.s}"/>`
+    + `<ellipse cx="82" cy="108" rx="36" ry="28" fill="${P1.l}"/>`
+    + `<path d="M62 104Q88 92 108 112Q86 124 62 104Z" fill="${P1.s}"/>`
+    + circ(54, 84, 20, P1.l)
+    + `<path d="M36 82L18 88L36 94Z" fill="${Y.l}"/>`
+    + circ(48, 80, 3.2, D.s);
+}
+function carrot(k){
+  const P1 = colour(k, "orange"), G = C.green;
+  return ground(80, 166, 36, 7, 0.25)
+    + `<path d="M80 48L62 20L76 42L80 14L84 42L98 20L80 48Z" fill="${G.l}"/>`
+    + `<path d="M56 50Q80 42 104 50L84 162Q80 170 76 162Z" fill="${P1.l}"/>`
+    + `<path d="M80 46Q94 46 104 50L84 162Q82 166 80 166Z" fill="${P1.s}" opacity="0.45"/>`
+    + line("M64 74H82M72 96H92M68 118H84", P1.s, 2.5);
+}
+function coat(k){
+  const P1 = colour(k, "blue"), D = C.dark;
+  return ground(80, 166, 52, 8, 0.25)
+    + `<path d="M54 38H106L134 74L120 124L106 118V158H54V118L40 124L26 74Z" fill="${P1.l}"/>`
+    + `<path d="M80 38H106L134 74L120 124L106 118V158H80Z" fill="${P1.s}" opacity="0.4"/>`
+    + `<path d="M66 38L80 62L94 38" fill="${P1.s}"/>`
+    + line("M80 62V158", P1.s, 2.5)
+    + circ(74, 82, 3, D.s) + circ(74, 102, 3, D.s) + circ(74, 122, 3, D.s);
+}
+
+
+function school(k){
+  const P1 = colour(k, "brick"), R = C.red, Y = C.yellow;
+  return ground(80, 166, 68, 9, 0.25)
+    + rect(18, 74, 124, 88, P1.l, 4) + rect(80, 74, 62, 88, P1.s, 4)
+    + `<path d="M12 76L80 34L148 76Z" fill="${R.l}"/>`
+    + `<path d="M80 34L148 76H80Z" fill="${R.s}" opacity="0.5"/>`
+    + rect(66, 20, 28, 22, C.cream.l, 3) + circ(80, 31, 6, Y.l)
+    + rect(66, 114, 28, 48, C.wood.s, 3) + rect(70, 118, 20, 44, C.wood.l, 2)
+    + rect(30, 92, 24, 22, C.glass.l, 2) + rect(106, 92, 24, 22, C.glass.l, 2)
+    + rect(30, 124, 24, 22, C.glass.l, 2) + rect(106, 124, 24, 22, C.glass.l, 2);
+}
+
+
+function wardrobe(k){
+  const P1 = colour(k, "wood"), G = C.gold;
+  return ground(80, 168, 56, 8, 0.28)
+    + rect(32, 24, 96, 136, P1.s, 5) + rect(32, 24, 90, 132, P1.l, 5)
+    + rect(28, 20, 104, 10, P1.s, 3) + rect(36, 156, 12, 10, P1.s, 2) + rect(112, 156, 12, 10, P1.s, 2)
+    + line("M78 30V154", P1.s, 3)
+    + rect(40, 36, 32, 108, P1.m, 3) + rect(84, 36, 32, 108, P1.m, 3)
+    + circ(70, 92, 3.5, G.l) + circ(86, 92, 3.5, G.l);
+}
+
+const DRAW = { house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe };
 const PLACED = /^(in an open box|on a table|under a table)$/;
-const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156 };      // where each stands in its card (the line a small one shares with a big one)
+const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166 };      // where each stands in its card (the line a small one shares with a big one)
 /* T4: a white animal or a white shirt on the cream card: no outline in this style, so it gets form and contrast instead: a wider, cooler
    shade side (KMUL), and (an animal, when not put on / in something: spec.placed) a patch of lawn to stand on with its cast shadow. */
 const PALE = { dog: 1, cat: 1, horse: 1, shirt: 1 };
