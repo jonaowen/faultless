@@ -2042,9 +2042,101 @@ function wardrobe(k){
     + circ(70, 92, 3.5, G.l) + circ(86, 92, 3.5, G.l);
 }
 
-const DRAW = { house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe };
+
+/* (.119 Stage 10 flat-tone drawings) hen, roof, branch, banknote, bedroom, fruit, coin, sofa */
+function hen(k){
+  const B = colour(k, "orange"), W = C.red, Y = C.yellow, D = C.dark;
+  return ground(80, 173, 40, 8, 0.26) +
+    `<path d="M72 150 L68 170 M68 170 L60 172 M68 170 L74 172 M90 150 L92 170 M92 170 L84 172 M92 170 L98 172" stroke="${Y.s}" stroke-width="3.5" stroke-linecap="round" fill="none"/>` +
+    `<path d="M46 118 C46 92 70 86 96 96 C116 96 126 112 122 132 C116 150 96 154 74 154 C54 154 44 138 46 118 Z" fill="${B.l}"/>` +
+    `<path d="M114 102 L134 86 L130 110 L138 116 L118 122 Z" fill="${B.s}"/>` +
+    `<circle cx="56" cy="90" r="17" fill="${B.l}"/>` +
+    `<path d="M46 74 C44 64 52 62 55 70 C58 62 66 64 64 74 Z" fill="${W.l}"/>` +
+    `<polygon points="40,88 26,93 40,97" fill="${Y.l}"/>` +
+    `<circle cx="48" cy="100" r="4" fill="${W.s}"/>` +
+    `<circle cx="50" cy="87" r="2.6" fill="${D.s}"/>` +
+    `<path d="M68 114 C82 108 102 114 104 128 C94 138 76 138 66 130 Z" fill="${B.r}"/>`;
+}
+function roof(k){
+  const R = colour(k, "red"), W = C.cream, S = C.stone, D = C.dark;
+  return ground(80, 173, 56, 8, 0.26) +
+    `<rect x="34" y="122" width="92" height="48" rx="2" fill="${W.l}"/>` +
+    `<rect x="66" y="138" width="28" height="32" rx="2" fill="${S.l}"/>` +
+    `<polygon points="20,124 80,66 140,124" fill="${R.l}"/>` +
+    `<polygon points="80,66 140,124 126,124 80,80" fill="${R.s}"/>` +
+    `<rect x="104" y="72" width="16" height="30" fill="${S.s}"/>` +
+    `<rect x="101" y="68" width="22" height="6" rx="1" fill="${D.l}"/>` +
+    `<path d="M36 110 H124 M50 96 H110 M64 82 H96" stroke="${R.s}" stroke-width="2" opacity=".45"/>`;
+}
+function branch(k){
+  const W = colour(k, "wood"), G = C.green;
+  return ground(80, 170, 50, 7, 0.24) +
+    `<path d="M22 146 C52 134 94 114 136 96" stroke="${W.s}" stroke-width="10" stroke-linecap="round" fill="none"/>` +
+    `<path d="M64 128 C72 108 82 96 96 86" stroke="${W.l}" stroke-width="6" stroke-linecap="round" fill="none"/>` +
+    `<path d="M98 112 C110 120 120 126 132 128" stroke="${W.l}" stroke-width="5" stroke-linecap="round" fill="none"/>` +
+    `<ellipse cx="52" cy="118" rx="14" ry="8" transform="rotate(-32 52 118)" fill="${G.l}"/>` +
+    `<ellipse cx="98" cy="82" rx="15" ry="8" transform="rotate(-24 98 82)" fill="${G.r}"/>` +
+    `<ellipse cx="128" cy="88" rx="15" ry="8" transform="rotate(-15 128 88)" fill="${G.l}"/>` +
+    `<ellipse cx="130" cy="128" rx="13" ry="7" transform="rotate(18 130 128)" fill="${G.s}"/>`;
+}
+function banknote(k){
+  const G = colour(k, "green");
+  return ground(80, 166, 52, 7, 0.24) +
+    `<rect x="20" y="76" width="120" height="70" rx="6" fill="${G.l}"/>` +
+    `<rect x="28" y="84" width="104" height="54" rx="4" fill="${G.r}" stroke="${G.s}" stroke-width="2"/>` +
+    `<circle cx="80" cy="111" r="18" fill="${G.l}"/>` +
+    `<circle cx="80" cy="111" r="11" fill="${G.r}"/>` +
+    `<circle cx="42" cy="96" r="5" fill="${G.s}"/><circle cx="118" cy="126" r="5" fill="${G.s}"/>` +
+    `<rect x="38" y="120" width="18" height="4" rx="2" fill="${G.s}"/><rect x="104" y="94" width="18" height="4" rx="2" fill="${G.s}"/>`;
+}
+function bedroom(k){
+  const W = C.cream, F = C.wood, B = colour(k, "blue"), P1 = C.white;
+  return ground(80, 174, 60, 8, 0.25) +
+    `<rect x="18" y="54" width="124" height="114" rx="4" fill="${W.l}"/>` +
+    `<rect x="18" y="138" width="124" height="30" fill="${F.r}"/>` +
+    `<rect x="96" y="66" width="32" height="34" rx="2" fill="${C.glass.l}" stroke="${F.s}" stroke-width="3"/>` +
+    `<path d="M112 66 V100 M96 83 H128" stroke="${F.s}" stroke-width="2"/>` +
+    `<rect x="26" y="106" width="8" height="52" rx="2" fill="${F.s}"/>` +
+    `<rect x="26" y="128" width="86" height="24" rx="4" fill="${B.l}"/>` +
+    `<rect x="34" y="116" width="24" height="14" rx="5" fill="${P1.l}"/>` +
+    `<rect x="56" y="124" width="56" height="22" rx="4" fill="${B.r}"/>` +
+    `<rect x="26" y="148" width="86" height="8" fill="${F.l}"/>`;
+}
+function fruit(k){
+  const R = C.red, Y = C.yellow, O = colour(k, "orange"), G = C.green, B = C.wood;
+  return ground(80, 173, 46, 8, 0.25) +
+    `<path d="M36 138 Q80 176 124 138 Z" fill="${B.s}"/>` +
+    `<circle cx="58" cy="126" r="18" fill="${R.l}"/>` +
+    `<circle cx="96" cy="124" r="19" fill="${O.l}"/>` +
+    `<path d="M62 110 C70 90 100 84 114 96 C98 100 82 108 74 120 Z" fill="${Y.l}"/>` +
+    `<ellipse cx="62" cy="106" rx="7" ry="4" transform="rotate(-25 62 106)" fill="${G.l}"/>` +
+    `<circle cx="52" cy="120" r="4" fill="#fff" opacity=".35"/>` +
+    `<circle cx="90" cy="118" r="4" fill="#fff" opacity=".35"/>`;
+}
+function coin(k){
+  const G = colour(k, "gold");
+  return ground(80, 172, 36, 7, 0.24) +
+    `<circle cx="80" cy="114" r="44" fill="${G.s}"/>` +
+    `<circle cx="80" cy="112" r="41" fill="${G.l}"/>` +
+    `<circle cx="80" cy="112" r="31" fill="${G.r}" stroke="${G.s}" stroke-width="2.5"/>` +
+    `<polygon points="80,90 86,106 102,106 89,116 94,132 80,122 66,132 71,116 58,106 74,106" fill="${G.l}"/>`;
+}
+function sofa(k){
+  const P1 = colour(k, "blue"), W = C.wood;
+  return ground(80, 173, 56, 8, 0.25) +
+    `<rect x="30" y="152" width="10" height="18" rx="2" fill="${W.s}"/>` +
+    `<rect x="120" y="152" width="10" height="18" rx="2" fill="${W.s}"/>` +
+    `<rect x="26" y="88" width="108" height="44" rx="12" fill="${P1.s}"/>` +
+    `<rect x="34" y="114" width="46" height="28" rx="6" fill="${P1.l}"/>` +
+    `<rect x="82" y="114" width="44" height="28" rx="6" fill="${P1.l}"/>` +
+    `<rect x="18" y="106" width="18" height="48" rx="8" fill="${P1.r}"/>` +
+    `<rect x="124" y="106" width="18" height="48" rx="8" fill="${P1.r}"/>` +
+    `<rect x="26" y="138" width="108" height="18" rx="4" fill="${P1.s}"/>`;
+}
+
+const DRAW = { house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa };
 const PLACED = /^(in an open box|on a table|under a table)$/;
-const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166 };      // where each stands in its card (the line a small one shares with a big one)
+const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166, hen: 166, roof: 166, branch: 164, banknote: 162, bedroom: 170, fruit: 168, coin: 166, sofa: 170 };      // where each stands in its card (the line a small one shares with a big one)
 /* T4: a white animal or a white shirt on the cream card: no outline in this style, so it gets form and contrast instead: a wider, cooler
    shade side (KMUL), and (an animal, when not put on / in something: spec.placed) a patch of lawn to stand on with its cast shadow. */
 const PALE = { dog: 1, cat: 1, horse: 1, shirt: 1 };

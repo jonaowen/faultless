@@ -136,7 +136,7 @@ const SHELL = (()=>{
   const stageCount = s=>{ const done=Math.max(0, Math.min(stageEnd(s), Math.min(G.furthest||0, LESSONS.length))-s.first+1), of = s.last==null ? 0 : s.last-s.first+1, segs = of || Math.max(done, Math.min(stageEnd(s), LESSONS.length)-s.first+1);
     return {done, of, segs, text: of ? `${done} of ${of} ${pl(of, "lesson")}` : `${done} ${pl(done, "lesson")} done`}; };
   function stageLine(n){ const s=stageOf(n); if(!s) return ""; return Object.assign({s}, stageCount(s)); }
-  function stageBar(n){ const st=stageLine(n); if(!st) return ""; return `<div class="card stage"><div class="row"><span>Stage ${st.s.id}</span><span>${st.text}</span></div><div class="segs" aria-hidden="true">${Array.from({length:st.segs},(_,k)=>`<i class="${k<st.done?"on":""}"></i>`).join("")}</div></div>`; }
+  function stageBar(){ return ""; }
   // a picture from a scene spec of the course; Marie herself (the course's "claire") is drawn as the picture library's portrait of her
   const pic = spec=>spec==="claire" && window.PICS && PICS.portrait ? PICS.portrait("marie", "Marie") : picture(spec);
   function cardPic(c){ try{ if(c.spec!=null){ const g=pic(c.spec); return `<svg viewBox="0 0 160 190" aria-hidden="true">${g.outerHTML}</svg>`; } }catch(e){}
@@ -637,7 +637,6 @@ const SHELL = (()=>{
       + (r.badge ? `<div class="card badgec">${badgeSvg(r.badge, "badge big")}<div><small>A new badge</small><b>${badgeName(r.badge)}</b></div></div>` : "")
       + (r.owned.length ? `<div class="card nowyours"><div class="row"><b>Now yours</b></div><div class="wrow">${r.owned.map((c,i)=>wcard(c, " turn").replace("<button", `<button style="--i:${i}"`)).join("")}</div></div>` : "")
       + (r.R1 ? ringsCard(r.R1, r.R0) : "")
-      + (r.stageDone && r.stageDone.canDo ? `<div class="card cando"><b>Stage ${r.stageDone.id} is done.</b><p>${esc(r.stageDone.canDo)}</p></div>` : "")
       + `<div class="spacer"></div><div class="donefoot">${rankBar(G.points, G.points)}${r.why==="perfect" ? `<button class="btn" id="doneBtn">${ic("star")} Go for perfect: ${toPerfect(r.li).length}</button><button class="btn quiet" id="doneLater">Later</button>` : `<button class="btn" id="doneBtn">Continue</button>`}</div>`;
     if((r.passed || r.runPerfect) && W().worn.dance && AV.has() && !lessMotion()){ try{ const c=document.createElementNS("http://www.w3.org/2000/svg","svg"); c.setAttribute("viewBox","0 0 160 190"); c.setAttribute("class","celebfig"); c.setAttribute("aria-hidden","true");
         c.appendChild(PICS.avatar(PICS.avatarParse(AV.get()), {view:"celebrate", wear:wearing()})); o.insertBefore(c, o.firstChild); }catch(e){} }  // (figures7) the dance the learner wears, at the celebration
@@ -1684,39 +1683,53 @@ const SHELL = (()=>{
     if(which==="lessons") lessons(); else if(which==="you") you(); else home();
     const ne=$(TABEL[which]); if(ne){ if(prev!==which){ ne.scrollTop=scrollAt[which]!=null ? scrollAt[which] : ne._first||0; MV.play(ne, TABS.indexOf(which)>TABS.indexOf(prev) ? "mv-tab-r" : "mv-tab-l", 500); } } }
 
-  /* ---- lessons: every lesson of the course served, by stage: done (green; its exercises, perfect or not, and its words, in its view), the one now
-     (it is started on Home), the ones to come (face down). The words a lesson gave are its cards' pictures on its card, and its view plays them. ---- */
-  function lessons(){ const o=$("lessonsL"), T=G.next, done=Math.min(G.furthest, LESSONS.length), pc=perfectCount();
-    // (.84) the stage of the lessons served goes on to its last lesson: the lessons not served yet are there, locked, "Coming" (COMING)
-    const st=(CW.stages||[]).filter(s=>s.first<=LESSONS.length), groups = st.length ? st.map(s=>({s, from:s.first-1, upto:stageEnd(s)})) : [{s:null, from:0, upto:LESSONS.length}];
+  /* ---- lessons: every lesson of the course served, grouped by CEFR level (A1, A2, ...; Jon 2 Dec: unified with the Home CEFR ring):
+     done (green; its exercises, perfect or not, and its words, in its view), the one now (started on Home), the ones to come (face down). ---- */
+  function levelGroups(){
+    const out=[]; let first=1;
+    for(const Lv of LEVELS){
+      if(first>LESSONS.length+1) break;
+      const upto=Math.min(Lv.lesson, LESSONS.length+1);
+      out.push({Lv, first, last:Lv.lesson, from:first-1, upto});
+      first=Lv.lesson+1;
+    }
+    return out.length ? out : [{Lv:null, first:1, last:LESSONS.length, from:0, upto:LESSONS.length}];
+  }
+  function lessons(){ const o=$("lessonsL"), T=G.next, done=Math.min(G.furthest, LESSONS.length);
+    const groups=levelGroups();
     o.innerHTML=`<div class="tabhead"><h1>Your lessons</h1>${done ? `<p class="tsub"><b>${done}</b> done · <b>${ownedCards().length}</b> French ${pl(ownedCards().length, "word")}</p>` : ""}</div>
-      ${groups.map(g=>`${g.s ? `<div class="pathhead"><h2>Stage ${g.s.id}</h2><span class="meta">${(c=>c.of ? `${c.done} of ${c.of} done` : `${c.done} done`)(stageCount(g.s))}</span></div>${(G.furthest||0)>=g.s.first-1 ? `<button class="stq" data-stage="${g.s.id}">${ic("info")}What do I learn in Stage ${g.s.id}?</button>` : `<div class="stq stlock" data-stlock="${g.s.id}" role="note">${ic("lock")}Reach Stage ${g.s.id} to find out what you learn</div>`}` : ""}<div class="path">${pathRows(T, g.from, g.upto)}</div>`).join("")}`;
+      ${groups.map(g=>{
+        if(!g.Lv) return `<div class="path">${pathRows(T, g.from, g.upto)}</div>`;
+        const span=g.last-g.first+1, lvDone=Math.max(0, Math.min(g.last, done)-g.first+1);
+        return `<div class="pathhead"><h2>${esc(g.Lv.id)}</h2><span class="meta">${lvDone} of ${span} done</span></div>${(G.furthest||0)>=g.first-1 ? `<button class="stq" data-level="${esc(g.Lv.id)}">${ic("info")}What do I learn in ${esc(g.Lv.id)}?</button>` : `<div class="stq stlock" data-stlock="${esc(g.Lv.id)}" role="note">${ic("lock")}Reach ${esc(g.Lv.id)} to find out what you learn</div>`}<div class="path">${pathRows(T, g.from, g.upto)}</div>`;
+      }).join("")}`;
     o.hidden=false;
     o.querySelectorAll("[data-lv]").forEach(b=>{ b.onclick=()=>{ tick(); lessonView(+b.dataset.lv); }; });   // (owner, 16 Nov) the whole card, not only its "Exercises" / "Perfect" corner (the corner's button is inside it)
     o.querySelectorAll("[data-home]").forEach(b=>{ b.onclick=()=>tab("today"); });
     o.querySelectorAll("[data-coming]").forEach(b=>{ b.onclick=()=>{ tick(); comingSheet(+b.dataset.coming); }; });
-    o.querySelectorAll("[data-stage]").forEach(b=>{ b.onclick=()=>{ tick(); stageCard(+b.dataset.stage); }; });
-    o.querySelectorAll("[data-stlock]").forEach(b=>{ b.onclick=()=>{ tick(); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }; });   // (owner, 17 Nov: "Future stages should be locked until you reach them … You get to the end of the stage to find out what you'll learn next")
+    o.querySelectorAll("[data-level]").forEach(b=>{ b.onclick=()=>{ tick(); levelInfoCard(b.dataset.level); }; });
+    o.querySelectorAll("[data-stlock]").forEach(b=>{ b.onclick=()=>{ tick(); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }; });   // future CEFR levels stay locked until reached
     // the first time it is opened, the lesson now is in view (the scroll is the learner's after that)
     if(o._first==null){ const c=o.querySelector(".step.now, .step.once"); const r = c && c.getBoundingClientRect(); o._first = r && r.bottom > innerHeight-120 ? Math.max(0, Math.round(r.top - o.getBoundingClientRect().top + o.scrollTop - innerHeight*0.3)) : 0; } }
 
-  /* ---- (.78, Jon 17 Nov: "a 'what do I learn in stage 1?' bubble which, if you tap it, opens a card which explains what you'll learn") what a
-     stage teaches: what you will be able to say, each with an example from the stage's own lessons (Marie says it on a tap), the words it
-     brings (face down until their lesson is passed), and how far the learner is. (.93; rules.md R-164, P-3) The lines are the stage's
-     statements in words.js (`says`: the plan's STAGE_ENTRY.tsv, each with an example and `at`, the lesson of the course as built in
-     which the learner first says it for that statement; 0: not built yet). They were a table written here by hand, which went on
-     promising "Tu t'appelles Marie." and "Je vais chanter." after the course was re-sequenced. A line whose lesson is not served yet
-     is "coming". ---- */
+  /* ---- (.119; Jon 2 Dec: CEFR level info sheet replacing "Stage 1") shows the ratified CEFR can-do statements for the level,
+     followed by the concrete playable French examples from words.js (`says`) and the level's unlocked word chips. ---- */
   const keyFr = t=>String(t).toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"").replace(/[^a-z ]/g," ").trim().split(/\s+/).join("_");      // as the page names Marie's clips
-  function stageCard(id){ const st=(CW.stages||[]).find(x=>x.id===id); if(!st) return; const served=LESSONS.length;
-    const says=(st.says||[]).map(([can, fr, at])=>{ const coming = !at || at>served, got = !coming && at<=G.furthest;
-      return `<li class="${coming?"coming":got?"got":""}"><span class="mk">${coming ? "" : got ? ic("check") : ""}</span><span class="cw"><b>${esc(can)}</b>${coming ? `<small class="soon">Coming</small>` : `<button class="ex" data-clip="${keyFr(fr)}" lang="fr" aria-label="${esc(fr)}: play">${esc(fr)}${ic("speaker")}</button>`}</span></li>`; }).join("");
-    const words=[]; for(let n=st.first; n<=Math.min(stageEnd(st), served); n++){ const L=LESSONS[n-1]; if(!L) continue; cardsOf(L.id).forEach(c=>words.push({c, open:n-1<G.furthest})); }
+  function levelInfoCard(id){ const g=levelGroups().find(x=>x.Lv && x.Lv.id===id); if(!g) return; const Lv=g.Lv, served=LESSONS.length;
+    const st=(CW.stages||[])[0] || {says:[]};
+    const says=(st.says||[]).map(([can, fr, at])=>{
+      if(at && (at<g.first || at>g.last)) return "";
+      if(!at && g.first>1) return "";
+      const coming = !at || at>served, got = !coming && at<=G.furthest;
+      return `<li class="${coming?"coming":got?"got":""}"><span class="mk">${coming ? "" : got ? ic("check") : ""}</span><span class="cw"><b>${esc(can)}</b>${coming ? `<small class="soon">Coming</small>` : `<button class="ex" data-clip="${keyFr(fr)}" lang="fr" aria-label="${esc(fr)}: play">${esc(fr)}${ic("speaker")}</button>`}</span></li>`;
+    }).filter(Boolean).join("");
+    const words=[]; for(let n=g.first; n<=Math.min(g.last, served); n++){ const L=LESSONS[n-1]; if(!L) continue; cardsOf(L.id).forEach(c=>words.push({c, open:n-1<G.furthest})); }
     const chips=words.map(({c, open})=>open ? `<button class="wchip" data-clip="${esc(c.clip||"")}" lang="fr" aria-label="${esc(c.fr)}: play">${esc(c.fr)}</button>` : `<span class="wchip down" aria-hidden="true" style="--w:${Math.max(3, Math.min(9, c.fr.length))}"></span>`).join("");
     const nOpen=words.filter(w=>w.open).length;
-    const {done, of, segs}=stageCount(st);
-    const prog=`<div class="stprog"><span><b>${done}</b> ${of ? `of ${of} ${pl(of, "lesson")}` : pl(done, "lesson")} done</span><div class="segs" aria-hidden="true">${Array.from({length:segs},(_,k)=>`<i class="${k<done?"on":""}"></i>`).join("")}</div></div>`;
-    info(st.last==null ? `Stage ${id}` : `Stage ${id} · Lessons ${st.first}–${st.last}`, `${prog}<h3 class="stsec">You will be able to</h3><ul class="stsay">${says}</ul>${words.length ? `<h3 class="stsec">Its words<span>${nOpen} of ${words.length}</span></h3><div class="wchips">${chips}</div>` : ""}`);
+    const span=g.last-g.first+1, done=Math.max(0, Math.min(g.last, Math.min(G.furthest||0, served))-g.first+1), pct=Math.round(100*done/span);
+    const prog=`<div class="stprog"><span><b>${done}</b> of ${span} ${pl(span, "lesson")} done</span><div class="lvc"><i style="--p:${pct}%;--q:0%;display:block;width:100%;height:12px;border-radius:6px"></i></div></div>`;
+    const cando = Lv.canDo && Lv.canDo.length ? `<div class="lvwill"><small>At ${esc(Lv.id)} (CEFR)</small>${Lv.canDo.map(t=>`<p>${esc(t)}</p>`).join("")}</div>` : "";
+    info(`${Lv.id} · Lessons ${g.first}–${g.last}`, `${prog}${cando}${says ? `<h3 class="stsec">You will be able to</h3><ul class="stsay">${says}</ul>` : ""}${words.length ? `<h3 class="stsec">Its words<span>${nOpen} of ${words.length}</span></h3><div class="wchips">${chips}</div>` : ""}`);
     const sh=$("sheet"); sh.querySelectorAll("[data-clip]").forEach(b=>{ if(!b.dataset.clip) return; b.onclick=()=>{ tick(); playClip(b.dataset.clip, b); }; }); }
 
   /* ---- who is learning? (more than one learner on this phone; mode "pick" after removing a user: always shown, no Back button) ---- */
