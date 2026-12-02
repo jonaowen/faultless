@@ -105,10 +105,11 @@ async function clip(c, u){ const s = u.searchParams.get("s"), key = u.origin + u
 async function store(c, key, s, r){ const h = new Headers(r.headers); if (s) h.set("x-ff-sig", s); else h.delete("x-ff-sig");
   const again = new Response(await r.blob(), { status: 200, statusText: "OK", headers: h }); try{ await c.put(key, again.clone()); }catch(e){} return again; }
 let filling = false;
-async function fillVoices(){ if (filling) return; filling = true; try{ const c = await caches.open(CACHE), rel = await served(), R = rel && await caches.open(rel);
+async function fillVoices(scope){ if (filling) return; filling = true; try{ const c = await caches.open(CACHE), rel = await served(), R = rel && await caches.open(rel);
   for (const who of ["teacher", "learner"]){ const p = abs(UP + "audio/" + who + "/index.json");
     const r = (R && await R.match(p, { ignoreVary: true })) || await fetch(p).catch(() => null); if (!r || !r.ok) continue; const ix = await r.json();
-    const todo = Object.keys(ix).filter(k => !(who === "teacher" && Array.isArray(ix[k] && ix[k].composed))).map(k => new URL(abs(UP + "audio/" + who + "/" + k + ".mp3") + "?s=" + clipSig(ix[k]))); let i = 0;
+    const allow = scope && Array.isArray(scope[who]) && scope[who].length ? new Set(scope[who]) : null;
+    const todo = Object.keys(ix).filter(k => (!allow || allow.has(k)) && !(who === "teacher" && Array.isArray(ix[k] && ix[k].composed))).map(k => new URL(abs(UP + "audio/" + who + "/" + k + ".mp3") + "?s=" + clipSig(ix[k]))); let i = 0;
     await Promise.all([0, 1, 2].map(async () => { while (i < todo.length){ const u = todo[i++], k = await c.match(u.origin + u.pathname); if ((k && k.headers.get("x-ff-sig") === u.searchParams.get("s")) || await metaGet("none/" + u.pathname + u.search)) continue;
       while (Date.now() < hushUntil) await wait(100); await clip(c, u).catch(() => null); } })); } }catch(e){} filling = false; }
 
@@ -143,5 +144,6 @@ self.addEventListener("fetch", e => { const req = e.request; if (req.method !== 
   })()); });
 self.addEventListener("message", e => { const d = e.data;
   if (d === "skipWaiting") self.skipWaiting();
-  if (d === "voices") e.waitUntil(fillVoices());
+  if (d === "voices") e.waitUntil(fillVoices(null));
+  if (d && typeof d === "object" && d.type === "voices") e.waitUntil(fillVoices(d));
   if (d && typeof d === "object" && "hush" in d) hushUntil = d.hush ? Date.now() + 30000 : 0; });

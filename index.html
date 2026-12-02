@@ -289,6 +289,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
     <rect id="speakRing" x="0" y="0" width="10" height="10" rx="14" fill="none" stroke="#3fae5a" stroke-width="4" opacity="0" style="transition:opacity .12s"/>
     <g id="askMark"></g>
     <g id="tagMark"></g>
+    <g id="tenseMark"></g>
   </g>
   <!-- the teacher: the figure of the picture library (people.js: PICS.tutor()) is put here when the page starts (see "the teacher on the figures' rig") -->
   <g id="tutor"></g>
@@ -460,6 +461,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/hashes117.js"></script>
 <script src="course/hashes118.js"></script>
 <script src="course/hashes119.js"></script>
+<script src="course/hashes120.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -468,7 +470,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-02.120";      // must equal version.json
+const APP_VERSION="2026-12-02.121";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -807,6 +809,22 @@ const VOCAB = {
   fruit: {name:"fruit", kind:"object", art:"UN", say:["Un fruit."], accept:["fruit","fruits"]},
   piece: {name:"pièce", kind:"object", art:"UNE", say:["Une pièce."], accept:["pièce","pièces","piece","pieces"]},
   canape: {name:"canapé", kind:"object", art:"UN", say:["Un canapé."], accept:["canapé","canapés","canape","canapes"]},
+  cadeau: {name:"cadeau", kind:"object", art:"UN", say:["Un cadeau."], accept:["cadeau","cadeaux"]},
+  guitare: {name:"guitare", kind:"object", art:"UNE", say:["Une guitare."], accept:["guitare","guitares"]},
+  tapis: {name:"tapis", kind:"object", art:"UN", say:["Un tapis."], accept:["tapis"]},
+  glace: {name:"glace", kind:"object", art:"UNE", say:["Une glace."], accept:["glace","glaces"]},
+  miroir: {name:"miroir", kind:"object", art:"UN", say:["Un miroir."], accept:["miroir","miroirs"]},
+  tortue: {name:"tortue", kind:"object", art:"UNE", say:["Une tortue."], accept:["tortue","tortues"]},
+  panier: {name:"panier", kind:"object", art:"UN", say:["Un panier."], accept:["panier","paniers"]},
+  plume: {name:"plume", kind:"object", art:"UNE", say:["Une plume."], accept:["plume","plumes"]},
+  different: {name:"différent", kind:"adj", say:["Différent."], accept:["différent","different","différente","differente","différents","differents"]},
+  rien: {name:"rien", kind:"pron", say:["Rien."], accept:["rien"]},
+  vont: {name:"vont", kind:"verb", say:["Vont."], accept:["vont"]},
+  gauche: {name:"gauche", kind:"dir", say:["À gauche."], accept:["gauche"]},
+  droite: {name:"droite", kind:"dir", say:["À droite."], accept:["droite","droit"]},
+  lundi: {name:"lundi", kind:"day", say:["Lundi."], accept:["lundi"]},
+  mardi: {name:"mardi", kind:"day", say:["Mardi."], accept:["mardi"]},
+  mercredi: {name:"mercredi", kind:"day", say:["Mercredi."], accept:["mercredi"]},
 };
 const PEOPLE = VOCAB;                       // the judge's word list (people and objects)
 // function-word slots in an expected answer, with the spellings Chrome may give them
@@ -824,7 +842,7 @@ const SLOT = { CEST, UN:["un","1","hun","hein","a"],   /* "a": what the listener
   VAIS:["vais"], LES:["les","lès"], A1:["à","a","ah"],
   LE1:["le","leu"], LA1:["la","là"], JAI:["j'ai","jai","j ai"], EST:["est","es","ai","et"], A_AV:["a","as","ah"], AU:["au","aux","eau","haut","oh"], SUIS:["suis","suit"] };      // (.84, F-ART-09 "Le ou la ?" -> "La.", F-ART-02 "Tu touches quoi ?" -> "La voiture.": le and la judged exactly where they are what is asked; LE keeps "la" elsewhere: the ruling of 11 Nov 2026)      // A1 (.25): "À." said alone       // .24: "les" (the sound-discrimination format: le livre / les livres)          // je vais + verb (Lesson 9). "tu vas" and "il va" are the slot VA above ("vas" and "va" sound the same; phraseOf writes "vas" after "tu")
 const SLOT_WORD = { CEST:"c'est", UN:"un", UNE:"une", IL:"il", ELLE:"elle", OUI:"oui", NON:"non", CA:"ça", VA:"va", JE:"je", TU:"tu",
-  PAS:"pas", DES:"des", ON:"on", ET:"et", BIEN:"bien", LE:"le", LA:"la", DE:"de", A:"à", CETAIT:"c'était", VAIS:"vais", LES:"les", A1:"à", LE1:"le", LA1:"la", JAI:"j'ai", EST:"est", A_AV:"a", AU:"au", SUIS:"suis" };
+  PAS:"pas", DES:"des", ON:"on", ET:"et", BIEN:"bien", LE:"le", LA:"la", DE:"de", DU:"du", A:"à", CETAIT:"c'était", VAIS:"vais", LES:"les", A1:"à", LE1:"le", LA1:"la", JAI:"j'ai", EST:"est", A_AV:"a", AU:"au", SUIS:"suis" };
 const FILLERS = ["euh","heu","hum","hmm","ben","bah","mmm"];
 /* (.89; the run doctor) An expected word, the word the listener writes for it when it is said right, and the expected word that must
    follow for the swap to be read as unsure (judge: "trois, c'est Pierre" is no answer; "Trois." alone stays the number). */
@@ -1292,7 +1310,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:120, servedN:55, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:121, servedN:55, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1366,7 +1384,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=117)) migrate117();
   if(!(s.courseRev>=118)) migrate118();
   if(!(s.courseRev>=119)) migrate119();
-  if(!(s.courseRev>=120)) migrate120();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=120)) migrate120();
+  if(!(s.courseRev>=121)) migrate121();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   if((S.lesson||0)>=LESSONS.length){ S.log.push({t:new Date().toISOString(), result:"PLACE NOT SERVED for version "+APP_VERSION+": Lesson "+(S.lesson+1)+" is not served yet; the start of Lesson "+LESSONS.length, heard:[]}); S.lesson=LESSONS.length-1; S.ex=0; S.detour=null; }
@@ -1563,7 +1582,7 @@ function newFirst(rev, fresh){
   else S.detour={lesson:legs[0].lesson, ids:legs[0].ids, more:legs.slice(1), back:{lesson:place.lesson, ex:place.ex}};
   (S.log=S.log||[]).push({t:new Date().toISOString(), result:"NEW EXERCISES FIRST for version "+APP_VERSION+": this learner does "+legs.map(l=>l.ids.join(", ")).join(", ")+" first (new since they passed those lessons), then goes back to Lesson "+(place.lesson+1)+", exercise "+goesOnAt(place.lesson, place.ex), heard:[]});
 }
-const FIX_REVS = [92, 93, 95, 99, 104, 105, 107, 109, 110, 111, 114];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
+const FIX_REVS = [92, 93, 95, 99, 104, 105, 107, 109, 110, 111, 114, 121];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
 function carryOn(rev, served, changed){
   const ch = k => changed.includes(String(k).replace(/^(L\d+E\d+).*$/,"$1"));
   const keep = o => Object.fromEntries(Object.entries(o||{}).filter(([k])=>!ch(k)));
@@ -1617,8 +1636,10 @@ function reconcileShadow(prevFin, prevFinH, revBefore){
    content hashes (e.h vs S.finishedH / HASHES_113..115) — no hand-maintained CHANGED_NN list needed from .116 on. */
 function reconcileActive(rev, prevServed, revBefore){
   const curH={}; LESSONS.forEach(L=>L.exercises.forEach(e=>{ if(e.h) curH[e.id]=e.h; }));
-  const hPrev = (typeof window!=="undefined" && window["HASHES_"+(rev-1)]) || (typeof HASHES_116!=="undefined" && rev===117 ? HASHES_116 : (typeof HASHES_115!=="undefined" ? HASHES_115 : {}));
-  const targetH = (typeof window!=="undefined" && window["HASHES_"+rev]) || curH;
+  const _g = typeof window!=="undefined" ? window : (typeof globalThis!=="undefined" ? globalThis : {});
+  const hPrev = _g["HASHES_"+(rev-1)] || (rev<121 && typeof HASHES_116!=="undefined" && rev===117 ? HASHES_116 : (rev<121 && typeof HASHES_115!=="undefined" ? HASHES_115 : null));
+  if(!hPrev){ if(typeof trace==="function") trace("FAULT MISSING HASHES_"+(rev-1)+" during reconcileActive rev="+rev); return carryOn(rev, prevServed, []); }
+  const targetH = _g["HASHES_"+rev] || curH;
   const changed = [];
   const seenIds = new Set([...Object.keys(S.finished||{}), ...Object.keys(S.exHadError||{}), ...Object.keys(S.ftc||{}), ...(S.delayed||[]).map(d=>d.ex||"")]);
   try{ const gk="frDIn.g."+USERS.current, raw=localStorage.getItem(gk);
@@ -1640,6 +1661,7 @@ function migrate117(){ reconcileActive(117, 35, S.courseRev||0); }
 function migrate118(){ reconcileActive(118, 40, S.courseRev||0); }
 function migrate119(){ reconcileActive(119, 45, S.courseRev||0); }
 function migrate120(){ reconcileActive(120, 50, S.courseRev||0); }
+function migrate121(){ reconcileActive(121, 55, S.courseRev||0); }
 function reconcileLesson(L){
   if(!L || !L.exercises) return 0;
   let dropped = 0;
@@ -3045,11 +3067,16 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
     }
     return {ok:true, reason: nr.length? "accepted as near match: "+nr.join(", ") : (note||""), near:nr.length>0, ...(note?{hesitation:true}:{})}; };
   const lead0 = normalise(text).split(" ")[0];
-  const isLoc = expect.length===3 && ["sur","sous","dans","devant","derriere"].includes(expect[0]) && ["LE","LA"].includes(expect[1]);
+  const isLoc = expect.length>=3 && ["sur","sous","dans","devant","derriere","a_cote","cote"].includes(expect[0]);
+  const locPro = /^\s*elle\b/i.test(curCue||"") ? "ELLE" : /^\s*il\b/i.test(curCue||"") ? "IL" : null;
+  const locAlts = isLoc ? (locPro ? [[locPro,"EST",...expect]] : [["IL","EST",...expect], ["ELLE","EST",...expect]]) : [];
   const also2 = (expect.length===4 && expect[0]==="TU" && expect[1]==="touche" && (expect[2]==="UN" || expect[2]==="UNE"))
     ? [...alsoOk, ["TU","touche", expect[2]==="UN"?"LE":"LA", expect[3]]]
-    : isLoc ? [...alsoOk, ["IL","EST",...expect], ["ELLE","EST",...expect]] : alsoOk;      // (.111/.117) le/la on touche; full-sentence Il/Elle est sur/sous/dans... on Il/Elle est où ?
-  for(const want of [expect, ...also2]){ let nr=fits(want); if(!nr && want[0]==="OUI" && t.length>=2 && (t[0]==="huit" || t[0]==="n8")) nr=fits(want, ["oui", ...t.slice(1)]); if(!nr) continue;
+    : locAlts.length ? [...alsoOk, ...locAlts] : alsoOk;      // (.111/.117/.121) le/la on touche; gender-matched Il/Elle est ... on Il/Elle est où ?
+  for(const want of [expect, ...also2]){ let nr=fits(want);
+    if(!nr && want[0]==="OUI" && t.length>=2 && (t[0]==="huit" || t[0]==="n8")) nr=fits(want, ["oui", ...t.slice(1)]);
+    if(!nr && want[0]==="si" && t.length>=2 && (t[0]==="six" || t[0]==="n6" || t[0]==="sil" || t[0]==="s'il")) nr=fits(want, ["si", ...t.slice(1)]);
+    if(!nr) continue;
     return accept(want, t, nr, fil.length ? (FILLERS.includes(lead0) ? hesNote(lead0) : "a filler left out (the listener wrote \""+fil.join(" ")+"\")") : ""); }
   /* (.72) A hesitation the listener wrote as a short course word (Jon, 16 Nov 2026 12:36:09, L4E19-a1: his "um" before "Tu t'appelles
      Pierre." came out as "un tu t'appelles pierre", and the answer was corrected as "wrong name"). The listener's list has only the
@@ -3071,19 +3098,20 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   if(t.length>=4 && t.length%2===0){
     const half=t.length/2, head=t.slice(0, half), tail=t.slice(half);
     if(head.filter((w,i)=>w!==tail[i]).length===1) for(const want of [expect, ...also2]){
-      if(want.length===half){ const nr=fits(want, tail); if(nr && !nr.length) return accept(want, tail, nr, "self-corrected mid-utterance"); }
+      if(want.length===half){ const nr=fits(want, tail); if(nr && !nr.length) return {...accept(want, tail, nr, "self-corrected mid-utterance"), selfCorrected:true}; }
     }
   }
   if(expect[expect.length-1]==="REST" && t.length>=2 && t[0]==="cest"){
     const tRest=t.slice(1); const nr=fits(expect, tRest);
-    if(nr && !nr.length) return accept(expect, tRest, nr, "self-corrected mid-utterance");
+    if(nr && !nr.length) return {...accept(expect, tRest, nr, "self-corrected mid-utterance"), selfCorrected:true};
   }
-  /* (.120; Helen 2 Dec 09:24 L6E13-a9 "deux une deux" for "Une, deux.") On a multi-word answer, if the trailing word of Marie's
-     just-spoken correction model bleeds into the start of the recording right before a 100% exact answer, strip that single leading echo. */
-  if(expect.length>=2 && expect[expect.length-1]!=="REST" && t.length===expect.length+1){
+  /* (.120/.121; Helen L6E13-a9 + Fable P1-4) Strip a single leading echo-bleed word ONLY when it actually matches the trailing word
+     of a phrase the app just spoke (echoes) right before a 100% exact multi-word answer. */
+  if(expect.length>=2 && expect[expect.length-1]!=="REST" && t.length===expect.length+1 && Array.isArray(echoes) && echoes.length){
     const lastE=expect[expect.length-1];
     const fitsLast = SLOT[lastE] ? SLOT[lastE].includes(t[0]) : (VOCAB[lastE] && VOCAB[lastE].accept.includes(t[0])) || (nameOf(t[0])||{}).n===lastE;
-    if(fitsLast){ const tail=t.slice(1), nr=fits(expect, tail); if(nr && !nr.length) return accept(expect, tail, nr, "trailing model echo stripped"); }
+    const endedEcho = echoes.some(ew => { const ws = normalise(ew).split(" ").filter(Boolean); return ws.length && ws[ws.length-1] === t[0]; });
+    if(fitsLast && endedEcho){ const tail=t.slice(1), nr=fits(expect, tail); if(nr && !nr.length) return accept(expect, tail, nr, "trailing model echo stripped"); }
   }
   const whole = expect.filter(x=>x!=="REST");
   // the start of the answer and then nothing more ("Salut." for "Salut, Marie !", "un" for "un livre"): not a wrong name
@@ -3123,7 +3151,9 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
        other person: the "je" of 240 recordings heard as je 240 times (Jon 131, two others 56, 53 unnamed), the "tu" of 86 (all
        Jon's) heard as tu 85 times (once the whole line was heard as "je m'appelle Marie"). So a right "Tu danses." taken for "Je danse."
        is rare (about one in a hundred on the one voice measured), and then corrected once, while the error itself was never corrected. */
-    const echoed = (e, w) => { const q=String(curCue||"").trim(), cp = /\?\s*$/.test(q) ? (/^(je|j')\s/i.test(q) ? "JE" : /^tu\s/i.test(q) ? "TU" : null) : null;
+    const echoed = (e, w) => { const q=String(curCue||"").trim();
+      if(/^dis\s*:\s*tu\b/i.test(q) && e==="TU" && SLOT.JE.includes(w)) return true;
+      const cp = /\?\s*$/.test(q) ? (/^(je|j')\s|\bet\s+moi\b/i.test(q) ? "JE" : /^(?:tu\s|dis\s*:\s*tu\s)|\bet\s+toi\b/i.test(q) ? "TU" : null) : null;
       return !!cp && cp!==e && SLOT[cp].includes(w); };
     { const e0=whole[0], e1=whole[1], w0=t[0], w1=t[1], rest=bad.every(([e])=>e===e0 || e===e1);
       if(bad.length===2 && rest && ((e0==="JE" && e1==="VAIS" && SLOT.VA.includes(w1)) || (e0==="TU" && e1==="VA" && SLOT.VAIS.includes(w1))) && echoed(e0, w0))
@@ -4716,6 +4746,36 @@ function selfTag(on, figure=true){ const old=document.getElementById("selfTagRin
 /* The lit name tag (.24): a gold outline round the name tag of the person in that slot (the learner's card, Pierre's or
    Sylvie's picture), with the card's own gold border. Lit for the learner at their own-name turn, and for Pierre or Sylvie
    while they answer their own-name model (with their hand on the tag, askMark). The rule shown: say the name on the lit tag. */
+/* (.121; Jon 2 Dec 12:34) Tense clock-arrow visual cues (Future L12-L15, Past L14-L17; faded automatically once firm). */
+const TENSE_ICON = {
+  future: (s=28) => `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M39.5 28A16 16 0 1 1 35.8 13.5" stroke="#1e6f9f" stroke-width="4.2" stroke-linecap="round"/><path d="M37 7.5V16.5H28" stroke="#1e6f9f" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 14V25H32.5" stroke="#1e6f9f" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  past: (s=28) => `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M12.5 34.8A16 16 0 1 0 9.6 17.5" stroke="#5b4b8a" stroke-width="4.2" stroke-linecap="round"/><path d="M4.8 14.5L9.4 22.8L17.6 18.2" stroke="#5b4b8a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 14V25L31.5 29.8" stroke="#5b4b8a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+function tenseOf(it){
+  if(!it || it.kind==="figure" || it.type==="figure") return null;
+  const m = /^L(\d+)/.exec(String(it.id||""));
+  const n = m ? +m[1] : 0;
+  if(!n) return null;
+  const txt = ([].concat(it.teacherUnits||it.teacher||[]).join(" ") + " " + String(it.answer||"")).toLowerCase();
+  if(n>=12 && n<=15 && /\b(?:va|vas|vais)\s+[a-zà-ÿ]{3,}(?:er|ir|re)\b/i.test(txt)) return "future";
+  if(n>=14 && n<=17 && /(?:c['’]était|il y avait)/i.test(txt)) return "past";
+  return null;
+}
+function tenseMark(kind){
+  const g=document.getElementById("tenseMark"); if(!g) return;
+  g.replaceChildren();
+  if(!kind || !TENSE_ICON[kind]) return;
+  const isF = kind==="future", bg = isF?"#eef6fb":"#f3f0fa", bd = isF?"#9ecae1":"#c4b8e6", col = isF?"#1e6f9f":"#5b4b8a";
+  const wrap = document.createElementNS(svgNS,"g");
+  wrap.setAttribute("transform","translate(178,228)");
+  wrap.innerHTML = `<rect x="0" y="0" width="44" height="44" rx="22" fill="${bg}" stroke="${bd}" stroke-width="2"/>` +
+    (isF
+      ? `<g transform="translate(8,8) scale(0.5833)"><path d="M39.5 28A16 16 0 1 1 35.8 13.5" fill="none" stroke="${col}" stroke-width="4.4" stroke-linecap="round"/><path d="M37 7.5V16.5H28" fill="none" stroke="${col}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 14V25H32.5" fill="none" stroke="${col}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g>`
+      : `<g transform="translate(8,8) scale(0.5833)"><path d="M12.5 34.8A16 16 0 1 0 9.6 17.5" fill="none" stroke="${col}" stroke-width="4.4" stroke-linecap="round"/><path d="M4.8 14.5L9.4 22.8L17.6 18.2" fill="none" stroke="${col}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 14V25L31.5 29.8" fill="none" stroke="${col}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+  g.appendChild(wrap);
+}
+const isTenseFuture = it => tenseOf(it)==="future";
+const isTensePast = it => tenseOf(it)==="past";
 function tagLit(slot){
   const g=document.getElementById("tagMark"); if(!g) return; g.replaceChildren();
   const b=slot && BOUNDS[slot]; if(!b || !curScene || !curScene.row) return;
@@ -5773,6 +5833,10 @@ const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that
      h: `<p>The picture held up: what comes next. Listen before it happens.</p>`}]},
   futur_q_intro: {t: "Before she does it", parts: [
     {h: `<p>Marie asks before she does it. Watch Pierre and Sylvie, then answer.</p>`}]},
+  tense_future: {t: "Talking about the future", parts: [
+    {h: `<div style="display:flex;align-items:center;gap:12px;margin:4px 0 8px"><span style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;background:#eef6fb;border:2px solid #9ecae1;flex:none">${TENSE_ICON.future(30)}</span><p style="margin:0">This clock symbol shows we are talking about the <b>future</b> — what is <b>about to happen</b>.</p></div><p>Whenever a new tense is introduced, a clock symbol appears to help you spot it. As you practise and it becomes familiar, the symbol will fade away.</p>`}]},
+  tense_past: {t: "Talking about the past", parts: [
+    {h: `<div style="display:flex;align-items:center;gap:12px;margin:4px 0 8px"><span style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;background:#f3f0fa;border:2px solid #c4b8e6;flex:none">${TENSE_ICON.past(30)}</span><p style="margin:0">This clock symbol shows we are talking about the <b>past</b> — what <b>was</b> there just before.</p></div><p>The faded card on the left shows the previous picture. When Marie asks about what <b>was</b> there, name the faded card.</p><p>Like the future symbol, this clock symbol will fade away once the past tense feels familiar.</p>`}]},
   dis_moi_de_intro: {t: "Tell Marie what to do", parts: [
     {pic: () => XPIC.row([{person: "paul"}, {person: "julie"}], {ring: 1, label: "Sylvie tells Marie what to do"}),
      h: `<p>Tell Marie what to do; she does it. Watch Pierre and Sylvie first.</p>`}]},
@@ -5781,7 +5845,7 @@ const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that
 };
 const PHONE_H = 908;
 /* the cards that say how lessons work, for the You tab ("How lessons work"): every card a lesson can show, in the order they come */
-const XCARDS_ALL = ["intro", "q", "phrase_entiere", "touche_model", "touche_tap", "touches_en", "you_do", "count", "words", "blue", "underline", "wavy", "lis", "asker", "dis_intro", "doing_intro", "mirror_intro3", "dis_cava", "ask_intro", "futur_intro", "futur_q_intro", "dis_moi_de_intro"];
+const XCARDS_ALL = ["intro", "q", "phrase_entiere", "touche_model", "touche_tap", "touches_en", "you_do", "count", "words", "blue", "underline", "wavy", "lis", "asker", "dis_intro", "doing_intro", "mirror_intro3", "dis_cava", "ask_intro", "futur_intro", "futur_q_intro", "tense_future", "tense_past", "dis_moi_de_intro"];
 const XCARD = {open: false, done: null, el: null, saying: false};
 function xcardEl(){
   if (XCARD.el) return XCARD.el;
@@ -5874,13 +5938,13 @@ async function checkShow(lessonId, exId, partId, how){
   if (!XCHECK.el) { const e = document.createElement("div"); e.id = "xcheck"; e.hidden = true; e.setAttribute("lang", "en"); e.setAttribute("role", "status"); document.body.appendChild(e); XCHECK.el = e; }
   const key = lessonId + "|" + exId; if (XCHECK.key === key && !XCHECK.el.hidden) return; XCHECK.key = key;
   XCHECK.el.innerHTML = checkHtml(checkLabel(lessonId), checkThumb(exId, partId)); XCHECK.el.hidden = false; }
-function checkHide(){ if (XCHECK.el && !XCHECK.el.hidden) { XCHECK.el.hidden = true; XCHECK.key = null; trace("delayed test: the check's label goes"); } }
+function checkHide(){ tenseMark(null); if (XCHECK.el && !XCHECK.el.hidden) { XCHECK.el.hidden = true; XCHECK.key = null; trace("delayed test: the check's label goes"); } }
 XCARDS.check = {t: "A quick look back", parts: [
   // (.84; the second reader, Note-new-4: "From Lesson 4" in a Lesson-1-only app) the label the check itself carries, as checkShow writes it
   {h: o => `<div class="xc-checkdemo"><div class="xk-demo">${checkHtml(o && o.checkFrom ? checkLabel(o.checkFrom) : "From earlier", "")}</div></div><p>Something from earlier, asked again.</p>`}]};
 XCARDS_ALL.push("check");
 const partsHave = (w, k) => ["t","a","p"].some(x=>(w[x]||[]).some(q=>(q[k]||[]).length));
-function taskTag(it){ const el=document.getElementById("lessonTag"); if(el && it && it.id) el.textContent=it.id; }
+function taskTag(it){ const el=document.getElementById("lessonTag"); if(el && it && it.id) el.textContent=it.id; tenseMark(tenseOf(it)); }
 async function convIntro(it){ taskTag(it);
   if(!it || S.settings.manual && S.settings.noConv) return;
   XQ.on=true; XQ.keys=[];
@@ -5906,6 +5970,8 @@ async function convIntro0(it){
   if(isTouchesEn(it)) await convOnce("touches_en");      // (.82, R-158) the first "Touches-en un." / "Touches-en une."
   if(isPhraseEntiere(it)) await convOnce("phrase_entiere");      // (.109) first "La phrase entière." two-step convention
   if(isDisCava(it)) await convOnce("dis_cava");      // (.109) first "Dis : ça va ?" asking Pierre/Sylvie convention
+  if(isTenseFuture(it)) await convOnce("tense_future");      // (.121) first future tense clock-arrow convention
+  if(isTensePast(it)) await convOnce("tense_past");      // (.121) first past tense clock-arrow & faded-card convention
   /* (.28; Jon, 11:40: "The explanation needs to come before the first time the learner has to do the thing") every line plays
      before the FIRST task that uses its convention, models included: the two counting lines together before the first count of
      any kind ("À toi." is first said to Pierre in a model); "asker" before the first item in which Pierre or Sylvie asks */
@@ -5921,7 +5987,7 @@ async function convIntro0(it){
 // the conventions an item uses (what convIntro must have introduced before it), defined apart from the triggers above
 function convUsed(it){ const u=[], P=(it.board && it.board.parts)||[], has=k=>P.some(q=>(q[k]||[]).length);
   if(boardOn(it)){ u.push("words"); if(has(2)) u.push("blue"); if(has(3)) u.push("underline"); if(has(4)) u.push("wavy"); }
-  if(it.type==="tapshow" && /\bTouche\b/.test((it.questionUnits||[]).join(" "))) u.push("touche_model"); if(it.tapTask) u.push("touche_tap"); if(isTouchesEn(it)) u.push("touches_en"); if(isPhraseEntiere(it)) u.push("phrase_entiere"); if(isDisCava(it)) u.push("dis_cava");      // (.84; .109)
+  if(it.type==="tapshow" && /\bTouche\b/.test((it.questionUnits||[]).join(" "))) u.push("touche_model"); if(it.tapTask) u.push("touche_tap"); if(isTouchesEn(it)) u.push("touches_en"); if(isPhraseEntiere(it)) u.push("phrase_entiere"); if(isDisCava(it)) u.push("dis_cava"); if(isTenseFuture(it)) u.push("tense_future"); if(isTensePast(it)) u.push("tense_past");      // (.84; .109; .121)
   if(typeof it.intro==="string") u.push(it.intro);
   if(it.touch && !it.touch.silent) u.push("count"); if(it.cueVoice) u.push("asker");
   if(it.scene && it.at==="you" && (it.type==="task" || it.type==="test")){ if(it.scene.learnerDoing) u.push("you_now"); if(it.scene.learnerDid) u.push("you_before"); }
@@ -6425,7 +6491,17 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
     else if(expect.length>=2 && expect[0]!=="OUI" && expect[0]!=="NON" && ctx && ctx.lastYesNo) alsoOk.push([ctx.lastYesNo, ...expect]);
   }
   if(expect.length>=3 && ["sur","sous","dans","devant","derriere"].includes(expect[0])){
-    alsoOk.push(["IL","EST",...expect], ["ELLE","EST",...expect], ["CEST",...expect]);
+    const _lp = /^\s*elle\b/i.test(curCue||"") ? "ELLE" : /^\s*il\b/i.test(curCue||"") ? "IL" : null;
+    if(_lp) alsoOk.push([_lp,"EST",...expect]); else alsoOk.push(["IL","EST",...expect], ["ELLE","EST",...expect]);
+    alsoOk.push(["CEST",...expect]);
+  }
+  if(/^\s*(il|elle)\s+a\s+quoi\s*\?$/i.test((curCue||"").trim()) && expect.length>=2 && ["UN","UNE","DU","DE","LA","LE","DES"].includes(expect[0])){
+    const _ap = /^\s*elle\b/i.test(curCue||"") ? "ELLE" : "IL";
+    alsoOk.push([_ap,"A_AV",...expect]);
+  }
+  if(/^\s*(il|elle)\s+est\s+o[ùu]\b/i.test((curCue||"").trim()) && expect.length>=3 && expect[0]==="A" && expect[1]==="cote"){
+    const _ap = /^\s*elle\b/i.test(curCue||"") ? "ELLE" : "IL";
+    alsoOk.push([_ap,"EST",...expect]);
   }
   if(fullExpect) alsoOk.push(fullExpect);
   if(ctx) ctx.lastYesNo = (expect.length===1 && (expect[0]==="OUI" || expect[0]==="NON")) ? expect[0] : null;
@@ -6514,7 +6590,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   const isFirst = firstSeen && !retest && !firstSeen.has(t.id);
   if(isFirst){ firstSeen.add(t.id);
     const f = (S.ftc[ctx.exKey] = S.ftc[ctx.exKey] || {new:{c:0,n:0}, review:{c:0,n:0}});
-    f[t.tag].n++; if(r.ok) f[t.tag].c++; }
+    f[t.tag].n++; if(r.ok && !r.selfCorrected) f[t.tag].c++; }
   ctx.firm = ctx.firm || {};
   ctx.slow = ctx.slow || {};
   if(r.ok && !retest) ctx.firm[t.target]=(ctx.firm[t.target]||0)+1;
@@ -7507,7 +7583,16 @@ startVosk();
 /* the rest of the teacher's clips, and the service worker's own copy of every voice, once the listener is there (or has failed, or is
    no longer waited for: the watchdog) and the lesson's own clips are in: on a first start they no longer share the link with either */
 HEAR.over.then(()=>FIRST_SCREEN).then(()=>LESSON_SET.indexes()).then(()=>LESSON_SET.ready||lessonAhead()).then(()=>{      // (speed, stage 2) the other lessons' clips are no longer read into the page (teacherRest): the worker keeps them, a run reads what it needs
-  try{ navigator.serviceWorker && navigator.serviceWorker.ready.then(reg=>{ reg.active && reg.active.postMessage("voices"); }).catch(()=>{}); }catch(e){} });
+  try{ navigator.serviceWorker && navigator.serviceWorker.ready.then(reg=>{
+    if(!reg.active) return;
+    const tKeys=new Set(), lKeys=new Set();
+    const lo=Math.max(0, (S.lesson||0)-1), hi=Math.min(LESSONS.length-1, (S.lesson||0)+2);
+    for(let li=lo; li<=hi; li++) for(const u of clipsOf(LESSONS[li], true)){
+      if(u.startsWith("audio/teacher/")) tKeys.add(u.slice(14, -4));
+      else if(u.startsWith("audio/learner/")) lKeys.add(u.slice(14, -4));
+    }
+    reg.active.postMessage({type:"voices", teacher:[...tKeys], learner:[...lKeys]});
+  }).catch(()=>{}); }catch(e){} });
 // ask the browser to keep saved answers (audio) even when the phone is short of space
 try{ navigator.storage && navigator.storage.persist && navigator.storage.persist().then(ok=>trace("storage kept: "+ok)); }catch(e){}
 document.getElementById("playBtn").onclick=async ()=>{
