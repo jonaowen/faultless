@@ -964,3 +964,244 @@ html[data-motion="less"] #tlyHost > .rkc,html[data-motion="less"] #tlyHost > .rk
 .rk-c.on{border-color:var(--green);box-shadow:0 0 0 2px rgba(27,122,74,.32)}
 .rk-c .rk-on{color:var(--green);font:800 11px/1 var(--font-ui)}
 .rk-c .rk-own{color:var(--ink-2);font:700 11px/1 var(--font-ui)}
+
+/* ==========================================================================================================
+   DESIGN PASS (December 2026): look, feel and layout only.
+   Everything below restyles what is already on the page. No element, id, label or behaviour is added or
+   removed, and nothing a lesson teaches, shows or times is touched: the turn frame keeps its three colours
+   and thicknesses, the picture cards keep their size and place, the figures keep moving as they did.
+   Kept in one block at the foot of this file so that it can be read, moved or dropped as a whole.
+     1 foundations (depth, focus, type)     2 surfaces and controls     3 home
+     4 the tab bar                          5 lessons, you, sub-screens 6 sheets and cards over the stage
+     7 the lesson player                    8 wide screens              9 less movement
+   ========================================================================================================== */
+
+/* ---- 1. foundations ---- */
+:root{
+  color-scheme:light;
+  /* depth: one light, from above. A hairline edge under every object, a tight contact shadow, then a soft ambient one. */
+  --hair:rgba(var(--shade),.09);
+  --e0:0 1px 0 var(--line), 0 1px 2px rgba(var(--shade),.05);
+  --e1:0 1.5px 0 var(--line), 0 1px 2px rgba(var(--shade),.05), 0 12px 24px -16px rgba(var(--shade),.30);
+  --e2:0 2.5px 0 var(--line-strong), 0 3px 8px -3px rgba(var(--shade),.12), 0 28px 48px -22px rgba(var(--shade),.42);
+  --e-hover:0 2px 0 var(--line-strong), 0 2px 4px rgba(var(--shade),.06), 0 18px 30px -16px rgba(var(--shade),.36);
+  /* the light that falls on the top of a screen, and the desk a lesson's column stands on (wide screens) */
+  --glow:radial-gradient(120% 340px at 50% -40px, #FFFAEE 0%, rgba(255,250,238,0) 100%);
+  --desk:#E9E1D0; --desk-deep:#DDD3BF;
+  --rail:0px;
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+::selection{background:var(--speak-tint);color:var(--ink)}
+input,select,textarea{accent-color:var(--accent);caret-color:var(--accent)}
+/* figures that count (points, tokens, days, times) keep their width as they change */
+.num,.stats b,.rb-l .num,.anc .time b,.exstrip .pts{font-variant-numeric:tabular-nums}
+/* the display face: a little tighter as it grows, and never an orphaned last word */
+:where(#home,.over,#sheet,#xcard) :where(h1,h2){text-wrap:balance}
+.hero h1,#done h1,#whoL h1,#maker h1,#anch h1,#mic h1,#back h1,#lvl h1,.tabhead h1,#you h1{letter-spacing:-.015em}
+.hsec,.pathhead h2,#sheet h2,#xcard h2,.mk-bar h2{letter-spacing:-.008em}
+
+/* ---- 2. surfaces and controls ---- */
+/* a card: a lit top edge, the hairline, the lip, the soft shadow */
+.card{border-color:var(--line);box-shadow:inset 0 1px 0 #fff, var(--e1)}
+/* the one green button: lit from above, standing on its edge */
+.btn{background-image:linear-gradient(180deg,#178443 0%,var(--accent) 62%);letter-spacing:.005em;text-shadow:0 1px 0 rgba(6,60,28,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 4px 0 var(--accent-press), 0 14px 22px -12px rgba(14,110,54,.6)}
+.btn:active,.btn.pressed{box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 1px 0 var(--accent-press), 0 4px 8px -6px rgba(14,110,54,.5)}
+.btn.quiet{background-image:linear-gradient(180deg,#fff 0%,var(--card) 100%);text-shadow:none;border:1px solid var(--line-strong);box-shadow:inset 0 1px 0 #fff, 0 3px 0 var(--line-strong), 0 10px 18px -14px rgba(var(--shade),.35)}
+.btn.quiet:active{box-shadow:inset 0 1px 0 #fff, 0 1px 0 var(--line-strong)}
+#play.dayDone #playBtn,#sheet .btn.warn,#xcardOk.wait{background-image:none;text-shadow:none}
+#play.dayDone #home.due2 #playBtn,#play.dayDone #home.perf #playBtn{background-image:linear-gradient(180deg,#178443 0%,var(--accent) 62%);text-shadow:0 1px 0 rgba(6,60,28,.35)}
+/* fields: one shape, one way of saying "you are typing here" */
+.hname input,#sheet input,.otherIn{border:2px solid var(--line-strong);border-radius:var(--r3);background:var(--card);box-shadow:inset 0 2px 3px -1px rgba(var(--shade),.10);transition:border-color var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out)}
+.hname input:focus,#sheet input:focus,.otherIn:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-tint)}
+.hname input.want{border-color:var(--sun-deep)}
+/* small labels over a group: quiet capitals, so the cards under them carry the words */
+.gh,.mk-lab,.stsec,.lvwill small{font:700 13px/1.2 var(--font-ui);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.gh{margin:26px 8px 9px}
+/* rows in a group: a wider touch, a chevron that leans the way it leads */
+.grp{padding:2px 8px 2px 14px} .grow{min-height:68px} .grow .ic{background:var(--paper-2);transition:background-color var(--d-fast) var(--ease-out)}
+.grow .v .icon{transition:transform var(--d-base) var(--ease-out)}
+/* the switch: a track with depth, a thumb that sits on it */
+.sw{background:var(--paper-3);box-shadow:inset 0 1px 3px rgba(var(--shade),.22)} .sw.on{background:var(--accent);box-shadow:inset 0 1px 3px rgba(4,50,22,.45)}
+.sw i{box-shadow:0 1px 2px rgba(var(--shade),.35), 0 3px 6px -2px rgba(var(--shade),.25)}
+/* segments and chips */
+.seg{background:var(--paper-2);box-shadow:inset 0 1px 2px rgba(var(--shade),.08)} .seg button.on{box-shadow:var(--e0), 0 4px 10px -6px rgba(var(--shade),.3)}
+.ch{background:var(--card);box-shadow:var(--e0);border-color:var(--line)} .ch.on{box-shadow:0 2px 0 #000, 0 8px 14px -8px rgba(var(--shade),.5)}
+.mk-tabs button{box-shadow:var(--e0)} .mk-tabs button.on{box-shadow:0 2px 0 #000, 0 8px 14px -8px rgba(var(--shade),.5)}
+.chip{box-shadow:inset 0 0 0 1px rgba(143,86,0,.14)}
+.rb{box-shadow:var(--e0)}
+/* progress tracks: a groove, and a fill with a little light on it */
+.pl-track,.rb-track,.sbar,#done .sbar,.segs i,.lvc i{box-shadow:inset 0 1px 2px rgba(var(--shade),.14)}
+/* what a pointer can do that a finger cannot: things answer before they are pressed */
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background-image:linear-gradient(180deg,#1B8E49 0%,#10763B 62%)}
+  .btn.quiet:hover{background-image:linear-gradient(180deg,#fff 0%,#fff 100%);border-color:var(--ink-3)}
+  #play.dayDone #playBtn:hover,#sheet .btn.warn:hover,#xcardOk.wait:hover{background-image:none}
+  :where(#home,.over,#sheet) :where(button.card,.tile.go,.lrow[data-lv],.lrow[data-home],.pcard,.witem,.extile,.wcard,.opt,.lk,.stq,.wchip,.ms,.rb,.ch:not(.on),.mk-tabs button:not(.on),.stsay .ex,.setmoments):hover{transform:translateY(-1.5px);box-shadow:var(--e-hover)}
+  :where(#home,.over,#sheet) :where(.extile.g):hover{box-shadow:0 4px 0 var(--speak-deep), 0 16px 24px -16px rgba(var(--shade),.4)}
+  :where(#home,.over,#sheet) :where(.extile.y):hover{box-shadow:0 4px 0 #B58A0C, 0 16px 24px -16px rgba(var(--shade),.4)}
+  .grow:hover .ic{background:var(--paper-3)} .grow:hover .v .icon:last-child{transform:translateX(3px)}
+  .seg button:not(.on):hover{background:rgba(255,253,248,.6);color:var(--ink)}
+  .tab:not(.on):hover{color:var(--ink-2)} .tab:not(.on):hover .pillbg{background:var(--paper-2)}
+  #leave:hover{background:var(--paper-2)}
+  /* a pointer scrolls with a bar: thin, warm, out of the way */
+  #home,.over,#sheet .sh,#xcard .xc-scroll,#panel,.mk-tray{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+}
+
+/* ---- 3. home ---- */
+#play{background:var(--glow), var(--paper)}
+#play.afterDemo{background:var(--paper)}
+#home{padding-top:calc(16px + var(--sat))}
+.card.streak{background:linear-gradient(135deg,#FFF4D6 0%,#FFFAEC 46%,var(--card) 78%);padding:14px 16px}
+.sdisc{box-shadow:0 0 0 4px #FFF1C9, inset 0 1px 0 rgba(255,255,255,.55), 0 8px 16px -8px rgba(181,122,0,.7)}
+.s-new .sdisc,.s-repair .sdisc{box-shadow:0 0 0 4px var(--paper-3), inset 0 1px 0 #fff}
+.st-t small{font-weight:600;letter-spacing:.01em} .swk{margin-top:6px}
+/* the lesson to do now: the page's one loud thing */
+.hero{margin-top:14px;padding:20px 20px 20px;gap:12px;box-shadow:inset 0 1px 0 #fff, var(--e2)}
+.hero h1{font-size:44px;margin-top:6px} .hero .meta{color:var(--ink-2)}
+.eyebrow{font:700 14px/1.2 var(--font-ui);letter-spacing:.02em}
+#howtoBox{background:var(--paper);border-radius:var(--r3);box-shadow:inset 0 0 0 1px var(--hair)}
+.howto{font:500 17px/1.36 var(--font-ui);color:var(--ink-2)} .howto .vo{color:var(--ink)}
+.rhythm{margin-top:14px;padding:16px 16px 14px}
+.setmoments{background:var(--sun-tint);box-shadow:inset 0 0 0 1px rgba(143,86,0,.12);border-radius:var(--r3)}
+.hsec{margin:30px 6px 12px}
+.tiles{gap:10px;margin-top:12px} .card.badgesh{margin-top:12px} .card.cefr{margin-top:14px}
+.tile{box-shadow:inset 0 1px 0 #fff, var(--e1)}
+.lvwill{background:var(--paper);box-shadow:inset 0 0 0 1px var(--hair)} .lvwill small{display:block}
+.ms{box-shadow:var(--e0)} .badgesh .ms{background:var(--paper);box-shadow:inset 0 0 0 1px var(--hair)}
+
+/* ---- 4. the tab bar: an object lying on the paper, the page fading out under it ---- */
+#nav{height:calc(92px + var(--sab));padding:14px 20px calc(10px + var(--sab));border-top:0;box-shadow:none;pointer-events:none;
+  background:linear-gradient(to bottom, rgba(247,242,232,0) 0, rgba(247,242,232,.86) 30%, var(--paper) 62%)}
+#nav:before{content:"";position:absolute;z-index:-1;left:12px;right:12px;top:14px;bottom:calc(10px + var(--sab));border-radius:26px;background:var(--card);border:1px solid var(--line);box-shadow:inset 0 1px 0 #fff, var(--e2)}
+#nav .tab{pointer-events:auto;gap:3px;font:700 13px/1 var(--font-ui);letter-spacing:.01em;border-radius:20px;transition:color var(--d-fast) var(--ease-out)}
+#nav .tab .icon{width:28px;height:28px;transition:transform var(--d-base) var(--spring, var(--ease-out))}
+#nav .pillbg{width:60px;height:34px;border-radius:17px}
+#nav .tab.on{color:var(--accent-press)} #nav .tab.on .pillbg{background:var(--speak-tint);box-shadow:inset 0 0 0 1px rgba(14,110,54,.10)} #nav .tab.on .icon{transform:scale(1.04)}
+#nav .tab:focus-visible{outline-offset:-4px}
+#upd{bottom:calc(100px + var(--sab));box-shadow:var(--e2)}
+@media (max-height:520px){
+  #nav{height:calc(66px + var(--sab));padding:6px 20px calc(6px + var(--sab))} #nav:before{top:6px;bottom:calc(6px + var(--sab));border-radius:22px} #nav .pillbg{height:28px} #nav .tab .icon{width:24px;height:24px}
+}
+
+/* ---- 5. lessons, you and the sub-screens ---- */
+.over{background:var(--paper)} .over.tabbed{background:var(--glow), var(--paper)}
+.tabhead h1{margin:8px 4px 14px} #you h1{margin:10px 4px 16px}
+/* the path of lessons */
+.path:before{border-left:2.5px dotted var(--line-strong)}
+#lessonsL .lrow{min-height:60px;padding:10px 10px 10px 16px}
+#lessonsL .step.now .lrow,#lessonsL .step.once .lrow{box-shadow:inset 0 1px 0 #fff, var(--e2)}
+#lessonsL .step.later .t{color:var(--ink-3)}
+.node{box-shadow:0 0 0 4px var(--paper)} .step.done .node{box-shadow:0 0 0 4px var(--paper), inset 0 1px 0 rgba(255,255,255,.25)}
+.stq{box-shadow:var(--e0)}
+/* a person, a thing to wear, an exercise: objects with an edge */
+.pcard{box-shadow:inset 0 1px 0 #fff, var(--e1)} .pcard.add{box-shadow:none} .pcard.on{box-shadow:0 0 0 4px var(--accent-tint), var(--e2)}
+.witem{box-shadow:inset 0 1px 0 #fff, var(--e1)} .opt{box-shadow:var(--e0)}
+.mk-stage{box-shadow:inset 0 1px 0 #fff, inset 0 -24px 30px -24px rgba(var(--shade),.10)}
+.card.me .face,.h-me{box-shadow:0 0 0 3px var(--card), 0 0 0 4px var(--line), 0 8px 14px -8px rgba(var(--shade),.4);border:0}
+.anc{padding:16px 16px 14px} .facts{padding:6px 18px} .steps{padding:16px 20px}
+.okmark{box-shadow:0 0 0 12px var(--speak-tint), 0 14px 22px -8px rgba(14,110,54,.5)} .okmark.star{box-shadow:0 0 0 12px var(--sun-tint), 0 14px 22px -8px rgba(181,122,0,.5)}
+/* a screen's sticky foot fades the page out under it instead of cutting it */
+.donefoot{background:linear-gradient(to bottom, rgba(247,242,232,0) 0, var(--paper) 18px);box-shadow:0 48px 0 0 var(--paper);padding-top:22px}
+.rankbar{box-shadow:inset 0 1px 0 #fff, var(--e1)}
+
+/* ---- 6. sheets and cards over the stage ---- */
+#sheet{background:rgba(var(--shade),.42)}
+#sheet .sh{border-radius:28px;padding:26px 20px 20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--e2), 0 0 0 1px rgba(var(--shade),.04)}
+#sheet .sh:before{content:"";justify-self:center;width:40px;height:5px;margin:-14px 0 2px;border-radius:3px;background:var(--paper-3)}
+#sheet .sh > #infoOk{box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 4px 0 var(--accent-press), 0 -6px 8px 4px var(--card), 0 18px 0 10px var(--card)}
+#sheet .sh > #infoOk.quiet{box-shadow:inset 0 1px 0 #fff, 0 3px 0 var(--line-strong), 0 -6px 8px 4px var(--card), 0 18px 0 10px var(--card)}
+.ssheet > div{padding:2px 0} .ssheet b{color:var(--ink)}
+#coach .co-tip{border:1px solid var(--line);box-shadow:var(--e2)}
+#xcard{background:rgba(var(--shade),.40)}
+#xcard .xc{border-radius:28px;box-shadow:var(--e2), 0 0 0 1px rgba(var(--shade),.04)}
+#xcard .xc-scroll{padding:24px 22px 0} #xcard .xc-foot{padding:14px 22px 18px;border-top-color:var(--hair)}
+#xcard .xc-pic{background:var(--paper);border-color:var(--hair);border-radius:var(--r3)}
+#xcard .xc-rule{border-radius:var(--r2)}
+#xcard h3{border-top:1px solid var(--line)}
+#xcardOk.wait{background:var(--paper-3)!important;color:var(--ink-2)!important;border-radius:var(--r-pill)}
+#xcheck{box-shadow:0 0 0 1.5px var(--moon), var(--e1)}
+
+/* ---- 7. the lesson player: the chrome only (the frame, the cards and the figures are as they were) ---- */
+#leave{background:var(--card);box-shadow:var(--e0);border:1px solid var(--line);transition:transform var(--d-press) var(--ease-out), background-color var(--d-fast) var(--ease-out)}
+#leave:active{background:var(--paper-2)}
+#leave.ask{border-color:var(--ink);box-shadow:0 2px 0 #000, 0 10px 16px -10px rgba(var(--shade),.6)}
+#bar{box-shadow:inset 0 1px 2px rgba(var(--shade),.16)}
+#barFill{background:linear-gradient(180deg,var(--ink-2) 0%,var(--ink) 70%)}
+#bead{box-shadow:0 0 0 3px var(--card), 0 0 0 4px var(--line-strong), 0 3px 6px rgba(var(--shade),.25)}
+#lessonTag{background:var(--card);border-color:var(--line);box-shadow:var(--e0);color:var(--ink-3);opacity:1}
+#turnTab > div{box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 -8px 18px -10px rgba(var(--shade),.45)}
+#caption{border-radius:var(--r-pill);padding:7px 16px;box-shadow:var(--e1)}
+#manual{border-radius:18px;border:1px solid var(--line);padding:10px}
+#manual input{border-radius:10px;border:1.5px solid var(--line-strong);background:var(--card);height:46px} #manual input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+#manual button{border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--e0);color:var(--ink)}
+/* the tester's panel and buttons: the same paper and type as the rest */
+#panel{border-left:1px solid var(--line);box-shadow:-18px 0 40px -18px rgba(var(--shade),.35)}
+#panel button{background:var(--card);border-color:var(--line-strong);box-shadow:var(--e0)} #panel td,#panel th{border-bottom-color:var(--line)}
+#panel select,#panel input[type=text]{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink)}
+#save,#flag,#gear{box-shadow:var(--e0)}
+
+/* ---- 8. wide screens: a rail, a page in two columns, and a column for the lesson ---- */
+@media (min-width:720px){
+  /* sheets and the explanation card become dialogs in the middle of the screen */
+  #sheet{align-items:center;padding:24px} #sheet .sh{max-width:520px;padding:28px 26px 20px} #sheet .sh:before{display:none}
+  #xcard .xc{max-width:540px}
+  .over{padding-top:calc(34px + var(--sat))} .over > *{max-width:540px} .donefoot{max-width:576px!important}
+  #home{max-width:600px;padding-top:calc(28px + var(--sat))}
+  .wgrid2{grid-template-columns:repeat(4,minmax(0,1fr))} .opts{grid-template-columns:repeat(5,1fr)} .exgrid{grid-template-columns:repeat(5,1fr)}
+  .mk-stage{max-width:508px}
+  #nav{padding-left:max(20px, calc(50% - 292px));padding-right:max(20px, calc(50% - 292px))} #nav:before{left:max(12px, calc(50% - 300px));right:max(12px, calc(50% - 300px))}
+}
+/* a narrow phone: the rows keep their words together */
+@media (max-width:359px){
+  .card.me{gap:12px;padding:12px} .card.me .face{width:60px;height:60px} .card.me .face svg{left:-17px;top:-9px;width:95px;height:112px}
+  .card.me .l b{font-size:24px} .card.me .wtok{padding:6px 8px}
+  .grp{padding:2px 6px 2px 10px} .grow{gap:10px} .grow .ic{width:36px;height:36px} .grow .l{font-size:17px} .grow .v .num{font-size:19px}
+}
+@media (min-width:960px) and (min-height:560px){
+  :root{--rail:104px}
+  /* the three places stand in a rail at the left, under the mark */
+  #nav{left:16px;right:auto;top:16px;bottom:16px;width:88px;height:auto;padding:14px 8px;grid-template-columns:1fr;grid-auto-rows:max-content;align-content:start;gap:6px;background:none;pointer-events:auto}
+  #nav:before{position:static;z-index:auto;width:46px;height:46px;margin:2px auto 14px;border:0;border-radius:0;box-shadow:none;background:url(brand/icon.svg) center/contain no-repeat;filter:drop-shadow(0 4px 6px rgba(var(--shade),.25))}
+  #nav:after{content:"";position:absolute;z-index:-1;inset:0;border-radius:28px;background:var(--card);border:1px solid var(--line);box-shadow:inset 0 1px 0 #fff, var(--e2)}
+  #nav .tab{padding:8px 0 9px;gap:5px} #nav .pillbg{width:56px;height:38px;border-radius:19px}
+  #play:not(.afterDemo){padding-left:var(--rail)} .over.tabbed{padding-left:calc(18px + var(--rail));padding-bottom:calc(40px + var(--sab))}
+  #upd{left:calc(var(--rail) + 12px);bottom:calc(20px + var(--sab))}
+  /* home: the lesson to do now leads at the left; the streak, the rings and the level stand beside it */
+  /* (rows 2 and 6 alone take up what one column has over the other: the other rows are held to their own content, so that neither column
+     is pulled apart; the lesson's card and the rings fill their rows, and the start button stands at the card's foot) */
+  #home,#home.lead{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);grid-template-rows:minmax(min-content,0px) auto minmax(min-content,0px) minmax(min-content,0px) minmax(min-content,0px) auto;gap:18px 22px;align-content:start;align-items:start;max-width:1040px;padding:calc(36px + var(--sat)) 32px 56px}
+  #home > *{margin:0!important}
+  #home > .hero{grid-column:1;grid-row:1 / span 2;align-self:stretch;display:flex;flex-direction:column;padding:28px;gap:14px} #home > .hero h1{font-size:56px}
+  #home > .hero > #heroSlot{margin-top:auto} #home > .hero > .hname{margin-top:8px}
+  #home > .streak{grid-column:2;grid-row:1} #home > .rhythm{grid-column:2;grid-row:2;align-self:stretch;align-content:center}
+  #home > .hsec{grid-column:1;grid-row:3;margin:14px 6px 0!important;align-self:end}
+  #home > .rankh{grid-column:1;grid-row:4} #home > .tiles{grid-column:1;grid-row:5} #home > .badgesh{grid-column:1;grid-row:6}
+  #home > .cefr{grid-column:2;grid-row:3 / span 4}
+  #play.afterDemo #home{display:block;max-width:560px}
+  /* the tabbed places and the sub-screens: one comfortable column */
+  .over > *{max-width:620px} .donefoot{max-width:656px!important}
+  #lessonsL > *,#you > *{max-width:680px}
+  #ward > *,#lessonV > *{max-width:760px} .wgrid2{grid-template-columns:repeat(5,minmax(0,1fr))} .exgrid{grid-template-columns:repeat(6,1fr)}
+  .pgrid{grid-template-columns:repeat(3,1fr)}
+}
+/* the lesson on a wide screen: the frame stands round a column of the stage's own width, in the middle, like the phone it was drawn for.
+   The stage's drawing is fitted by the page's own layout, which reads the paddings set here. */
+@media (min-width:900px) and (min-height:560px) and (min-aspect-ratio:5/4){
+  :root{--stage-w:min(100vw, calc((100vh - var(--top-h) - var(--f-listen) - var(--sat)) * 0.6154 + 64px)); --stage-g:calc((100vw - var(--stage-w)) / 2)}
+  body{background:radial-gradient(90% 70% at 50% 40%, var(--desk) 0%, var(--desk-deep) 100%)}
+  body:before{content:"";position:fixed;z-index:0;top:0;bottom:0;left:var(--stage-g);right:var(--stage-g);background:var(--paper);box-shadow:0 0 0 1px rgba(var(--shade),.10), 0 0 70px -6px rgba(var(--shade),.38);pointer-events:none}
+  #stage{padding-left:calc(var(--stage-g) + var(--sal));padding-right:calc(var(--stage-g) + var(--sar));clip-path:inset(0 var(--stage-g))}
+  #signal{left:var(--stage-g);right:var(--stage-g);overflow:hidden}
+  #chrome{left:calc(var(--stage-g) + 40px);right:calc(var(--stage-g) + 44px)}
+  #xcheck{max-width:calc(var(--stage-w) - 48px)}
+}
+
+/* ---- 9. less movement: what this block adds is still ---- */
+@media (prefers-reduced-motion:reduce){
+  #nav .tab .icon,.grow .v .icon,.grow .ic,.hname input,#sheet input,.otherIn,#leave{transition:none!important}
+  :where(#home,.over,#sheet) :where(button,.ms):hover{transform:none!important}
+}
+html[data-motion="less"] :is(#nav .tab .icon,.grow .v .icon,.grow .ic,#leave){transition:none!important}
+html[data-motion="less"] :where(#home,.over,#sheet) :where(button,.ms):hover{transform:none!important}
+/* ==== end of the design pass ==== */
