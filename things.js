@@ -2272,6 +2272,16 @@ function arrow_right(k){
     `<path d="M86 65 L114 87 L86 109" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 function calendar(k, spec){
+  const _cv = String((spec && spec.value) || "").toLowerCase();
+  if(_cv.endsWith(" mai")){
+    const num = _cv.split(" ")[0];
+    return ground(80, 174, 48, 7, 0.22) +
+      `<rect x="24" y="40" width="112" height="124" rx="12" fill="#fffdf8" stroke="#c8c0b4" stroke-width="3"/>` +
+      `<path d="M24 52 Q24 40 36 40 H124 Q136 40 136 52 V76 H24 Z" fill="${C.red.l}"/>` +
+      `<rect x="46" y="28" width="10" height="22" rx="5" fill="#5a5248"/><rect x="104" y="28" width="10" height="22" rx="5" fill="#5a5248"/>` +
+      `<text x="80" y="65" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="#ffffff">MAI</text>` +
+      `<text x="80" y="136" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="58" fill="#1e293b">${num}</text>`;
+  }
   const looks = (spec && spec.looks) || [];
   const rawVal = ((spec && spec.value) || "").toLowerCase();
   if (rawVal === "jamais" || rawVal === "toujours") {
@@ -2449,10 +2459,142 @@ function tv(k){
     `<rect x="66" y="146" width="28" height="12" fill="#2c2e33"/><rect x="48" y="158" width="64" height="10" rx="4" fill="#3a3d42"/>`;
 }
 
+function empty_room(k, spec){
+  const alt = k.has("b") || (spec && spec.value === "b");
+  const wall = alt ? "#ece4d8" : "#e5edf4";
+  const floor = alt ? "#d7c5ac" : "#cfc2ae";
+  return ground(80, 174, 58, 7, 0.18) +
+    `<rect x="16" y="28" width="128" height="136" rx="12" fill="${wall}" stroke="#b9b2a8" stroke-width="2.5"/>` +
+    `<polygon points="16,132 144,132 144,164 16,164" fill="${floor}"/>` +
+    `<line x1="16" y1="132" x2="144" y2="132" stroke="#b0a28f" stroke-width="2"/>` +
+    `<rect x="34" y="46" width="38" height="44" rx="4" fill="#d9eef8" stroke="#9aa8b5" stroke-width="2.5"/>` +
+    `<line x1="53" y1="46" x2="53" y2="90" stroke="#9aa8b5" stroke-width="2"/><line x1="34" y1="68" x2="72" y2="68" stroke="#9aa8b5" stroke-width="2"/>` +
+    `<rect x="94" y="54" width="32" height="78" rx="3" fill="#c9b498" stroke="#9b876d" stroke-width="2"/>` +
+    `<circle cx="120" cy="95" r="2.8" fill="#7c6850"/>` +
+    `<ellipse cx="64" cy="148" rx="22" ry="6" fill="none" stroke="#a69784" stroke-width="2" stroke-dasharray="4 4"/>`;
+}
+function meal_well(k, spec){
+  return ground(80, 174, 54, 7, 0.22) +
+    `<ellipse cx="80" cy="126" rx="54" ry="26" fill="#fffdf8" stroke="#c8c0b4" stroke-width="3"/>` +
+    `<ellipse cx="80" cy="126" rx="38" ry="17" fill="#f5f1e8" stroke="#ded7ca" stroke-width="2"/>` +
+    `<circle cx="72" cy="122" r="2.5" fill="#d4a373"/><circle cx="89" cy="128" r="2" fill="#d4a373"/><circle cx="80" cy="133" r="1.8" fill="#d4a373"/>` +
+    `<rect x="18" y="102" width="6" height="44" rx="3" fill="#9aa4b0"/><path d="M18 102 V90 M21 102 V90 M24 102 V90" stroke="#9aa4b0" stroke-width="2" stroke-linecap="round"/>` +
+    `<rect x="136" y="102" width="6" height="44" rx="3" fill="#9aa4b0"/><path d="M136 102 Q142 86 142 102 Z" fill="#9aa4b0"/>` +
+    `<circle cx="80" cy="56" r="22" fill="#e4f5ea" stroke="${C.green.l}" stroke-width="3"/>` +
+    `<path d="M70 56 L77 64 L92 48" fill="none" stroke="${C.green.d}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function meal_lots(k, spec){
+  let stack = "";
+  for (let i = 0; i < 4; i++) {
+    const y = 148 - i * 14;
+    stack += `<ellipse cx="80" cy="${y}" rx="46" ry="13" fill="#fffdf8" stroke="#c8c0b4" stroke-width="2.5"/>` +
+             `<ellipse cx="80" cy="${y - 2}" rx="34" ry="8" fill="#f2ede3"/>`;
+  }
+  return ground(80, 174, 56, 7, 0.22) + stack +
+    `<ellipse cx="32" cy="144" rx="18" ry="9" fill="#e89a4c" stroke="#c7792e" stroke-width="2"/>` +
+    `<ellipse cx="128" cy="144" rx="18" ry="9" fill="#e89a4c" stroke="#c7792e" stroke-width="2"/>` +
+    `<circle cx="80" cy="50" r="20" fill="#fef3c7" stroke="${C.orange.l}" stroke-width="3"/>` +
+    `<path d="M70 50 H90 M80 40 V60" stroke="${C.orange.d}" stroke-width="4.5" stroke-linecap="round"/>`;
+}
+function mystery_box(k, spec){
+  const v = String((spec && spec.value) || "").toLowerCase();
+  const isQui = v === "qui";
+  const badge = isQui
+    ? `<circle cx="80" cy="54" r="14" fill="#94a3b8"/><path d="M58 84 Q80 68 102 84" fill="#94a3b8"/>`
+    : v === "ou_voiture"
+    ? `<rect x="52" y="54" width="56" height="22" rx="7" fill="${C.red.l}"/><circle cx="64" cy="78" r="7" fill="#334155"/><circle cx="96" cy="78" r="7" fill="#334155"/>`
+    : v === "ou_train"
+    ? `<rect x="48" y="50" width="64" height="26" rx="6" fill="${C.blue.l}"/><circle cx="62" cy="79" r="6" fill="#334155"/><circle cx="98" cy="79" r="6" fill="#334155"/>`
+    : `<rect x="56" y="48" width="48" height="32" rx="4" fill="${C.green.l}"/><line x1="80" y1="48" x2="80" y2="80" stroke="#ffffff" stroke-width="2.5"/>`;
+  return ground(80, 174, 52, 7, 0.22) +
+    `<rect x="26" y="34" width="108" height="128" rx="16" fill="#f1f5f9" stroke="#64748b" stroke-width="3" stroke-dasharray="7 5"/>` +
+    badge +
+    `<text x="80" y="144" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="56" fill="#475569">?</text>`;
+}
+function quant_set(k, spec){
+  const v = String((spec && spec.value) || "all_book").toLowerCase();
+  const isAll = v.startsWith("all_");
+  const itemKind = v.replace(/^(all_|some_)/, "");
+  const cols = isAll ? 6 : 6;
+  const active = isAll ? 6 : 2;
+  const pal = itemKind === "train" ? C.blue : itemKind === "ball" ? C.red : itemKind === "dog" ? C.orange : C.green;
+  let cells = "";
+  for (let i = 0; i < cols; i++) {
+    const cx = 42 + (i % 3) * 38;
+    const cy = 66 + Math.floor(i / 3) * 52;
+    const on = i < active;
+    const fill = on ? pal.l : "#e2e8f0";
+    const stroke = on ? pal.d : "#cbd5e1";
+    if (itemKind === "ball") {
+      cells += `<circle cx="${cx}" cy="${cy}" r="14" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+    } else if (itemKind === "train") {
+      cells += `<rect x="${cx-15}" y="${cy-10}" width="30" height="18" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+               `<circle cx="${cx-8}" cy="${cy+11}" r="3.5" fill="${stroke}"/><circle cx="${cx+8}" cy="${cy+11}" r="3.5" fill="${stroke}"/>`;
+    } else if (itemKind === "dog") {
+      cells += `<ellipse cx="${cx}" cy="${cy+2}" rx="13" ry="10" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+               `<circle cx="${cx-8}" cy="${cy-8}" r="5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+               `<circle cx="${cx+8}" cy="${cy-8}" r="5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+    } else {
+      cells += `<rect x="${cx-12}" y="${cy-15}" width="24" height="30" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+               `<line x1="${cx-5}" y1="${cy-15}" x2="${cx-5}" y2="${cy+15}" stroke="#ffffff" stroke-width="2"/>`;
+    }
+  }
+  const ring = isAll
+    ? `<rect x="18" y="34" width="124" height="122" rx="14" fill="#f8fafc" stroke="${pal.l}" stroke-width="4"/>`
+    : `<rect x="18" y="34" width="124" height="122" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>` +
+      `<rect x="24" y="44" width="76" height="44" rx="10" fill="none" stroke="${pal.l}" stroke-width="3.5" stroke-dasharray="5 3"/>`;
+  return ground(80, 174, 54, 7, 0.2) + ring + cells;
+}
+function season_scene(k, spec){
+  const v = String((spec && spec.value) || "hiver").toLowerCase();
+  const isSummer = v === "ete" || v === "été";
+  if (isSummer) {
+    return ground(80, 174, 54, 7, 0.2) +
+      `<rect x="18" y="28" width="124" height="136" rx="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>` +
+      `<circle cx="80" cy="76" r="24" fill="#f59e0b"/>` +
+      `<g stroke="#f59e0b" stroke-width="4" stroke-linecap="round">` +
+      `<line x1="80" y1="38" x2="80" y2="46"/><line x1="80" y1="106" x2="80" y2="114"/>` +
+      `<line x1="42" y1="76" x2="50" y2="76"/><line x1="110" y1="76" x2="118" y2="76"/>` +
+      `<line x1="53" y1="49" x2="59" y2="55"/><line x1="101" y1="97" x2="107" y2="103"/>` +
+      `<line x1="107" y1="49" x2="101" y2="55"/><line x1="59" y1="97" x2="53" y2="103"/>` +
+      `</g>` +
+      `<path d="M18 134 Q50 120 80 132 Q112 144 142 130 V164 H18 Z" fill="#38bdf8"/>` +
+      `<rect x="122" y="106" width="10" height="44" rx="5" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>` +
+      `<rect x="125" y="112" width="4" height="34" rx="2" fill="#ef4444"/><circle cx="127" cy="148" r="7" fill="#ef4444"/>`;
+  }
+  return ground(80, 174, 54, 7, 0.2) +
+    `<rect x="18" y="28" width="124" height="136" rx="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="3"/>` +
+    `<g stroke="#2563eb" stroke-width="3.5" stroke-linecap="round">` +
+    `<line x1="80" y1="44" x2="80" y2="108"/><line x1="48" y1="76" x2="112" y2="76"/>` +
+    `<line x1="57" y1="53" x2="103" y2="99"/><line x1="103" y1="53" x2="57" y2="99"/>` +
+    `</g>` +
+    `<circle cx="80" cy="76" r="8" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>` +
+    `<path d="M18 138 Q56 124 88 138 Q116 146 142 134 V164 H18 Z" fill="#ffffff"/>` +
+    `<rect x="122" y="106" width="10" height="44" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>` +
+    `<rect x="125" y="134" width="4" height="12" rx="2" fill="#3b82f6"/><circle cx="127" cy="148" r="7" fill="#3b82f6"/>`;
+}
+function think_act(k, spec){
+  const v = String((spec && spec.value) || "jump").toLowerCase();
+  const icon = v === "jump"
+    ? `<circle cx="96" cy="50" r="8" fill="#1e293b"/><path d="M96 58 V74 M84 64 L96 60 L108 64 M96 74 L86 84 M96 74 L106 84" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/><path d="M96 92 L96 84 M91 88 L96 83 L101 88" stroke="${C.blue.l}" stroke-width="2.5" stroke-linecap="round" fill="none"/>`
+    : v === "dance"
+    ? `<circle cx="96" cy="52" r="8" fill="#1e293b"/><path d="M96 60 V76 M84 56 L96 64 L110 54 M96 76 L86 90 M96 76 L108 86" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/><text x="116" y="54" font-size="18" fill="${C.purple.l}">♪</text>`
+    : v === "travel"
+    ? `<rect x="80" y="58" width="32" height="24" rx="4" fill="${C.orange.l}" stroke="${C.orange.d}" stroke-width="2"/><path d="M90 58 V52 H102 V58" fill="none" stroke="${C.orange.d}" stroke-width="2.5"/><path d="M74 48 L118 42 L106 50" fill="none" stroke="${C.blue.l}" stroke-width="3" stroke-linecap="round"/>`
+    : `<path d="M82 82 L108 52 L114 58 L88 88 L78 90 Z" fill="${C.green.l}" stroke="${C.green.d}" stroke-width="2"/><path d="M76 92 Q92 86 112 92" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>`;
+  return ground(80, 174, 52, 7, 0.2) +
+    `<circle cx="40" cy="126" r="16" fill="#f4cfa8" stroke="#8b6b4e" stroke-width="2.5"/>` +
+    `<path d="M22 162 Q40 144 58 162" fill="${C.blue.l}"/>` +
+    `<circle cx="62" cy="108" r="4" fill="#ffffff" stroke="#64748b" stroke-width="2"/>` +
+    `<circle cx="70" cy="96" r="6" fill="#ffffff" stroke="#64748b" stroke-width="2"/>` +
+    `<ellipse cx="96" cy="68" rx="40" ry="32" fill="#ffffff" stroke="#64748b" stroke-width="2.8"/>` +
+    icon;
+}
+
 const DRAW = {
-  forest, castle, pool, piano, plant, lion, tv, house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, pencil, lemon, colour: colourSwatch, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
+  empty_room, meal_well, meal_lots, mystery_box, quant_set, season_scene, think_act, forest, castle, pool, piano, plant, lion, tv, house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, pencil, lemon, colour: colourSwatch, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
 const PLACED = /^(in an open box|on a table|under a table)$/;
-const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166, hen: 166, roof: 166, branch: 164, banknote: 162, bedroom: 170, fruit: 168, coin: 166, sofa: 170, gift: 170, guitar: 170, rug: 164, ice_cream: 170, mirror: 170, turtle: 166, basket: 170, feather: 170, arrow_left: 170, arrow_right: 170, calendar: 170, empty_table: 170, bike_rider: 170 };      // where each stands in its card (the line a small one shares with a big one)
+const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166, hen: 166, roof: 166, branch: 164, banknote: 162, bedroom: 170, fruit: 168, coin: 166, sofa: 170, gift: 170, guitar: 170, rug: 164, ice_cream: 170, mirror: 170, turtle: 166, basket: 170, feather: 170, arrow_left: 170, arrow_right: 170, calendar: 170, empty_table: 170, bike_rider: 170, empty_room: 170, meal_well: 170, meal_lots: 170, mystery_box: 170, quant_set: 170, season_scene: 170, think_act: 170 };      // where each stands in its card (the line a small one shares with a big one)
 /* T4: a white animal or a white shirt on the cream card: no outline in this style, so it gets form and contrast instead: a wider, cooler
    shade side (KMUL), and (an animal, when not put on / in something: spec.placed) a patch of lawn to stand on with its cast shadow. */
 const PALE = { dog: 1, cat: 1, horse: 1, shirt: 1 };
