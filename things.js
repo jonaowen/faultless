@@ -2134,6 +2134,34 @@ function sofa(k){
     `<rect x="26" y="138" width="108" height="18" rx="4" fill="${P1.s}"/>`;
 }
 
+function pencil(k){
+  const B = colour(k, "yellow");
+  return ground(80, 174, 48, 7, 0.22) +
+    `<g transform="translate(80 112) rotate(-32)">` +
+    `<rect x="-50" y="-10" width="84" height="20" rx="2" fill="${B.l}" stroke="${B.s}" stroke-width="2"/>` +
+    `<rect x="-50" y="-4" width="84" height="8" fill="${B.r}" opacity="0.45"/>` +
+    `<rect x="-64" y="-10" width="14" height="20" rx="3" fill="#f48fb1" stroke="#ad1457" stroke-width="2"/>` +
+    `<rect x="-53" y="-10" width="6" height="20" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>` +
+    `<polygon points="34,-10 58,0 34,10" fill="#f3d5a5" stroke="#8d6e63" stroke-width="2"/>` +
+    `<polygon points="49,-4 58,0 49,4" fill="#1e293b"/>` +
+    `</g>`;
+}
+function lemon(k){
+  const B = colour(k, "yellow");
+  return ground(80, 174, 42, 7, 0.22) +
+    `<ellipse cx="80" cy="118" rx="46" ry="30" fill="${B.l}" stroke="${B.s}" stroke-width="2.5"/>` +
+    `<circle cx="34" cy="118" r="6" fill="${B.l}" stroke="${B.s}" stroke-width="2"/>` +
+    `<circle cx="126" cy="118" r="6" fill="${B.l}" stroke="${B.s}" stroke-width="2"/>` +
+    `<path d="M76 88 Q96 66 114 82 Q98 98 76 88 Z" fill="#2e7d32" stroke="#1b5e20" stroke-width="2"/>` +
+    `<ellipse cx="66" cy="106" rx="14" ry="5" fill="#fffde7" opacity="0.65"/>`;
+}
+function colourSwatch(k){
+  return ground(80, 174, 48, 7, 0.20) +
+    `<rect x="26" y="76" width="108" height="72" rx="12" fill="#fffaf0" stroke="#7c6f64" stroke-width="3"/>` +
+    `<circle cx="52" cy="112" r="14" fill="#e53935"/>` +
+    `<circle cx="80" cy="112" r="14" fill="#1e88e5"/>` +
+    `<circle cx="108" cy="112" r="14" fill="#43a047"/>`;
+}
 function gift(k){
   const B = colour(k, "red"), R = (B === C.yellow ? C.red : C.yellow);
   return ground(80, 174, 48, 8, 0.25) +
@@ -2245,7 +2273,7 @@ function arrow_right(k){
 }
 function calendar(k, spec){
   const looks = (spec && spec.looks) || [];
-  const day = looks.find(x => /^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/i.test(x)) || "lundi";
+  const day = (spec && spec.value) || looks.find(x => /^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/i.test(x)) || "lundi";
   const idx = ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"].indexOf(day.toLowerCase());
   const hdr = [C.red, C.blue, C.green, C.orange, C.purple, C.yellow, C.pink][idx >= 0 ? idx : 0];
   const lbl = day.slice(0, 3).toUpperCase();
@@ -2294,7 +2322,7 @@ function bike_rider(k, spec){
     `<path d="M78 58 Q83 61 86 58" fill="none" stroke="#8a4b38" stroke-width="2" stroke-linecap="round"/>`;
 }
 
-const DRAW = { house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
+const DRAW = { house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, pencil, lemon, colour: colourSwatch, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
 const PLACED = /^(in an open box|on a table|under a table)$/;
 const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166, hen: 166, roof: 166, branch: 164, banknote: 162, bedroom: 170, fruit: 168, coin: 166, sofa: 170, gift: 170, guitar: 170, rug: 164, ice_cream: 170, mirror: 170, turtle: 166, basket: 170, feather: 170, arrow_left: 170, arrow_right: 170, calendar: 170, empty_table: 170, bike_rider: 170 };      // where each stands in its card (the line a small one shares with a big one)
 /* T4: a white animal or a white shirt on the cream card: no outline in this style, so it gets form and contrast instead: a wider, cooler
