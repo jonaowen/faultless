@@ -2273,6 +2273,53 @@ function arrow_right(k){
 }
 function calendar(k, spec){
   const looks = (spec && spec.looks) || [];
+  const rawVal = ((spec && spec.value) || "").toLowerCase();
+  if (rawVal === "jamais" || rawVal === "toujours") {
+    const isNever = rawVal === "jamais";
+    const hdr = isNever ? C.red : C.green;
+    let marks = "";
+    for (let i = 0; i < 7; i++) {
+      const cx = 36 + i * 14.5;
+      if (isNever) {
+        marks += `<circle cx="${cx.toFixed(1)}" cy="124" r="6" fill="#fde8e8" stroke="${C.red.l}" stroke-width="1.5"/>` +
+                 `<path d="M${(cx-3).toFixed(1)} 121 L${(cx+3).toFixed(1)} 127 M${(cx+3).toFixed(1)} 121 L${(cx-3).toFixed(1)} 127" stroke="${C.red.d}" stroke-width="1.8" stroke-linecap="round"/>`;
+      } else {
+        marks += `<circle cx="${cx.toFixed(1)}" cy="124" r="6" fill="#e4f5ea" stroke="${C.green.l}" stroke-width="1.5"/>` +
+                 `<path d="M${(cx-3.2).toFixed(1)} 124 L${(cx-0.8).toFixed(1)} 126.8 L${(cx+3.4).toFixed(1)} 121" fill="none" stroke="${C.green.d}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+    }
+    const big = isNever
+      ? `<circle cx="80" cy="96" r="16" fill="#fde8e8" stroke="${C.red.l}" stroke-width="3"/><path d="M72 88 L88 104 M88 88 L72 104" stroke="${C.red.d}" stroke-width="4" stroke-linecap="round"/>`
+      : `<circle cx="80" cy="96" r="16" fill="#e4f5ea" stroke="${C.green.l}" stroke-width="3"/><path d="M71 96 L77 103 L90 89" fill="none" stroke="${C.green.d}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return ground(80, 174, 48, 7, 0.22) +
+      `<rect x="24" y="40" width="112" height="124" rx="12" fill="#fffdf8" stroke="#c8c0b4" stroke-width="3"/>` +
+      `<path d="M24 52 Q24 40 36 40 H124 Q136 40 136 52 V72 H24 Z" fill="${hdr.l}"/>` +
+      `<rect x="46" y="28" width="10" height="22" rx="5" fill="#5a5248"/><rect x="104" y="28" width="10" height="22" rx="5" fill="#5a5248"/>` +
+      big + marks;
+  }
+  if (rawVal === "hier" || rawVal === "aujourd'hui" || rawVal === "demain") {
+    const slot = rawVal === "hier" ? 0 : rawVal === "aujourd'hui" ? 1 : 2;
+    const hdr = slot === 0 ? C.purple : slot === 1 ? C.green : C.blue;
+    const xs = [44, 80, 116];
+    let boxes = "";
+    for (let i = 0; i < 3; i++) {
+      const act = i === slot;
+      boxes += `<rect x="${xs[i]-13}" y="94" width="26" height="32" rx="6" fill="${act ? hdr.l : '#efeae1'}" stroke="${act ? hdr.d : '#c8c0b4'}" stroke-width="${act ? 2.5 : 1.5}"/>`;
+      if (act) boxes += `<circle cx="${xs[i]}" cy="110" r="6" fill="#ffffff"/>`;
+    }
+    const arrow = slot === 0
+      ? `<path d="M80 86 Q62 72 44 86" fill="none" stroke="${hdr.d}" stroke-width="3.2" stroke-linecap="round"/><path d="M49 80 L43 87 L51 89" fill="none" stroke="${hdr.d}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
+      : slot === 2
+      ? `<path d="M80 86 Q98 72 116 86" fill="none" stroke="${hdr.d}" stroke-width="3.2" stroke-linecap="round"/><path d="M111 80 L117 87 L109 89" fill="none" stroke="${hdr.d}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
+      : `<circle cx="80" cy="82" r="5" fill="${hdr.d}"/>`;
+    return ground(80, 174, 48, 7, 0.22) +
+      `<rect x="24" y="40" width="112" height="124" rx="12" fill="#fffdf8" stroke="#c8c0b4" stroke-width="3"/>` +
+      `<path d="M24 52 Q24 40 36 40 H124 Q136 40 136 52 V68 H24 Z" fill="${hdr.l}"/>` +
+      `<rect x="46" y="28" width="10" height="22" rx="5" fill="#5a5248"/><rect x="104" y="28" width="10" height="22" rx="5" fill="#5a5248"/>` +
+      arrow + boxes +
+      `<line x1="36" y1="144" x2="124" y2="144" stroke="#d5cdc0" stroke-width="2.5" stroke-linecap="round"/>` +
+      `<circle cx="${xs[slot]}" cy="144" r="5.5" fill="${hdr.l}"/>`;
+  }
   const day = (spec && spec.value) || looks.find(x => /^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/i.test(x)) || "lundi";
   const idx = ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"].indexOf(day.toLowerCase());
   const hdr = [C.red, C.blue, C.green, C.orange, C.purple, C.yellow, C.pink][idx >= 0 ? idx : 0];
@@ -2322,7 +2369,88 @@ function bike_rider(k, spec){
     `<path d="M78 58 Q83 61 86 58" fill="none" stroke="#8a4b38" stroke-width="2" stroke-linecap="round"/>`;
 }
 
-const DRAW = { house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, pencil, lemon, colour: colourSwatch, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
+
+function forest(k){
+  return ground(80, 174, 62, 8, 0.24) +
+    `<ellipse cx="80" cy="170" rx="64" ry="9" fill="#82b86d"/>` +
+    `<rect x="42" y="132" width="10" height="38" rx="2" fill="#7d5638"/>` +
+    `<polygon points="47,68 24,136 70,136" fill="#2f7d44"/><polygon points="47,48 29,104 65,104" fill="#3c9453"/>` +
+    `<rect x="106" y="136" width="10" height="34" rx="2" fill="#7d5638"/>` +
+    `<polygon points="111,76 89,140 133,140" fill="#2a6e3c"/><polygon points="111,56 93,108 129,108" fill="#388a4e"/>` +
+    `<rect x="74" y="128" width="12" height="44" rx="2" fill="#6b462b"/>` +
+    `<polygon points="80,50 50,134 110,134" fill="#276e3a"/><polygon points="80,32 56,96 104,96" fill="#3ea158"/>`;
+}
+function castle(k){
+  return ground(80, 174, 60, 8, 0.24) +
+    `<rect x="42" y="76" width="76" height="94" fill="#d8cfc0" stroke="#9e927f" stroke-width="2.5"/>` +
+    `<rect x="24" y="54" width="26" height="116" fill="#cfc4b2" stroke="#9e927f" stroke-width="2.5"/>` +
+    `<rect x="110" y="54" width="26" height="116" fill="#cfc4b2" stroke="#9e927f" stroke-width="2.5"/>` +
+    `<polygon points="37,26 20,56 54,56" fill="#4f6d9a"/><polygon points="123,26 106,56 140,56" fill="#4f6d9a"/>` +
+    `<rect x="52" y="64" width="12" height="14" fill="#d8cfc0" stroke="#9e927f" stroke-width="2"/>` +
+    `<rect x="74" y="64" width="12" height="14" fill="#d8cfc0" stroke="#9e927f" stroke-width="2"/>` +
+    `<rect x="96" y="64" width="12" height="14" fill="#d8cfc0" stroke="#9e927f" stroke-width="2"/>` +
+    `<path d="M64 170 V132 A16 16 0 0 1 96 132 V170 Z" fill="#6e4b30" stroke="#4f341f" stroke-width="2.5"/>` +
+    `<rect x="33" y="78" width="8" height="16" rx="4" fill="#4a4038"/><rect x="119" y="78" width="8" height="16" rx="4" fill="#4a4038"/>`;
+}
+function pool(k){
+  return ground(80, 172, 62, 8, 0.18) +
+    `<path d="M22 112 L42 78 H138 L118 112 Z" fill="#e6dfd3" stroke="#b8ae9e" stroke-width="3"/>` +
+    `<path d="M22 112 H118 L138 78 V138 L118 164 H22 Z" fill="#d4cab8" stroke="#b8ae9e" stroke-width="2.5"/>` +
+    `<path d="M30 108 L46 84 H130 L114 108 Z" fill="#46b6e6"/>` +
+    `<path d="M30 108 H114 L130 84 V126 L114 152 H30 Z" fill="#2d9fd4" opacity="0.88"/>` +
+    `<path d="M44 96 Q58 92 72 96 T100 96" fill="none" stroke="#b6ebff" stroke-width="2.8" stroke-linecap="round"/>` +
+    `<path d="M48 134 Q66 128 84 134 T112 134" fill="none" stroke="#8fdfff" stroke-width="2.8" stroke-linecap="round"/>` +
+    `<path d="M108 62 V90 M120 62 V90 M108 72 H120 M108 82 H120" stroke="#cfd8df" stroke-width="3.5" stroke-linecap="round"/>`;
+}
+function piano(k){
+  return ground(80, 174, 58, 8, 0.24) +
+    `<rect x="26" y="46" width="108" height="96" rx="6" fill="#2b2726" stroke="#181514" stroke-width="3"/>` +
+    `<rect x="34" y="142" width="12" height="28" rx="2" fill="#2b2726"/>` +
+    `<rect x="114" y="142" width="12" height="28" rx="2" fill="#2b2726"/>` +
+    `<rect x="30" y="96" width="100" height="32" rx="2" fill="#fffdf8" stroke="#181514" stroke-width="2"/>` +
+    `<path d="M44 96 V128 M58 96 V128 M72 96 V128 M86 96 V128 M100 96 V128 M114 96 V128" stroke="#c8c0b4" stroke-width="1.5"/>` +
+    `<rect x="40" y="96" width="8" height="19" rx="1" fill="#181514"/><rect x="54" y="96" width="8" height="19" rx="1" fill="#181514"/>` +
+    `<rect x="82" y="96" width="8" height="19" rx="1" fill="#181514"/><rect x="96" y="96" width="8" height="19" rx="1" fill="#181514"/><rect x="110" y="96" width="8" height="19" rx="1" fill="#181514"/>` +
+    `<rect x="64" y="156" width="32" height="8" rx="2" fill="#c9a24b"/>`;
+}
+function plant(k){
+  return ground(80, 174, 34, 6, 0.22) +
+    `<path d="M54 114 H106 L98 168 H62 Z" fill="#c7683e" stroke="#8f4524" stroke-width="2.5"/>` +
+    `<rect x="49" y="106" width="62" height="12" rx="4" fill="#d9774c" stroke="#8f4524" stroke-width="2.5"/>` +
+    `<path d="M80 106 Q78 72 80 42" fill="none" stroke="#2d7a42" stroke-width="4" stroke-linecap="round"/>` +
+    `<path d="M80 96 Q50 86 44 62 Q66 64 80 86 Z" fill="#46a35c" stroke="#2a6e3b" stroke-width="2"/>` +
+    `<path d="M80 92 Q110 82 116 58 Q94 60 80 82 Z" fill="#3c9451" stroke="#2a6e3b" stroke-width="2"/>` +
+    `<path d="M80 70 Q56 52 56 34 Q76 42 80 62 Z" fill="#52b568" stroke="#2a6e3b" stroke-width="2"/>` +
+    `<path d="M80 68 Q104 50 104 32 Q84 40 80 60 Z" fill="#46a35c" stroke="#2a6e3b" stroke-width="2"/>`;
+}
+function lion(k){
+  return ground(80, 174, 46, 7, 0.22) +
+    `<ellipse cx="86" cy="134" rx="34" ry="22" fill="#e6a944" stroke="#b57a22" stroke-width="2.5"/>` +
+    `<rect x="60" y="148" width="11" height="24" rx="5" fill="#e6a944" stroke="#b57a22" stroke-width="2"/>` +
+    `<rect x="102" y="148" width="11" height="24" rx="5" fill="#e6a944" stroke="#b57a22" stroke-width="2"/>` +
+    `<path d="M118 128 Q138 118 134 100" fill="none" stroke="#b57a22" stroke-width="4" stroke-linecap="round"/>` +
+    `<circle cx="134" cy="98" r="6" fill="#9c541a"/>` +
+    `<circle cx="64" cy="88" r="32" fill="#a85b1c" stroke="#7d3f10" stroke-width="2.5"/>` +
+    `<circle cx="44" cy="66" r="8" fill="#e6a944" stroke="#a85b1c" stroke-width="2"/><circle cx="84" cy="66" r="8" fill="#e6a944" stroke="#a85b1c" stroke-width="2"/>` +
+    `<circle cx="64" cy="90" r="22" fill="#f0ba56"/>` +
+    `<circle cx="56" cy="86" r="3" fill="#2a221d"/><circle cx="72" cy="86" r="3" fill="#2a221d"/>` +
+    `<polygon points="60,94 68,94 64,99" fill="#5a3418"/>` +
+    `<path d="M58 103 Q64 107 70 103" fill="none" stroke="#5a3418" stroke-width="2" stroke-linecap="round"/>`;
+}
+function tv(k){
+  return ground(80, 174, 54, 7, 0.22) +
+    `<line x1="62" y1="30" x2="78" y2="54" stroke="#5a5a5a" stroke-width="3.5" stroke-linecap="round"/>` +
+    `<line x1="98" y1="30" x2="82" y2="54" stroke="#5a5a5a" stroke-width="3.5" stroke-linecap="round"/>` +
+    `<rect x="24" y="54" width="112" height="92" rx="12" fill="#3a3d42" stroke="#222428" stroke-width="3"/>` +
+    `<rect x="34" y="64" width="76" height="72" rx="6" fill="#6cc4e8" stroke="#222428" stroke-width="2"/>` +
+    `<path d="M40 74 L58 74 M40 82 L50 82" stroke="#c8f0ff" stroke-width="3" stroke-linecap="round"/>` +
+    `<circle cx="122" cy="78" r="6" fill="#d9d5cc"/><circle cx="122" cy="98" r="6" fill="#d9d5cc"/>` +
+    `<rect x="116" y="114" width="12" height="16" rx="2" fill="#5c6066"/>` +
+    `<rect x="66" y="146" width="28" height="12" fill="#2c2e33"/><rect x="48" y="158" width="64" height="10" rx="4" fill="#3a3d42"/>`;
+}
+
+const DRAW = {
+  forest, castle, pool, piano, plant, lion, tv, house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, pencil, lemon, colour: colourSwatch, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
 const PLACED = /^(in an open box|on a table|under a table)$/;
 const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166, hen: 166, roof: 166, branch: 164, banknote: 162, bedroom: 170, fruit: 168, coin: 166, sofa: 170, gift: 170, guitar: 170, rug: 164, ice_cream: 170, mirror: 170, turtle: 166, basket: 170, feather: 170, arrow_left: 170, arrow_right: 170, calendar: 170, empty_table: 170, bike_rider: 170 };      // where each stands in its card (the line a small one shares with a big one)
 /* T4: a white animal or a white shirt on the cream card: no outline in this style, so it gets form and contrast instead: a wider, cooler
