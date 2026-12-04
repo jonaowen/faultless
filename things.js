@@ -1359,12 +1359,17 @@ function trousers(k){
    A dress on a hanger: a fitted top with straps or little sleeves, a waist, a full skirt to the hem. Against a skirt (later: no top) and
    a shirt. looks: a colour (red the usual one) | "long" | "short" | "with dots" */
 function dress(k){
-  const B = k.cn && C[k.cn] ? C[k.cn] : C.red, long = k.has("long"), short = k.has("short"), hem = long ? 176 : short ? 132 : 158, wd = long ? 50 : short ? 44 : 56;
-  const d = `M60 30Q80 40 100 30L110 46L100 54Q96 72 98 86Q${80 + wd + 4} ${hem - 30} ${80 + wd} ${hem}Q80 ${hem + 8} ${80 - wd} ${hem}Q${80 - wd - 4} ${hem - 30} 62 86Q64 72 60 54L50 46Z`;
-  let s = line("M80 30V14Q80 8 86 8Q92 8 92 14", C.steel.s, 2.4) + line("M48 34Q64 22 80 22Q96 22 112 34", C.steel.s, 3) + solid(d, B, { k: 6, rim: 1.4 }) +
-    fill(`M62 86Q80 92 98 86L99 94Q80 100 61 94Z`, B.s) + clipped(d, [0, 1, 2].map(i => line(`M${74 - i * 6} 96Q${70 - i * 10} ${hem - 30} ${68 - i * 14} ${hem + 4}`, B.s, 1.4, 'opacity=".5"')).join("") + line(`M92 96Q100 ${hem - 30} 108 ${hem + 4}`, B.s, 1.4, 'opacity=".5"') + line("M70 96Q76 130 90 " + (hem - 2), B.r, 1.4, 'opacity=".5"'));
-  if (k.has("dots")) s += clipped(d, [...Array(40)].map((_, i) => circ(30 + (i * 29) % 100 + ((Math.floor(i / 4)) % 2) * 6, 40 + (i * 17) % (hem - 30), 3, "#FFFFFF", 'opacity=".9"')).join(""));
-  return ground(80, hem + 8, 40, 3, 0.1) + s;
+  const B = k.cn && C[k.cn] ? C[k.cn] : C.red, long = k.has("long"), short = k.has("short"), hem = long ? 174 : short ? 136 : 160, wd = long ? 46 : short ? 42 : 52;
+  const d = `M61 36Q80 54 99 36L107 40Q115 48 112 60L100 59Q96 73 95 86Q${80 + wd - 2} ${hem - 36} ${80 + wd} ${hem}Q${80 + wd * 0.45} ${hem + 6} 80 ${hem + 3}Q${80 - wd * 0.45} ${hem + 6} ${80 - wd} ${hem}Q${80 - wd + 2} ${hem - 36} 65 86Q64 73 60 59L48 60Q45 48 53 40Z`;
+  const hanger = line("M80 26V15Q80 9 86 9Q92 9 91 15", C.steel.s, 2.2) + fill("M54 37Q68 25 80 25Q92 25 106 37L103 40Q90 30 80 30Q70 30 57 40Z", "#B8844A");
+  const neck = fill("M63 37Q80 53 97 37Q80 44 63 37Z", mix(B.s, INK, 0.28));
+  const sash = fill("M64 84Q80 90 96 84L97 92Q80 98 63 92Z", mix(B.s, INK, 0.18)) + fill("M74 87Q80 91 86 87L89 96Q80 93 71 96Z", B.r, 'opacity=".55"') + circ(80, 89, 3.2, B.r);
+  const folds = clipped(d, [0, 1].map(i => line(`M${72 - i * 5} 95Q${66 - i * 10} ${hem - 28} ${60 - i * 15} ${hem + 4}`, B.s, 1.8, 'opacity=".45"')).join("") +
+    line(`M88 95Q96 ${hem - 28} ${104} ${hem + 4}`, B.s, 1.8, 'opacity=".45"') + line(`M78 96Q79 ${hem - 26} 76 ${hem + 2}`, B.r, 1.6, 'opacity=".5"') +
+    line(`M63 37Q80 54 97 37`, B.r, 1.5, 'opacity=".65"'));
+  let s = hanger + solid(d, B, { k: 6, rim: 1.4 }) + neck + folds + sash;
+  if (k.has("dots")) s += clipped(d, [...Array(36)].map((_, i) => circ(34 + (i * 29) % 94 + ((Math.floor(i / 4)) % 2) * 5, 46 + (i * 17) % (hem - 42), 2.8, "#FFFFFF", 'opacity=".9"')).join(""));
+  return ground(80, hem + 8, 42, 3, 0.1) + s;
 }
 
 /* ================================================================ a chair (une chaise) ================================================================
@@ -1663,24 +1668,39 @@ function cake(k){
 /* une pizza: a Margherita on its board, seen from above at an angle: the raised golden rim, the tomato, the melted cheese in pools, basil.
    looks: "round" (the usual one) | "a slice" | "with tomatoes" (slices of tomato) | "with mushrooms" | "small" | "in a box" | a colour (the crust) */
 function pizza(k){
-  const CR = k.cn && C[k.cn] ? C[k.cn] : P("#E8B65E", "#C48B3A"), TOM = P("#D9452F", "#B03222"), CH = P("#FBE7A8", "#EFCD72"), BA = P("#3F9A4A", "#2A7536");
-  const tops = (cx, cy, rx, ry, clipD) => { let t = ""; const pts = [[-0.45, -0.3], [0.2, -0.45], [0.5, 0.05], [-0.1, 0.25], [-0.55, 0.3], [0.3, 0.45], [0.02, -0.05]];
-    pts.forEach(([a, b], i) => { const x = cx + a * rx, y = cy + b * ry; t += fill(blob([[x - 11, y], [x - 6, y - 6], [x + 4, y - 7], [x + 11, y - 1], [x + 6, y + 6], [x - 5, y + 6]]), CH.l) + fill(cd(x - 3, y - 2, 3), "#FFF6D6"); });
-    if (k.has("tomatoes")) [[-0.25, -0.05], [0.3, -0.2], [0.15, 0.3], [-0.4, 0.38]].forEach(([a, b]) => { const x = cx + a * rx, y = cy + b * ry; t += `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="9" ry="6" fill="#C72E22"/><ellipse cx="${r1(x)}" cy="${r1(y)}" rx="6.5" ry="4" fill="#E8604A"/>`; });
-    if (k.has("mushrooms")) [[-0.3, 0.05], [0.35, -0.05], [0.05, 0.38], [-0.05, -0.38], [0.45, 0.35]].forEach(([a, b]) => { const x = cx + a * rx, y = cy + b * ry; t += fill(`M${r1(x - 8)} ${r1(y + 1)}Q${r1(x)} ${r1(y - 9)} ${r1(x + 8)} ${r1(y + 1)}Z`, "#C9B49A") + rect(x - 2.6, y, 5.2, 6, "#E9DCC6", 2); });
-    [[-0.15, -0.25], [0.38, 0.18], [-0.35, 0.12]].forEach(([a, b], i) => { const x = cx + a * rx, y = cy + b * ry; t += fill(blob([[x - 7, y + 2], [x - 2, y - 4], [x + 7, y - 3], [x + 2, y + 3]]), i % 2 ? BA.l : BA.s) + line(`M${x - 5} ${y + 1}L${x + 5} ${y - 2.5}`, "#7DC07F", 0.8); });
+  const CR = k.cn && C[k.cn] ? C[k.cn] : P("#E6AE52", "#BD7F2C"), TOM = P("#D13B27", "#A42819"), CH = P("#FCE078", "#E6BC44"), PEP = P("#C22B22", "#8E1B14"), BA = P("#3B9646", "#256E30");
+  const pep = (x, y, rx, ry) => `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="${PEP.s}"/><ellipse cx="${r1(x - 0.6)}" cy="${r1(y - 0.6)}" rx="${r1(rx * 0.88)}" ry="${r1(ry * 0.86)}" fill="${PEP.l}"/>` +
+    circ(x - rx * 0.28, y - ry * 0.2, 1.3, "#F19B88", 'opacity=".75"') + circ(x + rx * 0.25, y + ry * 0.15, 1.1, "#F19B88", 'opacity=".7"');
+  const tops = (cx, cy, rx, ry, clipD, isSlice) => { let t = "";
+    // Melted golden cheese sheet over tomato sauce (leaving a visible red tomato border)
+    if (!isSlice) t += `<ellipse cx="${cx}" cy="${cy}" rx="${r1(rx * 0.91)}" ry="${r1(ry * 0.9)}" fill="${CH.l}"/><ellipse cx="${cx - 5}" cy="${cy - 4}" rx="${r1(rx * 0.72)}" ry="${r1(ry * 0.68)}" fill="#FFF0A8" opacity=".45"/>`;
+    else t += fill(`M${cx - 2} ${cy + 66}L${cx - 48} ${cy - 34}Q${cx} ${cy - 50} ${cx + 50} ${cy - 30}Z`, CH.l);
+    // Pepperoni slices (the unmistakable visual cue for pizza)
+    const ppts = isSlice ? [[-0.25, -0.35], [0.22, -0.3], [-0.04, 0.05], [0.16, 0.3], [-0.14, 0.45]] : [[-0.5, -0.32], [0.02, -0.52], [0.48, -0.28], [0.55, 0.18], [0.12, 0.48], [-0.42, 0.36], [-0.1, -0.05], [0.26, 0.06]];
+    ppts.forEach(([a, b]) => { const x = cx + a * rx, y = cy + b * ry; t += pep(x, y, isSlice ? 10 : 8.5, isSlice ? 8.5 : 6.2); });
+    if (k.has("tomatoes")) [[-0.25, -0.1], [0.3, -0.2], [0.15, 0.28], [-0.38, 0.12]].forEach(([a, b]) => { const x = cx + a * rx, y = cy + b * ry; t += `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="8.5" ry="6" fill="#D93626"/><ellipse cx="${r1(x)}" cy="${r1(y)}" rx="5.8" ry="3.8" fill="#F2725C"/>`; });
+    if (k.has("mushrooms")) [[-0.28, 0.12], [0.32, -0.08], [0.02, 0.32], [-0.08, -0.34], [0.4, 0.3]].forEach(([a, b]) => { const x = cx + a * rx, y = cy + b * ry; t += fill(`M${r1(x - 7.5)} ${r1(y + 1)}Q${r1(x)} ${r1(y - 8)} ${r1(x + 7.5)} ${r1(y + 1)}Z`, "#CDB89E") + rect(x - 2.4, y, 4.8, 5.5, "#ECE0CC", 1.8); });
+    [[-0.24, -0.2], [0.34, 0.22], [-0.18, 0.26]].forEach(([a, b], i) => { const x = cx + a * rx, y = cy + b * ry; t += fill(blob([[x - 6, y + 2], [x - 1.5, y - 3.5], [x + 6, y - 2.5], [x + 1.5, y + 3]]), i % 2 ? BA.l : BA.s) + line(`M${r1(x - 4.5)} ${r1(y + 1)}L${r1(x + 4.5)} ${r1(y - 2)}`, "#86CE88", 0.8); });
     return clipped(clipD, t); };
   if (k.has("slice")){
-    const T = [80, 162], L = [24, 46], R = [140, 52], rim = `M${L[0]} ${L[1]}Q80 22 ${R[0]} ${R[1]}L${R[0] - 6} ${R[1] + 12}Q80 38 ${L[0] + 6} ${L[1] + 12}Z`, face = `M${T[0]} ${T[1]}L${L[0] + 4} ${L[1] + 8}Q80 32 ${R[0] - 4} ${R[1] + 8}Z`;
-    return ground(86, 168, 46, 6) + fill(`M${T[0]} ${T[1] + 4}L${L[0] + 4} ${L[1] + 12}Q80 36 ${R[0] - 4} ${R[1] + 12}Z`, CR.s) + fill(face, TOM.l) + tops(82, 86, 46, 50, face) +
-      solid(rim, CR, { k: 3, rim: 1 }) + fill(`M70 160Q76 172 72 178Q80 176 82 166Z`, CH.l);
+    const T = [80, 162], L = [22, 46], R = [138, 50], rim = `M${L[0]} ${L[1]}Q80 22 ${R[0]} ${R[1]}L${R[0] - 6} ${R[1] + 13}Q80 39 ${L[0] + 6} ${L[1] + 13}Z`, face = `M${T[0]} ${T[1]}L${L[0] + 5} ${L[1] + 9}Q80 33 ${R[0] - 5} ${R[1] + 9}Z`;
+    return ground(84, 168, 46, 6) + fill(`M${T[0]} ${T[1] + 5}L${L[0] + 5} ${L[1] + 14}Q80 38 ${R[0] - 5} ${R[1] + 14}Z`, CR.s) + fill(face, TOM.l) + tops(80, 90, 44, 48, face, true) +
+      solid(rim, CR, { k: 3.5, rim: 1 }) + fill(`M72 158Q76 171 73 177Q80 175 82 164Z`, CH.l);
   }
-  const box = k.has("box"), cx = 80, cy = box ? 104 : 100, rx = 66, ry = 42;
-  let s = box ? fill(poly([[8, 126], [40, 70], [120, 70], [152, 126]]), "#C79A62") + fill(poly([[8, 126], [152, 126], [152, 140], [8, 140]]), "#A87C46") + fill(poly([[40, 70], [120, 70], [128, 26], [32, 26]]), "#D9AE74") + line("M34 28H126", "#E8C590", 1.4)
-    : ground(84, 150, 72, 10) + `<ellipse cx="${cx}" cy="${cy + 8}" rx="${rx + 4}" ry="${ry + 4}" fill="#B98A52"/><ellipse cx="${cx}" cy="${cy + 4}" rx="${rx + 4}" ry="${ry + 4}" fill="#D9AE74"/>`;
-  s += `<ellipse cx="${cx}" cy="${cy + 2}" rx="${rx}" ry="${ry}" fill="${CR.s}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${CR.l}"/><ellipse cx="${cx - 6}" cy="${cy - 6}" rx="${rx - 14}" ry="${ry - 12}" fill="${CR.r}" opacity=".45"/>`;
-  const sauce = `M${cx - rx + 9} ${cy}A${rx - 9} ${ry - 7} 0 1 0 ${cx + rx - 9} ${cy}A${rx - 9} ${ry - 7} 0 1 0 ${cx - rx + 9} ${cy}Z`;
-  s += fill(sauce, TOM.l) + tops(cx, cy, rx - 9, ry - 7, sauce);
+  const box = k.has("box"), cx = 80, cy = box ? 108 : 98, rx = 64, ry = 46;
+  let s = box ? fill(poly([[8, 130], [38, 74], [122, 74], [152, 130]]), "#C79A62") + fill(poly([[8, 130], [152, 130], [152, 144], [8, 144]]), "#A87C46") + fill(poly([[38, 74], [122, 74], [130, 26], [30, 26]]), "#D9AE74") + line("M32 28H128", "#E8C590", 1.4)
+    : ground(82, 152, 68, 10) + fill(`M${cx + 46} ${cy + 26}L${cx + 72} ${cy + 40}Q${cx + 75} ${cy + 45} ${cx + 68} ${cy + 48}L${cx + 40} ${cy + 34}Z`, "#B98A52") +
+      `<ellipse cx="${cx}" cy="${cy + 7}" rx="${rx + 4}" ry="${ry + 3}" fill="#B98A52"/><ellipse cx="${cx}" cy="${cy + 3}" rx="${rx + 4}" ry="${ry + 3}" fill="#D9AE74"/>`;
+  // Raised golden baked crust with subtle char blisters
+  s += `<ellipse cx="${cx}" cy="${cy + 4}" rx="${rx}" ry="${ry}" fill="${CR.s}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${CR.l}"/>` +
+    `<ellipse cx="${cx - 4}" cy="${cy - 3}" rx="${rx - 4}" ry="${ry - 3}" fill="none" stroke="${CR.r}" stroke-width="2.2" opacity=".55"/>`;
+  const sauce = `M${cx - rx + 10} ${cy}A${rx - 10} ${ry - 8} 0 1 0 ${cx + rx - 10} ${cy}A${rx - 10} ${ry - 8} 0 1 0 ${cx - rx + 10} ${cy}Z`;
+  s += fill(sauce, TOM.l) + tops(cx, cy, rx - 10, ry - 8, sauce, false);
+  // Crisp radial 6-slice cut lines across the pie so it reads unmistakably as pizza
+  let cuts = "";
+  for (let i = 0; i < 6; i++){ const a = (i * 60 + 18) * RAD, x2 = cx + Math.cos(a) * (rx - 2), y2 = cy + Math.sin(a) * (ry - 2);
+    cuts += `M${cx} ${cy}L${r1(x2)} ${r1(y2)}`; }
+  s += line(cuts, "#8B4E1B", 1.5, 'opacity=".55"');
   return s;
 }
 /* une banane: one ripe banana lying on its side, its curve upward, the stalk at one end, the dark tip at the other; the ridges along it.
@@ -2688,12 +2708,20 @@ function size_pair(k, spec){
 function place_group(k, spec){
   const v = String((spec && spec.value) || "ils_parc_0");
   const isParc = v.includes("parc");
+  const isPlage = v.includes("plage");
+  const isShop = v.includes("magasin");
   const isPlural = v.startsWith("ils_") || v.startsWith("elles_");
   const isFem = v.startsWith("elles_");
-  let out = `<rect x="10" y="16" width="140" height="158" rx="14" fill="${isParc ? "#E4F4E7" : "#F8EFE2"}" stroke="#D0C7B5" stroke-width="2"/>`;
+  const bg = isParc ? "#E4F4E7" : isPlage ? "#E2F2FC" : isShop ? "#F5ECF7" : "#F8EFE2";
+  let out = `<rect x="10" y="16" width="140" height="158" rx="14" fill="${bg}" stroke="#D0C7B5" stroke-width="2"/>`;
   if (isParc) {
     out += `<circle cx="122" cy="64" r="24" fill="#59A35B"/><rect x="118" y="84" width="8" height="42" fill="#8C5B32"/>`;
     out += `<rect x="10" y="124" width="140" height="50" fill="#8AC47A"/>`;
+  } else if (isPlage) {
+    out += `<circle cx="122" cy="46" r="15" fill="#F2C94C"/><rect x="10" y="102" width="140" height="24" fill="#4BA3D9"/><rect x="10" y="126" width="140" height="48" fill="#F2D79B"/>`;
+  } else if (isShop) {
+    out += `<rect x="90" y="60" width="52" height="66" fill="#F7EFE4" stroke="#9B829E" stroke-width="2"/><path d="M86 60 L146 60 L142 74 L90 74 Z" fill="#C9453E"/><rect x="102" y="88" width="28" height="22" fill="#D5ECFA" stroke="#7A8A99" stroke-width="1.5"/>`;
+    out += `<rect x="10" y="126" width="140" height="48" fill="#DED8CE"/>`;
   } else {
     out += `<polygon points="88,68 118,40 144,68" fill="#C95642"/><rect x="94" y="68" width="44" height="58" fill="#F2DFC4" stroke="#B59B78" stroke-width="2"/><rect x="110" y="96" width="14" height="30" fill="#7D5636"/>`;
     out += `<rect x="10" y="126" width="140" height="48" fill="#D9CEB8"/>`;
@@ -2759,10 +2787,147 @@ function near_obj(k, spec){
   return out;
 }
 
+
+function have_group(k, spec){
+  // F-SND-18: two boys holding an object together ("Ils ont un livre / train / ballon / chapeau.")
+  const v = String((spec && spec.value) || "book_0");
+  const obj = v.split("_")[0];
+  let out = `<rect x="10" y="16" width="140" height="158" rx="14" fill="#F4F1EA" stroke="#D5CCB8" stroke-width="2"/>`;
+  out += `<rect x="10" y="132" width="140" height="42" rx="0" fill="#E3DAC8"/>`;
+  [44, 116].forEach(x => {
+    out += `<circle cx="${x}" cy="84" r="11" fill="#F2C6A0"/>`;
+    out += `<path d="M${x-11} 97 L${x+11} 97 L${x+10} 134 L${x-10} 134 Z" fill="#3B6EA5"/>`;
+    out += `<line x1="${x-4}" y1="134" x2="${x-5}" y2="162" stroke="#394452" stroke-width="4.5" stroke-linecap="round"/>`;
+    out += `<line x1="${x+4}" y1="134" x2="${x+5}" y2="162" stroke="#394452" stroke-width="4.5" stroke-linecap="round"/>`;
+  });
+  // arms reaching toward shared object in center
+  out += `<line x1="54" y1="106" x2="68" y2="112" stroke="#3B6EA5" stroke-width="6" stroke-linecap="round"/>`;
+  out += `<line x1="106" y1="106" x2="92" y2="112" stroke="#3B6EA5" stroke-width="6" stroke-linecap="round"/>`;
+  if (obj === "book") {
+    out += `<rect x="64" y="96" width="32" height="36" rx="4" fill="#C9453E" stroke="#7E2420" stroke-width="2"/><rect x="70" y="102" width="20" height="7" rx="1.5" fill="#F6EFE2"/>`;
+  } else if (obj === "train") {
+    out += `<rect x="58" y="102" width="44" height="22" rx="5" fill="#2E6CA4" stroke="#1E4468" stroke-width="2"/><rect x="64" y="106" width="10" height="8" rx="1.5" fill="#DDF0FA"/><rect x="78" y="106" width="10" height="8" rx="1.5" fill="#DDF0FA"/><circle cx="68" cy="126" r="4" fill="#333"/><circle cx="92" cy="126" r="4" fill="#333"/>`;
+  } else if (obj === "ball") {
+    out += `<circle cx="80" cy="112" r="16" fill="#E68A2E" stroke="#9C5614" stroke-width="2"/><path d="M68 102 Q80 112 68 122 M92 102 Q80 112 92 122" fill="none" stroke="#FFF4E0" stroke-width="2"/>`;
+  } else {
+    // hat
+    out += `<ellipse cx="80" cy="120" rx="22" ry="6" fill="#4A5568"/><path d="M64 119 Q68 96 80 96 Q92 96 96 119 Z" fill="#5A677C"/><rect x="65" y="113" width="30" height="4" fill="#C9453E"/>`;
+  }
+  return out;
+}
+function todo_card(k, spec){
+  // F-SV-07: obligation checklist card ("Tu dois partir / dormir / manger / lire ?")
+  const v = String((spec && spec.value) || "partir_yes_0");
+  const parts = v.split("_");
+  const act = parts[0];
+  const isYes = parts[1] === "yes";
+  let out = `<rect x="12" y="16" width="136" height="158" rx="14" fill="#FFFDF8" stroke="#C9BFA8" stroke-width="2.5"/>`;
+  // clipboard top clip
+  out += `<rect x="56" y="10" width="48" height="16" rx="5" fill="#7D6B54"/><circle cx="80" cy="16" r="3" fill="#FFFDF8"/>`;
+  // activity pictogram in upper center
+  if (act === "danser" || act === "partir") {
+    out += `<circle cx="62" cy="78" r="9" fill="#3B6EA5"/><circle cx="98" cy="72" r="9" fill="#3B6EA5"/>`;
+    out += `<path d="M70 78 L70 42 L106 36 L106 72" fill="none" stroke="#3B6EA5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else if (act === "dormir") {
+    out += `<rect x="34" y="68" width="92" height="18" rx="5" fill="#4B79A8"/><rect x="38" y="58" width="24" height="12" rx="5" fill="#E8EEF5"/><circle cx="106" cy="46" r="12" fill="#F2C94C"/><circle cx="111" cy="43" r="10" fill="#FFFDF8"/>`;
+  } else if (act === "manger") {
+    out += `<circle cx="80" cy="64" r="24" fill="#F4F0E8" stroke="#B8AFA0" stroke-width="2.5"/><circle cx="80" cy="64" r="15" fill="#E57A44"/>`;
+    out += `<line x1="42" y1="46" x2="42" y2="82" stroke="#6C7A89" stroke-width="3.5" stroke-linecap="round"/><line x1="118" y1="46" x2="118" y2="82" stroke="#6C7A89" stroke-width="3.5" stroke-linecap="round"/>`;
+  } else {
+    // lire
+    out += `<path d="M40 44 L80 50 L120 44 L120 88 L80 94 L40 88 Z" fill="#3B6EA5" stroke="#234569" stroke-width="2"/><path d="M44 48 L80 54 L116 48 L116 84 L80 90 L44 84 Z" fill="#FAF6EE"/><line x1="80" y1="52" x2="80" y2="92" stroke="#B5AA98" stroke-width="2"/>`;
+  }
+  // obligation badge below: exclamation + check (must) vs crossed-out (need not)
+  if (isYes) {
+    out += `<circle cx="80" cy="134" r="24" fill="#2E9655"/><path d="M68 134 L77 143 L93 125" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += `<circle cx="118" cy="116" r="11" fill="#D97724"/><rect x="116.5" y="109" width="3" height="9" rx="1.5" fill="#FFF"/><circle cx="118" cy="122" r="1.8" fill="#FFF"/>`;
+  } else {
+    out += `<circle cx="80" cy="134" r="24" fill="#C9453E"/><path d="M70 124 L90 144 M90 124 L70 144" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>`;
+  }
+  return out;
+}
+function plan_obj(k, spec){
+  // F-OBJ-04: learner about to eat/read/drink a specific object ("Oui, je vais le/la manger / lire / boire.")
+  const v = String((spec && spec.value) || "apple_0");
+  const obj = v.split("_")[0];
+  let out = `<rect x="12" y="16" width="136" height="158" rx="14" fill="#F2F7FB" stroke="#C5D5E4" stroke-width="2"/>`;
+  // upcoming green forward arrow at top
+  out += `<path d="M36 42 L114 42 M102 32 L116 42 L102 52" fill="none" stroke="#2E9655" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // object centered below
+  out += `<g transform="translate(22,42) scale(0.72)">`;
+  if (obj === "apple") out += apple(k, spec);
+  else if (obj === "cake") out += cake(k, spec);
+  else if (obj === "book") out += book(k, spec);
+  else if (obj === "coffee") out += coffee(k, spec);
+  else out += soup(k, spec);
+  out += `</g>`;
+  return out;
+}
+function very_card(k, spec){
+  // F-ADJ-11: extreme degree ("très grand / très grande / très petit / très chaud / très froid")
+  const v = String((spec && spec.value) || "train_big_0");
+  const parts = v.split("_");
+  const obj = parts[0];
+  const deg = parts[1]; // big, small, hot, cold
+  const bg = deg === "hot" ? "#FDF0E8" : deg === "cold" ? "#E8F4FD" : "#F6F3EC";
+  let out = `<rect x="10" y="16" width="140" height="158" rx="14" fill="${bg}" stroke="#CFC6B4" stroke-width="2"/>`;
+  if (deg === "big") {
+    // giant object filling almost the entire frame + upward emphasis chevrons
+    out += `<g transform="translate(8,16) scale(0.90)">` + (obj === "house" ? house(k, spec) : train(k, spec)) + `</g>`;
+    out += `<path d="M22 40 L30 30 L38 40 M22 50 L30 40 L38 50" fill="none" stroke="#D9534F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else if (deg === "small") {
+    // tiny object in vast empty space with inward arrows
+    out += `<g transform="translate(56,96) scale(0.30)">` + (obj === "car" ? car(k, spec) : book(k, spec)) + `</g>`;
+    out += `<path d="M40 120 L54 120 M120 120 L106 120 M80 76 L80 92" fill="none" stroke="#3B6EA5" stroke-width="3" stroke-linecap="round"/>`;
+  } else if (deg === "hot") {
+    // steaming hot coffee/soup with bold red rising steam waves
+    out += `<g transform="translate(22,42) scale(0.72)">` + (obj === "soup" ? soup(k, spec) : coffee(k, spec)) + `</g>`;
+    out += `<path d="M56 58 Q48 44 58 30 M80 54 Q72 40 82 26 M104 58 Q96 44 106 30" fill="none" stroke="#D9483B" stroke-width="4" stroke-linecap="round"/>`;
+  } else {
+    // freezing cold soup/coffee with snowflakes & ice-blue aura
+    out += `<g transform="translate(22,42) scale(0.72)">` + (obj === "soup" ? soup(k, spec) : coffee(k, spec)) + `</g>`;
+    [[44,44],[80,34],[116,44]].forEach(([cx,cy]) => {
+      out += `<path d="M${cx-9} ${cy} L${cx+9} ${cy} M${cx} ${cy-9} L${cx} ${cy+9} M${cx-6} ${cy-6} L${cx+6} ${cy+6} M${cx+6} ${cy-6} L${cx-6} ${cy+6}" stroke="#2E86C1" stroke-width="2.5" stroke-linecap="round"/>`;
+    });
+  }
+  return out;
+}
+function place_card_go(k, spec){
+  // F-OBJ-10 (go yes/no) & F-ETV-01 (past/hier visited place)
+  const v = String((spec && spec.value) || "park_yes_0");
+  const parts = v.split("_");
+  const pl = parts[0];   // park, beach, shop, station, house
+  const mode = parts[1]; // yes, no, past
+  let out = `<rect x="10" y="16" width="140" height="158" rx="14" fill="#F5F3EC" stroke="#CFC7B6" stroke-width="2"/>`;
+  out += `<g transform="translate(26,20) scale(0.68)">`;
+  if (pl === "park") out += park(k, spec);
+  else if (pl === "beach") out += beach(k, spec);
+  else if (pl === "shop") out += shop(k, spec);
+  else if (pl === "station") out += station(k, spec);
+  else out += house(k, spec);
+  out += `</g>`;
+  if (mode === "yes") {
+    out += `<circle cx="118" cy="144" r="19" fill="#2E9655"/><path d="M108 144 L126 144 M119 136 L128 144 L119 152" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else if (mode === "no") {
+    out += `<circle cx="118" cy="144" r="19" fill="#C9453E"/><path d="M110 136 L126 152 M126 136 L110 152" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round"/>`;
+  } else {
+    // past (Hier): rewind clock / past badge + optional il/elle mini-avatar
+    out += `<rect x="18" y="132" width="52" height="32" rx="7" fill="#4A6482" stroke="#2D4057" stroke-width="2"/>`;
+    out += `<path d="M46 148 L32 148 M38 142 L31 148 L38 154" fill="none" stroke="#FFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += `<circle cx="56" cy="148" r="8" fill="none" stroke="#FFF" stroke-width="2"/><path d="M56 144 L56 148 L59 150" fill="none" stroke="#FFF" stroke-width="2" stroke-linecap="round"/>`;
+    if (mode === "pastyes") {
+      out += `<circle cx="118" cy="148" r="18" fill="#2E9655"/><path d="M109 148 L116 155 L128 141" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    } else if (mode === "pastno") {
+      out += `<circle cx="118" cy="148" r="18" fill="#C9453E"/><path d="M110 140 L126 156 M126 140 L110 156" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round"/>`;
+    }
+  }
+  return out;
+}
+
 const DRAW = {
-  wheel, juice, crowd_act, curtain_act, near_far, size_pair, place_group, skill_badge, food_amount, near_obj, empty_room, meal_well, meal_lots, mystery_box, quant_set, season_scene, think_act, forest, castle, pool, piano, plant, lion, tv, house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, pencil, lemon, colour: colourSwatch, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
+  have_group, todo_card, plan_obj, very_card, place_card_go, wheel, juice, crowd_act, curtain_act, near_far, size_pair, place_group, skill_badge, food_amount, near_obj, empty_room, meal_well, meal_lots, mystery_box, quant_set, season_scene, think_act, forest, castle, pool, piano, plant, lion, tv, house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, pencil, lemon, colour: colourSwatch, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
 const PLACED = /^(in an open box|on a table|under a table)$/;
-const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166, hen: 166, roof: 166, branch: 164, banknote: 162, bedroom: 170, fruit: 168, coin: 166, sofa: 170, gift: 170, guitar: 170, rug: 164, ice_cream: 170, mirror: 170, turtle: 166, basket: 170, feather: 170, arrow_left: 170, arrow_right: 170, calendar: 170, empty_table: 170, bike_rider: 170, empty_room: 170, meal_well: 170, meal_lots: 170, mystery_box: 170, quant_set: 170, season_scene: 170, think_act: 170, wheel: 166, juice: 166, crowd_act: 170, curtain_act: 170, near_far: 170, size_pair: 166, place_group: 170, skill_badge: 170, food_amount: 162, near_obj: 170 };      // where each stands in its card (the line a small one shares with a big one)
+const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166, hen: 166, roof: 166, branch: 164, banknote: 162, bedroom: 170, fruit: 168, coin: 166, sofa: 170, gift: 170, guitar: 170, rug: 164, ice_cream: 170, mirror: 170, turtle: 166, basket: 170, feather: 170, arrow_left: 170, arrow_right: 170, calendar: 170, empty_table: 170, bike_rider: 170, empty_room: 170, meal_well: 170, meal_lots: 170, mystery_box: 170, quant_set: 170, season_scene: 170, think_act: 170, wheel: 166, juice: 166, crowd_act: 170, curtain_act: 170, near_far: 170, size_pair: 166, place_group: 170, skill_badge: 170, food_amount: 162, near_obj: 170, have_group: 170, todo_card: 170, plan_obj: 170, very_card: 170, place_card_go: 170 };      // where each stands in its card (the line a small one shares with a big one)
 /* T4: a white animal or a white shirt on the cream card: no outline in this style, so it gets form and contrast instead: a wider, cooler
    shade side (KMUL), and (an animal, when not put on / in something: spec.placed) a patch of lawn to stand on with its cast shadow. */
 const PALE = { dog: 1, cat: 1, horse: 1, shirt: 1 };
