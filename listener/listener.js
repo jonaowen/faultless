@@ -11,9 +11,11 @@
   // The audio system is set up once (it needs a tap from the learner); the microphone itself is switched on
   // only for each answer and off again straight after, so it is never on while the teacher talks or during leads.
   let ctx=null, node=null, rawNode=null, stream=null, srcNode=null, armed=false, chunks=[], rawChunks=[], onChunk=null;
+  let micOpening=null, micGen=0;
   async function openMic(){                 // call from a tap: sets up audio and asks for microphone permission once
     if(!ctx){
       ctx = new AudioContext({sampleRate:SR});
+      if(ctx.addEventListener) ctx.addEventListener("statechange", ()=>{ if(armed && ctx && ctx.state==="suspended") ctx.resume().catch(()=>{}); });
       const code = `class Tap extends AudioWorkletProcessor{ process(i){ const c=i[0]&&i[0][0]; if(c) this.port.postMessage(c.slice(0)); return true; } } registerProcessor("tap", Tap);`;
       await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:"application/javascript"})));
       node = new AudioWorkletNode(ctx, "tap"); node.port.onmessage = e => { if(armed){ chunks.push(e.data); onChunk&&onChunk(e.data); } };
@@ -24,21 +26,30 @@
   }
   async function micOn(){
     if(stream) return;
-    // no echo cancellation: on Android it puts the phone into "call" audio mode while the microphone is on, which delays the
-    // teacher's voice behind her lips (Jon 9 Nov 10:27). Nothing is captured while she speaks, so there is no echo to cancel.
-    stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:true, channelCount:1}});
-    if(ctx.state==="suspended") await ctx.resume();
-    srcNode = ctx.createMediaStreamSource(stream);
-    /* Low rumble is cut before anything listens (run of 10 Nov 2026, 21:33: every answer refused or unheard; in the seven
-       recordings 99-100 % of the energy was below 300 Hz, thumps at full scale about once a second, the voice underneath.
-       Speech needs nothing below about 150 Hz; with that band removed the same recordings went from 1 of 7 heard right to
-       4 of 7). Two second-order high-pass stages at 160 Hz. */
-    const hp1 = ctx.createBiquadFilter(), hp2 = ctx.createBiquadFilter();
-    for(const f of [hp1, hp2]){ f.type = "highpass"; f.frequency.value = 160; f.Q.value = 0.707; }
-    srcNode.connect(hp1); hp1.connect(hp2); hp2.connect(node);      // not connected to the speakers
-    if(rawNode) srcNode.connect(rawNode);
+    if(micOpening) return micOpening;
+    const g = ++micGen;
+    micOpening = (async ()=>{
+      // no echo cancellation: on Android it puts the phone into "call" audio mode while the microphone is on, which delays the
+      // teacher's voice behind her lips (Jon 9 Nov 10:27). Nothing is captured while she speaks, so there is no echo to cancel.
+      const st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:true, channelCount:1}});
+      if(g !== micGen){ st.getTracks().forEach(t=>t.stop()); return; }
+      stream = st;
+      if(ctx && ctx.state==="suspended") await ctx.resume();
+      if(g !== micGen){ micOff(); return; }
+      srcNode = ctx.createMediaStreamSource(stream);
+      /* Low rumble is cut before anything listens (run of 10 Nov 2026, 21:33: every answer refused or unheard; in the seven
+         recordings 99-100 % of the energy was below 300 Hz, thumps at full scale about once a second, the voice underneath.
+         Speech needs nothing below about 150 Hz; with that band removed the same recordings went from 1 of 7 heard right to
+         4 of 7). Two second-order high-pass stages at 160 Hz. */
+      const hp1 = ctx.createBiquadFilter(), hp2 = ctx.createBiquadFilter();
+      for(const f of [hp1, hp2]){ f.type = "highpass"; f.frequency.value = 160; f.Q.value = 0.707; }
+      srcNode.connect(hp1); hp1.connect(hp2); hp2.connect(node);      // not connected to the speakers
+      if(rawNode) srcNode.connect(rawNode);
+    })();
+    try{ await micOpening; } finally { micOpening = null; }
   }
   function micOff(){
+    micGen++;
     if(srcNode){ try{ srcNode.disconnect(); }catch(e){} srcNode=null; }
     if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
   }
@@ -92,9 +103,21 @@
       // high-pass at 300 Hz (2nd-order Butterworth) for the loudness measure only; the audio kept and heard is untouched
       const w=2*Math.PI*300/SR, cw=Math.cos(w), al=Math.sin(w)/Math.SQRT2, b0=(1+cw)/2/(1+al), b1=-(1+cw)/(1+al), a1=-2*cw/(1+al), a2=(1-al)/(1+al);
       let x1=0, x2=0, y1=0, y2=0;
-      const finish = (status)=>{ if(done) return; done=true; armed=false; onChunk=null; micOff();
+      const capStart = Date.now();
+      let lastFrameAt = capStart;
+      const stallMs = (opts.watchdogMs != null) ? opts.watchdogMs : (Math.max(noSpeech, maxMs) + 2000);
+      const hardWallMs = (opts.watchdogMs != null) ? (opts.watchdogMs + 1000) : (noSpeech + maxMs + 4000);
+      let watchT = null;
+      const finish = (status)=>{ if(done) return; done=true; armed=false; onChunk=null; if(watchT){ clearInterval(watchT); watchT=null; } micOff();
         const audio=join(chunks); const s=Math.max(0, (speechStart<0?0:speechStart)-300)*16; resolve({status, audio: audio.subarray(s), all:audio, speechStartMs:speechStart, floor}); };
+      watchT = setInterval(()=>{
+        if(done) return;
+        const now = Date.now();
+        if(ctx && ctx.state==="suspended") ctx.resume().catch(()=>{});
+        if(now - lastFrameAt >= stallMs || now - capStart >= hardWallMs) finish("fault");
+      }, Math.min(250, Math.max(50, Math.floor(stallMs / 4))));
       onChunk = c => {
+        lastFrameAt = Date.now();
         if(opts.onAudio) try{ opts.onAudio(c); }catch(e){}       // streaming recognisers (Vosk) get the audio as it comes
         const nb=new Float32Array(buf.length+c.length); nb.set(buf); nb.set(c,buf.length); buf=nb;
         while(buf.length>=fr){

@@ -3958,6 +3958,7 @@ const HO_CARRY = /^(house|train|car|town|restaurant|bus|door|street|horse|mounta
 const HO_SIZE = { key: 0.1, pen: 0.13, phone: 0.12, apple: 0.1, tomato: 0.1, banana: 0.14, letter: 0.15, heart: 0.12, photo: 0.15, leaf: 0.13, flower: 0.18, glass: 0.12, coffee: 0.12, ball: 0.13, shoe: 0.15,
   box: 0.2, computer: 0.22, radio: 0.18, bag: 0.2, cake: 0.17, pizza: 0.2, bread: 0.2, bottle: 0.19, hat: 0.18, shirt: 0.22, dress: 0.25, trousers: 0.25, newspaper: 0.18, plate: 0.17, soup: 0.16, cheese: 0.15, lamp: 0.2, fish: 0.17, flag: 0.2, book: 0.17 };
 function heldThing(spec, whole){                           // whole: held up to be shown (PICS.person holding): nothing is turned into a picture card
+  if (typeof spec === "string") spec = { is: spec };
   spec = Object.assign({}, spec || { is: "book" }, { count: 1, placed: 1 }); const is = String(spec.is || "").toLowerCase();
   if (is === "book" && !whole && !(spec.looks || []).some(l => /open|thin|thick/.test(l))) spec.looks = (spec.looks || []).concat(["thin"]);      // (figures 16) a book handed over stands, its front board to us (things.js "thin"): held square, by its edges
   let el = oneThing(spec), size = HO_SIZE[is] || 0.17;
