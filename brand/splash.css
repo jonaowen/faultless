@@ -40,3 +40,6 @@
   #splash,#splash *,#splash .sp-mark:before{transition:none!important;animation:none!important}
   #splash.sp-ind .sp-fill{width:100%;background:#C4B79F}
 }
+
+#splash .sp-cancel{margin-top:8px;min-height:44px;padding:10px 20px;border:1.5px solid rgba(27,36,51,.22);border-radius:999px;background:#fff;color:#1B2433;font:600 15px/1.2 "Atkinson Hyperlegible Next",system-ui,sans-serif;cursor:pointer}
+#splash .sp-cancel[hidden]{display:none}

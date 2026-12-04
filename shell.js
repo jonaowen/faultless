@@ -52,9 +52,16 @@ const SHELL = (()=>{
   const blank = ()=>({v:1, points:0, lessons:{}, furthest:0, next:null, why:"", below:{}, days:{}, daysLearned:0, run:{len:0, last:""}, bestRun:0, rest:RULES.REST_DAYS_MAX, restEarnedAt:0,
     anchors:{first:{after:"breakfast", time:"08:00"}, second:{after:"supper", time:"19:00"}, set:false}, goal:2, bonusSaid:0, cur:null, lastSeen:"",
     lpts:{}, pace:[], ex:{}, lp:{}, badges:{}, levels:{}, wordsAt:{}, warmTo:null, awaySeen:"", replay:null, weeks:{}, rank:null, tokens:0, tokEarned:0, ward:{owned:{}, worn:{}}, ringsShown:null});
-  let G = blank(), fresh = true; try{ const raw=localStorage.getItem(GK); if(raw){ Object.assign(G, JSON.parse(raw)); fresh=false; } }catch(e){}
-  G.anchors=Object.assign(blank().anchors, G.anchors||{}); for(const k of ["first","second"]) G.anchors[k]=Object.assign({}, blank().anchors[k], G.anchors[k]);
-  for(const k of ["lpts","ex","lp","badges","levels","wordsAt"]) if(!G[k]) G[k]={}; if(!Array.isArray(G.pace)) G.pace=[];
+  const isObj = x => !!x && typeof x==="object" && !Array.isArray(x);
+  let G = blank(), fresh = true; try{ const raw=localStorage.getItem(GK); if(raw){ const p=JSON.parse(raw); if(isObj(p)){ Object.assign(G, p); fresh=false; } } }catch(e){}
+  G.anchors=Object.assign(blank().anchors, isObj(G.anchors)?G.anchors:{}); for(const k of ["first","second"]) G.anchors[k]=Object.assign({}, blank().anchors[k], isObj(G.anchors[k])?G.anchors[k]:{});
+  for(const k of ["lessons","below","days","lpts","ex","lp","badges","levels","wordsAt","weeks"]) if(!isObj(G[k])) G[k]={};
+  if(!isObj(G.run)) G.run={len:0, last:""};
+  if(!isObj(G.ward)) G.ward={owned:{}, worn:{}};
+  if(!isObj(G.ward.owned)) G.ward.owned={}; if(!isObj(G.ward.worn)) G.ward.worn={};
+  if(!Array.isArray(G.pace)) G.pace=[];
+  if(G.replay && !isObj(G.replay.snap)) G.replay=null;
+  if(G.again && !isObj(G.again.snap)) G.again=null;
   const store = ()=>{ if(!USERS.list.some(x=>x.id===uid)) return; try{ localStorage.setItem(GK, JSON.stringify(G)); }catch(e){} };      // (.77) never once the learner is removed
   const el = (html)=>{ const t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstChild; };
   const pl = (n, one, many)=>Number(n)===1 ? one : (many || one+"s");      // "1 point", "2 points": every count said with its noun goes through this
@@ -796,7 +803,7 @@ const SHELL = (()=>{
        metal) strikes harder; the last rank the hardest. Calm: a cut, the clang only. */
     function stageB(c, D){ const r=c.root, at=(ms,f)=>c.at(ms,f), big=c.kind!=="grade", top=c.kind==="top"; r.classList.remove("sA","aOut"); r.classList.add("sB","st");
       const em=r.querySelector(".rk-em"), nw=r.querySelector(".rk-new"), old=r.querySelector(".rk-old"), ev=r.querySelector(".rk-ev");
-      if(c.calm){ at(900, ()=>{ r.classList.add("rev"); SFX.clang(false); }); return; }
+      if(c.calm){ at(900, ()=>{ r.classList.remove("falling"); r.classList.add("rev","branded"); SFX.clang(false); }); return; }
       const HOLD=1500, UP=320, FALL=300, T=HOLD+UP+FALL, sh=r.querySelector(".rk-sh");
       // the wind-up: the new shield rises into view above, large, and hangs a moment (the eye goes to it), then drops like a hammer
       at(HOLD, ()=>{ r.classList.add("falling"); try{ nw.animate([{transform:"translateY(-46vh) scale(1.5) rotate(-7deg)", opacity:0},{transform:"translateY(-24vh) scale(1.5) rotate(-7deg)", opacity:1, offset:.55},{transform:"translateY(-26vh) scale(1.52) rotate(-9deg)", opacity:1}], {duration:UP, easing:"cubic-bezier(.2,.8,.3,1)", fill:"forwards"}); }catch(e){} });
@@ -834,8 +841,8 @@ const SHELL = (()=>{
       // it is never a dead end: left alone, it settles into the summary under it
       c.auto=setTimeout(()=>{ if(C===c) close("auto"); }, 14000); }
     function skip(){ const c=C; if(!c || c.settled) return; c.timers.forEach(clearTimeout); c.timers.clear(); SFX.hush(); const r=c.root;
-      r.classList.remove("sA","aOut","ghost","alt","night","pulse"); r.classList.add("sB","rev","sD","warm","lit","skipped");
-      r.querySelectorAll(".rk-em, .rk-glow, .rk-track").forEach(x=>{ try{ x.getAnimations().forEach(a=>a.cancel()); }catch(e){} }); r.querySelectorAll(".rk-coin").forEach(x=>x.remove());
+      r.classList.remove("sA","aOut","ghost","alt","night","pulse","falling"); r.classList.add("sB","rev","branded","sD","warm","lit","skipped");
+      r.querySelectorAll(".rk-em, .rk-new, .rk-old, .rk-sh, .rk-glow, .rk-track").forEach(x=>{ try{ x.getAnimations().forEach(a=>a.cancel()); }catch(e){} }); r.querySelectorAll(".rk-coin").forEach(x=>x.remove());
       r.querySelector(".rk-n").textContent=c.tok1; unlockEnd(c); settle(c); }
     function finish(c){ c.timers.forEach(clearTimeout); c.timers.clear(); clearTimeout(c.auto); if(c.inert) c.inert.forEach(x=>{ x.inert=false; }); c.o.style.overflow=c.ov||""; }
     function close(how){ const c=C; if(!c) return; C=null; finish(c); const r=c.root, gone=()=>r.remove();
@@ -1267,7 +1274,7 @@ const SHELL = (()=>{
     const tally=()=>TY.run(o, how=>{ FIVE.after(); if(how!=="none") summaryIn(o); fete(o, (made>0 || unlock || !!(ranks && ranks.length)) && how!=="ward"); moments(o, {star:made>0 || !!bonus}); });
     FIVE.run(o, tally, unlock); }      // (hf2) the lesson completed by this run: its high five, as at a lesson's end; (hf3) else its heading alone first
   const PLACE_KEYS=["lesson","ex","finished","delayed","exHadError","ftc","doneDay"];
-  function restoreAgain(){ const A=G.again; if(!A) return; const sn=A.snap; for(const k of PLACE_KEYS) if(k in sn) S[k]=sn[k]; else delete S[k]; G.again=null; save(); store(); }
+  function restoreAgain(){ const A=G.again; if(!A) return; const sn=A.snap; if(isObj(sn)) for(const k of PLACE_KEYS) if(k in sn) S[k]=sn[k]; else delete S[k]; G.again=null; save(); store(); }
   /* a phone already caught by the fault (release .65: "The whole lesson again", then the lesson left): the page's place is inside a passed
      lesson, no rule sent the learner there, and the last "LESSON AGAIN" line of the log is the learner's own choice of that lesson. The place
      goes to the first lesson not passed, at its first exercise not finished; the passed lesson is finished as it was. */
@@ -1279,7 +1286,7 @@ const SHELL = (()=>{
       S.lesson=to; const k=LESSONS[to].exercises.findIndex(x=>!S.finished[x.id]); S.ex = k<0 ? LESSONS[to].exercises.length-1 : k; G.next=natural(); G.cur=null;
       logEntry({result:"PLACE PUT BACK: Lesson "+(from+1)+" was being done again by the learner's own choice and was left; the place is Lesson "+(to+1)+", exercise "+(S.ex+1)+" again", heard:[]}); save(); store();
       trace("a passed lesson done again by choice had been left (release .65's fault): the place is put back to Lesson "+(to+1)+", exercise "+(S.ex+1)); }catch(e){ try{ trace("FAULT untrap: "+e.message); }catch(_){} } }
-  function restorePlace(){ const R0=G.replay; if(!R0) return; const sn=R0.snap; for(const k of ["lesson","ex","finished","delayed","exHadError","ftc","doneDay"]) if(k in sn) S[k]=sn[k]; else delete S[k];
+  function restorePlace(){ const R0=G.replay; if(!R0) return; const sn=R0.snap; if(isObj(sn)) for(const k of ["lesson","ex","finished","delayed","exHadError","ftc","doneDay"]) if(k in sn) S[k]=sn[k]; else delete S[k];
     G.replay=null; save(); store(); }
   function startReplay(li, ei){ const snap={}; for(const k of ["lesson","ex","finished","delayed","exHadError","ftc","doneDay"]) if(k in S) snap[k]=JSON.parse(JSON.stringify(S[k]));
     const eis = Array.isArray(ei) ? ei.slice() : [ei];      // (.71) "Go for perfect": several exercises, one after another, in one run
@@ -1808,7 +1815,7 @@ const SHELL = (()=>{
       const put=v=>{ vbNow=v; svg.setAttribute("viewBox", v.map(f2).join(" ")); };
       if(lessMotion() || from.every((x,i)=>Math.abs(x-to[i])<0.5)){ put(to); return; }
       const t0=performance.now(), D=420, ease=x=>1-Math.pow(1-x, 3);
-      const step=now=>{ const k=Math.min(1, (now-t0)/D), e=ease(k); put(from.map((x,i)=>x+(to[i]-x)*e)); if(k<1) vbAnim=requestAnimationFrame(step); };
+      const step=now=>{ const k=Math.max(0, Math.min(1, (now-t0)/D)), e=ease(k); put(from.map((x,i)=>x+(to[i]-x)*e)); if(k<1) vbAnim=requestAnimationFrame(step); };
       put(from); vbAnim=requestAnimationFrame(step); }
     function draw(){ draw0(); if(drawn){ if(drawn.step!==step) MV.stagger(o); else if(drawn.cat!==cat) MV.play(o.querySelector(".mk-tray"), "mv-soft", 300); } drawn={step, cat}; }
     function draw0(){
@@ -1895,17 +1902,18 @@ const SHELL = (()=>{
       $("micAllow").onclick=async()=>{ tick(); const r=await MIC.ask(); if(r==="ok") MIC.ready(n); else MIC.help(false, r); }; },
     ready(n){ const o=$("mic"); o.innerHTML=`<div class="okmark">${ic("check")}</div><h1>Thank you</h1><div class="lede center">Marie can hear you now.</div><div class="spacer"></div><button class="btn" id="micGo">${ic("play")} Start lesson ${n}</button>`;
       o.hidden=false; $("micGo").onclick=()=>{ tick("go"); o.hidden=true; $("playBtn").click(); }; },
-    help(inLesson, why){ const o=$("mic"), denied = why!=="none";
-      o.innerHTML=`<div class="offmark">${ic("micoff")}</div><h1>${denied?"The microphone is off":"No microphone found"}</h1>
-        <div class="lede">${denied ? "Flawless French needs to hear your answers, and your phone is not letting it use the microphone." : "Flawless French needs to hear your answers, and no microphone could be started. Another app may be using it."}</div>
+    help(inLesson, why){ const o=$("mic"), denied = why==="refused" || (why!=="none" && why!=="unsupported"), unsup = why==="unsupported";
+      o.innerHTML=`<div class="offmark">${ic("micoff")}</div><h1>${denied?"The microphone is off":unsup?"This browser cannot listen":"No microphone found"}</h1>
+        <div class="lede">${denied ? "Flawless French needs to hear your answers, and your phone is not letting it use the microphone." : unsup ? "Your microphone is fine, but speech recognition could not start in this browser." : "Flawless French needs to hear your answers, and no microphone could be started. Another app may be using it."}</div>
         ${denied ? `<div class="card steps"><b>To switch it on</b><ol><li>Tap the small icon at the left of the web address (a lock, or two sliders).</li><li>Tap <b>Permissions</b>, then <b>Microphone</b>.</li><li>Choose <b>Allow</b>, then come back here.</li></ol><small>In the installed app: your phone's Settings, then Apps, then Chrome, then Permissions, then Microphone: Allow.</small></div>`
+          : unsup ? `<div class="card steps"><ol><li>Try opening Flawless French in Chrome or Safari.</li><li>Or tap Try again once the speech model has loaded.</li></ol></div>`
           : `<div class="card steps"><ol><li>Close any other app that is recording or on a call.</li><li>Then tap Try again.</li></ol></div>`}
         <div class="spacer"></div><button class="btn" id="micRetry">Try again</button><button class="btn quiet" id="micLater">${inLesson?"Back to today":"Not now"}</button>`;
       o.hidden=false; o.scrollTop=0;
       $("micLater").onclick=()=>{ tick(); if(inLesson) location.reload(); else o.hidden=true; };
       $("micRetry").onclick=async()=>{ tick(); if(inLesson){ location.reload(); return; } const r=await MIC.ask(); if(r==="ok") MIC.ready(G.next+1); else MIC.help(false, r); }; } };
   { const lm0=window.listenManual;      // the page's last resort when the microphone cannot be opened: for a learner, the help screen over it
-    if(typeof lm0==="function") window.listenManual=function(){ try{ if(!S.settings.manual && document.body.classList.contains("inLesson")){ try{ trace("the learner is shown how to switch the microphone on"); }catch(e){} MIC.help(true, MIC.state==="denied" || MIC.state==="unknown" ? "refused" : "none"); } }catch(e){} return lm0.apply(this, arguments); }; }
+    if(typeof lm0==="function") window.listenManual=function(){ try{ if(!S.settings.manual && document.body.classList.contains("inLesson")){ try{ window.LISTENER && LISTENER.micOff(); }catch(e){} try{ trace("the learner is shown how to switch the microphone on"); }catch(e){} const noSr=!(window.SpeechRecognition||window.webkitSpeechRecognition); const why=(MIC.state==="denied" || MIC.state==="unknown") ? "refused" : (noSr && MIC.state==="granted") ? "unsupported" : "none"; MIC.help(true, why); } }catch(e){} return lm0.apply(this, arguments); }; }
 
   /* ---- welcome back (R-151): after days away a greeting, and the step back the table gives, told as a warm-up ---- */
   function away(){ if(!G.run.last) return null; const today=dayOf(), gap=daysBetween(G.run.last, today)-1; return gap; }
@@ -1967,7 +1975,7 @@ const SHELL = (()=>{
 
   /* ---- offline and updates: a service worker keeps the app on the phone; a newer version on the site is offered, never forced in a lesson ---- */
   function offline(){ if(!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
-    navigator.serviceWorker.register("sw.js").then(reg=>{ const check=()=>{ try{ reg.update(); }catch(e){} checkVersion(); };
+    navigator.serviceWorker.register("sw.js").then(reg=>{ const check=()=>{ try{ Promise.resolve(reg.update()).catch(()=>{}); }catch(e){} checkVersion(); };
       document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") check(); }); setInterval(check, 30*60e3); }).catch(e=>{ try{ trace("service worker not registered: "+e.message); }catch(x){} }); }
   let newer="";
   function checkVersion(){ fetch("version.json", {cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{ if(v && v.version && v.version!==APP_VERSION){ newer=v.version; offerUpdate(); } }).catch(()=>{}); }
@@ -2013,18 +2021,27 @@ const SHELL = (()=>{
     const unpush=()=>{ if(hq.length && hq[hq.length-1]==="push") hq.pop(); else hq.push("back"); hrun(); };
     const hasBack=o=>o.id==="sheet" ? !!o.querySelector("#infoOk,#askNo") : BACK[o.id] && !!$(BACK[o.id]);
     // what lies under the top screen is out of reach of a screen reader and of the keyboard (it was all read out, three screens deep)
-    function inertSync(){ try{ const full=!!document.querySelector(".over:not(.tabbed):not([hidden])"), tabd=!!document.querySelector(".over.tabbed:not([hidden])"), set=(e,v)=>{ if(e && e.inert!==v) e.inert=v; };
-        set($("play"), full); set($("nav"), full); set($("home"), !full && tabd); document.querySelectorAll(".over.tabbed").forEach(o=>set(o, full)); }catch(e){} }
-    function shown(o){ inertSync(); if(o.classList.contains("tabbed")) return; const k=KIND[o.id]||"fade"; play(o, "mv-"+k, 700); stagger(o);
+    function inertSync(){ try{ const sh=$("sheet"), sheetOn=!!(sh && !sh.hidden);
+        const full=!!document.querySelector(".over:not(.tabbed):not([hidden])"), tabd=!!document.querySelector(".over.tabbed:not([hidden])"), set=(e,v)=>{ if(e && e.inert!==v) e.inert=v; };
+        set($("play"), full || sheetOn); set($("nav"), full || sheetOn); set($("home"), sheetOn || (!full && tabd));
+        document.querySelectorAll(".over.tabbed").forEach(o=>set(o, full || sheetOn));
+        document.querySelectorAll(".over:not(.tabbed)").forEach(o=>set(o, sheetOn)); }catch(e){} }
+    function focusOver(o){ try{ const target=o.querySelector("h1,h2") || (BACK[o.id] && $(BACK[o.id])) || o; if(target){ if(!target.matches("button,a,input,select,textarea,[tabindex]")) target.tabIndex=-1; target.focus({preventScroll:true}); } }catch(e){} }
+    function shown(o){ if(!o.classList.contains("tabbed")){ const ae=document.activeElement; if(ae && ae!==document.body && !o.contains(ae)){ o._from=ae; o._fromId=ae.id||""; } }
+      inertSync(); if(o.classList.contains("tabbed")) return; const k=KIND[o.id]||"fade"; play(o, "mv-"+k, 700); stagger(o);
+      focusOver(o);
       if(hasBack(o) && !inLesson()) o._pushed=push(o.id); }
     function gone(o){ inertSync(); if(o.classList.contains("tabbed")) return; play(beneath(), "mv-settle", 600);
+      try{ const f=o._from, fid=o._fromId; o._from=null; o._fromId="";
+        const tgt = (f && f.isConnected) ? f : (fid ? $(fid) : null);
+        if(tgt && !tgt.closest("[hidden],[inert]")) tgt.focus({preventScroll:true}); }catch(e){}
       if(o._pushed){ o._pushed=false; if(!popping) unpush(); } }
     // Lessons and You: one entry while either is open, so that back goes to Home
     function tabbed(which){ if(which!=="today"){ if(!tabPushed) tabPushed=push("tab"); } else if(tabPushed){ tabPushed=false; if(!popping) unpush(); } inertSync(); }
     const obs=new MutationObserver(ms=>{ for(const m of ms){ const o=m.target, now=o.hasAttribute("hidden"), was=m.oldValue!==null; if(now===was) continue; if(o.id==="sheet") continue; now ? gone(o) : shown(o); } });
     function watch(){ document.querySelectorAll(".over").forEach(o=>obs.observe(o, {attributes:true, attributeFilter:["hidden"], attributeOldValue:true}));
       const sh=$("sheet"); if(sh) new MutationObserver(ms=>{ for(const m of ms){ const now=sh.hasAttribute("hidden"), was=m.oldValue!==null; if(now===was) continue;
-        if(now){ if(sh._pushed){ sh._pushed=false; if(!popping) unpush(); } } else if(hasBack(sh) && !inLesson()) sh._pushed=push("sheet"); } }).observe(sh, {attributes:true, attributeFilter:["hidden"], attributeOldValue:true});
+        inertSync(); if(now){ if(sh._pushed){ sh._pushed=false; if(!popping) unpush(); } } else if(hasBack(sh) && !inLesson()) sh._pushed=push("sheet"); } }).observe(sh, {attributes:true, attributeFilter:["hidden"], attributeOldValue:true});
       // a lesson has an entry of its own while it runs (nothing else of this is at work inside a lesson)
       new MutationObserver(()=>{ const on=inLesson(); if(on && !lessonPushed) lessonPushed=push("lesson"); else if(!on && lessonPushed){ lessonPushed=false; unpush(); } }).observe(document.body, {attributes:true, attributeFilter:["class"]});
       // an entry left over from before a reload (the lesson was left with the back button) is dropped, so that back on Home leaves the app at once
@@ -2072,7 +2089,7 @@ const SHELL = (()=>{
   // (QA .67) a sheet opened while the one before is still leaving is not emptied by that one's timer; the sheet takes the focus and gives it back; Escape closes it
   function sheetOpen(sh, focusIt=true){ clearTimeout(sh._t); sh.classList.remove("out"); if(sh.hidden) sh._from=document.activeElement; sh.hidden=false;
     const d=sh.querySelector(".sh"); if(d){ d.setAttribute("aria-modal", "true"); if(focusIt){ d.tabIndex=-1; try{ d.focus({preventScroll:true}); }catch(e){} } } }
-  document.addEventListener("keydown", e=>{ if(e.key!=="Escape") return; const sh=$("sheet"); if(!sh || sh.hidden) return; const b=sh.querySelector("#infoOk,#askNo"); if(b) b.click(); });
+  document.addEventListener("keydown", e=>{ if(e.key!=="Escape") return; const sh=$("sheet"); if(sh && !sh.hidden){ const b=sh.querySelector("#infoOk,#askNo"); if(b) b.click(); return; } const top=[...document.querySelectorAll(".over:not(.tabbed):not([hidden])")].pop(); if(top){ const bk=top.querySelector("#lvBack,#wdBack,#mkBack,#anBack,#whoBack"); if(bk) bk.click(); } });
   // the app's own question in place of the browser's grey box (which shows the site's address): yes() may open the next question (it returns true: the sheet stays)
   function sure(o, yes){ const sh=$("sheet"); sh.innerHTML=`<div class="sh" role="alertdialog" aria-label="${esc(o.title)}"><h2>${esc(o.title)}</h2><div class="sh-body"><p>${esc(o.body)}</p></div><div class="two"><button class="btn quiet" id="askNo">${esc(o.no||"Cancel")}</button><button class="btn${o.warn?" warn":""}" id="sureOk">${esc(o.ok)}</button></div></div>`;
     sheetOpen(sh); const close=()=>sheetClose(sh); $("askNo").onclick=()=>{ tick(); close(); }; sh.onclick=e=>{ if(e.target===sh) close(); };

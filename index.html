@@ -486,6 +486,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/hashes122.js"></script>
 <script src="course/hashes123.js"></script>
 <script src="course/hashes124.js"></script>
+<script src="course/hashes125.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -494,12 +495,12 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-03.125";      // must equal version.json
+const APP_VERSION="2026-12-04.126";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
       if(j && j.version && j.version!==APP_VERSION && !location.search.includes("v="+j.version)){
-        location.replace(location.pathname+"?v="+encodeURIComponent(j.version));
+        const _u=new URL(location.href); _u.searchParams.set("v", j.version); location.replace(_u.toString());
       }
     }).catch(()=>{});
   }catch(e){}
@@ -666,7 +667,6 @@ const VOCAB = {
   parle: {name:"parle", kind:"word", verb:true, tu:"parles", say:[], accept:["parle","parles","parlent"]},
   arrive: {name:"arrive", kind:"word", verb:true, tu:"arrives", say:[], accept:["arrive","arrives","arrivent"]},
   jarrive: {name:"j'arrive", kind:"word", say:[], accept:["j'arrive","jarrive","j arrive"]},              // one unit, like "j'apprends"
-  ouioui: {name:"oui oui", kind:"word", say:[], accept:["oui oui","ouioui","oui, oui"]},              // (.48) one unit: a stutter counts once (stripEcho), "oui oui" is two words on purpose
   part: {name:"part", kind:"word", verb:true, tu:"pars", say:[], accept:["part","pars","par","parts"]},
   parler: {name:"parler", kind:"word", inf:true, say:[], accept:["parler","parlé","parlez","parlée","parlés"]},      // (.63) after vas / vais (Lesson 10)
   arriver: {name:"arriver", kind:"word", inf:true, say:[], accept:["arriver","arrivé","arrivez","arrivée"]},
@@ -1062,6 +1062,9 @@ function genLesson(c){ return {id:c.id, gen:true, exercises:c.exercises.map(e=>{
 function genRest(){ let i=0; const own=()=>{ try{ LESSONS[S.lesson].exercises.forEach(E=>void E.parts); }catch(e){} };
   const step=()=>{ const t0=performance.now(); while(i<GEN_ALL.length && performance.now()-t0<6) void GEN_ALL[i++].parts; if(i<GEN_ALL.length) whenIdle(step); };
   whenIdle(()=>{ own(); whenIdle(step); }); }
+const EXPECTED_LESSONS = Array.from(document.querySelectorAll('script[src^="course/lesson"]')).map(el=>{ const m=/^course\/lesson(\d+)\.js/.exec(el.getAttribute("src")||""); return m ? +m[1] : 0; }).filter(Boolean).sort((a,b)=>a-b);
+const MISSING_LESSONS = EXPECTED_LESSONS.filter(n=>!(window.COURSE && window.COURSE["L"+n]));
+window.__COURSE_INCOMPLETE = MISSING_LESSONS.length ? MISSING_LESSONS.slice() : null;
 const GEN = window.COURSE ? Object.keys(window.COURSE).sort((a,b)=>+a.slice(1)-+b.slice(1)).map(k=>genLesson(window.COURSE[k])) : [];
 const GEN_L1 = GEN[0] || null;
 /* The narrated explanation of questions ("the learner says only the answer") was tied to an item of the hand-built
@@ -1376,12 +1379,28 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:125, servedN:75, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:126, servedN:75, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
 const SESSION = {start:new Date().toISOString(), clips:[]};
-function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON.parse(raw); S=Object.assign(defaults(), s); S.settings=Object.assign(defaults().settings, s.settings||{});
+function _isObj(x){ return !!x && typeof x==="object" && !Array.isArray(x); }
+function _sanitizeState(st){
+  const def=defaults();
+  if(!_isObj(st)) return def;
+  st.settings=Object.assign(def.settings, _isObj(st.settings)?st.settings:{});
+  for(const k of ["finished","finishedH","exHadError","exErrors","ftc"]) if(!_isObj(st[k])) st[k]={};
+  if(!Array.isArray(st.delayed)) st.delayed=[];
+  else st.delayed=st.delayed.filter(d=>_isObj(d) && typeof d.key==="string" && d.key);
+  if(!Array.isArray(st.log)) st.log=[];
+  else st.log=st.log.filter(_isObj);
+  if(!Array.isArray(st.trace)) st.trace=[];
+  else st.trace=st.trace.filter(_isObj);
+  const li=Number(st.lesson); st.lesson=(st.lesson!==null && st.lesson!=="" && Number.isFinite(li) && li>=0) ? Math.floor(li) : 0;
+  const ei=Number(st.ex); st.ex=(st.ex!==null && st.ex!=="" && Number.isFinite(ei) && ei>=0) ? Math.floor(ei) : 0;
+  return st;
+}
+function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON.parse(raw); if(!_isObj(s)) return; S=_sanitizeState(Object.assign(defaults(), s));
   // version 2 of the saved state: scores from before 2026-11-07.5 came from listening faults, so progress restarts; the log is kept
   // version 8 (DISE formats: model, lead, Répète; pointing; then the question): progress and the introduction start again
   if(!s.stateVer || s.stateVer<12){    /* 11: the lessons were re-sequenced at DISE's rate (.18). 12: Lessons 1-4 rebuilt exercise for exercise, with actions (.19). A place saved in the old lessons means nothing in the new */  Object.assign(S,{lesson:0, ex:0, finished:{}, exHadError:{}, delayed:[], ftc:{}, introSeen:false, qIntroSeen:false, doneDay:null, stateVer:12});
@@ -1455,13 +1474,26 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=122)) migrate122();
   if(!(s.courseRev>=123)) migrate123();
   if(!(s.courseRev>=124)) migrate124();
-  if(!(s.courseRev>=125)) migrate125();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=125)) migrate125();
+  if(!(s.courseRev>=126)) migrate126();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
+  _sanitizeState(S);
+  if(window.__COURSE_INCOMPLETE){ S.log.push({t:new Date().toISOString(), result:"COURSE INCOMPLETE: missing lesson(s) "+window.__COURSE_INCOMPLETE.join(", "), heard:[]}); return; }
   if((S.lesson||0)>=LESSONS.length){ S.log.push({t:new Date().toISOString(), result:"PLACE NOT SERVED for version "+APP_VERSION+": Lesson "+(S.lesson+1)+" is not served yet; the start of Lesson "+LESSONS.length, heard:[]}); S.lesson=LESSONS.length-1; S.ex=0; S.detour=null; }
   /* (.84) a place beyond the exercises of its lesson (a lesson built again with fewer exercises than the one that saved it): its last exercise */
   if((S.ex||0)>=LESSONS[S.lesson||0].exercises.length){ S.log.push({t:new Date().toISOString(), result:"PLACE NOT SERVED for version "+APP_VERSION+": exercise "+(S.ex+1)+" of Lesson "+(S.lesson+1)+" is not in the lesson as served; its last exercise", heard:[]}); S.ex=LESSONS[S.lesson||0].exercises.length-1; }
-  } }catch(e){} }
+  if(Array.isArray(S.delayed) && LESSONS[S.lesson]){
+    const Lcur=LESSONS[S.lesson], firstUnfin=Lcur.exercises.find(e=>!S.finished[e.id]);
+    for(const d of S.delayed){
+      if(!d.dueAfterEx && !d.dueLessonStart){
+        if(S.ex===0 && !S.finished[Lcur.exercises[0].id]) d.dueLessonStart=Lcur.id;
+        else if(firstUnfin) d.dueAfterEx=firstUnfin.id;
+        else d.dueLessonStart="L"+(S.lesson+2);
+      }
+    }
+  }
+  } }catch(e){ S=defaults(); } }
 /* (.82) Lessons 1-14 in natural French (rules.md R-158). Every exercise keeps its id and every lesson its number of exercises, but one: in
    Lesson 14 the names fille / magasin and their taps now come before the either/or "Une montagne ou un cheval ?" (with the noun said with
    its un / une, the two made twelve answers of one form running: R-125), so L14E22 (the either/or) is L14E24, L14E23 (the names) is
@@ -1652,12 +1684,12 @@ function newFirst(rev, fresh){
   else S.detour={lesson:legs[0].lesson, ids:legs[0].ids, more:legs.slice(1), back:{lesson:place.lesson, ex:place.ex}};
   (S.log=S.log||[]).push({t:new Date().toISOString(), result:"NEW EXERCISES FIRST for version "+APP_VERSION+": this learner does "+legs.map(l=>l.ids.join(", ")).join(", ")+" first (new since they passed those lessons), then goes back to Lesson "+(place.lesson+1)+", exercise "+goesOnAt(place.lesson, place.ex), heard:[]});
 }
-const FIX_REVS = [92, 93, 95, 99, 104, 105, 107, 109, 110, 111, 114, 121];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
+const FIX_REVS = [92, 93, 95, 99, 104, 105, 107, 109, 110, 111, 114, 121, 126];      // the releases that mend earlier lessons and add none (as dev/harness/tests/seedfor.js FIX)
 function carryOn(rev, served, changed){
   const ch = k => changed.includes(String(k).replace(/^(L\d+E\d+).*$/,"$1"));
   const keep = o => Object.fromEntries(Object.entries(o||{}).filter(([k])=>!ch(k)));
   const dropped = Object.keys(S.finished||{}).filter(ch).length;
-  if(changed.length){ S.finished=keep(S.finished); S.exHadError=keep(S.exHadError); S.ftc=keep(S.ftc); S.delayed=(S.delayed||[]).filter(d=>!ch(d.ex||"")); }
+  if(changed.length){ S.finished=keep(S.finished); S.exHadError=keep(S.exHadError); S.ftc=keep(S.ftc); S.exErrors=keep(S.exErrors); S.delayed=(S.delayed||[]).filter(d=>!ch(d.ex||"")); }
   let moved=false;
   try{ const gk="frDIn.g."+USERS.current, raw=localStorage.getItem(gk);
     if(raw){ const G=JSON.parse(raw); if(changed.length && G.ex) for(const k of Object.keys(G.ex)) if(ch(k)) delete G.ex[k];
@@ -1736,6 +1768,7 @@ function migrate122(){ reconcileActive(122, 55, S.courseRev||0); }
 function migrate123(){ reconcileActive(123, 60, S.courseRev||0); }
 function migrate124(){ reconcileActive(124, 65, S.courseRev||0); }
 function migrate125(){ reconcileActive(125, 70, S.courseRev||0); }
+function migrate126(){ reconcileActive(126, 75, S.courseRev||0); }
 function reconcileLesson(L){
   if(!L || !L.exercises) return 0;
   let dropped = 0;
@@ -2105,6 +2138,7 @@ function migrate54(){
    the users who are not playing are kept with their last 300 of each (switchUser), about 0.1 MB. If a save is still refused,
    the oldest half of this user's trace goes and the save is tried again: the place in the course must never fail to be saved. */
 function save(){
+  if(window.__COURSE_INCOMPLETE) return;
   if(!USERS.list.some(x=>x.id===KEY_ID)) return;      // (.77) this learner has been removed: nothing of theirs is written again
   for(let k=0;k<4;k++){ try{ localStorage.setItem(KEY, JSON.stringify(S)); break; }
     catch(e){ if(!S.trace || S.trace.length<50) break; S.trace.splice(0, Math.ceil(S.trace.length/2)); S.trace.push({t:new Date().toISOString(), task:"", phase:"", ev:"FAULT STORAGE FULL: the oldest half of the trace was dropped so that the place in the course could be saved"}); } }
@@ -2132,7 +2166,7 @@ function removeUser(id){
   const u=USERS.list.find(x=>x.id===id); if(!u) return "";
   if(!confirm("Remove "+u.name+" from this phone? Their place in the course and their log are deleted.")) return "";
   USERS.top=Math.max(+USERS.top||0, ...USERS.list.map(x=>+String(x.id).slice(1)||0));
-  USERS.list=USERS.list.filter(x=>x.id!==id); try{ localStorage.removeItem(SAVE_NS+".u."+id); localStorage.removeItem("frDIn.pg."+id); }catch(e){}
+  USERS.list=USERS.list.filter(x=>x.id!==id); try{ for(const k of [SAVE_NS+".u."+id, "frDI.u."+id, "frDIn.u."+id, "frDI.pre.u."+id, "frDIn.pg."+id, "frDIn.g."+id, "frDIn.a."+id]) localStorage.removeItem(k); }catch(e){}
   // (.77) only this learner's keys go; the page starts again once their recordings are gone (or after 2 s), never before
   let clips=Promise.resolve(); try{ clips=clipStore("all").then(all=>Promise.all(Object.keys(all).filter(k=>k.startsWith(id+"_")).map(k=>clipStore("del", k)))).catch(()=>{}); }catch(e){}
   if(USERS.current===id){ USERS.current=USERS.list[0].id; saveUsers(); try{ sessionStorage.removeItem("frDIn.chosen"); sessionStorage.setItem("frDIn.showWho","1"); }catch(e){} Promise.race([clips, new Promise(r=>setTimeout(r, 2000))]).then(()=>location.reload()); } else { saveUsers(); renderPanel(); }
@@ -2202,7 +2236,8 @@ const UI = (()=>{
   // a touch that was taken: the card goes down and comes back
   function press(el){ if(!el) return; el.classList.add("pressed"); setTimeout(()=>el.classList.remove("pressed"), 130); }
   function exerciseDone(){ const bar=document.getElementById("bar"); if(!bar) return; bar.classList.remove("exDone"); void bar.offsetWidth; bar.classList.add("exDone"); }
-  return {pref, savePref, haptic, turn, voice, progStart, progDraw, onLog, layout, fonts, press, exerciseDone, PROG, VIEW};
+  function progTick(id){ if(id) PROG.done.add(id); progDraw(); }
+  return {pref, savePref, haptic, turn, voice, progStart, progDraw, progTick, onLog, layout, fonts, press, exerciseDone, PROG, VIEW};
 })();
 
 /* ============================================================
@@ -2488,10 +2523,14 @@ function unitClips(ex){ let slow=true; try{ slow=/"slow":true/.test(JSON.stringi
     if(Array.isArray(it.cueVoices) && it.questionUnits.length){ it.questionUnits.forEach((u, idx)=>{ const v=it.cueVoices[idx]; if(v && v!=="teacher") urls.add(LEARNER_CLIP(say(v, [u]))); }); }
     if(it.introOnly) urls.add(LEARNER_CLIP(answerUnits(it).join(" ")));
     const cv=it.answerUnits && corrVoiceOf(it.answerUnits.join(" "), it); if(cv) urls.add(LEARNER_CLIP(say(cv, it.answerUnits))); })); }catch(e){}
-  try{ ex.parts.forEach(p=>p.items.forEach(it=>{ const a=(it.answerUnits||[]).join(" ").trim();      // (.91) the line Marie corrects "Je V." with (corrModel jeOwn: "Répète : je V."; answerUnits(it) needs the exercise playing, so the units are read here)
-    // (.94) and the line she corrects "Tu V." with, said to Marie or a model learner ("Et moi ?" -> "Tu danses."): tuOwn, "Répète : tu V."
-    if(!((youAt(it) && /^Je \S+\.$/.test(a)) || /^Tu \S+\.$/.test(a)) || /^R[ée]p[èe]te\b/.test((it.questionUnits||[]).join(" "))) return;
-    clipsOf(["Répète : "+a.charAt(0).toLowerCase()+a.slice(1)], false).forEach(u=>urls.add(u)); })); }catch(e){}
+  try{ ex.parts.forEach(p=>p.items.forEach(it=>{ const a=(it.answerUnits||[]).join(" ").trim();      // (.91, .126 F-07) the line Marie corrects "Je/J' ..." and "Tu ..." with (corrModel jeOwn/tuOwn: "Répète : ...")
+    if(!a || isOwnName(it) || /^R[ée]p[èe]te\b/.test((it.questionUnits||[]).join(" "))) return;
+    const isJ = /^(?:Je |J')/.test(a) && !vocJeBy(a, it);
+    const isT = it.at && it.at!=="you" && /^Tu \S+/.test(a);
+    if(!isJ && !isT) return;
+    const rj="Répète : "+a.charAt(0).toLowerCase()+a.slice(1);
+    const use = (TEACHER.index && TEACHER.index[teacherKey(rj)]) ? [rj] : ["Répète :", a];
+    clipsOf(use, false).forEach(u=>urls.add(u)); })); }catch(e){}
   return [...urls]; }
 function commonClips(){ const urls=clipsOf(["Vas-y.", "Non.", "Oui.", "Touche.", "À toi.", "Lis.", "Compte.", "Écoute.", "Avec moi.", "Répète :", "Je m'appelle "+VOCAB.claire.name+"."]);
   try{ ["paul","julie"].forEach(w=>urls.add(LEARNER_CLIP(voiceLine(w, ["Je m'appelle "+VOCAB[w].name+"."])))); }catch(e){}
@@ -2521,19 +2560,28 @@ const lessonHere = () => !!(TEACHER.index && LEARNER.index) && firstPart(planNow
    counts them; no connection and some not kept: "This lesson needs a connection the first time. Trying again…" and asked for again (at once
    when the phone says it is online, else every 3 s); nothing arriving for 25 s (.67): let through, with a FAULT line */
 async function waitClips(get, LABEL){
-  const NEEDS="This lesson needs a connection the first time. Trying again…", t0=performance.now(); let last=t0, told=0, off=false, stuck=false;
-  const show=(done,total,firm)=>{ try{ SPLASH.show(); SPLASH.progress(total && !firm ? Math.min(0.98, done/total) : null, firm || LABEL+(total ? " · "+done+" of "+total : ""), !!firm); }catch(e){} };
+  const NEEDS="This lesson needs a connection the first time. Trying again…", t0=performance.now(); let last=t0, told=0, off=false, stuck=false, cancelled=false;
+  let wakeCancel=null;
+  const cancelProm=new Promise(r=>{ wakeCancel=()=>r("cancelled"); });
+  const doCancel=()=>{ if(cancelled) return; cancelled=true; trace("offline clip load cancelled by learner"); if(wakeCancel) wakeCancel(); };
+  const show=(done,total,firm)=>{ try{ SPLASH.show(); SPLASH.progress(total && !firm ? Math.min(0.98, done/total) : null, firm || LABEL+(total ? " · "+done+" of "+total : ""), !!firm); if(firm && SPLASH.cancel) SPLASH.cancel("Back to today", doCancel); }catch(e){} };
   show(0, 0);
-  for(let round=0; !get().every(clipHere); ){
-    const lost=get().filter(u=>CLIPS.lost[u]);
-    if(lost.length){ off=true; if(!told++) trace("no connection, and "+lost.length+" clip(s) of the lesson are not on the phone: the loading screen says that the lesson needs a connection the first time, and tries again");
-      show(0, 0, NEEDS); await new Promise(r=>{ const on=()=>{ clearTimeout(t); r(); }, t=setTimeout(()=>{ removeEventListener("online", on); r(); }, 3000); addEventListener("online", on, {once:true}); });
-      lost.forEach(clipForget); last=performance.now(); }
-    else if(round++>=4) break;      // again if the place has changed meanwhile (the shell's choice of lesson)
-    const all=clipsAhead(get(), LESSON_SET.wide, (d,t,u)=>{ last=performance.now(); off=off && !!CLIPS.lost[u]; show(d, t, off ? NEEDS : null); });
-    const dog=new Promise(r=>{ const w=setInterval(()=>{ if(performance.now()-last>25000){ clearInterval(w); r("stuck"); } }, 1000); all.then(()=>clearInterval(w)); });
-    if((await Promise.race([all, dog]))==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
-  return {ms:Math.round(performance.now()-t0), told, stuck}; }
+  try{
+    for(let round=0; !cancelled && !get().every(clipHere); ){
+      const lost=get().filter(u=>CLIPS.lost[u]);
+      if(lost.length){ off=true; if(!told++) trace("no connection, and "+lost.length+" clip(s) of the lesson are not on the phone: the loading screen says that the lesson needs a connection the first time, and tries again");
+        show(0, 0, NEEDS);
+        const waitRetry=new Promise(r=>{ const on=()=>{ clearTimeout(t); r("retry"); }, t=setTimeout(()=>{ removeEventListener("online", on); r("retry"); }, 3000); addEventListener("online", on, {once:true}); });
+        if((await Promise.race([waitRetry, cancelProm]))==="cancelled") break;
+        lost.forEach(clipForget); last=performance.now(); }
+      else if(round++>=4) break;      // again if the place has changed meanwhile (the shell's choice of lesson)
+      const all=clipsAhead(get(), LESSON_SET.wide, (d,t,u)=>{ last=performance.now(); off=off && !!CLIPS.lost[u]; show(d, t, off ? NEEDS : null); });
+      const dog=new Promise(r=>{ const w=setInterval(()=>{ if(performance.now()-last>25000){ clearInterval(w); r("stuck"); } }, 1000); all.then(()=>clearInterval(w)); cancelProm.then(()=>clearInterval(w)); });
+      const res=await Promise.race([all, dog, cancelProm]);
+      if(res==="cancelled") break;
+      if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
+  } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
+  return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
 const CACHE_V="faultless-app-v1";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
@@ -2557,14 +2605,17 @@ async function lessonLoad(){
     LESSON_SET.ready=lessonAhead(); return; }
   LOADING.on=true; trace("the lesson's content is not all on the phone yet: the loading screen");
   const warm=painted().then(()=>warmPictures(true));      // (.88, S-6) the run's pictures are drawn while the clips come in (the bar stays the clips')
-  try{ const w=await waitClips(first, "Loading the lesson"); try{ SPLASH.progress(null, "Getting the pictures ready"); }catch(e){} await warm;
+  let _llCancelled=false;
+  try{ const w=await waitClips(first, "Loading the lesson");
+    if(w.cancelled){ _llCancelled=true; return {cancelled:true}; }
+    try{ SPLASH.progress(null, "Getting the pictures ready"); }catch(e){} await warm;
     trace("the loading screen, start path \"the clips were loading\": up for "+Math.round(performance.now()-t1)+" ms (the clips: "+w.ms+" ms; the run's pictures were drawn meanwhile)");
     if(w.stuck) trace("FAULT the lesson's content neither loaded nor failed 25 s after its last sign of life: the lesson is let through");
     const none=first().filter(u=>CLIPS.none[u]);
     if(none.length) trace("FAULT lesson content: "+none.length+" clip(s) could not be fetched ("+none.slice(0,3).map(clipName).join(", ")+(none.length>3?" …":"")+")");
     if(lessonHere()) trace("the lesson's content is on the phone (its first part: "+w.ms+" ms under the loading screen; "+keptOf(first())+(w.told ? "; asked for again "+w.told+" time(s) while there was no connection" : "")+")");
     else trace("the lesson begins with "+first().filter(u=>!CLIPS.here[u]).length+" clip(s) of its content still on their way ("+w.ms+" ms under the loading screen)"); }
-  finally{ LOADING.on=false; LOADING.soon=false; try{ window.SPLASH && SPLASH.done(); }catch(e){} LESSON_SET.ready=lessonAhead(); }      // the rest of the plan, behind
+  finally{ LOADING.on=false; LOADING.soon=false; try{ window.SPLASH && SPLASH.done(); }catch(e){} if(!_llCancelled) LESSON_SET.ready=lessonAhead(); }      // the rest of the plan, behind
 }
 /* (.88; the owner's run of Lesson 3 on .86, 19 Nov 2026, Android Chrome: "AV FAULT — av voyage: speaker 30 ms behind the audio clock, longest
    frame gap 278 ms" on Marie's very first "Voyage.", the first time the travel figure was drawn; every later clip 44 ms or less; then reader
@@ -2857,7 +2908,19 @@ function countParts(u){ const m=COUNT_RE.exec(u.trim()); if(!m) return null;
 async function sayCount(c){
   if(c.repete){ await speakTeacher("Répète :"); await sleep(300); }
   for(let i=0;i<c.nums.length;i++){ await speakTeacher(c.nums[i]); if(i<c.nums.length-1) await sleep(COUNT_GAP); } }
+let _visWaiters=[], _silentStreak=0;
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden){ try{ stopRec(); window.LISTENER && LISTENER.micOff(); }catch(e){} }
+  else if(_visWaiters.length){ const w=_visWaiters.splice(0); w.forEach(r=>r()); }
+});
+function waitVisible(){
+  if(!document.hidden) return Promise.resolve();
+  try{ stopRec(); window.LISTENER && LISTENER.micOff(); }catch(e){}
+  trace("lesson paused: page hidden");
+  return new Promise(r=>_visWaiters.push(r)).then(()=>{ trace("lesson resumed: page visible"); });
+}
 async function say(units, who="tutor", pause=S.settings.pause, tail=0){
+  await waitVisible();
   if(typeof units==="string") units=[units];
   if(!units.length) return;                    // nothing to say (e.g. the "Écoute" direction, dropped 9 Nov 14:21)
   if(who!=="group" && units.some(u=>countParts(u))) who="tutor";   // no learner clip says the numbers apart: the teacher alone
@@ -2923,7 +2986,7 @@ async function untilSignal(){ const w = SIGNAL_DELAY - (Date.now()-lastSpeechEnd
    SPEECH IN — French recognition, signalled by the green border
    ============================================================ */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recogBroken = !SR;
+let recogBroken = false;
 const signalEl = document.getElementById("signal");
 // The border is always shown. Brown: no response wanted. Green: respond now.
 // "listen" = green with the microphone open; "lead" = green while the teacher says it with the learner,
@@ -2993,17 +3056,20 @@ const RE_SYLVIE = new RegExp("(^| )souris (?=(?:"+VERB_FORMS+"|et)(?: |$))","g")
 const RE_IL_NOUN = new RegExp("(^| )(?:il|elle) (?=(?:"+NOUN_FORMS+")(?: |$))","g");
 const MULTI = Object.values(VOCAB).flatMap(v=>v.accept.filter(a=>a.includes(" ")).map(a=>[new RegExp("(^| )"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?= |$)","g"), "$1"+v.name.toLowerCase()]));
 function tokensOf(text){
-  let n = normalise(text).replace(/(^| )(je |j'|j)m'? ?app?ell?e(?= |$)/g, "$1jemappelle");   // je m'appelle, j'm'appelle, je mappelle…
+  // (.126, F-33/F-06) strip fillers and collapse immediate repeats before fused-unit joins and the mid-phrase "ça" strike rule
+  const _w0 = normalise(text).split(" ").filter(w=>w && !FILLERS.includes(w));
+  let n = _w0.filter((w,i)=> i===0 || w!==_w0[i-1]).join(" ");
+  n = n.replace(/(^| )(je |j'|j)m'? ?app?ell?e(?= |$)/g, "$1jemappelle");   // je m'appelle, j'm'appelle, je mappelle…
   n = n.replace(/(^| )moi,? c'? ?est(?= |$)/g, "$1moicest");                                       // (.83, D-01) moi c'est: the own-name frame, one unit
   n = n.replace(/(^| )tu t'? ?app?ell?es?(?= |$)/g, "$1tutappelles");                             // tu t'appelles (said to the teacher about her)
-  n = n.replace(/(^| )s'app?ell?e(?:s|nt)?(?= |$)/g, "$1sappelle");
-  n = n.replace(/(^| )oui oui(?= |$)/g, "$1ouioui");                                                  // (.48) "Oui oui." (yes, yes): one unit, so the stutter rule does not take one away                                 // il / elle s'appelle … (the pronoun before it is judged)
+  n = n.replace(/(^| )s'app?ell?e(?:s|nt)?(?= |$)/g, "$1sappelle");                                // il / elle s'appelle … (the pronoun before it is judged)
   /* "toi" at the end of the two commands, as the listener writes it. Run of 10 Nov 16:36 (Jon, Lesson 2): "Lève-toi", said
      right every time, came out as "lève trois" 14 times in 16 and was marked wrong 14 times ("trois" is in the list as a
      number, and an English "toi" has the r-coloured start of "trois" for this small model). Nobody says "lève trois" or
      "lève toit": after "lève" / "assieds" those words are "toi". */
   n = n.replace(/(^| )l[èe]ves?[- ](?:toi|trois|toits?)(?= |$)/g, "$1levetoi").replace(/(^| )ass(?:ieds?|is|ois)[- ](?:toi|trois|toits?)(?= |$)/g, "$1assiedstoi");
-  n = n.replace(/(^| )([1-9]{2,7})(?= |$)/g, (m,a,d)=>a+d.split("").join(" "));                    // "1234" = un, deux, trois, quatre
+  // (.126, F-31) keep 11-19 intact for n11-n19; split multi-digit count runs like "1234" = un, deux, trois, quatre
+  n = n.replace(/(^| )([1-9]{2,7})(?= |$)/g, (m,a,d)=> /^1[1-9]$/.test(d) ? m : a+d.split("").join(" "));
   n = n.replace(/(^| )(?:il )?y ?'?en a(?= |$)/g, "$1ilyena");                                     // il y en a ("y en a cinq": the "il" is dropped in everyday speech and by the listener; 8 of 32 synthetic voices)
   n = n.replace(/(^| )(?:il )?y ?'?a(?= |$)/g, "$1ilya");
   n = n.replace(/(^| )(?:il )?y ?'?avait(?= |$)/g, "$1ilyavait");      // (Lesson 13) il y a ("y a": the "il" dropped by the listener, as for il y en a; R-156: the listener's tolerance, not a form taught)
@@ -3279,14 +3345,16 @@ let recentSaid=[];
 let recGen=0, activeR=null;
 function stopRec(){ recGen++; if(activeR){ try{ activeR.onresult=activeR.onend=activeR.onerror=activeR.onstart=null; activeR.abort(); }catch(e){} activeR=null; } }
 async function synthIdle(){ const t=Date.now(); while(synth && (synth.speaking||synth.pending) && Date.now()-t<3000) await sleep(40); }
-function listen(expect, alsoOk=[]){
+async function listen(expect, alsoOk=[]){
+  await waitVisible();
   window.__expect = expect;                 // for the automatic test harness (an oracle learner answers what is expected)
   // an echo that is, contains, or is made only of parts of the answer is never removed
   const partOf = w => expect.concat(...alsoOk).some(e=>SLOT[e] && SLOT[e].includes(w)) || (()=>{ const r=nameOf(w); return !!(r && expect.includes(r.n)); })();
   const echoes = recentSaid.map(u=>tokensOf(u)).filter(e=> e.length && !e.some(w=>{ const r=nameOf(w); return r && expect.includes(r.n); }) && !e.every(partOf));
   recentSaid=[];
-  if(S.settings.manual || recogBroken){ signal("listen"); return listenManual(expect); }
+  if(S.settings.manual){ signal("listen"); return listenManual(expect, alsoOk, echoes); }
   if(S.settings.engine!=="google" && VOSK.model && window.LISTENER && LISTENER.audioReady) return listenVosk(expect, alsoOk);
+  if(!SR || recogBroken){ try{ window.LISTENER && LISTENER.micOff(); }catch(e){} signal("listen"); return listenManual(expect, alsoOk, echoes); }
   return new Promise(async resolve=>{
     stopRec();
     await synthIdle(); const cueEnd=lastSpeechEnd;   // the cue (the last thing the teacher says) has finished
@@ -3295,7 +3363,7 @@ function listen(expect, alsoOk=[]){
     let rec=startParallelRecording();
     const resolveR = async v => { const extra = rec ? await rec.stop() : {}; if(extra.clip) trace("recording kept: "+extra.clip+" (peak "+extra.recPeak+")"); else if(extra.recNote) trace(extra.recNote);
       resolve(Object.assign({}, v, extra, {expectPhrase:phraseOf(expect)})); };
-    let R; try{ R=new SR(); }catch(e){ recogBroken=true; signal("listen"); resolve(listenManual(expect)); return; }
+    let R; try{ R=new SR(); }catch(e){ recogBroken=true; signal("listen"); resolve(listenManual(expect, alsoOk, echoes)); return; }
     activeR=R;
     R.lang="fr-FR"; R.continuous=true; R.interimResults=true; R.maxAlternatives=5;
     let t0=Date.now(), last=0, heardAny=false, finished=false, results=[], restarted=false, opened=false;
@@ -3372,7 +3440,7 @@ let KEEP_THIS=false;
 async function keepClip(audio){
   if(!S.settings.keepAudio && !KEEP_THIS) return null;       // KEEP_THIS (.24): an answer of a sound-pair task is always kept, so that it can be ruled on from the recording
   const id=USERS.current+"_c"+Date.now().toString(36)+(clipSeq++);      // the user's id first: whose recording it is
-  try{ await clipStore("put", id, LISTENER.wav(audio)); SESSION.clips.push(id); return id; }catch(e){ return null; }
+  try{ await clipStore("put", id, LISTENER.wav(audio)); SESSION.clips.push(id); if(SESSION.clips.length%10===0 || clipSeq>=CLIP_CAP) pruneClips(USERS.current, CLIP_CAP); return id; }catch(e){ return null; }
 }
 /* Every answer is recorded, whichever recogniser judges it (Jon 9 Nov: "the real audio of what happened is the ground truth").
    While Chrome's recogniser listens, the app records the same microphone in parallel. Some phones may not allow two
@@ -3393,11 +3461,45 @@ function startParallelRecording(){
 }
 /* (switch-over) the learner's own recordings (their own name, played in the own-name model: S.ownClips) are where the live app kept them
    once this page is the app at the root (SAVE_NS "frDI": "faultless-clips"); the preview keeps its own ("faultless-next-clips") */
-function clipStore(op, key, val){
-  return new Promise((res,rej)=>{ const r=indexedDB.open(SAVE_NS==="frDI" ? "faultless-clips" : "faultless-next-clips",1); r.onupgradeneeded=()=>r.result.createObjectStore("clips");
-    r.onerror=()=>rej(r.error); r.onsuccess=()=>{ const db=r.result, tx=db.transaction("clips", op==="get"||op==="all"?"readonly":"readwrite"), st=tx.objectStore("clips");
-      let q; if(op==="put") q=st.put(val,key); else if(op==="del") q=st.delete(key); else if(op==="get") q=st.get(key); else if(op==="all"){ const out={}; const c=st.openCursor(); c.onsuccess=()=>{ const cur=c.result; if(cur){ out[cur.key]=cur.value; cur.continue(); } else res(out); }; return; } else q=st.clear();
-      q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }; });
+let _clipDBP=null;
+function _clipDB(){
+  if(_clipDBP) return _clipDBP;
+  _clipDBP=new Promise((res,rej)=>{
+    const r=indexedDB.open(SAVE_NS==="frDI" ? "faultless-clips" : "faultless-next-clips", 1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("clips");
+    r.onerror=()=>{ _clipDBP=null; rej(r.error); };
+    r.onsuccess=()=>{ const db=r.result; db.onclose=()=>{ _clipDBP=null; }; db.onversionchange=()=>{ try{ db.close(); }catch(e){} _clipDBP=null; }; res(db); };
+  });
+  return _clipDBP;
+}
+async function clipStore(op, key, val){
+  const db=await _clipDB();
+  return new Promise((res,rej)=>{
+    const ro=(op==="get"||op==="all"||op==="keys"||op==="getMany");
+    const tx=db.transaction("clips", ro?"readonly":"readwrite"), st=tx.objectStore("clips");
+    if(op==="all"){ const out={}; const c=st.openCursor(); c.onsuccess=()=>{ const cur=c.result; if(cur){ out[cur.key]=cur.value; cur.continue(); } else res(out); }; c.onerror=()=>rej(c.error); return; }
+    if(op==="keys"){ const q=st.getAllKeys(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); return; }
+    if(op==="getMany"){ const out={}; const ids=Array.isArray(key)?[...new Set(key)]:[]; if(!ids.length){ res(out); return; } let left=ids.length;
+      for(const id of ids){ const q=st.get(id); q.onsuccess=()=>{ if(q.result!==undefined) out[id]=q.result; if(--left===0) res(out); }; q.onerror=()=>{ if(--left===0) res(out); }; } return; }
+    if(op==="delMany"){ const ids=Array.isArray(key)?key:[]; for(const id of ids) st.delete(id); tx.oncomplete=()=>res(ids.length); tx.onerror=()=>rej(tx.error); return; }
+    let q; if(op==="put") q=st.put(val,key); else if(op==="del") q=st.delete(key); else if(op==="get") q=st.get(key); else q=st.clear();
+    q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error);
+  });
+}
+const CLIP_CAP = 250;
+async function pruneClips(uid=USERS.current, cap=CLIP_CAP){
+  try{
+    const keys=await clipStore("keys"), pref=uid+"_c";
+    const mine=keys.filter(k=>typeof k==="string" && k.startsWith(pref));
+    if(mine.length<=cap) return 0;
+    const protect=new Set();
+    try{ (S.ownClips||[]).forEach(x=>x && x.id && protect.add(x.id)); (S.jeClips||[]).forEach(x=>x && x.id && protect.add(x.id)); }catch(e){}
+    const tsOf=k=>{ const m=/_c([0-9a-z]+)/.exec(k); return m ? parseInt(m[1], 36) : 0; };
+    const droppable=mine.filter(k=>!protect.has(k)).sort((a,b)=>tsOf(a)-tsOf(b) || (a<b?-1:a>b?1:0));
+    const over=droppable.length - cap;
+    if(over<=0) return 0;
+    return await clipStore("delMany", droppable.slice(0, over));
+  }catch(e){ return 0; }
 }
 // Vosk's output, judged like any transcript; "[unk]" (something outside the course's phrases) at the very start or end is
 // a cough or a filler, anywhere else it is a wrong word
@@ -3728,7 +3830,8 @@ async function listenVosk(expect, alsoOk=[]){
     if(ws.length){
       if(!sawWord){ sawWord=true; const w=ws[0], s0=Math.round(w.start*1000), e0=Math.round(w.end*1000);
         if(s0<200 || e0<=460){ const pk=sound?sound.peak(s0,e0):0, lv=sound?sound.level(20,80):0;
-          const okS=new Set([want.split(" ")[0], ...alsoOk.map(a=>listenerWords(phraseOf(a).toLowerCase().replace(/[.!?]/g,"").trim()).split(" ")[0])]);
+          const okS=new Set([want.split(" ")[0], ...alsoOk.map(a=>listenerWords(phraseOf(a).toLowerCase().replace(/[.!?,]/g,"").trim()).split(" ")[0])]);
+          for(const seq of [expect, ...(alsoOk||[])]){ const e0=(seq||[]).find(x=>x!=="REST"); if(e0 && SLOT[e0]) for(const x of SLOT[e0]) okS.add(x); else if(e0 && VOCAB[e0]) for(const x of VOCAB[e0].accept) okS.add(x); }
           if((expect||[])[0]==="CEST") okS.add("ce");
           if((expect||[]).length===3 && ["sur","sous","dans","devant","derriere"].includes(expect[0])){ okS.add("il"); okS.add("elle"); }
           const keepFast = ws.length>=2 && (Math.round(ws[1].start*1000)-e0)<=120 && okS.has(w.word);
@@ -3748,7 +3851,7 @@ async function listenVosk(expect, alsoOk=[]){
   const textNow=()=>voskClean(rawAll(), expect);
   let buf=[], n=0;
   const feed=c=>{ try{ UI.voice(c); }catch(e){} buf.push(c); n+=c.length; if(n>=1600){ const a=new Float32Array(n); let o=0; for(const x of buf){ a.set(x,o); o+=x.length; } buf=[]; n=0; rec.acceptWaveformFloat(a,16000); } };
-  const want=listenerWords(phraseOf(expect).toLowerCase().replace(/[.!?]/g,"").trim());
+  const want=listenerWords(phraseOf(expect).toLowerCase().replace(/[.!?,]/g,"").trim());
   // an answer that stops part-way ("un…", "je m'appelle…" before the name) may be a slow learner: keep listening a little
   // the answer has ended after 0.45 s of quiet (was 0.7 s; Jon 9 Nov 14:21: responses per minute is what counts). An answer
   // that is still incomplete ("un…") gets the extra wait below, so a slow learner is not cut off.
@@ -3765,8 +3868,13 @@ async function listenVosk(expect, alsoOk=[]){
      2.6 s after it. Six times in a tester's two runs (13 and 14 Nov 2026) he then said the other word into that wait, 1.8 to 2.6 s
      after the first ("un … une"), and was corrected for the pair; three more of the owner's turns sat out the wait. Where the
      answer asked for is the front word alone, nothing is part-way: "un" for "Une." ends the turn like any other wrong word. */
-  const wants = [want].concat((alsoOk||[]).map(a=>listenerWords(phraseOf(a).toLowerCase().replace(/[.!?]/g,"").trim())).filter(Boolean));
-  const partWay = t => wants.some(w=>w.startsWith(t)) && !(loneFront && t!==want);
+  const wants = [want].concat((alsoOk||[]).map(a=>listenerWords(phraseOf(a).toLowerCase().replace(/[.!?,]/g,"").trim())).filter(Boolean));
+  const _tokFits = (e, w) => SLOT[e] ? SLOT[e].includes(w) : (VOCAB[e] && VOCAB[e].accept.includes(w)) || (nameOf(w)||{}).n === e;
+  const _tokPrefix = (text, seq, strict) => { const exp=(seq||[]).filter(x=>x!=="REST"), ts=tokensOf(text);
+    if(!ts.length || ts.length>exp.length || (strict && ts.length>=exp.length)) return false;
+    for(let i=0;i<ts.length;i++) if(!_tokFits(exp[i], ts[i])) return false;
+    return true; };
+  const partWay = t => !!t && !(loneFront && t!==want) && (wants.some(w=>w.startsWith(t)) || [expect, ...(alsoOk||[])].some(seq=>_tokPrefix(t, seq, false)));
   /* (.72) A hesitation so far and nothing else ("euh", or "un" where it cannot be the answer: judge, HESIT_WORDS), or a hesitation and then the
      start of the answer: the learner is still answering, and gets the same extra wait as an answer that stopped part-way. */
   const hesitating = t => { const w=normalise(t||"").split(" ").filter(x=>x && !FILLERS.includes(x)); if(!w.length) return !!normalise(t||"");
@@ -3775,7 +3883,7 @@ async function listenVosk(expect, alsoOk=[]){
   const watch=setInterval(()=>{ if(!stopNow || expect.includes("REST")) return; const t=textNow(); if(!t) return;
     const still=Date.now()-rawSince, open=Date.now()-micAt, st=sound && sound.state();
     if(st && st.speechStart<0 && !nFinal && !(askedTimes && Date.now()-askedTimes>300)){ if(still>=450 && open>=700 && !askedTimes){ askedTimes=Date.now(); rec.retrieveFinalResult(); } return; }
-    const _earlyHold = wants.some(w=>w.startsWith(t+" ")) ? 700 : 450;
+    const _earlyHold = (wants.some(w=>w.startsWith(t+" ")) || [expect, ...(alsoOk||[])].some(seq=>_tokPrefix(t, seq, true))) ? 700 : 450;
     if(still>=_earlyHold && open>=700 && judge(t, expect, [], alsoOk, {raw:rawAll()}).ok){ early=true; earlyWhy=`the whole answer heard, unchanged for ${(_earlyHold/1000).toFixed(2)} s`; earlyOkText=t; return stopNow(); }
     if(st && st.speechStart<0 && open>=1100 && still>=(partWay(t) || hesitating(t)?2450:600)){ if(longTail()) return; early=true; earlyWhy="words said in the first 0.45 s, nothing since"; stopNow(); } }, 50);
   const cap = await LISTENER.capture({noSpeechMs:7000, endSilenceMs:450, extraSilenceMs:2000, longMs:LISTEN.longMs||0, ignoreMs:ECHO_MS, onAudio:feed, onStart:(s,snd)=>{ stopNow=s; sound=snd; },
@@ -3807,6 +3915,9 @@ async function listenVosk(expect, alsoOk=[]){
       }
       return !!t && (expect.includes("REST") ? rawNow===want : partWay(t) || hesitating(t)); } });
   clearInterval(watch); clearTimeout(sigT); signal(false); trace("mic closed: "+cap.status+(early?" ("+earlyWhy+")":""));
+  if(cap.status==="fault"){ try{ rec.remove(); }catch(e){} const clip=await keepClip(cap.all);
+    trace("LISTENING FAULT: audio stream stalled during capture; the turn is not scored");
+    return {clip, engine:"vosk", expectPhrase:phraseOf(expect), raw:"", status:"silence", heard:[], ok:false, reason:"audio stalled", speech:true, fault:true}; }
   /* The microphone swamped by a loud low noise (the phone lying on something that moves: LISTENER.swamp): nothing the
      listener writes for such a turn means anything. Not scored (a listening fault); the narrator says what to do, once
      an exercise (presentTest). */
@@ -3894,7 +4005,7 @@ async function listenVosk(expect, alsoOk=[]){
   trace(`vosk: "${raw}" → ${v.ok?"correct":v.reason}`+(v.ok && v.hesitation ? " ("+v.reason+")" : ""));
   return Object.assign(base,{status:"heard", heard:[text], ...v});
 }
-function listenManual(expect){
+function listenManual(expect, alsoOk=[], echoes=[]){
   const box=document.getElementById("manual"); box.hidden=false;
   const inp=document.getElementById("manualText"); inp.value=""; setTimeout(()=>inp.focus(),50);
   return new Promise(resolve=>{
@@ -3903,7 +4014,7 @@ function listenManual(expect){
       if(kind==="ok") resolve({status:"heard", heard:["(marked correct)"], ok:true, reason:""});
       else if(kind==="bad") resolve({status:"heard", heard:["(marked wrong)"], ok:false, reason:"marked wrong"});
       else if(kind==="silence") resolve({status:"silence", heard:[], ok:false, reason:"no answer"});
-      else { const v=judge(text, expect); resolve({status:"heard", heard:[text], ...v}); }
+      else { const v=judge(text, expect, echoes, alsoOk); resolve({status:"heard", heard:[text], ...v}); }
     };
   });
 }
@@ -4661,21 +4772,23 @@ async function setPortraits(sc){
     if(sc.row.every(x=>x && typeof x==="object" && x.person && !x.doing && !x.did && !x.card && !(x.looks && x.looks.length))){
       const alias={}, side=Object.assign({}, sc.side||{}); sc.row.forEach((x,i)=>{ side[x.person]=true; alias["s"+i] = x.person==="paul" ? "pL" : "pR"; });
       sc=Object.assign({}, sc, {row:[], side, alias}); }
-    /* (.25) one person who is doing something or holds a card ("Je vais danser, tu vas danser.": Marie holds the card, so does
-       Pierre): the box goes to the left half and the person's picture to the right half */
-    else if(sc.row.length===1 && sc.row[0] && sc.row[0].person){
+    /* (.126, F-09) bothDoing when Marie and You are already both in the row doing it: the two cards show it cleanly, no overlapping box */
+    else if(sc.bothDoing && !sc.teacherDoing && !sc.learnerDoing && sc.row.some(x=>x && x.person==="claire") && sc.row.some(x=>x && x.person==="you")){
+      sc=Object.assign({}, sc, {bothDoing:null}); }
+    /* (.25, .126 F-09) one picture beside the action box (named person, man/woman, or object): box on the left, picture on the right */
+    else if(sc.row.length===1 && sc.row[0]){
       /* (.64; the reader of the rebuild, N1) the learner doing it together with Pierre or Sylvie ("On fait quoi ?" asked by them, L8E23 …):
          the box says so, "Pierre and you:", as it says "Marie and you:" when Marie does it with the learner */
       const p0=sc.row[0], same = a => a && p0.doing && (ACT_NAME[p0.doing]||p0.doing)===a,
-            withP = !sc.bothDoing && ((sc.learnerDoing && !sc.teacherDoing && same(sc.learnerDoing)) || (sc.teacherDoing && !sc.learnerDoing && same(sc.teacherDoing))) ? p0.person : null;      // (also Marie with Pierre or Sylvie: "Marie and Sylvie:", L8E22, E23)
+            withP = p0.person && !sc.bothDoing && ((sc.learnerDoing && !sc.teacherDoing && same(sc.learnerDoing)) || (sc.teacherDoing && !sc.learnerDoing && same(sc.teacherDoing))) ? p0.person : null;      // (also Marie with Pierre or Sylvie: "Marie and Sylvie:", L8E22, E23)
       if(withP){ const who1 = sc.learnerDoing ? "you" : "marie", act = sc.learnerDoing || sc.teacherDoing;
         sc=Object.assign({}, sc, {row:[], bothDoing:act, bothPair:[who1, withP], learnerDoing:null, teacherDoing:null, boxWith:withP, alias:Object.assign({}, sc.alias||{}, {s0:"actBox"})}); }
       else sc=Object.assign({}, sc, {row:[null, p0], boxLeft:true, alias:Object.assign({}, sc.alias||{}, {s0:"s1"})}); }
-    /* (.104; L17 On: two moving persons + the learner doing it too) put the learner's moving card in the row as the third card so the action box never overlaps the two cards */
-    else if(sc.row.length===2 && sc.row.every(x=>x && typeof x==="object" && x.person) && sc.learnerDoing && !sc.teacherDoing && !sc.bothDoing){
+    /* (.104, .126 F-09) two pictures + learnerDoing / teacherDoing: place the moving card in the row as the third card so the action box never overlaps the two pictures */
+    else if(sc.row.length===2 && sc.row.every(x=>x && typeof x==="object") && sc.learnerDoing && !sc.teacherDoing && !sc.bothDoing){
       const ing = Object.keys(ACT_NAME).find(k=>ACT_NAME[k]===sc.learnerDoing) || sc.learnerDoing;
       sc=Object.assign({}, sc, {row:sc.row.concat([{person:"you", doing:ing}]), learnerDoing:null}); }
-    else if(sc.row.length===2 && sc.row.every(x=>x && typeof x==="object" && x.person) && sc.teacherDoing && !sc.learnerDoing && !sc.bothDoing){
+    else if(sc.row.length===2 && sc.row.every(x=>x && typeof x==="object") && sc.teacherDoing && !sc.learnerDoing && !sc.bothDoing){
       const ing = Object.keys(ACT_NAME).find(k=>ACT_NAME[k]===sc.teacherDoing) || sc.teacherDoing;
       sc=Object.assign({}, sc, {row:sc.row.concat([{person:"claire", doing:ing}]), teacherDoing:null}); }
     else trace("FAULT LAYOUT: the action box and "+sc.row.length+" picture(s) are on the screen together"); }
@@ -5898,6 +6011,7 @@ const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that
   mirror_intro3: {t: "Asking while doing", parts: [
     {pic: () => XPIC.box("marie", "jump", {}),
      h: `<p>The one doing it asks. Watch first; then they ask you.</p>`}]},
+  still_there: {t: "Still there?", parts: [{h: `<p>No answer was heard. Tap <b>Got it</b> whenever you are ready to carry on.</p>`}]},
   dis_cava: {t: "Asking Pierre or Sylvie", parts: [
     {pic: () => XPIC.learner({turn: "speak", row: [{person: "paul"}, {person: "julie"}], lit: 0, crop: [130, PHONE_H], k: 0.42, label: "You ask Pierre"}, ""),
      h: `<p>When Marie says <b lang="fr">Dis : ça va ?</b>, she is telling you to <b>ask Pierre or Sylvie</b> how they are — not to answer about yourself.</p><p>Say <b lang="fr">Ça va ?</b> to them, and listen to their reply.</p>`}]},
@@ -5932,9 +6046,12 @@ function xcardEl(){
   const hint = () => { const left = sc.scrollHeight - sc.clientHeight - sc.scrollTop; o.classList.toggle("more", left > 8); };
   sc.addEventListener("scroll", hint, {passive: true}); window.addEventListener("resize", () => { if (XCARD.open) hint(); }); XCARD.hint = hint;
   more.onclick = () => sc.scrollBy({top: Math.round(sc.clientHeight * 0.7), behavior: (XPIC_STILL() ? "auto" : "smooth")});
+  let _xcSayP = Promise.resolve();
   o.addEventListener("click", async e => { const b = e.target && e.target.closest && e.target.closest(".xc-say"); if (!b || XCARD.saying) return;
-    XCARD.saying = true; b.classList.add("on"); try{ audioUnlock(); await say([b.dataset.say]); }catch(err){} finally{ XCARD.saying = false; b.classList.remove("on"); } });
-  o.querySelector("#xcardOk").onclick = () => { if (XCARD.done) XCARD.done("button"); };
+    XCARD.saying = true; b.classList.add("on");
+    _xcSayP = (async () => { try{ audioUnlock(); await say([b.dataset.say]); }catch(err){} finally{ XCARD.saying = false; b.classList.remove("on"); } })();
+    await _xcSayP; });
+  o.querySelector("#xcardOk").onclick = async () => { if (XCARD.saying) { try{ await _xcSayP; }catch(e){} } if (XCARD.done) XCARD.done("button"); };
   return o;
 }
 const XPIC_STILL = () => document.documentElement.dataset.motion === "less" || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -6582,12 +6699,24 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   const _fullAlts = (fullExpect && expect.length===1 && (expect[0]==="OUI" || expect[0]==="NON") && fullExpect.length>=3 && fullExpect[0]===expect[0]) ? [fullExpect.slice(1)] : [];
   if(fullExpect) alsoOk.push(fullExpect, ..._fullAlts);
   if(ctx) ctx.lastYesNo = (expect.length===1 && (expect[0]==="OUI" || expect[0]==="NON")) ? expect[0] : null;
+  await waitVisible();
   let r = await askAndListen(t, expect, think, alsoOk, cued);
+  while(document.hidden){ await waitVisible(); r = await askAndListen(t, expect, think, alsoOk); }
   if(r.status==="silence" || r.status==="echo"){   // once more, unscored, in case the microphone failed or heard only the app
     if(r.swamped && !ctx.swampSaid){ ctx.swampSaid=true; await explain(["swamped"]); }      // before asking again: the learner can put the phone down
     logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, result:(r.status==="echo"?"only the app's own words heard":"silence")+" (repeated, unscored)", heard:r.heard.slice(0,6), ...lx(r), delayed:!!ctx.delayedRec});
     r = await askAndListen(t, expect, think, alsoOk);
+    while(document.hidden){ await waitVisible(); r = await askAndListen(t, expect, think, alsoOk); }
   }
+  if(r.status==="silence" && !r.speech){
+    _silentStreak++;
+    if(_silentStreak>=3){
+      _silentStreak=0;
+      trace("lesson paused: still there? (3 consecutive unanswered turns)");
+      await explain(["still_there"]);
+      return presentTest(t, {retest, firstSeen, atoi, think, quiet, afterAtoi, fullExpect, _fullAlts});
+    }
+  } else { _silentStreak=0; }
   await litStill();      // (.59) the answer has come: the lit card goes still (once a whole loop has been seen)
   rest();
   // whichever recogniser listened: the question said back is that error by name, never a right answer
@@ -6650,7 +6779,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
     // (.84; the second reader, B-new-3) the answer is modelled as every correction models it (corrModel): the border on whom the answer is
     // about, "C'est Marie." said by a model learner (never Marie of herself), a "Répète :" test's cue again ("Répète : un.", never her lone "Un.")
     ph("listening fault"); trace("correction frame: "+corrKind(t)+" (listening fault: the model only, unscored)");
-    save(); if(isOwnName(t)) await ownNameCorrection(t, {why:"listening fault"}); else await corrModel(t, {noTurn:true}); rest(); return true;
+    LAST_TEST={id:t.id, ok:true, retest, fullChainDone:false}; save(); if(isOwnName(t)) await ownNameCorrection(t, {why:"listening fault"}); else await corrModel(t, {noTurn:true}); rest(); return true;
   }
   /* Own name (.24): a right answer's recording is kept as this learner's model for later own-name corrections; an answer
      that gives a course person's name and then "je m'appelle" again with a name of their own ("Je m'appelle Sylvie… je
@@ -6830,7 +6959,8 @@ async function corrModel(task, o={}){
   // (.94, Lesson 9: "Et moi ?" -> "Tu danses.", said to Marie of her own action) the same for "Tu V.": Marie's plain "Tu danses." would be
   // said to the learner, whose figure does another action; her "Répète : tu danses." is the learner's line (tuOwn)
   if(jeOwn(task) || tuOwn(task)){ const a=answerUnits(task).join(" ").trim(), rj="Répète : "+a.charAt(0).toLowerCase()+a.slice(1), tu=tuOwn(task);
-    if(!o.noTurn){ trace(tu ? "the tu-answer correction: \""+rj+"\" (never Marie's plain \""+a+"\" to the learner)" : "the je-answer correction: \""+rj+"\" (never Marie's plain \""+a+"\" of herself)"); await say([rj]); return; }
+    if(!o.noTurn){ trace(tu ? "the tu-answer correction: \""+rj+"\" (never Marie's plain \""+a+"\" to the learner)" : "the je-answer correction: \""+rj+"\" (never Marie's plain \""+a+"\" of herself)");
+      const hasRj=!!(TEACHER.index && TEACHER.index[teacherKey(rj)]); await say(hasRj ? [rj] : ["Répète :", a]); return; }
     const own = S.settings.manual ? null : await jeRecording(task);
     if(own){ speakLit("you", true, learnerSlot()); trace("the learner's own recording of \""+a+"\" played: "+own.id); await playOwn(own); speakLit("you", false); return; }
     trace("the "+(tu ? "tu" : "je")+"-answer with no turn after: the item's cue again (no recording of the learner's own \""+a+"\" yet)"); if(task.cueVoice) await cueAs(task.cueVoice, task.teacherUnits, task.cueAt, null); else await say(task.teacherUnits); return; }
@@ -6869,13 +6999,13 @@ const LONE_BY = {"Un.": "julie", "Il.": "julie", "Elle.": "paul"};
    "Répète :" test): its correction is never Marie's plain "Je V." (corrModel); its right answers' recordings are kept (S.jeClips, as the
    own-name ones) for the model where no turn follows */
 const youAt = it => { if(!it) return false; if(it.at==="you") return true; const m=/^s(\d+)$/.exec(it.at||""), x=m && it.scene && it.scene.row && it.scene.row[+m[1]]; return !!(x && typeof x==="object" && x.person==="you"); };
-const jeOwn = it => !!it && youAt(it) && /^Je \S+\.$/.test(answerUnits(it).join(" ").trim()) && !/^R[ée]p[èe]te\b/.test((it.questionUnits||[]).join(" "));
-/* (.91; reader 91's S-8) a "Répète : je V." item of the learner's own figure (Lesson 8 row 5): its no-turn model says no "Je V." (corrModel) */
-const jeRep = it => !!it && youAt(it) && /^Je \S+\.$/.test(answerUnits(it).join(" ").trim()) && /^R[ée]p[èe]te : je \S+\.$/i.test((it.questionUnits||[]).join(" ").trim());
-/* (.94, Lesson 9; .96, Lesson 11) an item whose answer is "Tu V." said to Marie or a model learner ("Et moi ?" -> "Tu danses."):
-   as jeOwn, its correction is never Marie's plain "Tu V." (said to the learner, whose figure does another action); its right answers' recordings are kept (S.jeClips) */
-const tuOwn = it => !!it && it.at && it.at!=="you" && /^Tu \S+\.$/.test(answerUnits(it).join(" ").trim()) && !/^R[ée]p[èe]te\b/.test((it.questionUnits||[]).join(" "));
-const tuRep = it => !!it && it.at && it.at!=="you" && /^Tu \S+\.$/.test(answerUnits(it).join(" ").trim()) && /^R[ée]p[èe]te : tu \S+\.$/i.test((it.questionUnits||[]).join(" ").trim());
+const jeOwn = it => { if(!it || isOwnName(it)) return false; const a=answerUnits(it).join(" ").trim(); return /^(?:Je |J')/.test(a) && !vocJeBy(a, it) && !/^R[ée]p[èe]te\b/.test((it.questionUnits||[]).join(" ")); };
+/* (.91, .126 F-07) a "Répète : je/j' ..." item: its no-turn model says no plain "Je/J' ..." (corrModel) */
+const jeRep = it => { if(!it || isOwnName(it)) return false; const a=answerUnits(it).join(" ").trim(); return /^(?:Je |J')/.test(a) && /^R[ée]p[èe]te : (?:je |j')/i.test((it.questionUnits||[]).join(" ").trim()); };
+/* (.94, .126 F-07) an item whose answer is "Tu ..." said to Marie or a model learner:
+   as jeOwn, its correction is never Marie's plain "Tu ..." (which would refer to the learner); its right answers' recordings are kept (S.jeClips) */
+const tuOwn = it => { if(!it || !it.at || it.at==="you") return false; const a=answerUnits(it).join(" ").trim(); return /^Tu \S+/.test(a) && !/^R[ée]p[èe]te\b/.test((it.questionUnits||[]).join(" ")); };
+const tuRep = it => { if(!it || !it.at || it.at==="you") return false; const a=answerUnits(it).join(" ").trim(); return /^Tu \S+/.test(a) && /^R[ée]p[èe]te : tu /i.test((it.questionUnits||[]).join(" ").trim()); };
 async function jeRecording(task){
   audioUnlock(); if(!actx) return null;
   const want=answerUnits(task).join(" ").trim();
@@ -6890,7 +7020,7 @@ async function jeRecording(task){
 /* (.86; reader 86's delta read) the one resolution of the voice that says a test's answer in a correction, at the seven-trial limit and on a
    listening fault (corrModel): a model learner (ownCestBy, LONE_BY) or Marie (null). dev/harness/replay/clipgate.js asks the app this same
    function for the clip it judges, so the gate hears the clip the app plays (proof CLIPGATE-CORR-VOICE) */
-const vocJeBy = (a, it) => { if(!it || !/^Je \S+\.$/.test(a.trim())) return null;
+const vocJeBy = (a, it) => { if(!it || !/^(?:Je |J')/.test(a.trim())) return null;
   const q = (it.teacherUnits ? it.teacherUnits.join(" ") : String(it.teacher||"")).trim();
   if(/^Pierre,\s+tu\b/.test(q)) return "paul";
   if(/^Sylvie,\s+tu\b/.test(q)) return "julie";
@@ -7075,7 +7205,7 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
       const _fc=(_nx && _nx.type==="task" && _nx.kind==="test" && (_nx.questionUnits||[]).join(" ").trim()==="La phrase entière." && Array.isArray(_nx.expect) && _nx.expect.length>=2) ? _nx : null;
       const ok=await presentTest(it,{firstSeen, atoi:!prevTest, think:thinkTime(it,{prevTarget, firstOfItem}), fullExpect:_fc?_fc.expect:null});
       prevTest=true; prevTarget=it.target; prevItem=it;
-      if(ok){ if(_fc && LAST_TEST.fullChainDone){ if(firstSeen) firstSeen.add(_fc.id); try{ UI.progTick && UI.progTick(); }catch(e){} i+=2; } else i++; continue; }
+      if(ok){ if(_fc && LAST_TEST.id===it.id && LAST_TEST.fullChainDone){ if(firstSeen) firstSeen.add(_fc.id); try{ UI.progTick && UI.progTick(_fc.id); }catch(e){} i+=2; } else i++; continue; }
       hadError=true; scheduleDelayed(part, anchor, it.id);
       /* The learner said the question back: that is not a wrong French answer but not knowing what is asked for. The
          narrator (English, as in the introduction) says so once, then the usual correction follows. */
@@ -7110,7 +7240,7 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
         if(cH && cF){
           const hOk=await presentTest(cH, Object.assign(retestOpts(cH), cFull ? {fullExpect: cF.expect} : {}));
           if(!hOk){ missIt=cH; fixed=false; }
-          else if(cFull && LAST_TEST.fullChainDone){ fixed=true; }
+          else if(cFull && LAST_TEST.id===cH.id && LAST_TEST.fullChainDone){ fixed=true; }
           else { const fOk=await presentTest(cF, retestOpts(cF)); if(fOk) fixed=true; else { missIt=cF; fixed=false; } }
         } else {
           fixed=await presentTest(it, retestOpts(it));
@@ -7293,7 +7423,7 @@ async function main(){
   // start of a lesson: delayed tests due at the start of this lesson
   if(S.ex===0 && !S.finished[lesson.exercises[0].id]){
     await runR4c(lesson);      // (R4c) after a duplicate's last copy: its exercises that are not firm, first
-    for(const d of S.delayed.filter(x=>x.dueLessonStart===lesson.id)){ d.dueLessonStart=null; await runDelayed(d, {afterEx: lesson.exercises[0].id, lessonStart: lessonAfterId(lesson.id)}); }
+    for(const d of S.delayed.filter(x=>x.dueLessonStart===lesson.id)){ await runDelayed(d, {afterEx: lesson.exercises[0].id, lessonStart: lessonAfterId(lesson.id)}); if(d.dueLessonStart===lesson.id){ d.dueLessonStart=null; save(); } }
   }
   /* Every exercise of the lesson that is not finished, from the first: not only those from the saved place on. Run of 10 Nov
      16:06: Exercise 2 had been left unfinished and the place moved past it (the tester panel's jump); the lesson then
@@ -7304,7 +7434,7 @@ async function main(){
     if(!S.finished[exId]) await runExercise(S.lesson, ei);
     // end of an exercise: delayed tests due after it (also catches any left over if the app was closed here)
     if(ei===lesson.exercises.length-1){ carryPastEnd(lesson, exId); continue; }
-    if(!(window.SHELL && SHELL.G && SHELL.G.replay)) for(const d of S.delayed.filter(x=>x.dueAfterEx===exId)){ d.dueAfterEx=null; await runDelayed(d, {afterEx: nextExId(exId), lessonStart: lessonAfterId(lesson.id)}); }
+    if(!(window.SHELL && SHELL.G && SHELL.G.replay)) for(const d of S.delayed.filter(x=>x.dueAfterEx===exId)){ await runDelayed(d, {afterEx: nextExId(exId), lessonStart: lessonAfterId(lesson.id)}); if(d.dueAfterEx===exId){ d.dueAfterEx=null; save(); } }
   }
   await endScreen();
 }
@@ -7679,8 +7809,9 @@ HEAR.over.then(()=>FIRST_SCREEN).then(()=>LESSON_SET.indexes()).then(()=>LESSON_
 try{ navigator.storage && navigator.storage.persist && navigator.storage.persist().then(ok=>trace("storage kept: "+ok)); }catch(e){}
 document.getElementById("playBtn").onclick=async ()=>{
   if(running){ if(playWaiter){ const w=playWaiter; playWaiter=null; showPlay(false); audioUnlock(); w(); } return; }
+  if(window.__COURSE_INCOMPLETE){ showCourseIncomplete(); return; }
   if(document.getElementById("playBtn").classList.contains("loading")) return;
-  running=true; UI.haptic("tick");
+  running=true; _silentStreak=0; UI.haptic("tick");
   stageFirst(); voskWords();      // (speed) whatever of the start's own work has not been done while idle is done now, before the lesson
   LOADING.soon=true;      // (.88; reader 88's delta 5) on both paths: lessonLoad puts the loading screen up whether the clips are here or still to come, so a screen already up for the listener is never taken down between the two (it was set only where clips were to come: Home flashed for a moment)
   await UI.fonts();      // (next) the faces are there before the first board is measured
@@ -7689,7 +7820,7 @@ document.getElementById("playBtn").onclick=async ()=>{
   if(window.LISTENER && !S.settings.manual && (S.settings.engine!=="google" || S.settings.keepAudio)){
     try{ await LISTENER.openMic(); }catch(e){ trace("microphone permission: "+e.message); }
   }
-  await lessonLoad();      // (speed; the owner, 16 Nov) the loading screen until everything this run of the lesson can need is on the phone
+  const _lr=await lessonLoad(); if(_lr && _lr.cancelled){ running=false; try{ window.SHELL && SHELL.home && SHELL.home(); }catch(e){} return; }
   showPlay(false);
   if(synth){ try{ synth.cancel(); synth.speak(new SpeechSynthesisUtterance("")); }catch(e){} }  // unlock audio on mobile
   audioUnlock();
@@ -7796,7 +7927,7 @@ async function saveRun(){
   for(const e of outLog){ if(e.clip) clipIds.push(e.clip); if(e.modelClip) clipIds.push(e.modelClip); }
   for(const id of SESSION.clips) clipIds.push(id);
   const wantClips = new Set(clipIds.slice(-250));
-  let clips={}; try{ const all=await clipStore("all"); for(const [k,v] of Object.entries(all)){ if(!wantClips.has(k)) continue; let b=""; const u=new Uint8Array(v); for(let i=0;i<u.length;i+=0x8000) b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); clips[k]="data:audio/wav;base64,"+btoa(b); } }catch(e){}
+  let clips={}; try{ const all=await clipStore("getMany", [...wantClips]); for(const [k,v] of Object.entries(all)){ if(!wantClips.has(k)) continue; let b=""; const u=new Uint8Array(v); for(let i=0;i<u.length;i+=0x8000) b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); clips[k]="data:audio/wav;base64,"+btoa(b); } }catch(e){}
   let shell = null; try{ const raw = localStorage.getItem("frDIn.g."+USERS.current); if(raw) shell = JSON.parse(raw); }catch(e){}
   const meta={app:APP_VERSION, user:{id:USERS.current, name:currentUser().name}, savedAt:new Date().toISOString(), listener: null, engine:S.settings.engine, ua:navigator.userAgent};
   const touched=[...new Set(outLog.map(e=>e.ex).filter(Boolean))];
@@ -7823,35 +7954,63 @@ if($("btnImportRun") && $("inpImportRun")){
     const f=ev.target.files && ev.target.files[0]; if(!f) return;
     try{
       const d=JSON.parse(await f.text());
-      const st=d.state || d;
-      const uo=d.user, nm=cleanName(st.learnerName || d.learnerName || (uo && typeof uo==="object" ? uo.name : uo) || "Jon") || "Jon";
+      if(!_isObj(d)) throw new Error("expected a JSON object");
+      const st=_isObj(d.state) ? d.state : d;
+      const hasMarker=(typeof d.app==="string" && d.app.length>0) || (typeof st.courseRev==="number" && Number.isFinite(st.courseRev)) || (typeof st.stateVer==="number" && Number.isFinite(st.stateVer));
+      if(!hasMarker || !_isObj(st.finished)) throw new Error("missing run-file fields (app/courseRev and finished)");
+      if(typeof st.lesson!=="number" || !Number.isInteger(st.lesson) || st.lesson<0) throw new Error("lesson must be a non-negative integer");
+      if(st.ex!==undefined && (typeof st.ex!=="number" || !Number.isInteger(st.ex) || st.ex<0)) throw new Error("ex must be a non-negative integer");
+      if(st.delayed!==undefined && (!Array.isArray(st.delayed) || !st.delayed.every(x=>_isObj(x) && typeof x.key==="string" && x.key))) throw new Error("delayed must be an array of valid entries");
+      const uo=d.user, nm=cleanName(st.learnerName || d.learnerName || (_isObj(uo) ? uo.name : (typeof uo==="string" ? uo : "")) || "");
+      if(!nm) throw new Error("missing learnerName");
       let u=USERS.list.find(x=>x.name.toLowerCase()===nm.toLowerCase());
-      if(!u){ const top=Math.max(USERS.top||0, ...USERS.list.map(x=>+String(x.id).slice(1)||0))+1; u={id:"u"+top, name:nm}; USERS.top=top; USERS.list.push(u); }
+      if(u){
+        if(typeof confirm==="function" && !confirm(`Overwrite existing learner "${u.name}" with the imported run file?`)){ ev.target.value=""; return; }
+      } else {
+        const blankDefault = USERS.list.length===1 && USERS.list[0].name==="User 1" && (()=>{
+          try{ const o=JSON.parse(localStorage.getItem(SAVE_NS+".u."+USERS.list[0].id)||"null");
+            return !o || (!o.learnerName && !(o.lesson||0) && !(o.ex||0) && !Object.keys(o.finished||{}).length); }catch(e){ return true; } })();
+        if(blankDefault){ u=USERS.list[0]; u.name=nm; }
+        else { const top=Math.max(USERS.top||0, ...USERS.list.map(x=>+String(x.id).slice(1)||0))+1; u={id:"u"+top, name:nm}; USERS.top=top; USERS.list.push(u); }
+      }
       USERS.current=u.id;
-      const restored=Object.assign(defaults(), {
-        learnerName:nm, learnerGender:st.learnerGender||"m",
-        lesson:Math.min(Math.max(0, +(st.lesson||0)), LESSONS.length-1),
-        ex:Math.max(0, +(st.ex||0)),
-        finished:Object.assign({}, st.finished||{}),
-        exHadError:Object.assign({}, st.exHadError||{}),
-        ftc:Object.assign({}, st.ftc||{}),
-        delayed:Array.isArray(st.delayed)?st.delayed.slice(0,20):[],
-        courseRev:113
-      });
-      if(restored.lesson>0){
+      const skipKeys=new Set(["clips","shell","session","user","app","savedAt","ua","listener","engine"]);
+      const kept={};
+      for(const [k,v] of Object.entries(st)) if(!skipKeys.has(k)) kept[k]=v;
+      const rev = (typeof st.courseRev==="number" && Number.isInteger(st.courseRev) && st.courseRev>0) ? st.courseRev : defaults().courseRev;
+      const restored=_sanitizeState(Object.assign(defaults(), kept, {
+        learnerName:nm,
+        learnerGender:st.learnerGender||"m",
+        lesson:Math.min(Math.max(0, st.lesson), LESSONS.length-1),
+        ex:Math.max(0, st.ex||0),
+        finished:Object.assign({}, st.finished),
+        finishedH:_isObj(st.finishedH) ? Object.assign({}, st.finishedH) : {},
+        exHadError:_isObj(st.exHadError) ? Object.assign({}, st.exHadError) : {},
+        exErrors:_isObj(st.exErrors) ? Object.assign({}, st.exErrors) : {},
+        ftc:_isObj(st.ftc) ? Object.assign({}, st.ftc) : {},
+        delayed:Array.isArray(st.delayed) ? st.delayed.slice(0,20) : [],
+        settings:Object.assign(defaults().settings, _isObj(st.settings) ? st.settings : {}),
+        courseRev:rev
+      }));
+      if(restored.lesson>0 && rev<114 && !Object.keys(restored.finished).length){
         for(let i=0;i<restored.lesson;i++) for(const ex of LESSONS[i].exercises) restored.finished[ex.id]=true;
       }
       localStorage.setItem(SAVE_NS+".u."+u.id, JSON.stringify(restored));
       localStorage.setItem(USERS_KEY, JSON.stringify(USERS));
       try{
-        const gk="frDIn.g."+u.id, g=JSON.parse(localStorage.getItem(gk)||"null")||{v:1,lessons:{},ex:{},lp:{},wordsAt:{},below:{},badges:{},levels:{},weeks:{},days:{},ward:{owned:{},worn:{}},seen:{},points:0,tokens:0,tokEarned:0,rank:0,furthest:0,next:0};
-        for(let i=0;i<restored.lesson;i++){ const lid=LESSONS[i].id; if(!(g.lessons[lid]||[]).some(r=>r&&r.passed)) g.lessons[lid]=[{date:new Date().toISOString().slice(0,10),passed:true,perfect:true,pts:15,carried:true}]; }
-        g.furthest=Math.max(g.furthest||0, restored.lesson); g.next=restored.lesson;
-        localStorage.setItem(gk, JSON.stringify(g));
+        const gk="frDIn.g."+u.id;
+        if(_isObj(d.shell)){
+          localStorage.setItem(gk, JSON.stringify(d.shell));
+        } else {
+          const g=JSON.parse(localStorage.getItem(gk)||"null")||{v:1,lessons:{},ex:{},lp:{},wordsAt:{},below:{},badges:{},levels:{},weeks:{},days:{},ward:{owned:{},worn:{}},seen:{},points:0,tokens:0,tokEarned:0,rank:0,furthest:0,next:0};
+          for(let i=0;i<restored.lesson;i++){ const lid=LESSONS[i].id; if(!(g.lessons[lid]||[]).some(r=>r&&r.passed)) g.lessons[lid]=[{date:new Date().toISOString().slice(0,10),passed:true,perfect:true,pts:15,carried:true}]; }
+          g.furthest=Math.max(g.furthest||0, restored.lesson); g.next=restored.lesson;
+          localStorage.setItem(gk, JSON.stringify(g));
+        }
       }catch(e){}
       backupUsersIDB();
       location.reload();
-    }catch(e){ alert("Could not read run file: "+e.message); }
+    }catch(e){ ev.target.value=""; alert("Could not read run file: "+e.message); }
   };
 }
 $("btnIntro").onclick=()=>{ if(running) return alertish("Wait until the exercise ends, or reload the page."); S.introSeen=false; S.qIntroSeen=false; S.lesson=0; S.ex=0; delete S.finished[LESSONS[0].exercises[0].id]; save(); location.reload(); };
@@ -7895,7 +8054,16 @@ document.addEventListener("pointerup", e=>{ const b=e.target && e.target.closest
       note("tutor: the figure of the picture library is on the stage");
     } else note("FAULT tutor mount: no figure from the picture library: no teacher is drawn");
   }catch(e){ note("FAULT tutor mount: "+e.message+": no teacher is drawn"); } }
-READY=true; load(); renderVoiceSelect(); renderPanel(); rest(); lessonHead(false); UI.layout(); UI.fonts();
+READY=true; function showCourseIncomplete(){
+  if(document.getElementById("courseMissingOverlay")) return;
+  const ov=document.createElement("div"); ov.id="courseMissingOverlay"; ov.setAttribute("role","alertdialog"); ov.setAttribute("aria-modal","true");
+  ov.style.cssText="position:fixed;inset:0;z-index:9999;background:#f7f4ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#1b2433;font:500 16px/1.45 system-ui,sans-serif";
+  ov.innerHTML='<h2 style="margin:0;font-size:22px">Some lessons did not load</h2><p style="margin:0;max-width:340px">A course file was missing (Lesson '+window.__COURSE_INCOMPLETE.join(", ")+'). Your progress is safe and has not been changed.</p><button type="button" id="courseRetryBtn" style="min-height:44px;padding:10px 24px;border:none;border-radius:999px;background:#16934a;color:#fff;font:600 16px/1.2 system-ui,sans-serif;cursor:pointer">Try again</button>';
+  document.body.appendChild(ov);
+  document.getElementById("courseRetryBtn").onclick=()=>location.reload();
+}
+if(window.__COURSE_INCOMPLETE){ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", showCourseIncomplete); else showCourseIncomplete(); }
+load(); renderVoiceSelect(); renderPanel(); rest(); lessonHead(false); UI.layout(); UI.fonts();
 // asked once, at the very start of the course; changeable in the tester panel. First name (typed), then gender (pictures).
 function cleanName(v){ return String(v||"").replace(/[^\p{L}\p{M}' \-]/gu," ").replace(/\s+/g," ").trim().slice(0,30); }
 function askWho(){

@@ -57,7 +57,7 @@ const building = {};
 const asked = async r => { const h = new Headers(r.headers); h.set("cache-control", "no-cache"); return new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: h }); };
 function build(page, text, P){ const copy = page.clone();
   const files = [...new Set(CORE.concat(own(text)))].filter(p => p !== "index.html");
-  return Promise.all(files.map(p => fetch(abs(p), { cache: "no-cache" }).then(r => { if (r.status === 404) return null; if (!r.ok) throw new Error(p + " " + r.status); return [p, r]; })))
+  return Promise.all(files.map(p => fetch(abs(p), { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(p + " " + r.status); return [p, r]; })))
     .then(async got => { got = got.filter(Boolean); const name = REL + P + "-" + sig(got.map(([p, r]) => p + "=" + vtag(r)).join("|"));
       if (await complete(name)) return name;
       if (!building[name]) building[name] = (async () => { const c = await caches.open(name);
@@ -126,7 +126,7 @@ self.addEventListener("activate", e => { e.waitUntil((async () => {
 });
 self.addEventListener("fetch", e => { const req = e.request; if (req.method !== "GET") return; const u = new URL(req.url); if (skip(u)) return;
   if (req.headers.get("range")) return;      // a part of a file (a media element's request): left to the network and the browser
-  if (req.mode === "navigate") return e.respondWith(navigate(e).catch(() => fetch(req)));
+  if (req.mode === "navigate"){ const relP = u.pathname.startsWith(SCOPE_PATH) ? u.pathname.slice(SCOPE_PATH.length) : null; if (relP === "" || relP === "index.html") return e.respondWith(navigate(e).catch(() => fetch(req))); return; }
   e.respondWith((async () => {
     // a file of the page's release: from that release, whole (never a file of another release)
     const c = await caches.open(CACHE);
