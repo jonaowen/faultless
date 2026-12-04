@@ -3107,11 +3107,13 @@ function closeUp(name, c, o){
         return out; }); }
 
     else if (name === "hold"){
-      /* (figures 11) somebody holds a thing up in one hand, to show it: the person at the right of the card, the arm out to the side, the thing large beside them, its foot in the hand */
-      E.smile = 0.75; headTo(k, 0, 0.04, 0.12); J = skeleton(k, B); const T = o.thing || { html: "", box: [0, 0, 1, 1] }, wr = add(J.shR, mul(nrm([-0.62, -0.05, 0.6]), (B.ua + B.fa) * 0.84));
-      arm(k, J, "R", wr, nrm([-0.1, 1, 0.15]), nrm([0.6, 0, 0.8]), [-0.5, -1, -0.3]); E.hands.R = hand("hold", 1.1);
-      E.extra.push((J2, P, S2) => { const q = P(add(wr, [0, B.hand * 0.55, 0.01])), b = T.box, f = Math.min(76 / b[2], Math.max(40, q[1] - 6) / b[3]), R1 = v => Math.round(v * 1000) / 1000;
-        const cx = Math.max(b[2] * f / 2 + 3, Math.min(q[0], 160 - b[2] * f / 2)); return [{ id: "held", z: q[2] - 0.004, tag: "g", m: [R1(f), 0, 0, R1(f), R1(cx - (b[0] + b[2] / 2) * f), R1(q[1] + 3 - (b[1] + b[3]) * f)], inner: T.html }]; }); }
+      /* (figures 11; .127) somebody holds / touches a thing in one hand: bring wrist under object center and seat object into the palm so fingers visibly touch/grip it with zero floating gap */
+      E.smile = 0.75; headTo(k, 0, 0.04, 0.12); J = skeleton(k, B); const T = o.thing || { html: "", box: [0, 0, 1, 1] }, wr = add(J.shR, mul(nrm([-0.46, 0.04, 0.72]), (B.ua + B.fa) * 0.8));
+      arm(k, J, "R", wr, nrm([-0.08, 1, 0.15]), nrm([0.6, 0, 0.8]), [-0.5, -1, -0.3]); E.hands.R = hand("hold", 1.1);
+      E.extra.push((J2, P, S2) => { const q = P(add(wr, [0, B.hand * 0.42, 0.01])), b = T.box, f = Math.min(76 / b[2], Math.max(40, q[1] + 10) / b[3]), R1 = v => Math.round(v * 1000) / 1000;
+        const cx = Math.max(b[2] * f / 2 + 3, Math.min(q[0], 160 - b[2] * f / 2)), dy = Math.min(22, Math.max(10, b[3] * f * 0.28));
+        const ty = Math.max(4 - b[1] * f, q[1] + dy - (b[1] + b[3]) * f);
+        return [{ id: "held", z: q[2] - 0.004, tag: "g", m: [R1(f), 0, 0, R1(f), R1(cx - (b[0] + b[2] / 2) * f), R1(ty)], inner: T.html }]; }); }
     else if (name === "feel"){
       /* a mood (FEEL): the face (eyes, brows, mouth, the cheeks' colour, marks on the face), the head's set, the shoulders, the hands */
       const M = FEEL[o.mood] || FEEL.soso, half = o.frame !== "face"; if (o.mood !== "plain") E.featK = 1.2; const AL = B.ua + B.fa, lc = mixc(c.skin[1], c.skin[2], 0.6);
