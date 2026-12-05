@@ -3256,7 +3256,145 @@ function have_count(k, spec){
   return out;
 }
 
+
+function person_have_count(k, spec){
+  // F-OBJ-09: Pierre or Sylvie owns 2, 3, or 4 firm objects ("il_book_3_0", "elle_apple_2_0", etc.)
+  const v = String((spec && spec.value) || "il_book_3_0");
+  const parts = v.split("_");
+  const who = parts[0], obj = parts[1], cnt = parseInt(parts[2] || "2", 10);
+  const col = who === "il" ? "#3B6EA5" : "#C45B6E";
+  const bg  = who === "il" ? "#E7F0FA" : "#FAEAEF";
+  let out = `<rect x="8" y="16" width="144" height="158" rx="14" fill="#F5F3EC" stroke="#CFC7B6" stroke-width="2"/>`;
+  // Top person badge (Pierre = blue boy bust; Sylvie = coral girl bust; zero text)
+  out += `<circle cx="80" cy="40" r="17" fill="${bg}" stroke="${col}" stroke-width="2.4"/>`;
+  if (who === "il") {
+    out += `<circle cx="80" cy="36" r="7.5" fill="#F2C8A0"/><path d="M72 34 Q80 25 88 34 Z" fill="#6E472B"/><path d="M70 52 Q80 44 90 52" fill="${col}"/>`;
+  } else {
+    out += `<path d="M70 34 Q80 22 90 34 L92 48 Q80 44 68 48 Z" fill="#8C4B2D"/><circle cx="80" cy="36" r="7.5" fill="#F4CEAA"/><path d="M70 52 Q80 44 90 52" fill="${col}"/>`;
+  }
+  const layouts = {
+    2: [[22, 82, 0.36], [84, 82, 0.36]],
+    3: [[12, 86, 0.30], [56, 86, 0.30], [100, 86, 0.30]],
+    4: [[26, 66, 0.28], [86, 66, 0.28], [26, 114, 0.28], [86, 114, 0.28]],
+  };
+  for (const [x, y, sc] of (layouts[cnt] || layouts[2])) {
+    out += `<g transform="translate(${x},${y}) scale(${sc})">` + _miniThing(obj, k, spec) + `</g>`;
+  }
+  return out;
+}
+
+function was_at_place(k, spec){
+  // F-IMP-03: Learner was/wasn't at a place yesterday ("park_yes_0", "park_no_0", "beach_yes_0", "house_no_0", "garden_yes_0")
+  const v = String((spec && spec.value) || "park_yes_0");
+  const parts = v.split("_");
+  const pl = parts[0], yes = parts[1] !== "no";
+  let out = `<rect x="10" y="16" width="140" height="158" rx="14" fill="#F5F3EC" stroke="#CFC7B6" stroke-width="2"/>`;
+  out += `<g transform="translate(24,28) scale(0.70)">`;
+  if (pl === "park") out += park(k, spec);
+  else if (pl === "beach") out += beach(k, spec);
+  else if (pl === "garden") out += garden(k, spec);
+  else out += house(k, spec);
+  out += `</g>`;
+  // Learner green silhouette badge bottom-left
+  out += `<circle cx="38" cy="144" r="16" fill="#DCEFE5" stroke="#2E7D5B" stroke-width="2.4"/>`;
+  out += `<circle cx="38" cy="140" r="6" fill="#2E7D5B"/><path d="M27 154 Q38 146 49 154" fill="#2E7D5B"/>`;
+  // Warm amber backward-time clock badge top-left (no text)
+  out += `<circle cx="34" cy="38" r="14" fill="#FFF3DC" stroke="#D97B29" stroke-width="2.2"/>`;
+  out += `<path d="M39 33 A7 7 0 1 0 40 41" fill="none" stroke="#D97B29" stroke-width="2.2" stroke-linecap="round"/>`;
+  out += `<polyline points="36,30 40,33 35,36" fill="none" stroke="#D97B29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // Crisp green checkmark (yes) or red X (no) top-right
+  if (yes) {
+    out += `<circle cx="124" cy="38" r="14" fill="#DCEFE5" stroke="#2E7D5B" stroke-width="2.4"/>`;
+    out += `<polyline points="117,38 122,43 132,32" fill="none" stroke="#2E7D5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else {
+    out += `<circle cx="124" cy="38" r="14" fill="#FCE5E2" stroke="#C04A3A" stroke-width="2.4"/>`;
+    out += `<line x1="118" y1="32" x2="130" y2="44" stroke="#C04A3A" stroke-width="3" stroke-linecap="round"/>`;
+    out += `<line x1="130" y1="32" x2="118" y2="44" stroke="#C04A3A" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  return out;
+}
+
+function come_card(k, spec){
+  // F-ETV-03: Pierre or Sylvie came in yesterday ("il_yes_0", "elle_yes_0", "il_no_0", "elle_no_0")
+  const v = String((spec && spec.value) || "il_yes_0");
+  const parts = v.split("_");
+  const who = parts[0], yes = parts[1] === "yes";
+  const col = who === "il" ? "#3B6EA5" : "#C45B6E";
+  const bg  = who === "il" ? "#E7F0FA" : "#FAEAEF";
+  let out = `<rect x="10" y="16" width="140" height="158" rx="14" fill="#F5F3EC" stroke="#CFC7B6" stroke-width="2"/>`;
+  // Cozy open doorway on right
+  out += `<rect x="86" y="54" width="46" height="96" rx="4" fill="#FFF8E8" stroke="#7A5A3A" stroke-width="2.6"/>`;
+  out += `<polygon points="86,54 114,62 114,142 86,150" fill="#D4A373" stroke="#7A5A3A" stroke-width="2"/>`;
+  out += `<circle cx="106" cy="102" r="2.6" fill="#5A3E24"/>`;
+  // Person figure on left
+  out += `<circle cx="46" cy="84" r="16" fill="${bg}" stroke="${col}" stroke-width="2.4"/>`;
+  if (who === "il") {
+    out += `<circle cx="46" cy="80" r="7.5" fill="#F2C8A0"/><path d="M38 78 Q46 69 54 78 Z" fill="#6E472B"/><path d="M36 96 Q46 88 56 96" fill="${col}"/>`;
+  } else {
+    out += `<path d="M36 78 Q46 66 56 78 L58 92 Q46 88 34 92 Z" fill="#8C4B2D"/><circle cx="46" cy="80" r="7.5" fill="#F4CEAA"/><path d="M36 96 Q46 88 56 96" fill="${col}"/>`;
+  }
+  // Yesterday backward-clock badge top-left
+  out += `<circle cx="34" cy="38" r="14" fill="#FFF3DC" stroke="#D97B29" stroke-width="2.2"/>`;
+  out += `<path d="M39 33 A7 7 0 1 0 40 41" fill="none" stroke="#D97B29" stroke-width="2.2" stroke-linecap="round"/>`;
+  out += `<polyline points="36,30 40,33 35,36" fill="none" stroke="#D97B29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (yes) {
+    // Green inward arrow into doorway + checkmark badge
+    out += `<line x1="60" y1="118" x2="96" y2="118" stroke="#2E7D5B" stroke-width="4" stroke-linecap="round"/>`;
+    out += `<polyline points="86,109 98,118 86,127" fill="none" stroke="#2E7D5B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += `<circle cx="122" cy="38" r="14" fill="#DCEFE5" stroke="#2E7D5B" stroke-width="2.2"/>`;
+    out += `<polyline points="115,38 120,43 130,32" fill="none" stroke="#2E7D5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else {
+    // Red crossed-out arrow + X badge
+    out += `<line x1="60" y1="118" x2="92" y2="118" stroke="#C04A3A" stroke-width="3.2" stroke-dasharray="4 4" stroke-linecap="round"/>`;
+    out += `<circle cx="122" cy="38" r="14" fill="#FCE5E2" stroke="#C04A3A" stroke-width="2.2"/>`;
+    out += `<line x1="116" y1="32" x2="128" y2="44" stroke="#C04A3A" stroke-width="3" stroke-linecap="round"/>`;
+    out += `<line x1="128" y1="32" x2="116" y2="44" stroke="#C04A3A" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  return out;
+}
+
+function yes_badge(k, spec){
+  // F-SND-24: /wi/ vs /ɥi/ ear discrimination ("Oui." card paired with numeral 8 "Huit.", zero text)
+  const v = parseInt(String((spec && spec.value) || "0"), 10) || 0;
+  const bgs = ["#E6F5EC", "#E8F4F8", "#EDF6E5", "#E4F3EE"];
+  const strokes = ["#2E7D5B", "#2A7B76", "#3D8B40", "#1F7A65"];
+  const bg = bgs[v % bgs.length], st = strokes[v % strokes.length];
+  let out = `<rect x="12" y="18" width="136" height="154" rx="16" fill="${bg}" stroke="${st}" stroke-width="3"/>`;
+  out += `<circle cx="80" cy="95" r="44" fill="${st}"/>`;
+  out += `<polyline points="58,96 74,112 104,78" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return out;
+}
+
+function ask_count_card(k, spec){
+  // F-Q-05: Ask Sylvie how many ("book_0", "apple_0", "ball_0", "train_0") or where ("loc_book_0", "loc_car_0")
+  const v = String((spec && spec.value) || "book_0");
+  const parts = v.split("_");
+  const isLoc = parts[0] === "loc";
+  const obj = isLoc ? parts[1] : parts[0];
+  let out = `<rect x="10" y="16" width="140" height="158" rx="14" fill="#F5F3EC" stroke="#CFC7B6" stroke-width="2"/>`;
+  // Sylvie bust top-left
+  out += `<circle cx="42" cy="46" r="18" fill="#FAEAEF" stroke="#C45B6E" stroke-width="2.4"/>`;
+  out += `<path d="M31 40 Q42 26 53 40 L55 56 Q42 52 29 56 Z" fill="#8C4B2D"/><circle cx="42" cy="43" r="8" fill="#F4CEAA"/><path d="M31 60 Q42 51 53 60" fill="#C45B6E"/>`;
+  // Speech/question bubble top-right with crisp ? glyph (no letters)
+  out += `<circle cx="114" cy="46" r="18" fill="#FFF8E1" stroke="#D97B29" stroke-width="2.4"/>`;
+  out += `<path d="M108 40 C108 35 120 35 120 41 C120 45 114 45 114 50" fill="none" stroke="#D97B29" stroke-width="3.2" stroke-linecap="round"/>`;
+  out += `<circle cx="114" cy="56" r="2.2" fill="#D97B29"/>`;
+  if (isLoc) {
+    // Location pin next to object
+    out += `<g transform="translate(20,86) scale(0.42)">` + _miniThing(obj, k, spec) + `</g>`;
+    out += `<path d="M114 88 C104 88 97 95 97 105 C97 118 114 138 114 138 C114 138 131 118 131 105 C131 95 124 88 114 88 Z" fill="#3B6EA5"/>`;
+    out += `<circle cx="114" cy="105" r="6" fill="#FFFFFF"/>`;
+  } else {
+    // Mystery covered box with small stacked object icon
+    out += `<rect x="24" y="84" width="112" height="72" rx="10" fill="#E9E2D2" stroke="#9C8E75" stroke-width="2" stroke-dasharray="5 3"/>`;
+    out += `<g transform="translate(30,94) scale(0.32)">` + _miniThing(obj, k, spec) + `</g>`;
+    out += `<g transform="translate(76,94) scale(0.32)">` + _miniThing(obj, k, spec) + `</g>`;
+  }
+  return out;
+}
+
 const DRAW = {
+  person_have_count, was_at_place, come_card, yes_badge, ask_count_card,
   action_group, seq_two, taste_cmp, same_pair, route_card, have_count, same_size_pair, super_trio, have_obj, act_obj, cmp_count, have_group, todo_card, plan_obj, very_card, place_card_go, wheel, juice, crowd_act, curtain_act, near_far, size_pair, place_group, skill_badge, food_amount, near_obj, empty_room, meal_well, meal_lots, mystery_box, quant_set, season_scene, think_act, forest, castle, pool, piano, plant, lion, tv, house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, pencil, lemon, colour: colourSwatch, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
 const PLACED = /^(in an open box|on a table|under a table)$/;
 const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166, hen: 166, roof: 166, branch: 164, banknote: 162, bedroom: 170, fruit: 168, coin: 166, sofa: 170, gift: 170, guitar: 170, rug: 164, ice_cream: 170, mirror: 170, turtle: 166, basket: 170, feather: 170, arrow_left: 170, arrow_right: 170, calendar: 170, empty_table: 170, bike_rider: 170, empty_room: 170, meal_well: 170, meal_lots: 170, mystery_box: 170, quant_set: 170, season_scene: 170, think_act: 170, wheel: 166, juice: 166, crowd_act: 170, curtain_act: 170, near_far: 170, size_pair: 166, place_group: 170, skill_badge: 170, food_amount: 162, near_obj: 170, action_group: 170, seq_two: 170, taste_cmp: 170, same_pair: 170, route_card: 170, have_count: 170, same_size_pair: 170, super_trio: 170, have_obj: 170, act_obj: 170, cmp_count: 170, have_group: 170, todo_card: 170, plan_obj: 170, very_card: 170, place_card_go: 170 };      // where each stands in its card (the line a small one shares with a big one)
