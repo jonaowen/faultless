@@ -246,6 +246,9 @@ html[data-motion="less"] #signal .fg{animation:none!important;opacity:1} html[da
 html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-motion="less"] .btn, html[data-motion="less"] #turnTab > div{transition-duration:1ms!important}
 
 #xcardOk.wait{background:#d4d1c9!important;color:#4a4842!important;box-shadow:none!important;cursor:not-allowed;font-size:14px;line-height:1.25;padding:10px 16px;white-space:normal;text-align:center;min-height:52px}
+#tutor{transition:opacity .22s}
+#peerStage .peer-q{opacity:.42;transition:opacity .15s}
+#peerStage.asking .peer-q{opacity:1;filter:drop-shadow(0 0 8px rgba(212,160,23,.7))}
 </style>
 <link rel="stylesheet" href="shell.css">
 </head>
@@ -290,9 +293,11 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
     <g id="askMark"></g>
     <g id="tagMark"></g>
     <g id="tenseMark"></g>
+    <g id="newWordChip" opacity="0" style="transition:opacity .15s;pointer-events:none"></g>
   </g>
   <!-- the teacher: the figure of the picture library (people.js: PICS.tutor()) is put here when the page starts (see "the teacher on the figures' rig") -->
-  <g id="tutor"></g>
+  <g id="tutor" style="transition:opacity .22s"></g>
+  <g id="peerStage" opacity="0" style="transition:opacity .22s;pointer-events:none"></g>
   </g><!-- /room -->
   </g>
   <!-- the phone's own border, as the learner's border: brown = no response, green = respond -->
@@ -493,7 +498,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson92.js"></script>
 <script src="course/lesson93.js"></script>
 <script src="course/lesson94.js"></script>
-<script src="course/lesson95.js"></script>
+<script src="course/lesson95.js"></script><script src="course/lesson96.js"></script><script src="course/lesson97.js"></script><script src="course/lesson98.js"></script><script src="course/lesson99.js"></script><script src="course/lesson100.js"></script>
 <script src="course/hashes113.js"></script>
 <script src="course/hashes114.js"></script>
 <script src="course/hashes115.js"></script>
@@ -510,7 +515,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/hashes126.js"></script>
 <script src="course/hashes127.js"></script>
 <script src="course/hashes128.js"></script>
-<script src="course/hashes129.js"></script>
+<script src="course/hashes129.js"></script><script src="course/hashes130.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -519,7 +524,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-05.130";      // must equal version.json
+const APP_VERSION="2026-12-05.131";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -921,6 +926,12 @@ const VOCAB = {
   meilleur: {name:"meilleur", kind:"word", say:[], accept:["meilleur","meilleure","meilleurs","meilleures"]},
   jenai: {name:"j'en ai", kind:"phrase", say:[], accept:["jenai","j'en ai","jen ai","j en ai","genet","jean ai"]},
   jen: {name:"j'en", kind:"phrase", say:[], accept:["jen","j'en","gens","jean"]},
+  parti: {name:"parti", kind:"word", say:[], accept:["parti","partie","partis","parties"]},
+  javais: {name:"j'avais", kind:"phrase", say:[], accept:["javais","j'avais","j avais"]},
+  pris: {name:"pris", kind:"word", say:[], accept:["pris","pri","prix"]},
+  voulais: {name:"voulais", kind:"word", verb:true, il:"voulait", say:[], accept:["voulais","voulait","voulaient"]},
+  faisait: {name:"faisait", kind:"word", verb:true, say:[], accept:["faisait","faisais","faisaient"]},
+  reste: {name:"reste", kind:"word", say:[], accept:["reste","restes","restent"]},
   jetais: {name:"j'étais", kind:"phrase", say:[], accept:["jetais","j'étais","j'etais","j etais","j étais","g'etais","jétais"]},
   venu: {name:"venu", kind:"word", say:[], accept:["venu","venue","venus","venues"]},
   soleil: {name:"soleil", kind:"object", art:"UN", say:["Un soleil."], accept:["soleil","soleils"]},
@@ -1210,12 +1221,39 @@ const LESSONS_HANDBUILT = [{
     if(idx>=0){
       const card = Object.assign({}, row[idx], {greet:dir});
       it.scene = Object.assign({}, it.scene, {row:[card]});
+      if((who==="paul" || who==="julie") && !it.cueVoice && /^\s*(bonjour|salut|au revoir)\s*[!.]?\s*$/i.test(it.teacher||"")){
+        it.cueVoice = who; it.cueAt = "s0";
+      }
       if(it.cueAt && /^s\d+$/.test(it.cueAt)) it.cueAt = "s0";
       if(it.at && /^s\d+$/.test(it.at)) it.at = "s0";
     } else if(who==="claire"){
       it.scene = Object.assign({}, it.scene, {row:[{person:"claire", greet:dir}]});
       if(it.cueAt && /^s\d+$/.test(it.cueAt)) delete it.cueAt;
       if(it.at && /^s\d+$/.test(it.at)) it.at = "none";
+    }
+    if(it.scene && it.scene.row && it.scene.row.some(x=>x && x.greet)){
+      it.scene = Object.assign({}, it.scene, {hideTutor:true});
+    }
+  }
+})();
+/* (.131; Jon 5 Dec Richard run) Face-to-face Ça va ? dialogue stage:
+   1) On Ça va ? model exchanges (Pierre <-> Sylvie), fade Marie out and place the asking peer seen from behind
+      facing the answering peer at the top, using the asking peer's own voice (ça_va_q / julie_ça_va_q).
+   2) On "Dis : ça va ?" asking tests, remove premature "feeling good" thumbs-up from the card until the character replies. */
+(function annotateCourseCava(){
+  if(!window.COURSE) return;
+  for(const L of Object.values(window.COURSE)) for(const ex of (L.exercises||[])) for(const pt of (ex.parts||[])) for(const it of (pt.items||[])){
+    const t = String(it.teacher||"").trim(), a = String(it.answer||"").trim();
+    if(it.kind==="model" && /^ça va\s*\?$/i.test(t) && /^ça va(?:\s+bien)?\.?$/i.test(a) && (it.voice==="paul" || it.voice==="julie")){
+      const asker = it.voice==="julie" ? "paul" : "julie";
+      it.cueVoice = asker;
+      delete it.cueAt;
+      it.scene = Object.assign({}, it.scene||{}, {peerBack:asker});
+    }
+    if(it.kind==="test" && /^dis\s*:\s*ça va\s*\?$/i.test(t) && /^ça va\s*\?$/i.test(a) && it.scene && Array.isArray(it.scene.row)){
+      it.scene = Object.assign({}, it.scene, {
+        row: it.scene.row.map(c => c && Array.isArray(c.looks) ? Object.assign({}, c, {looks: c.looks.filter(l => l !== "feeling good")}) : c)
+      });
     }
   }
 })();
@@ -1246,12 +1284,14 @@ const LESSONS_HANDBUILT = [{
       if(!it || !/c'était/i.test(it.teacher||"") || !it.scene || !it.scene.row || it.scene.row.length!==1) continue;
       const want = nounOf(it.answer);
       if(!want) continue;
+      const ansL = String(it.answer||"").toLowerCase();
+      const wantCnt = /\bquatre\b/.test(ansL) ? 4 : /\btrois\b/.test(ansL) ? 3 : /\bdeux\b/.test(ansL) ? 2 : 1;
       let prevSpec = null;
       for(let k=i-1; k>=Math.max(0, i-3); k--){
         const p = its[k], r = p && p.scene && p.scene.row;
-        if(r && r.length===1 && r[0] && r[0].is===want){ prevSpec = Object.assign({}, r[0]); break; }
+        if(r && r.length===1 && r[0] && r[0].is===want){ prevSpec = Object.assign({}, r[0], {count:wantCnt}); break; }
       }
-      if(!prevSpec) prevSpec = {is:want, looks:[], count:1, value:null};
+      if(!prevSpec) prevSpec = {is:want, looks:[], count:wantCnt, value:null};
       it.scene = Object.assign({}, it.scene, {prevCard:prevSpec});
       if(i>0 && its[i-1] && rowKey(its[i-1].scene)===rowKey(it.scene) && !/c'était/i.test(its[i-1].teacher||"")){
         its[i-1].scene = Object.assign({}, its[i-1].scene, {prevCard:prevSpec});
@@ -1419,7 +1459,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:130, servedN:95, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:131, servedN:100, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1519,7 +1559,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=127)) migrate127();
   if(!(s.courseRev>=128)) migrate128();
   if(!(s.courseRev>=129)) migrate129();
-  if(!(s.courseRev>=130)) migrate130();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=130)) migrate130();
+  if(!(s.courseRev>=131)) migrate131();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   _sanitizeState(S);
@@ -1749,7 +1790,7 @@ function carryOn(rev, served, changed){
         G.next=eff; G.furthest=Math.max(G.furthest||0, eff); G.why=""; G.warmTo=null; G.again=null; G.replay=null; G.cur=null; moved=true; }
       localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){}
   const effOut = (rev===112 && moved && S.lesson===17) ? 17 : served;
-  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5,129:5,130:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
+  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5,129:5,130:5,131:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
   S.courseRev=rev;
 }
 /* (.114 Phase 2 Item 15) Shadow hashed-migration reconciler: compares hash-based drop set against carryOn(114, ...) and traces RECONCILE WOULD only on disagreement. */
@@ -1817,6 +1858,7 @@ function migrate127(){ reconcileActive(127, 75, S.courseRev||0); }
 function migrate128(){ reconcileActive(128, 80, S.courseRev||0); }
 function migrate129(){ reconcileActive(129, 85, S.courseRev||0); }
 function migrate130(){ reconcileActive(130, 90, S.courseRev||0); }
+function migrate131(){ reconcileActive(131, 95, S.courseRev||0); }
 function reconcileLesson(L){
   if(!L || !L.exercises) return 0;
   let dropped = 0;
@@ -3135,6 +3177,7 @@ function tokensOf(text){
   n = n.replace(/(^| )j(?:' ?| )?en ai(?= |$)/g, "$1jenai");
   n = n.replace(/(^| )j(?:' ?| )?en(?= |$)/g, "$1jen");
   n = n.replace(/(^| )j(?:' ?| )?[ée]tais(?= |$)/g, "$1jetais");
+  n = n.replace(/(^| )j(?:' ?| )?avais(?= |$)/g, "$1javais");
   n = n.replace(/(^| )(il|elle|on|qui) [àa](?= |$)/g, "$1$2 a");                             // (.127, F-OBJ-10) j'y: one unit                       // (.124, F-LOG-10) qu'il: one unit
   n = n.replace(/(^| )dix[- ]sept(?= |$)/g, "$1dix-sept");                       // (.119, F-NUM-08)
   n = n.replace(/(^| )dix[- ]huit(?= |$)/g, "$1dix-huit");                       // (.119, F-NUM-08)
@@ -3267,9 +3310,35 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   const isLoc = expect.length>=3 && ["sur","sous","dans","devant","derriere","a_cote","cote"].includes(expect[0]);
   const locPro = /^\s*elle\b/i.test(curCue||"") ? "ELLE" : /^\s*il\b/i.test(curCue||"") ? "IL" : null;
   const locAlts = isLoc ? (locPro ? [[locPro,"EST",...expect]] : [["IL","EST",...expect], ["ELLE","EST",...expect]]) : [];
-  const also2 = (expect.length===4 && expect[0]==="TU" && expect[1]==="touche" && (expect[2]==="UN" || expect[2]==="UNE"))
-    ? [...alsoOk, ["TU","touche", expect[2]==="UN"?"LE":"LA", expect[3]]]
-    : locAlts.length ? [...alsoOk, ...locAlts] : alsoOk;      // (.111/.117/.121) le/la on touche; gender-matched Il/Elle est ... on Il/Elle est où ?
+  const extraAlts = [];
+  const _cue = String(curCue||"").trim();
+  const _EN2FR = {book:["LE","livre"], car:["LA","voiture"], train:["LE","train"], house:["LA","maison"], chair:["LA","chaise"],
+    ball:["LE","ballon"], table:["LA","table"], dog:["LE","chien"], apple:["LA","pomme"], pen:["LE","stylo"], box:["LA","boite"],
+    shoe:["LA","chaussure"], key:["LA","cle"], hat:["LE","chapeau"], glass:["LE","verre"], lamp:["LA","lampe"], bus:["LE","bus"],
+    door:["LA","porte"], fish:["LE","poisson"], banana:["LA","banane"], phone:["LE","telephone"], bag:["LE","sac"], cat:["LE","chat"],
+    cup:["LA","tasse"], bottle:["LA","bouteille"]};
+  if(expect.length===4 && expect[1]==="touche" && (expect[2]==="UN" || expect[2]==="UNE") && (expect[0]==="TU" || (_cue && ["IL","ELLE","JE","ON"].includes(expect[0])))){
+    extraAlts.push([expect[0], "touche", expect[2]==="UN"?"LE":"LA", expect[3]]);
+  }
+  if(isLoc && _cue && /^\s*(il|elle)\s+est\s+o[ùu]\s*\??\s*$/i.test(_cue) && curScene && curScene.row && curScene.row.length===1){
+    const m0 = _EN2FR[curScene.row[0] && curScene.row[0].is];
+    if(m0) extraAlts.push([m0[0], m0[1], "EST", ...expect]);
+  }
+  if(_cue && /^\s*(il|elle)\s+est\s+o[ùu]\b/i.test(_cue) && expect.length>=5 && (expect[0]==="LE"||expect[0]==="LA") && expect[2]==="EST"){
+    extraAlts.push([expect[0]==="LE"?"IL":"ELLE", "EST", ...expect.slice(3)]);
+  }
+  if(_cue && /^\s*c'est\s+quoi\s*\??\s*$/i.test(_cue)){
+    if(expect[0]==="UN"||expect[0]==="UNE"||expect[0]==="DES") extraAlts.push(["CEST", ...expect]);
+    if(expect.length>=3 && expect[0]==="CEST" && (expect[1]==="UN"||expect[1]==="UNE"||expect[1]==="DES")) extraAlts.push(expect.slice(1));
+    if(expect.length===2 && expect[0]==="DES" && curScene && curScene.row && curScene.row.length===1){
+      const c0 = curScene.row[0] && curScene.row[0].count;
+      if(c0>=2 && c0<=4){ extraAlts.push(["n"+c0, expect[1]]); extraAlts.push(["CEST", "n"+c0, expect[1]]); }
+    }
+  }
+  if(_cue && heard && heard.raw && expect.length>=5 && (expect[0]==="LE"||expect[0]==="LA") && expect[2]==="EST" && ["sur","sous","dans","devant","derriere","a_cote","cote"].includes(expect[3])){
+    extraAlts.push([expect[0], expect[1], ...expect.slice(3)]);
+  }
+  const also2 = [...alsoOk, ...locAlts, ...extraAlts];
   for(const want of [expect, ...also2]){ let nr=fits(want);
     if(!nr && want[0]==="OUI" && t.length>=2 && (t[0]==="huit" || t[0]==="n8")) nr=fits(want, ["oui", ...t.slice(1)]);
     if(!nr && want[0]==="si" && t.length>=2 && (t[0]==="six" || t[0]==="n6" || t[0]==="sil" || t[0]==="s'il")) nr=fits(want, ["si", ...t.slice(1)]);
@@ -3301,6 +3370,18 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   if(expect[expect.length-1]==="REST" && t.length>=2 && t[0]==="cest"){
     const tRest=t.slice(1); const nr=fits(expect, tRest);
     if(nr && !nr.length) return {...accept(expect, tRest, nr, "self-corrected mid-utterance"), selfCorrected:true};
+  }
+  if(_cue && t.length>=3){
+    const _SC_OK = new Set(["un","une","le","la","les","des","il","elle","cest","sur","sous","dans","y","et"]);
+    for(const want of [expect, ...also2]){
+      if(want.length>=2 && want[want.length-1]!=="REST" && t.length>want.length && t.length<=want.length+2){
+        const lead = t.slice(0, t.length - want.length), tail = t.slice(-want.length);
+        const nr = fits(want, tail);
+        if(nr && !nr.length && lead.every(w => _SC_OK.has(w) || tail.includes(w))){
+          return {...accept(want, tail, nr, "self-corrected mid-utterance"), selfCorrected:true};
+        }
+      }
+    }
   }
   /* (.120/.121; Helen L6E13-a9 + Fable P1-4) Strip a single leading echo-bleed word ONLY when it actually matches the trailing word
      of a phrase the app just spoke (echoes) right before a 100% exact multi-word answer. */
@@ -3361,7 +3442,7 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
         const both = !judgePart || (judgePart.on && judgePart.elle);
         if(w0==="un" || (!both && (e0==="ON" ? SLOT.ELLE : SLOT.ON).includes(w0)))
           return {ok:true, reason:"FAULT PERSON UNSURE: heard \""+w0+"\" where \""+SLOT_WORD[e0]+"\" was expected; accepted, not judged on the person", unsure:"person"}; } }
-    const otherSubject = w => SLOT.IL.includes(w) || SLOT.ELLE.includes(w) || SLOT.ON.includes(w) || ((nameOf(w)||{}).n && VOCAB[nameOf(w).n].kind==="person" && !nameOf(w).near);
+    const otherSubject = w => SLOT.IL.includes(w) || SLOT.ELLE.includes(w) || SLOT.ON.includes(w) || ["moi","toi","nous","vous","mon","ma","ton","ta"].includes(w) || (VOCAB.moi && VOCAB.moi.accept.includes(w)) || (VOCAB.toi && VOCAB.toi.accept.includes(w)) || ((nameOf(w)||{}).n && VOCAB[nameOf(w).n].kind==="person" && !nameOf(w).near);
     if(bad.length===1 && (bad[0][0]==="JE" || bad[0][0]==="TU") && echoed(bad[0][0], bad[0][1]))
       return {ok:false, reason:"said \""+bad[0][1]+"\" for \""+SLOT_WORD[bad[0][0]]+"\": the person of the question said back", person:true};
     if(bad.length===1 && (bad[0][0]==="JE" || bad[0][0]==="TU") && !otherSubject(bad[0][1]))      // whatever short word was heard in its place ("un danses", "pomme danses": 4 of 16 English voices)
@@ -4820,7 +4901,7 @@ function boxOf(sc){ return !sc ? null : sc.handed ? ["handed", sc.handed, {}] : 
   : sc.teacherDoing ? ["marie", sc.teacherDoing, {}] : sc.learnerDoing ? ["you", sc.learnerDoing, {}]
   : sc.teacherWill ? ["marie", sc.teacherWill, {will:true}] : sc.learnerWill ? ["you", sc.learnerWill, {will:true}]      // going to do it: standing, holding the picture card of the action
   : sc.teacherDid ? ["marie", sc.teacherDid, {stopped:true}] : sc.learnerDid ? ["you", sc.learnerDid, {stopped:true}] : sc.learnerFace ? ["you", "face", {face:sc.learnerFace}] : null; }
-const sceneKey = sc => (sc.row ? "row:"+JSON.stringify(sc.row)+JSON.stringify(sc.side||{}) : sc.L+"|"+sc.R)+(sc.strip?"|strip:"+JSON.stringify(sc.strip):"")+(sc.claireTag===false?"|notag":"")+BOX_KEYS.map(k=>sc[k]?"|"+k+":"+sc[k]:"").join("")+(sc.bothPair?"|bp:"+sc.bothPair.join(","):"")+(sc.handed?"|handed:"+JSON.stringify(sc.handed):"")+(sc.prevCard?"|prev:"+JSON.stringify(sc.prevCard):"");
+const sceneKey = sc => (sc.row ? "row:"+JSON.stringify(sc.row)+JSON.stringify(sc.side||{}) : sc.L+"|"+sc.R)+(sc.strip?"|strip:"+JSON.stringify(sc.strip):"")+(sc.claireTag===false?"|notag":"")+BOX_KEYS.map(k=>sc[k]?"|"+k+":"+sc[k]:"").join("")+(sc.bothPair?"|bp:"+sc.bothPair.join(","):"")+(sc.handed?"|handed:"+JSON.stringify(sc.handed):"")+(sc.prevCard?"|prev:"+JSON.stringify(sc.prevCard):"")+(sc.peerBack?"|pb:"+sc.peerBack:"")+(sc.hideTutor?"|ht:1":"");
 /* (speed, 16 Nov; QA 7b.3) The stage's first scene was drawn at the start, 330 ms of a slow phone's start for a stage that lies hidden
    under the start screen. It is drawn once the first screen is shown (stageFirst, while the phone is idle), at the latest at the tap on
    Start, and always before any other scene: what the stage holds when a lesson begins is what it held before. */
@@ -4868,11 +4949,12 @@ async function setPortraits(sc){
   const first = curSceneKey===null;
   if(PAIR.on){ PAIR.on=null; selfTag(false); } goldOff(); tagLit(null); lastPoint=null;      // (.85) a new scene ends a pair's lighting, as pointAt does
   // the new pictures replace the old at once: no fade (Jon 9 Nov 14:21: the gap between responses is what counts)
-  if(sc.row){ buildRow(sc.row, sc.strip ? {y:118, h:96} : (BOARD_TALL && sc.row.length<=2) ? {y:24, h:166} : undefined, sc.prevCard||null); buildStrip(sc.strip, sc.row.length>0); fL.style.opacity=0; fR.style.opacity=0; frameRow.style.opacity=1; }
+  if(sc.row){ buildRow(sc.row, sc.strip ? {y:118, h:96} : (sc.hideTutor && sc.row.length===1) ? {y:145, h:340} : (BOARD_TALL && sc.row.length<=2) ? {y:24, h:166} : undefined, sc.prevCard||null); buildStrip(sc.strip, sc.row.length>0); fL.style.opacity=0; fR.style.opacity=0; frameRow.style.opacity=1; }
   else { slotL.replaceChildren(picture(sc.L)); slotR.replaceChildren(picture(sc.R)); fL.style.opacity=1; fR.style.opacity=1; frameRow.style.opacity=0;
     slotL.style.opacity=1; slotR.style.opacity=1; }
   setSideBadges(sc.side||{});
   { const tag=document.getElementById("claireTag"); if(tag) tag.style.opacity = sc.claireTag===false ? 0 : 1; }
+  { const tut=document.getElementById("tutor"), ps=document.getElementById("peerStage"); const hideT=!!(sc.hideTutor || sc.peerBack); if(tut) tut.style.opacity = hideT ? 0 : 1; if(ps){ ps.classList.remove("asking"); if(sc.peerBack && window.PICS && PICS.peerBack){ ps.replaceChildren(PICS.peerBack(sc.peerBack, VOCAB[sc.peerBack]?VOCAB[sc.peerBack].name:"")); ps.setAttribute("opacity","1"); } else { ps.setAttribute("opacity","0"); ps.replaceChildren(); } } }
   { const b=boxOf(sc); if(b) actBox(b[0], b[1], Object.assign({}, b[2], sc.boxLeft ? {left:true} : {}, sc.boxWith ? {withP:sc.boxWith} : {})); else actBox(null); }
   curScene=sc; curSceneKey=key;
   /* (HAND-OVER HOOK) a new hand-over: the line waits until the thing is held out between the two hands (HO.t[1] of the 2.6 s loop: 1.04 s) */
@@ -5281,6 +5363,7 @@ function slotOfPerson(who){
 }
 function speakLit(who, on, at){            // at: where the speaker is, for someone with no name (the man and the woman of Lesson 7)
   badgeLit(who, on);
+  { const ps=document.getElementById("peerStage"); if(ps) ps.classList.toggle("asking", !!(on && curScene && curScene.peerBack===who)); }
   const g=document.getElementById("speakRing"); if(!g) return;
   const slot = on ? (slotOfPerson(who) || (at && at!=="none" ? sideOf(at) : null)) : null, b = slot && /^s\d+$/.test(slot) ? BOUNDS[slot] : null;
   if(!b){ g.setAttribute("opacity",0); return; }
@@ -6276,8 +6359,39 @@ function countUnit(unit, meta, lag){
 }
 const NUM_WORDS = new Set(["un","une","deux","trois","quatre","cinq","six","sept","huit","neuf","dix"]);
 // every item, once its pictures are on the screen: its writing, and the hand
+/* (.131; Jon 5 Dec Richard run: "barle" for "parle") Show written French word for new verbs & nouns during models,
+   "Répète :" leads, and correction models so hard-to-hear plosives (/p/ vs /b/) are unambiguous — and NEVER show it
+   on unprompted test questions ("C'est qui ?", "C'est quoi ?", "Dis.") where it would give away the answer. */
+let _lastChipItem = null;
+function _hasVerbOrNoun(it){
+  if(!it) return false;
+  if(Array.isArray(it.expect) && it.expect.some(k=>VOCAB[k] && (VOCAB[k].verb || VOCAB[k].kind==="object"))) return true;
+  const txt = String(it.answer || (it.answerUnits||[]).join(" ") || "").toLowerCase();
+  if(!txt) return false;
+  const ws = txt.replace(/[’']/g," ").split(/[^a-zà-ÿœæ]+/).filter(Boolean);
+  return ws.some(w => Object.values(VOCAB).some(v => (v.verb || v.kind==="object") && (v.name.toLowerCase()===w || (v.il && v.il.toLowerCase()===w) || (v.tu && v.tu.toLowerCase()===w) || (v.alone && v.alone.toLowerCase()===w) || (Array.isArray(v.accept) && v.accept.includes(w)))));
+}
+function hideNewWordChip(){
+  const g = document.getElementById("newWordChip");
+  if(g){ g.setAttribute("opacity","0"); g.replaceChildren(); }
+}
+function showNewWordChip(text){
+  const g = document.getElementById("newWordChip");
+  if(!g) return;
+  const s = String(text||"").trim();
+  if(!s || (TXT && TXT.g && TXT.g.childElementCount>0 && TXT.g.getAttribute("opacity")!=="0")){ hideNewWordChip(); return; }
+  const fs = s.length > 26 ? 15 : s.length > 18 ? 17 : 20;
+  const w = Math.min(352, Math.max(92, Math.round(s.length * fs * 0.56) + 34));
+  const x = Math.round((400 - w) / 2), y = 238, h = 36;
+  const esc = s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  g.innerHTML = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fffdf6" fill-opacity="0.96" stroke="#d5cfc2" stroke-width="1.8"/>`
+    + `<text x="200" y="${y+24}" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="${fs}" font-weight="700" fill="#1b2433">${esc}</text>`;
+  g.setAttribute("opacity","1");
+}
 function itemStart(it){
   textCtx(it);
+  _lastChipItem = it;
+  if(!it.board && !(it.scene && (it.scene.hideTutor || it.scene.peerBack)) && (it.type==="model" || it.cue==="repeat") && _hasVerbOrNoun(it)){ showNewWordChip((it.answerUnits||[]).join(" ") || it.answer); } else { hideNewWordChip(); }
   const counting = it.touch && !it.touch.silent;
   // counting at the touches: the hand touches the next thing at the onset of each number word said (Marie's, Pierre's, Sylvie's;
   // and in Marie's "Répète : un, deux." before the learner's count)

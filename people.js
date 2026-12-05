@@ -3107,13 +3107,13 @@ function closeUp(name, c, o){
         return out; }); }
 
     else if (name === "hold"){
-      /* (figures 11; .127) somebody holds / touches a thing in one hand: bring wrist under object center and seat object into the palm so fingers visibly touch/grip it with zero floating gap */
-      E.smile = 0.75; headTo(k, 0, 0.04, 0.12); J = skeleton(k, B); const T = o.thing || { html: "", box: [0, 0, 1, 1] }, wr = add(J.shR, mul(nrm([-0.46, 0.04, 0.72]), (B.ua + B.fa) * 0.8));
-      arm(k, J, "R", wr, nrm([-0.08, 1, 0.15]), nrm([0.6, 0, 0.8]), [-0.5, -1, -0.3]); E.hands.R = hand("hold", 1.1);
-      E.extra.push((J2, P, S2) => { const q = P(add(wr, [0, B.hand * 0.42, 0.01])), b = T.box, f = Math.min(76 / b[2], Math.max(40, q[1] + 10) / b[3]), R1 = v => Math.round(v * 1000) / 1000;
-        const cx = Math.max(b[2] * f / 2 + 3, Math.min(q[0], 160 - b[2] * f / 2)), dy = Math.min(22, Math.max(10, b[3] * f * 0.28));
+      /* (figures 11; .131) somebody holds / touches a thing on an open supporting palm: hand extends flat underneath and the held object sits cleanly on top in front of the hand layer so fingers never poke through the object face */
+      E.smile = 0.75; headTo(k, 0, 0.04, 0.12); J = skeleton(k, B); const T = o.thing || { html: "", box: [0, 0, 1, 1] }, wr = add(J.shR, mul(nrm([-0.38, -0.02, 0.78]), (B.ua + B.fa) * 0.76));
+      arm(k, J, "R", wr, nrm([-0.82, 0.06, 0.56]), nrm([0, 1, 0.18]), [-0.5, -1, -0.3]); E.hands.R = hand("flat", 1.05);
+      E.extra.push((J2, P, S2) => { const q = P(add(wr, [-B.hand * 0.48, B.hand * 0.04, 0.02])), b = T.box, f = Math.min(76 / b[2], Math.max(40, q[1] - 4) / b[3]), R1 = v => Math.round(v * 1000) / 1000;
+        const cx = Math.max(b[2] * f / 2 + 3, Math.min(q[0], 160 - b[2] * f / 2)), dy = 4;
         const ty = Math.max(4 - b[1] * f, q[1] + dy - (b[1] + b[3]) * f);
-        return [{ id: "held", z: q[2] - 0.004, tag: "g", m: [R1(f), 0, 0, R1(f), R1(cx - (b[0] + b[2] / 2) * f), R1(ty)], inner: T.html }]; }); }
+        return [{ id: "held", z: q[2] + 0.06, tag: "g", m: [R1(f), 0, 0, R1(f), R1(cx - (b[0] + b[2] / 2) * f), R1(ty)], inner: T.html }]; }); }
     else if (name === "feel"){
       /* a mood (FEEL): the face (eyes, brows, mouth, the cheeks' colour, marks on the face), the head's set, the shoulders, the hands */
       const M = FEEL[o.mood] || FEEL.soso, half = o.frame !== "face"; if (o.mood !== "plain") E.featK = 1.2; const AL = B.ua + B.fa, lc = mixc(c.skin[1], c.skin[2], 0.6);
@@ -4010,79 +4010,118 @@ function highFivePic(o){ o = o || {}; const M = figOf({ person: "marie" });
 function putOnPic(spec, o){ o = o || {}; return FIG.putOn(spec || null, o.wear || [], o.item); }
 /* the teacher on the stage (see FIG.tutor): Marie as the course knows her (her skin, her brown hair to the shoulder, her navy) */
 function tutorFig(opts){ const c = traits({ person: "marie" }); c.top = [tone("#2E4A6B", 0.14), tone("#2E4A6B", -0.2)]; c.style = "tucked"; return FIG.tutor(c, Object.assign({ legs: ["#77614f", "#5a4738"] }, opts)); }
-/* (.111) Contextual doorway arrival ("in": Bonjour/Salut) and departure ("out": Au revoir) scenes — zero English needed */
+/* (.131; Jon 5 Dec Richard run) Second-person doorway arrival ("in": Bonjour/Salut) & departure ("out": Au revoir):
+   Front-facing open doorway looking straight out from inside the room — NO tiny side-view cutaway or second host figure.
+   Arrival: character walks straight through the open door TOWARD the learner and waves warmly up close.
+   Departure: character waves goodbye up close, then turns and walks AWAY out through the doorway. */
 function greetPic(who, dir, opts){
   opts = opts || {};
   const isIn = dir !== "out";
   const sp = typeof who === "string" ? { person: who } : (who || { person: "marie" });
   const F = figOf(sp), c = Object.assign({}, F.c), tag = opts.name != null ? opts.name : (WHO_NAME[sp.person] || "");
-  const still = !!opts.still, GY = 178, DUR = 2.0;
-  const g = document.createElementNS(NS, "g");
-  // Warm cutaway room on the right (x=46..158), open doorway at x=46, sunlit outside on left (x=2..46)
-  const back = `<clipPath id="grt_${seq}"><rect x="2" y="2" width="156" height="186" rx="12"/></clipPath><g clip-path="url(#grt_${seq})">
-    <rect x="2" y="2" width="46" height="186" fill="#e8f4fa"/>
-    <circle cx="20" cy="24" r="9" fill="#F3BC3F"/><circle cx="18" cy="22" r="6.5" fill="#F8D47A"/>
-    <ellipse cx="22" cy="${GY + 6}" rx="32" ry="7" fill="#77B97F"/><ellipse cx="24" cy="${GY + 4}" rx="20" ry="4" fill="#93CB98"/>
-    <path d="M40 34L104 4L162 34Z" fill="#AB3529"/><path d="M40 34L104 4L124 16L74 34Z" fill="#DB4D3A"/>
-    <rect x="46" y="32" width="112" height="${GY - 28}" fill="#F6E7C6"/><rect x="46" y="150" width="112" height="${GY - 146}" fill="#E4CC9C"/><path d="M46 150H158" stroke="#D2B781" stroke-width="1.6"/>
-    <rect x="116" y="64" width="30" height="34" rx="2" fill="#FBF8F0"/><rect x="119" y="67" width="24" height="28" fill="#CBE6F0"/><path d="M131 67V95M119 81H143" stroke="#FBF8F0" stroke-width="2.4"/><path d="M119 67h10l-10 12z" fill="#E4F2F7"/>
-    <path d="M98 34V45" stroke="#838B99" stroke-width="1.6"/><path d="M89 58L93 45H103L107 58Z" fill="#F3BC3F"/><path d="M89 58L93 45H97L94 58Z" fill="#F8D47A"/>
-    <rect x="42" y="30" width="118" height="6" fill="#B9B0A0"/><rect x="42" y="34" width="6" height="24" fill="#B9B0A0"/><rect x="154" y="32" width="6" height="${GY - 24}" fill="#B9B0A0"/><rect x="42" y="${GY + 2}" width="118" height="6" fill="#A99F8E"/>
-    <g transform="translate(48 0)"><path d="M0 58L22 52V${GY + 1}L0 ${GY + 4}Z" fill="#B58349"/><path d="M0 58L22 52V${GY + 1}L0 ${GY + 4}Z" fill="#DDAA6C" transform="translate(-1.5 0)"/><path d="M5 66L17 63V106L5 108ZM5 116L17 114V${GY - 8}L5 ${GY - 6}Z" fill="#C4935A"/><circle cx="18" cy="113" r="2.1" fill="#F3BC3F"/></g>
-  </g>`;
+  const still = !!opts.still, GY = 180, GDUR = 2.8;
   const gid = seq++;
+  const g = document.createElementNS(NS, "g");
+  // Front-facing interior doorway: warm interior walls, centered open wooden doorway (x=36..124, y=22..148) with bright sunlit exterior & receding hardwood floor
+  const back = `<clipPath id="grt_${gid}"><rect x="2" y="2" width="156" height="186" rx="12"/></clipPath><g clip-path="url(#grt_${gid})">
+    <rect x="2" y="2" width="156" height="148" fill="#F4E5C8"/>
+    <path d="M2 146H158V188H2Z" fill="#DFC495"/>
+    <path d="M36 146L6 188M124 146L154 188M80 146V188" stroke="#C9AA76" stroke-width="1.3" opacity="0.65"/>
+    <path d="M2 146H158" stroke="#C4A570" stroke-width="2"/>
+    <rect x="34" y="20" width="92" height="128" rx="2" fill="#A98051"/>
+    <rect x="40" y="26" width="80" height="120" fill="#D4ECF7"/>
+    <circle cx="100" cy="48" r="10" fill="#F4C144"/><circle cx="98" cy="46" r="7" fill="#F9DB82"/>
+    <path d="M40 122Q80 112 120 122V146H40Z" fill="#82C289"/>
+    <path d="M62 146L70 124H90L98 146Z" fill="#E6D9BE"/>
+    <path d="M40 26L62 34V142L40 146Z" fill="#C49055"/><path d="M40 26L60 34V142L40 146Z" fill="#DDA96B"/>
+    <path d="M44 40L56 44V82L44 82ZM44 92L56 92V132L44 134Z" fill="#C79458" opacity="0.85"/>
+    <circle cx="56" cy="90" r="2.2" fill="#F3BC3F"/>
+    <rect x="34" y="18" width="92" height="6" rx="1.5" fill="#926A3E"/>
+  </g>`;
   const inner = document.createElementNS(NS, "g");
   inner.innerHTML = back;
-  // (.114; Jon 30 Nov L12E15-a3) Host inside the room is the learner ('you'), smiling and facing the doorway (Marie only if 'you' is arriving/leaving)
-  const hostKey = sp.person === "you" ? "marie" : "you";
-  const H = figOf({ person: hostKey, sex: hostKey === "you" ? opts.sex : undefined });
-  const hostTag = hostKey === "you" ? (opts.learnerName || "") : (WHO_NAME[hostKey] || "");
-  const hostEl = FIG.act("stand", Object.assign({}, H.c), { k: 0.64, ox: 46, y: GY, bare: true, still: true, smile: 0.8, yaw: -52, legs: H.legs, tag: hostTag });
-  // (.113) Two-phase greeting: real walking stride through the doorway + stationary standing wave (zero sliding!)
-  const GDUR = 2.8;
-  const waveOpts = { k: 0.68, ox: -8, y: GY, bare: true, still, smile: isIn ? 0.9 : 0.7, yaw: isIn ? 34 : -34, legs: F.legs, tag };
-  const waveEl = FIG.act("raise", c, waveOpts);
+  // Close-up front-facing wave (large and unmistakable!)
+  const waveEl = FIG.act("raise", c, { k: 0.96, ox: 0, y: GY, bare: true, still, smile: isIn ? 0.92 : 0.72, yaw: 0, legs: F.legs, tag });
+  const waveArcs = `<g opacity=".9"><path d="M47 26q-6 6 0 14M40 22q-7 10 0 22" stroke="#4489C8" stroke-width="2.4" fill="none" stroke-linecap="round">`
+    + (still ? "" : `<animate attributeName="opacity" values="0.2;1;0.2;1;0.2" dur="0.75s" repeatCount="indefinite"/>`) + `</path></g>`;
   const wrap = document.createElementNS(NS, "g");
-  const wx = isIn ? 66 : 48, wy = 78;
-  const waveArcs = `<g opacity=".85"><path d="M${wx} ${wy - 8}q-5 5 0 10M${wx - 5} ${wy - 12}q-6 9 0 18" stroke="#4489C8" stroke-width="2.2" fill="none" stroke-linecap="round">`
-    + (still ? "" : `<animate attributeName="opacity" values="0.2;1;0.2;1;0.2" dur="0.8s" repeatCount="indefinite"/>`) + `</path></g>`;
   if (still){
-    wrap.setAttribute("transform", `translate(${isIn ? 4 : -14} 0)`);
     wrap.appendChild(waveEl);
     const wv = document.createElementNS(NS, "g"); wv.innerHTML = waveArcs; wrap.appendChild(wv);
   } else if (isIn){
-    // Bonjour: walk IN (0..0.48), then stop walking and wave hello (0.48..1)
-    const walkEl = FIG.act("walk", c, { k: 0.68, ox: -8, y: GY, bare: true, still: false, smile: 0.85, yaw: 64, legs: F.legs, tag });
-    wrap.innerHTML = `<animateTransform attributeName="transform" type="translate" values="-46 0;10 0;10 0" keyTimes="0;0.48;1" dur="${GDUR}s" repeatCount="indefinite"/>`
-      + `<animate attributeName="opacity" values="0.25;1;1;1" keyTimes="0;0.14;0.90;1" dur="${GDUR}s" repeatCount="indefinite"/>`;
-    const walkL = mk(`<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.47;0.49;1" dur="${GDUR}s" repeatCount="indefinite"/>`);
-    const waveL = mk(`<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.47;0.49;1" dur="${GDUR}s" repeatCount="indefinite"/>`);
-    walkL.appendChild(walkEl); waveL.appendChild(waveEl);
-    const wv = document.createElementNS(NS, "g"); wv.innerHTML = waveArcs; waveL.appendChild(wv);
-    wrap.appendChild(walkL); wrap.appendChild(waveL);
-  } else {
-    // Au revoir: stand & wave goodbye (0..0.42), then turn & walk OUT through the doorway (0.42..1)
-    const walkEl = FIG.act("walk", c, { k: 0.68, ox: -8, y: GY, bare: true, still: false, smile: 0.5, yaw: -64, legs: F.legs, tag });
-    wrap.innerHTML = `<animateTransform attributeName="transform" type="translate" values="18 0;18 0;-46 0" keyTimes="0;0.42;1" dur="${GDUR}s" repeatCount="indefinite"/>`
-      + `<animate attributeName="opacity" values="1;1;0.15;0.15" keyTimes="0;0.74;0.94;1" dur="${GDUR}s" repeatCount="indefinite"/>`;
-    const waveL = mk(`<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.41;0.43;1" dur="${GDUR}s" repeatCount="indefinite"/>`);
-    const walkL = mk(`<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.41;0.43;1" dur="${GDUR}s" repeatCount="indefinite"/>`);
+    // Bonjour / Salut: walk STRAIGHT THROUGH doorway toward viewer (0..0.46), then stand large & wave hello (0.46..1)
+    const walkIn = FIG.act("walk", c, { k: 0.96, ox: 0, y: GY, bare: true, still: false, smile: 0.85, yaw: 0, legs: F.legs, tag });
+    const walkWrap = document.createElementNS(NS, "g");
+    walkWrap.innerHTML = `<animateTransform attributeName="transform" type="translate" values="80 148;80 180;80 180" keyTimes="0;0.46;1" dur="${GDUR}s" repeatCount="indefinite"/>`
+      + `<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.45;0.47;1" dur="${GDUR}s" repeatCount="indefinite"/>`;
+    const scaleIn = document.createElementNS(NS, "g");
+    scaleIn.innerHTML = `<animateTransform attributeName="transform" type="scale" values="0.62;1;1" keyTimes="0;0.46;1" dur="${GDUR}s" repeatCount="indefinite"/>`;
+    const shiftIn = document.createElementNS(NS, "g");
+    shiftIn.setAttribute("transform", "translate(-80 -180)");
+    shiftIn.appendChild(walkIn);
+    scaleIn.appendChild(shiftIn);
+    walkWrap.appendChild(scaleIn);
+
+    const waveL = mk(`<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.45;0.47;1" dur="${GDUR}s" repeatCount="indefinite"/>`);
     waveL.appendChild(waveEl);
     const wv = document.createElementNS(NS, "g"); wv.innerHTML = waveArcs; waveL.appendChild(wv);
-    walkL.appendChild(walkEl);
-    wrap.appendChild(waveL); wrap.appendChild(walkL);
+    wrap.appendChild(walkWrap); wrap.appendChild(waveL);
+  } else {
+    // Au revoir: stand large & wave goodbye (0..0.42), then turn away (yaw 175) & walk OUT through the doorway (0.42..1)
+    const waveL = mk(`<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.41;0.43;1" dur="${GDUR}s" repeatCount="indefinite"/>`);
+    waveL.appendChild(waveEl);
+    const wv = document.createElementNS(NS, "g"); wv.innerHTML = waveArcs; waveL.appendChild(wv);
+
+    const walkOut = FIG.act("walk", c, { k: 0.96, ox: 0, y: GY, bare: true, still: false, smile: 0.4, yaw: 176, legs: F.legs });
+    const walkWrap = document.createElementNS(NS, "g");
+    walkWrap.innerHTML = `<animateTransform attributeName="transform" type="translate" values="80 180;80 180;80 148" keyTimes="0;0.42;1" dur="${GDUR}s" repeatCount="indefinite"/>`
+      + `<animate attributeName="opacity" values="0;0;1;1;0.15" keyTimes="0;0.41;0.43;0.84;1" dur="${GDUR}s" repeatCount="indefinite"/>`;
+    const scaleOut = document.createElementNS(NS, "g");
+    scaleOut.innerHTML = `<animateTransform attributeName="transform" type="scale" values="1;1;0.60" keyTimes="0;0.42;1" dur="${GDUR}s" repeatCount="indefinite"/>`;
+    const shiftOut = document.createElementNS(NS, "g");
+    shiftOut.setAttribute("transform", "translate(-80 -180)");
+    shiftOut.appendChild(walkOut);
+    scaleOut.appendChild(shiftOut);
+    walkWrap.appendChild(scaleOut);
+    wrap.appendChild(waveL); wrap.appendChild(walkWrap);
   }
   const clipG = document.createElementNS(NS, "g");
   clipG.setAttribute("clip-path", `url(#grt_${gid})`);
-  clipG.appendChild(hostEl);
   clipG.appendChild(wrap);
-  // Top doorframe lintel over figure head
-  const lintel = document.createElementNS(NS, "g");
-  lintel.innerHTML = `<rect x="42" y="34" width="6" height="24" fill="#B9B0A0"/>`;
-  g.appendChild(inner); g.appendChild(clipG); g.appendChild(lintel);
+  g.appendChild(inner); g.appendChild(clipG);
   return g;
 }
-window.PICS = { greet: greetPic, hold: (on, keep) => globalThis.__FIGHOLD.hold(on, keep), moving: () => globalThis.__FIGHOLD.moving(), _fig: FIG, _thingsHook: true, _thingsDogKey: true, tutor: tutorFig, portrait: portraitPic, learnerCard: learnerCardPic, setLearner, learner: () => LEARNER, avatar: FIG.avatar, wardrobeThumb: FIG.wardrobeThumb, wardrobe: FIG.WARD, avatarString: FIG.specString, avatarParse: FIG.specParse, avatarOptions: FIG.AV, person, key: kindPic("key"), group, fingers, dog: kindPic("dog"), car: kindPic("car"), action, thing, together, place: placePic, going: goingPic, at: atPic, hand: handCard, handOver: handOverPic, highFive: highFivePic, putOn: putOnPic, setWear, wearing: () => WEAR.slice(),
+/* (.131; Jon 5 Dec Richard run) Over-the-shoulder peer facing AWAY from viewer toward the top card for Ça va ? dialogues:
+   replaces seated Marie (#tutor) at the bottom of the stage so the questioner -> responder face-to-face turn is unmistakable. */
+function peerBackPic(who, name){
+  const sp = typeof who === "string" ? { person: who } : (who || { person: "paul" });
+  const F = figOf(sp), c = Object.assign({}, F.c);
+  const label = name != null ? name : (WHO_NAME[sp.person] || "");
+  const g = document.createElementNS(NS, "g");
+  // Place character facing away (yaw 172) in the lower-stage foreground matching Marie's seated footprint (x=200, y=385..695)
+  const body = document.createElementNS(NS, "g");
+  body.setAttribute("transform", "translate(200 662) scale(2.22) translate(-80 -138)");
+  const fig = FIG.act("stand", c, { k: 1.0, ox: 0, y: 176, bare: true, still: true, yaw: 172, legs: F.legs });
+  body.appendChild(fig);
+  g.appendChild(body);
+  // Crisp name pill on upper back so learner knows who is asking
+  if (label){
+    const pill = document.createElementNS(NS, "g");
+    pill.innerHTML = `<rect x="158" y="534" width="84" height="28" rx="14" fill="#ffffff" fill-opacity="0.93" stroke="#d5cfc2" stroke-width="2"/>`
+      + `<text x="200" y="553" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="700" fill="#2c3e50">${label}</text>`;
+    g.appendChild(pill);
+  }
+  // Subtle "?" speech bubble rising from peer toward the card above (brightens while peer speaks)
+  const q = document.createElementNS(NS, "g");
+  q.setAttribute("class", "peer-q");
+  q.innerHTML = `<g transform="translate(242 406)">
+    <path d="M18 0H54A18 18 0 0 1 72 18V22A18 18 0 0 1 54 40H26L10 52L14 39A18 18 0 0 1 0 22V18A18 18 0 0 1 18 0Z" fill="#fffdf6" stroke="#d4a017" stroke-width="2.5"/>
+    <text x="36" y="28" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="800" fill="#b87d0b">?</text>
+  </g>`;
+  g.appendChild(q);
+  return g;
+}
+window.PICS = { greet: greetPic, peerBack: peerBackPic, hold: (on, keep) => globalThis.__FIGHOLD.hold(on, keep), moving: () => globalThis.__FIGHOLD.moving(), _fig: FIG, _thingsHook: true, _thingsDogKey: true, tutor: tutorFig, portrait: portraitPic, learnerCard: learnerCardPic, setLearner, learner: () => LEARNER, avatar: FIG.avatar, wardrobeThumb: FIG.wardrobeThumb, wardrobe: FIG.WARD, avatarString: FIG.specString, avatarParse: FIG.specParse, avatarOptions: FIG.AV, person, key: kindPic("key"), group, fingers, dog: kindPic("dog"), car: kindPic("car"), action, thing, together, place: placePic, going: goingPic, at: atPic, hand: handCard, handOver: handOverPic, highFive: highFivePic, putOn: putOnPic, setWear, wearing: () => WEAR.slice(),
   things: ["cake", "pizza", "coffee", "glass", "banana", "plate", "bus", "table", "chair", "bag", "box", "house", "door", "window", "cat", "tree", "bicycle", "horse", "face", "french flag", "picture card", "newspaper", "letter", "weather",
     "ball", "hat", "phone", "bread", "flower", "lamp", "shirt", "trousers", "dress", "fish", "cheese", "tomato", "plane", "motorbike", "baby", "heart", "foot", "hand", "head", "town", "street", "restaurant", "photo", "metro", "sea", "mountain", "leaf", "arm",
     "train", "park", "beach", "garden", "shop", "station", "kitchen"] };
