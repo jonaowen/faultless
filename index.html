@@ -484,6 +484,11 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson83.js"></script>
 <script src="course/lesson84.js"></script>
 <script src="course/lesson85.js"></script>
+<script src="course/lesson86.js"></script>
+<script src="course/lesson87.js"></script>
+<script src="course/lesson88.js"></script>
+<script src="course/lesson89.js"></script>
+<script src="course/lesson90.js"></script>
 <script src="course/hashes113.js"></script>
 <script src="course/hashes114.js"></script>
 <script src="course/hashes115.js"></script>
@@ -499,6 +504,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/hashes125.js"></script>
 <script src="course/hashes126.js"></script>
 <script src="course/hashes127.js"></script>
+<script src="course/hashes128.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -507,7 +513,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-04.128";      // must equal version.json
+const APP_VERSION="2026-12-05.129";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -903,6 +909,12 @@ const VOCAB = {
   ont: {name:"ont", kind:"word", say:[], accept:["ont","on"]},
   aussi: {name:"aussi", kind:"word", say:[], accept:["aussi","aussit"]},
   lai: {name:"l'ai", kind:"word", say:[], accept:["l'ai","lai","l ai","lait","laid","les","l'est"]},
+  boivent: {name:"boivent", kind:"word", verb:true, say:[], accept:["boivent","boive"]},
+  dabord: {name:"d'abord", kind:"phrase", say:[], accept:["dabord","d'abord"]},
+  apres: {name:"après", kind:"word", say:[], accept:["après","apres"]},
+  meilleur: {name:"meilleur", kind:"word", say:[], accept:["meilleur","meilleure","meilleurs","meilleures"]},
+  jenai: {name:"j'en ai", kind:"phrase", say:[], accept:["jenai","j'en ai","jen ai","j en ai","genet","jean ai"]},
+  jen: {name:"j'en", kind:"phrase", say:[], accept:["jen","j'en","gens","jean"]},
   soleil: {name:"soleil", kind:"object", art:"UN", say:["Un soleil."], accept:["soleil","soleils"]},
   foret: {name:"forêt", kind:"object", art:"UNE", say:["Une forêt."], accept:["forêt","foret","forêts","forets"]},
   chateau: {name:"château", kind:"object", art:"UN", say:["Un château."], accept:["château","chateau","châteaux","chateaux"]},
@@ -1399,7 +1411,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:128, servedN:85, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:129, servedN:90, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1497,7 +1509,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=125)) migrate125();
   if(!(s.courseRev>=126)) migrate126();
   if(!(s.courseRev>=127)) migrate127();
-  if(!(s.courseRev>=128)) migrate128();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=128)) migrate128();
+  if(!(s.courseRev>=129)) migrate129();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   _sanitizeState(S);
@@ -1727,7 +1740,7 @@ function carryOn(rev, served, changed){
         G.next=eff; G.furthest=Math.max(G.furthest||0, eff); G.why=""; G.warmTo=null; G.again=null; G.replay=null; G.cur=null; moved=true; }
       localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){}
   const effOut = (rev===112 && moved && S.lesson===17) ? 17 : served;
-  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
+  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5,129:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
   S.courseRev=rev;
 }
 /* (.114 Phase 2 Item 15) Shadow hashed-migration reconciler: compares hash-based drop set against carryOn(114, ...) and traces RECONCILE WOULD only on disagreement. */
@@ -1793,6 +1806,7 @@ function migrate125(){ reconcileActive(125, 70, S.courseRev||0); }
 function migrate126(){ reconcileActive(126, 75, S.courseRev||0); }
 function migrate127(){ reconcileActive(127, 75, S.courseRev||0); }
 function migrate128(){ reconcileActive(128, 80, S.courseRev||0); }
+function migrate129(){ reconcileActive(129, 85, S.courseRev||0); }
 function reconcileLesson(L){
   if(!L || !L.exercises) return 0;
   let dropped = 0;
@@ -3106,7 +3120,10 @@ function tokensOf(text){
   n = n.replace(/(^| )parce qu(?:' ?| )?elle(?= |$)/g, "$1parcequelle");        // (.118, F-LOG-04/05) parce qu'elle: one unit
   n = n.replace(/(^| )qu(?:' ?| )?il(?= |$)/g, "$1quil");
   n = n.replace(/(^| )j(?:' ?| )?y(?= |$)/g, "$1jy");
-  n = n.replace(/(^| )l(?:' ?| )?ai(?= |$)/g, "$1lai");                             // (.127, F-OBJ-10) j'y: one unit                       // (.124, F-LOG-10) qu'il: one unit
+  n = n.replace(/(^| )l(?:' ?| )?ai(?= |$)/g, "$1lai");
+  n = n.replace(/(^| )d(?:' ?| )?abord(?= |$)/g, "$1dabord");
+  n = n.replace(/(^| )j(?:' ?| )?en ai(?= |$)/g, "$1jenai");
+  n = n.replace(/(^| )j(?:' ?| )?en(?= |$)/g, "$1jen");                             // (.127, F-OBJ-10) j'y: one unit                       // (.124, F-LOG-10) qu'il: one unit
   n = n.replace(/(^| )dix[- ]sept(?= |$)/g, "$1dix-sept");                       // (.119, F-NUM-08)
   n = n.replace(/(^| )dix[- ]huit(?= |$)/g, "$1dix-huit");                       // (.119, F-NUM-08)
   n = n.replace(/(^| )dix[- ]neuf(?= |$)/g, "$1dix-neuf");                       // (.119, F-NUM-08)

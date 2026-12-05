@@ -2958,6 +2958,12 @@ function _miniThing(name, k, spec){
   if (name === "pen") return pen(k, spec);
   if (name === "cake") return cake(k, spec);
   if (name === "hat") return hat(k, spec);
+  if (name === "bread") return bread(k, spec);
+  if (name === "cheese") return cheese(k, spec);
+  if (name === "coffee") return coffee(k, spec);
+  if (name === "juice") return juice(k, spec);
+  if (name === "pizza") return pizza(k, spec);
+  if (name === "soup") return soup(k, spec);
   return book(k, spec);
 }
 function same_size_pair(k, spec){
@@ -3055,10 +3061,205 @@ function cmp_count(k, spec){
   return out;
 }
 
+
+function action_group(k, spec){
+  // F-PRON-14: 1 or 2 people drinking or eating ("ils_drink_0", "elles_drink_0", "il_drink_0", "elle_drink_0", "ils_eat_0", "il_eat_0")
+  const v = String((spec && spec.value) || "ils_drink_0");
+  const parts = v.split("_");
+  const who = parts[0], act = parts[1];
+  let out = `<rect x="10" y="16" width="140" height="158" rx="14" fill="#F5F3EC" stroke="#CFC7B6" stroke-width="2"/>`;
+  function drawActor(cx, isWoman){
+    let s = "";
+    if (isWoman) {
+      s += `<path d="M${cx-15} 62 Q${cx-15} 42 ${cx} 42 Q${cx+15} 42 ${cx+15} 62 L${cx+12} 76 L${cx-12} 76 Z" fill="#D9A84E"/>`;
+      s += `<circle cx="${cx}" cy="60" r="12" fill="#F4CEAB" stroke="#A67B5B" stroke-width="1.4"/>`;
+    } else {
+      s += `<circle cx="${cx}" cy="60" r="13" fill="#F2C8A0" stroke="#A67B5B" stroke-width="1.4"/>`;
+      s += `<path d="M${cx-13} 55 Q${cx} 43 ${cx+13} 55 Q${cx+11} 47 ${cx} 45 Q${cx-11} 47 ${cx-13} 55 Z" fill="#6E472B"/>`;
+    }
+    s += `<circle cx="${cx-4}" cy="59" r="1.7" fill="#2A2421"/><circle cx="${cx+4}" cy="59" r="1.7" fill="#2A2421"/>`;
+    s += `<circle cx="${cx}" cy="66" r="2.6" fill="#8C533D"/>`;
+    s += `<path d="M${cx-18} 112 Q${cx-16} 80 ${cx} 80 Q${cx+16} 80 ${cx+18} 112 Z" fill="${isWoman ? "#C45B6E" : "#3B6EA5"}"/>`;
+    if (act === "drink") {
+      // Raised hand holding a blue glass up to the mouth
+      s += `<path d="M${cx+10} 92 L${cx+12} 74" stroke="${isWoman ? "#C45B6E" : "#3B6EA5"}" stroke-width="7" stroke-linecap="round"/>`;
+      s += `<rect x="${cx+4}" y="63" width="12" height="15" rx="2" fill="#6EC1E4" stroke="#2D6D8C" stroke-width="1.6"/>`;
+      s += `<rect x="${cx+6}" y="67" width="8" height="9" fill="#B8E4F7"/>`;
+    } else if (act === "dance") {
+      // Both arms raised joyfully dancing + musical notes
+      s += `<path d="M${cx-14} 88 L${cx-22} 66" stroke="${isWoman ? "#C45B6E" : "#3B6EA5"}" stroke-width="6.5" stroke-linecap="round"/>`;
+      s += `<path d="M${cx+14} 88 L${cx+22} 64" stroke="${isWoman ? "#C45B6E" : "#3B6EA5"}" stroke-width="6.5" stroke-linecap="round"/>`;
+      s += `<circle cx="${cx+18}" cy="46" r="3" fill="#B5485D"/><path d="M${cx+21} 46 L${cx+21} 35 L${cx+27} 37" fill="none" stroke="#B5485D" stroke-width="2"/>`;
+    } else {
+      // Eating a red apple held up to mouth
+      s += `<path d="M${cx+10} 92 L${cx+12} 76" stroke="${isWoman ? "#C45B6E" : "#3B6EA5"}" stroke-width="7" stroke-linecap="round"/>`;
+      s += `<circle cx="${cx+10}" cy="70" r="7" fill="#D94A38" stroke="#8C2A1E" stroke-width="1.5"/>`;
+      s += `<path d="M${cx+10} 63 L${cx+12} 59" stroke="#5A3A22" stroke-width="1.6" stroke-linecap="round"/>`;
+    }
+    return s;
+  }
+  if (who === "ils") {
+    out += drawActor(52, false) + drawActor(108, true);
+  } else if (who === "elles") {
+    out += drawActor(52, true) + drawActor(108, true);
+  } else if (who === "elle") {
+    out += drawActor(80, true);
+  } else {
+    out += drawActor(80, false);
+  }
+  // Action icon strip at bottom
+  out += `<rect x="24" y="124" width="112" height="36" rx="10" fill="#FFFDF8" stroke="#DDD4C3" stroke-width="1.5"/>`;
+  if (act === "drink") {
+    out += `<path d="M68 132 L71 152 H89 L92 132 Z" fill="#6EC1E4" stroke="#2D6D8C" stroke-width="2"/>`;
+    out += `<path d="M70 139 H90" stroke="#FFF" stroke-width="2"/>`;
+  } else {
+    out += `<circle cx="80" cy="143" r="10" fill="#D94A38" stroke="#8C2A1E" stroke-width="1.8"/>`;
+    out += `<path d="M80 133 Q83 128 87 130" fill="none" stroke="#3B8A4E" stroke-width="2"/>`;
+  }
+  return out;
+}
+function seq_two(k, spec){
+  // F-LOG-03: 2-panel chronological sequence ("il_dance_jump_first_0", "elle_eat_sing_after_0")
+  const v = String((spec && spec.value) || "il_dance_jump_first_0");
+  const parts = v.split("_");
+  const who = parts[0], a1 = parts[1], a2 = parts[2], focus = parts[3];
+  const isW = who === "elle";
+  let out = `<rect x="8" y="16" width="144" height="158" rx="14" fill="#F5F3EC" stroke="#CFC7B6" stroke-width="2"/>`;
+  // Mini person badge at top
+  out += `<circle cx="80" cy="36" r="13" fill="#FFFDF8" stroke="${isW ? "#C45B6E" : "#3B6EA5"}" stroke-width="2.2"/>`;
+  if (isW) {
+    out += `<path d="M72 38 Q72 27 80 27 Q88 27 88 38 L86 44 L74 44 Z" fill="#D9A84E"/><circle cx="80" cy="35" r="6" fill="#F4CEAB"/>`;
+  } else {
+    out += `<circle cx="80" cy="35" r="6.5" fill="#F2C8A0"/><path d="M74 33 Q80 26 86 33 Z" fill="#6E472B"/>`;
+  }
+  function actGlyph(act, x, y){
+    if (act === "dance") return `<g transform="translate(${x},${y})"><circle cx="24" cy="16" r="7" fill="#F2C8A0"/><path d="M24 23 V42 M12 30 L24 26 L36 22 M16 54 L24 42 L34 52" stroke="#3B6EA5" stroke-width="4" stroke-linecap="round"/><text x="36" y="16" font-size="13" fill="#D97B29">♪</text></g>`;
+    if (act === "jump")  return `<g transform="translate(${x},${y})"><circle cx="24" cy="12" r="7" fill="#F2C8A0"/><path d="M24 19 V35 M12 18 L24 23 L36 18 M15 44 L24 35 L33 44" stroke="#2E7D5B" stroke-width="4" stroke-linecap="round"/><path d="M12 56 H36" stroke="#A69B89" stroke-width="2" stroke-dasharray="3 2"/></g>`;
+    if (act === "travel")return `<g transform="translate(${x},${y})"><rect x="8" y="22" width="32" height="22" rx="4" fill="#8B5A2B" stroke="#5A3A1B" stroke-width="2"/><path d="M18 22 V16 H30 V22" fill="none" stroke="#5A3A1B" stroke-width="2.5"/><path d="M10 12 L38 12 M32 8 L38 12 L32 16" fill="none" stroke="#3B6EA5" stroke-width="2.5" stroke-linecap="round"/></g>`;
+    if (act === "sleep") return `<g transform="translate(${x},${y})"><rect x="6" y="34" width="36" height="14" rx="4" fill="#5B7DA6"/><circle cx="15" cy="30" r="6" fill="#F2C8A0"/><text x="26" y="22" font-size="12" font-weight="bold" fill="#3B6EA5">Z</text><text x="34" y="14" font-size="14" font-weight="bold" fill="#3B6EA5">Z</text></g>`;
+    if (act === "eat")   return `<g transform="translate(${x},${y})"><circle cx="24" cy="34" r="14" fill="#FFF" stroke="#B8AF9E" stroke-width="2"/><circle cx="24" cy="34" r="7" fill="#D94A38"/><path d="M24 27 L26 23" stroke="#5A3A22" stroke-width="2"/></g>`;
+    return `<g transform="translate(${x},${y})"><circle cx="24" cy="20" r="8" fill="#F4CEAB"/><path d="M20 23 Q24 27 28 23" fill="none" stroke="#8C533D" stroke-width="2"/><text x="34" y="18" font-size="14" fill="#C45B6E">♫</text><path d="M14 48 Q24 34 34 48 Z" fill="#C45B6E"/></g>`;
+  }
+  const f1 = focus === "first";
+  out += `<rect x="14" y="56" width="56" height="106" rx="10" fill="${f1 ? "#FFF4CF" : "#FFFDF8"}" stroke="${f1 ? "#D99B16" : "#CFC7B6"}" stroke-width="${f1 ? "3.2" : "1.8"}"/>`;
+  out += `<rect x="90" y="56" width="56" height="106" rx="10" fill="${!f1 ? "#FFF4CF" : "#FFFDF8"}" stroke="${!f1 ? "#D99B16" : "#CFC7B6"}" stroke-width="${!f1 ? "3.2" : "1.8"}"/>`;
+  out += `<circle cx="26" cy="70" r="9" fill="${f1 ? "#D99B16" : "#9E9585"}"/><text x="26" y="74" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">1</text>`;
+  out += `<circle cx="102" cy="70" r="9" fill="${!f1 ? "#D99B16" : "#9E9585"}"/><text x="102" y="74" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">2</text>`;
+  out += `<path d="M72 108 H88 M83 103 L88 108 L83 113" fill="none" stroke="#5A534A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  out += actGlyph(a1, 18, 90);
+  out += actGlyph(a2, 94, 90);
+  return out;
+}
+function taste_cmp(k, spec){
+  // F-CMP-06: food taste comparison ("cake_bread_left_0", "cake_only_bon_0")
+  const v = String((spec && spec.value) || "cake_bread_left_0");
+  const parts = v.split("_");
+  const a = parts[0], b = parts[1], win = parts[2];
+  let out = `<rect x="8" y="16" width="144" height="158" rx="14" fill="#F5F3EC" stroke="#CFC7B6" stroke-width="2"/>`;
+  if (b === "only") {
+    // Single food rated good (1 star)
+    out += `<circle cx="80" cy="44" r="14" fill="#FFF4CF" stroke="#D99B16" stroke-width="2"/>`;
+    out += `<text x="80" y="50" text-anchor="middle" font-size="18" fill="#D99B16">★</text>`;
+    out += `<g transform="translate(36,68) scale(0.55)">` + _miniThing(a, k, spec) + `</g>`;
+    return out;
+  }
+  const lWin = win === "left";
+  out += `<rect x="14" y="26" width="60" height="138" rx="10" fill="${lWin ? "#FFF5D6" : "#FFFDF8"}" stroke="${lWin ? "#D99B16" : "#CFC7B6"}" stroke-width="${lWin ? "3" : "1.6"}"/>`;
+  out += `<rect x="86" y="26" width="60" height="138" rx="10" fill="${!lWin ? "#FFF5D6" : "#FFFDF8"}" stroke="${!lWin ? "#D99B16" : "#CFC7B6"}" stroke-width="${!lWin ? "3" : "1.6"}"/>`;
+  out += `<text x="44" y="50" text-anchor="middle" font-size="${lWin ? "16" : "15"}" fill="${lWin ? "#D99B16" : "#9E9585"}">${lWin ? "★★★" : "★"}</text>`;
+  out += `<text x="116" y="50" text-anchor="middle" font-size="${!lWin ? "16" : "15"}" fill="${!lWin ? "#D99B16" : "#9E9585"}">${!lWin ? "★★★" : "★"}</text>`;
+  out += `<g transform="translate(12,68) scale(0.40)">` + _miniThing(a, k, spec) + `</g>`;
+  out += `<g transform="translate(84,68) scale(0.40)">` + _miniThing(b, k, spec) + `</g>`;
+  return out;
+}
+function same_pair(k, spec){
+  // F-OPP-06: him + you holding identical ("same") or different ("diff") objects
+  const v = String((spec && spec.value) || "book_same_0");
+  const parts = v.split("_");
+  const obj = parts[0], mode = parts[1];
+  const isSame = mode === "same";
+  const alt = { book: "apple", car: "train", hat: "ball", chair: "table" }[obj] || "ball";
+  let out = `<rect x="8" y="16" width="144" height="158" rx="14" fill="#F5F3EC" stroke="#CFC7B6" stroke-width="2"/>`;
+  // Left: Il (Pierre mini portrait)
+  out += `<circle cx="44" cy="46" r="14" fill="#F2C8A0" stroke="#3B6EA5" stroke-width="2"/>`;
+  out += `<path d="M32 42 Q44 30 56 42 Z" fill="#6E472B"/>`;
+  out += `<circle cx="40" cy="45" r="1.6" fill="#2A2421"/><circle cx="48" cy="45" r="1.6" fill="#2A2421"/>`;
+  // Right: Moi (green learner silhouette)
+  out += `<circle cx="116" cy="46" r="14" fill="#DCEFE5" stroke="#2E7D5B" stroke-width="2"/>`;
+  out += `<circle cx="116" cy="42" r="5" fill="#2E7D5B"/><path d="M106 56 Q116 49 126 56" fill="#2E7D5B"/>`;
+  // Center = or != badge
+  out += `<circle cx="80" cy="46" r="12" fill="${isSame ? "#2E7D5B" : "#C94A3A"}"/>`;
+  if (isSame) {
+    out += `<path d="M74 43 H86 M74 49 H86" stroke="#FFF" stroke-width="2.8" stroke-linecap="round"/>`;
+  } else {
+    out += `<path d="M74 43 H86 M74 49 H86 M84 39 L76 53" stroke="#FFF" stroke-width="2.4" stroke-linecap="round"/>`;
+  }
+  out += `<g transform="translate(10,74) scale(0.44)">` + _miniThing(obj, k, spec) + `</g>`;
+  out += `<g transform="translate(82,74) scale(0.44)">` + _miniThing(isSame ? obj : alt, k, spec) + `</g>`;
+  return out;
+}
+function route_card(k, spec){
+  // F-LOC-11: top-down 2-turn route ("il_lr_0", "elle_rl_0")
+  const v = String((spec && spec.value) || "il_lr_0");
+  const parts = v.split("_");
+  const who = parts[0], dir = parts[1]; // lr = gauche puis droite, rl = droite puis gauche
+  const isW = who === "elle";
+  let out = `<rect x="8" y="16" width="144" height="158" rx="14" fill="#EEF4EC" stroke="#B8CBB5" stroke-width="2"/>`;
+  // Mini portrait badge at bottom start
+  out += `<circle cx="80" cy="150" r="14" fill="#FFFDF8" stroke="${isW ? "#C45B6E" : "#3B6EA5"}" stroke-width="2.4"/>`;
+  if (isW) {
+    out += `<path d="M72 152 Q72 141 80 141 Q88 141 88 152 L86 158 L74 158 Z" fill="#D9A84E"/><circle cx="80" cy="149" r="6" fill="#F4CEAB"/>`;
+  } else {
+    out += `<circle cx="80" cy="149" r="6.5" fill="#F2C8A0"/><path d="M74 147 Q80 140 86 147 Z" fill="#6E472B"/>`;
+  }
+  if (dir === "lr") {
+    // Up -> LEFT (1) -> Up -> RIGHT (2)
+    out += `<path d="M80 134 V112 H36 V62 H118" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += `<path d="M80 134 V112 H36 V62 H118" fill="none" stroke="#2E7D5B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // Arrowhead 1 (left)
+    out += `<path d="M52 104 L38 112 L52 120" fill="none" stroke="#D97B29" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // Arrowhead 2 (right)
+    out += `<path d="M106 52 L124 62 L106 72" fill="none" stroke="#2E7D5B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += `<circle cx="62" cy="96" r="9" fill="#D97B29"/><text x="62" y="100" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">1</text>`;
+    out += `<circle cx="76" cy="44" r="9" fill="#2E7D5B"/><text x="76" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">2</text>`;
+  } else {
+    // Up -> RIGHT (1) -> Up -> LEFT (2)
+    out += `<path d="M80 134 V112 H124 V62 H42" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += `<path d="M80 134 V112 H124 V62 H42" fill="none" stroke="#2E7D5B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // Arrowhead 1 (right)
+    out += `<path d="M108 104 L122 112 L108 120" fill="none" stroke="#D97B29" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // Arrowhead 2 (left)
+    out += `<path d="M54 52 L36 62 L54 72" fill="none" stroke="#2E7D5B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    out += `<circle cx="98" cy="96" r="9" fill="#D97B29"/><text x="98" y="100" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">1</text>`;
+    out += `<circle cx="84" cy="44" r="9" fill="#2E7D5B"/><text x="84" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFF">2</text>`;
+  }
+  return out;
+}
+function have_count(k, spec){
+  // F-OBJ-01: learner owns 2, 3, 4, or 5 firm objects ("book_2_0", "apple_3_0", "ball_4_0", "pen_5_0")
+  const v = String((spec && spec.value) || "book_2_0");
+  const parts = v.split("_");
+  const obj = parts[0], cnt = parseInt(parts[1] || "2", 10);
+  let out = `<rect x="8" y="16" width="144" height="158" rx="14" fill="#F5F3EC" stroke="#CFC7B6" stroke-width="2"/>`;
+  // Top learner badge (green silhouette)
+  out += `<circle cx="80" cy="38" r="14" fill="#DCEFE5" stroke="#2E7D5B" stroke-width="2.2"/>`;
+  out += `<circle cx="80" cy="34" r="5" fill="#2E7D5B"/><path d="M70 48 Q80 41 90 48" fill="#2E7D5B"/>`;
+  const layouts = {
+    2: [[22, 80, 0.36], [84, 80, 0.36]],
+    3: [[12, 84, 0.30], [56, 84, 0.30], [100, 84, 0.30]],
+    4: [[26, 62, 0.28], [86, 62, 0.28], [26, 112, 0.28], [86, 112, 0.28]],
+    5: [[14, 62, 0.26], [58, 62, 0.26], [102, 62, 0.26], [36, 112, 0.26], [84, 112, 0.26]],
+  };
+  for (const [x, y, sc] of (layouts[cnt] || layouts[2])) {
+    out += `<g transform="translate(${x},${y}) scale(${sc})">` + _miniThing(obj, k, spec) + `</g>`;
+  }
+  return out;
+}
+
 const DRAW = {
-  same_size_pair, super_trio, have_obj, act_obj, cmp_count, have_group, todo_card, plan_obj, very_card, place_card_go, wheel, juice, crowd_act, curtain_act, near_far, size_pair, place_group, skill_badge, food_amount, near_obj, empty_room, meal_well, meal_lots, mystery_box, quant_set, season_scene, think_act, forest, castle, pool, piano, plant, lion, tv, house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, pencil, lemon, colour: colourSwatch, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
+  action_group, seq_two, taste_cmp, same_pair, route_card, have_count, same_size_pair, super_trio, have_obj, act_obj, cmp_count, have_group, todo_card, plan_obj, very_card, place_card_go, wheel, juice, crowd_act, curtain_act, near_far, size_pair, place_group, skill_badge, food_amount, near_obj, empty_room, meal_well, meal_lots, mystery_box, quant_set, season_scene, think_act, forest, castle, pool, piano, plant, lion, tv, house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, pencil, lemon, colour: colourSwatch, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
 const PLACED = /^(in an open box|on a table|under a table)$/;
-const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166, hen: 166, roof: 166, branch: 164, banknote: 162, bedroom: 170, fruit: 168, coin: 166, sofa: 170, gift: 170, guitar: 170, rug: 164, ice_cream: 170, mirror: 170, turtle: 166, basket: 170, feather: 170, arrow_left: 170, arrow_right: 170, calendar: 170, empty_table: 170, bike_rider: 170, empty_room: 170, meal_well: 170, meal_lots: 170, mystery_box: 170, quant_set: 170, season_scene: 170, think_act: 170, wheel: 166, juice: 166, crowd_act: 170, curtain_act: 170, near_far: 170, size_pair: 166, place_group: 170, skill_badge: 170, food_amount: 162, near_obj: 170, same_size_pair: 170, super_trio: 170, have_obj: 170, act_obj: 170, cmp_count: 170, have_group: 170, todo_card: 170, plan_obj: 170, very_card: 170, place_card_go: 170 };      // where each stands in its card (the line a small one shares with a big one)
+const FOOT = { car: 140, book: 152, train: 160, bus: 146, heart: 170, coffee: 160, photo: 168, fish: 100, shoe: 146, bread: 154, soup: 160, box: 160, plate: 150, ball: 166, hat: 150, key: 120, plane: 110, tomato: 160, cheese: 156, cup: 156, boat: 156, cow: 164, rabbit: 164, bird: 160, carrot: 166, coat: 162, school: 164, wardrobe: 166, hen: 166, roof: 166, branch: 164, banknote: 162, bedroom: 170, fruit: 168, coin: 166, sofa: 170, gift: 170, guitar: 170, rug: 164, ice_cream: 170, mirror: 170, turtle: 166, basket: 170, feather: 170, arrow_left: 170, arrow_right: 170, calendar: 170, empty_table: 170, bike_rider: 170, empty_room: 170, meal_well: 170, meal_lots: 170, mystery_box: 170, quant_set: 170, season_scene: 170, think_act: 170, wheel: 166, juice: 166, crowd_act: 170, curtain_act: 170, near_far: 170, size_pair: 166, place_group: 170, skill_badge: 170, food_amount: 162, near_obj: 170, action_group: 170, seq_two: 170, taste_cmp: 170, same_pair: 170, route_card: 170, have_count: 170, same_size_pair: 170, super_trio: 170, have_obj: 170, act_obj: 170, cmp_count: 170, have_group: 170, todo_card: 170, plan_obj: 170, very_card: 170, place_card_go: 170 };      // where each stands in its card (the line a small one shares with a big one)
 /* T4: a white animal or a white shirt on the cream card: no outline in this style, so it gets form and contrast instead: a wider, cooler
    shade side (KMUL), and (an animal, when not put on / in something: spec.placed) a patch of lawn to stand on with its cast shadow. */
 const PALE = { dog: 1, cat: 1, horse: 1, shirt: 1 };
