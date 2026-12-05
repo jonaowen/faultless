@@ -479,6 +479,11 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson78.js"></script>
 <script src="course/lesson79.js"></script>
 <script src="course/lesson80.js"></script>
+<script src="course/lesson81.js"></script>
+<script src="course/lesson82.js"></script>
+<script src="course/lesson83.js"></script>
+<script src="course/lesson84.js"></script>
+<script src="course/lesson85.js"></script>
 <script src="course/hashes113.js"></script>
 <script src="course/hashes114.js"></script>
 <script src="course/hashes115.js"></script>
@@ -493,6 +498,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/hashes124.js"></script>
 <script src="course/hashes125.js"></script>
 <script src="course/hashes126.js"></script>
+<script src="course/hashes127.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -501,7 +507,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-04.127";      // must equal version.json
+const APP_VERSION="2026-12-04.128";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -894,6 +900,9 @@ const VOCAB = {
   tres: {name:"très", kind:"word", say:[], accept:["très","tres","trait","traits"]},
   jy: {name:"j'y", kind:"word", say:[], accept:["j'y","jy","j y","ji","gi"]},
   alle: {name:"allé", kind:"word", say:[], accept:["allé","allée","aller","allez","alle","allee"]},
+  ont: {name:"ont", kind:"word", say:[], accept:["ont","on"]},
+  aussi: {name:"aussi", kind:"word", say:[], accept:["aussi","aussit"]},
+  lai: {name:"l'ai", kind:"word", say:[], accept:["l'ai","lai","l ai","lait","laid","les","l'est"]},
   soleil: {name:"soleil", kind:"object", art:"UN", say:["Un soleil."], accept:["soleil","soleils"]},
   foret: {name:"forêt", kind:"object", art:"UNE", say:["Une forêt."], accept:["forêt","foret","forêts","forets"]},
   chateau: {name:"château", kind:"object", art:"UN", say:["Un château."], accept:["château","chateau","châteaux","chateaux"]},
@@ -1390,7 +1399,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:127, servedN:80, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:128, servedN:85, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1487,7 +1496,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=124)) migrate124();
   if(!(s.courseRev>=125)) migrate125();
   if(!(s.courseRev>=126)) migrate126();
-  if(!(s.courseRev>=127)) migrate127();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=127)) migrate127();
+  if(!(s.courseRev>=128)) migrate128();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   _sanitizeState(S);
@@ -1717,7 +1727,7 @@ function carryOn(rev, served, changed){
         G.next=eff; G.furthest=Math.max(G.furthest||0, eff); G.why=""; G.warmTo=null; G.again=null; G.replay=null; G.cur=null; moved=true; }
       localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){}
   const effOut = (rev===112 && moved && S.lesson===17) ? 17 : served;
-  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
+  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
   S.courseRev=rev;
 }
 /* (.114 Phase 2 Item 15) Shadow hashed-migration reconciler: compares hash-based drop set against carryOn(114, ...) and traces RECONCILE WOULD only on disagreement. */
@@ -1782,6 +1792,7 @@ function migrate124(){ reconcileActive(124, 65, S.courseRev||0); }
 function migrate125(){ reconcileActive(125, 70, S.courseRev||0); }
 function migrate126(){ reconcileActive(126, 75, S.courseRev||0); }
 function migrate127(){ reconcileActive(127, 75, S.courseRev||0); }
+function migrate128(){ reconcileActive(128, 80, S.courseRev||0); }
 function reconcileLesson(L){
   if(!L || !L.exercises) return 0;
   let dropped = 0;
@@ -3084,7 +3095,8 @@ function tokensOf(text){
   n = n.replace(/(^| )([1-9]{2,7})(?= |$)/g, (m,a,d)=> /^1[1-9]$/.test(d) ? m : a+d.split("").join(" "));
   n = n.replace(/(^| )(?:il )?y ?'?en a(?= |$)/g, "$1ilyena");                                     // il y en a ("y en a cinq": the "il" is dropped in everyday speech and by the listener; 8 of 32 synthetic voices)
   n = n.replace(/(^| )(?:il )?y ?'?a(?= |$)/g, "$1ilya");
-  n = n.replace(/(^| )(?:il )?y ?'?avait(?= |$)/g, "$1ilyavait");      // (Lesson 13) il y a ("y a": the "il" dropped by the listener, as for il y en a; R-156: the listener's tolerance, not a form taught)
+  n = n.replace(/(^| )(?:il )?y ?'?avait(?= |$)/g, "$1ilyavait");
+  n = n.replace(/(^| )il (?:et|y) (?=(?:un|une|des|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|dix-sept|dix-huit|dix-neuf|vingt)(?: |$))/g, "$1ilya ");      // (.128; Jon 2011 L16E13-a5 22x) Vosk small model writes fluent "il y a" ([ija]) as "il et"/"il y" before article/number; neither is valid French ("il est" stays excluded)      // (Lesson 13) il y a ("y a": the "il" dropped by the listener, as for il y en a; R-156: the listener's tolerance, not a form taught)
   n = n.replace(/(^| )au ?revoir(?= |$)/g, "$1aurevoir");      // (Lesson 13) au revoir
   n = n.replace(/(^| )s(?:' ?| )?il te pla[îi]t(?= |$)/g, "$1silteplait");      // (.113) s'il te plaît: one unit
   n = n.replace(/(^| )d(?:' ?| )?accord(?= |$)/g, "$1daccord");                  // (.113) d'accord: one unit
@@ -3093,7 +3105,8 @@ function tokensOf(text){
   n = n.replace(/(^| )parce qu(?:' ?| )?il(?= |$)/g, "$1parcequil");            // (.118, F-LOG-04/05) parce qu'il: one unit
   n = n.replace(/(^| )parce qu(?:' ?| )?elle(?= |$)/g, "$1parcequelle");        // (.118, F-LOG-04/05) parce qu'elle: one unit
   n = n.replace(/(^| )qu(?:' ?| )?il(?= |$)/g, "$1quil");
-  n = n.replace(/(^| )j(?:' ?| )?y(?= |$)/g, "$1jy");                             // (.127, F-OBJ-10) j'y: one unit                       // (.124, F-LOG-10) qu'il: one unit
+  n = n.replace(/(^| )j(?:' ?| )?y(?= |$)/g, "$1jy");
+  n = n.replace(/(^| )l(?:' ?| )?ai(?= |$)/g, "$1lai");                             // (.127, F-OBJ-10) j'y: one unit                       // (.124, F-LOG-10) qu'il: one unit
   n = n.replace(/(^| )dix[- ]sept(?= |$)/g, "$1dix-sept");                       // (.119, F-NUM-08)
   n = n.replace(/(^| )dix[- ]huit(?= |$)/g, "$1dix-huit");                       // (.119, F-NUM-08)
   n = n.replace(/(^| )dix[- ]neuf(?= |$)/g, "$1dix-neuf");                       // (.119, F-NUM-08)
@@ -3740,8 +3753,26 @@ function droppedWordFault(text, expect, allW, sound){
   const wPeak = sound.peak(s0, e1);
   if(!(wPeak > 0)) return null;
   if(mid >= 0){
-    if(rawW.length !== got.length) return null;
-    const win0 = allW[at + mid - 1].e, win1 = allW[at + mid].s;
+    // (.128; Jon 2011 L16E13-a5 / L16E17-a8) Map multi-word tokens (e.g. "il y a" -> "ilya") onto their exact rawW spans instead of bailing when rawW.length !== got.length.
+    let rawPrevEnd = mid - 1, rawNextStart = mid;
+    if(rawW.length !== got.length){
+      if(dupLead || rawW.length < got.length) return null;
+      const spans = []; let ri = 0;
+      for(let gi = 0; gi < got.length; gi++){
+        let matched = 0;
+        for(let len = 1; len <= Math.min(4, rawW.length - ri); len++){
+          const tk = tokensOf(rawW.slice(ri, ri + len).join(" "));
+          if(tk.length === 1 && tk[0] === got[gi]){ matched = len; break; }
+        }
+        if(!matched) return null;
+        spans.push([ri, ri + matched - 1]);
+        ri += matched;
+      }
+      if(ri !== rawW.length) return null;
+      rawPrevEnd = spans[mid - 1][1];
+      rawNextStart = spans[mid][0];
+    }
+    const win0 = allW[at + rawPrevEnd].e, win1 = allW[at + rawNextStart].s;
     const isEt = whole[mid] === "ET" || whole[mid] === "LE" || whole[mid] === "LA" || whole[mid] === "UN" || whole[mid] === "UNE" || String(whole[mid]).toLowerCase() === "tu";
     const minGap = isEt ? DROPPED_WORD.etMidMinMs : DROPPED_WORD.midMinMs;
     const minVoiced = isEt ? DROPPED_WORD.etMidVoicedMs : DROPPED_WORD.midMinMs;
@@ -7726,11 +7757,31 @@ function courseGrammar(expect){
     base = base.concat([`${p0} et ${p2}`, `${p2} et ${p0}`, `c'est ${p0} et ${p2}`, `c'est ${p2} et ${p0}`]); }
   /* (.104; Jon 25 Nov 17:21 L2E21-a6: "Moi, c'est Jon." heard 4 times as "danse je") Own-name "Moi, c'est…" is heard against
      moi/toi/c'est frames and reached people only (no verbs, numbers or objects). */
-  /* (.127; Jon L16E17-a8: "Il y a une maison et un livre.") Include both noun orders and exclude stray "elle"/"il" collisions. */
+  /* (.128; Jon 2011 L16E13-a5 23x + L16E17-a8 7x: "Il y a un train et une voiture." fragmented by Vosk into "il et un train et une voiture" / "il y a un train une voiture")
+     Scope 2-noun "il y a / il y avait" tasks to structured existential/c'est/noun phrases over reached nouns (keeping wrong-noun, wrong-article, and missing-"il y a" foils while excluding bare il/elle/y/et/tu/verbs). */
   if((expect||[]).length===6 && ["ilya","ilyavait"].includes(expect[0]) && ["UN","UNE","LE","LA"].includes(expect[1]) && expect[3]==="ET" && ["UN","UNE","LE","LA"].includes(expect[4]) && VOCAB[expect[2]] && VOCAB[expect[5]]){
     const stem=expect[0]==="ilyavait"?"il y avait":"il y a";
     const a1=expect[1].toLowerCase(), n1=norm(VOCAB[expect[2]].name), a2=expect[4].toLowerCase(), n2=norm(VOCAB[expect[5]].name);
-    base = base.filter(p=>!/^(il|elle)$/.test(p)).concat([`${stem} ${a1} ${n1} et ${a2} ${n2}`, `${stem} ${a2} ${n2} et ${a1} ${n1}`]); }
+    const rNouns=Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="object" && (k===expect[2] || k===expect[5] || (VOSK.from.has(norm(VOCAB[k].name)) && reached(VOSK.from.get(norm(VOCAB[k].name)))))).map(k=>({a:(VOCAB[k].art||"UN").toLowerCase(), n:norm(VOCAB[k].name)}));
+    const scoped=[];
+    const arts = ["UN","UNE"].includes(expect[1]) ? ["un","une"] : ["le","la"];
+    for(const x1 of arts) for(const x2 of arts){
+      scoped.push(`${stem} ${x1} ${n1} et ${x2} ${n2}`, `${stem} ${x2} ${n2} et ${x1} ${n1}`, `c'est ${x1} ${n1} et ${x2} ${n2}`, `c'est ${x2} ${n2} et ${x1} ${n1}`, `${x1} ${n1} et ${x2} ${n2}`, `${x2} ${n2} et ${x1} ${n1}`);
+    }
+    for(const o of rNouns){
+      scoped.push(`${stem} ${o.a} ${o.n}`, `c'est ${o.a} ${o.n}`);
+      if(o.n!==n1) scoped.push(`${stem} ${a1} ${n1} et ${o.a} ${o.n}`, `${stem} ${o.a} ${o.n} et ${a1} ${n1}`);
+      if(o.n!==n2) scoped.push(`${stem} ${o.a} ${o.n} et ${a2} ${n2}`, `${stem} ${a2} ${n2} et ${o.a} ${o.n}`);
+    }
+    base = scoped; }
+  /* (.128; Jon 2011 L16E13-a6: "Il y a deux voitures." heard as "tu voiture") Scope existential count-noun tasks to reached numbers + nouns (keeping bare "<num> <noun>" so missing "il y a" is still caught, excluding stray "tu"/"il"/"elle"). */
+  if((expect||[]).length===3 && ["ilya","ilyavait"].includes(expect[0]) && VOCAB[expect[1]] && VOCAB[expect[1]].kind==="number" && VOCAB[expect[2]] && VOCAB[expect[2]].kind==="object"){
+    const stem=expect[0]==="ilyavait"?"il y avait":"il y a";
+    const rNums=Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="number" && (k===expect[1] || (VOSK.from.has(norm(VOCAB[k].say[0])) && reached(VOSK.from.get(norm(VOCAB[k].say[0])))))).map(k=>norm(VOCAB[k].say[0]));
+    const rNouns=Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="object" && (k===expect[2] || (VOSK.from.has(norm(VOCAB[k].name)) && reached(VOSK.from.get(norm(VOCAB[k].name)))))).map(k=>norm(VOCAB[k].name));
+    const scoped=[];
+    for(const num of rNums) for(const n of rNouns){ scoped.push(`${stem} ${num} ${n}`, `${stem} ${num} ${n}s`, `${num} ${n}`, `${num} ${n}s`); }
+    base = rNums.concat(scoped); }
   /* (.127; Richard L5E1-c2) Include optional vocative names on "Ça va." / "Ça va bien." / "Ça va ?" */
   if((expect||[]).length>=2 && expect[0]==="CA" && expect[1]==="VA" && !expect.includes("PAS")){
     base = base.concat(["ça va marie","ça va bien marie","ça va pierre","ça va bien pierre","ça va sylvie","ça va bien sylvie"]); }
