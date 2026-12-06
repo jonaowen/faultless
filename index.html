@@ -247,20 +247,28 @@ html[data-motion="less"] #signal .fg{animation:none!important;opacity:1} html[da
 html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-motion="less"] .btn, html[data-motion="less"] #turnTab > div{transition-duration:1ms!important}
 
 #xcardOk.wait{background:#d4d1c9!important;color:#4a4842!important;box-shadow:none!important;cursor:not-allowed;font-size:14px;line-height:1.25;padding:10px 16px;white-space:normal;text-align:center;min-height:52px}
-#tutor{transition:opacity .22s, transform .34s cubic-bezier(.22,1,.36,1)}
-#frames{transition:transform .34s cubic-bezier(.22,1,.36,1)}
-#room.corrMode #tutor{transform:translate(200px,-22px) scale(0.42) translate(-200px,-310px);opacity:1!important}
-#room.corrMode #frames{transform:translate(200px,314px) scale(0.72) translate(-200px,-118px)}
-#room.corrMode #peerStage{transform:translateY(26px)}
+#tutor{transition:opacity .22s}
+/* (.133; Jon 6 Dec) Non-nauseating fade-in/out 3-tier correction layout: Card TOP, Marie MIDDLE, Pierre/Sylvie BOTTOM */
+#room.corrMode #frames{transform:translate(200px,6px) scale(0.84) translate(-200px,-24px)}
+#room.corrMode #tutor{transform:translate(200px,242px) scale(0.54) translate(-200px,-310px);opacity:1!important}
+#room.corrMode #peerStage{transform:translate(200px,654px) scale(0.84) translate(-200px,-685px)}
 #peerStage .peer-q{opacity:.42;transition:opacity .15s}
 #peerStage.asking .peer-q{opacity:1;filter:drop-shadow(0 0 8px rgba(212,160,23,.7))}
 #peerStage.answering{filter:drop-shadow(0 0 10px rgba(22,163,74,.45))}
+/* (.133; Jon 5 Dec L17-L18 audit) Written new-word chip in clean top band above cards, never obscuring #tenseMark or side badges */
+#newWordPill{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);z-index:6;pointer-events:none;
+  max-width:min(88vw,360px);padding:6px 16px;border-radius:14px;background:rgba(255,253,246,.97);border:1.8px solid #d5cfc2;
+  color:#1b2433;font:700 17px/1.25 system-ui,-apple-system,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);
+  opacity:0;transition:opacity .15s}
+#newWordPill.on{opacity:1}
+#newWordPill.belowCheck{top:calc(env(safe-area-inset-top,0px) + 102px)}
 </style>
 <link rel="stylesheet" href="shell.css">
 </head>
 <body>
 <script src="brand/splash.js"></script>
 <div id="stage">
+<div id="newWordPill" aria-hidden="true"></div>
 <svg id="scene" viewBox="0 0 400 700" aria-hidden="true">
   <defs><clipPath id="cardClip"><rect x="0" y="0" width="160" height="190" rx="16"/></clipPath><clipPath id="corrTutorClip"><rect x="-120" y="0" width="640" height="214"/></clipPath></defs>
   <!-- demo scene: a person, seen from behind, using the app on a phone (first appearance of a new item) -->
@@ -300,11 +308,8 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
     <g id="tagMark"></g>
     <g id="tenseMark"></g>
     <g id="newWordChip" opacity="0" style="transition:opacity .15s;pointer-events:none"></g>
-    <!-- (.132; Jon 5 Dec) Quick green tick flashed at top-right of active card on right answer -->
-    <g id="cardTick" opacity="0" style="transition:opacity .15s ease-out;pointer-events:none">
-      <circle cx="0" cy="0" r="19" fill="#16a34a" stroke="#fff" stroke-width="3"/>
-      <path d="M-8 1 l5.5 5.5 l10.5 -11.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>
+    <!-- (.133; Jon 6 Dec Helen audit) Instant card-border feedback flash: green on right answer, red on wrong answer -->
+    <rect id="feedbackRing" x="0" y="0" width="10" height="10" rx="14" fill="none" stroke="#16a34a" stroke-width="6.5" opacity="0" style="opacity:0;pointer-events:none"/>
   </g>
   <!-- the teacher: the figure of the picture library (people.js: PICS.tutor()) is put here when the page starts (see "the teacher on the figures' rig") -->
   <g id="tutor" style="transition:opacity .22s"></g>
@@ -515,7 +520,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson92.js"></script>
 <script src="course/lesson93.js"></script>
 <script src="course/lesson94.js"></script>
-<script src="course/lesson95.js"></script><script src="course/lesson96.js"></script><script src="course/lesson97.js"></script><script src="course/lesson98.js"></script><script src="course/lesson99.js"></script><script src="course/lesson100.js"></script><script src="course/lesson101.js"></script><script src="course/lesson102.js"></script><script src="course/lesson103.js"></script><script src="course/lesson104.js"></script><script src="course/lesson105.js"></script>
+<script src="course/lesson95.js"></script><script src="course/lesson96.js"></script><script src="course/lesson97.js"></script><script src="course/lesson98.js"></script><script src="course/lesson99.js"></script><script src="course/lesson100.js"></script><script src="course/lesson101.js"></script><script src="course/lesson102.js"></script><script src="course/lesson103.js"></script><script src="course/lesson104.js"></script><script src="course/lesson105.js"></script><script src="course/lesson106.js"></script><script src="course/lesson107.js"></script><script src="course/lesson108.js"></script><script src="course/lesson109.js"></script><script src="course/lesson110.js"></script>
 <script src="course/hashes113.js"></script>
 <script src="course/hashes114.js"></script>
 <script src="course/hashes115.js"></script>
@@ -532,7 +537,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/hashes126.js"></script>
 <script src="course/hashes127.js"></script>
 <script src="course/hashes128.js"></script>
-<script src="course/hashes129.js"></script><script src="course/hashes130.js"></script><script src="course/hashes131.js"></script>
+<script src="course/hashes129.js"></script><script src="course/hashes130.js"></script><script src="course/hashes131.js"></script><script src="course/hashes132.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -541,7 +546,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-05.132";      // must equal version.json
+const APP_VERSION="2026-12-06.133";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -944,14 +949,25 @@ const VOCAB = {
   jenai: {name:"j'en ai", kind:"phrase", say:[], accept:["jenai","j'en ai","jen ai","j en ai","genet","jean ai"]},
   jen: {name:"j'en", kind:"phrase", say:[], accept:["jen","j'en","gens","jean"]},
   parti: {name:"parti", kind:"word", say:[], accept:["parti","partie","partis","parties"]},
+  leau: {name:"l'eau", kind:"word", say:[], accept:["l'eau","leau","eau"]},
+  aussi: {name:"aussi", kind:"word", say:[], accept:["aussi"]},
+  plus: {name:"plus", kind:"word", say:[], accept:["plus"]},
+  dit: {name:"dit", kind:"word", say:[], accept:["dit","dis","dits","dite"]},
+  allait: {name:"allait", kind:"word", verb:true, il:"allait", say:[], accept:["allait","allais","allaient"]},
+  chercher: {name:"chercher", kind:"word", say:[], accept:["chercher"]},
   mangeais: {name:"mangeais", kind:"word", verb:true, il:"mangeait", say:[], accept:["mangeais","mangeait","mangeaient"]},
   dormais: {name:"dormais", kind:"word", verb:true, il:"dormait", say:[], accept:["dormais","dormait","dormaient"]},
+  dansais: {name:"dansais", kind:"word", verb:true, il:"dansait", say:[], accept:["dansais","dansait","dansaient"]},
+  chantais: {name:"chantais", kind:"word", verb:true, il:"chantait", say:[], accept:["chantais","chantait","chantaient"]},
+  marchais: {name:"marchais", kind:"word", verb:true, il:"marchait", say:[], accept:["marchais","marchait","marchaient"]},
   bu: {name:"bu", kind:"word", say:[], accept:["bu","bus","bue","but"]},
   maintenant: {name:"maintenant", kind:"word", say:[], accept:["maintenant"]},
   cherche: {name:"cherche", kind:"word", verb:true, tu:"cherches", say:[], accept:["cherche","cherches","cherchent"]},
   laime: {name:"l'aime", kind:"word", say:[], accept:["l'aime","laime"]},
   lhomme: {name:"l'homme", kind:"word", say:[], accept:["l'homme","lhomme"]},
   larbre: {name:"l'arbre", kind:"word", say:[], accept:["l'arbre","larbre"]},
+  darbre: {name:"d'arbre", kind:"word", say:[], accept:["d'arbre","darbre","d arbre"]},
+  davion: {name:"d'avion", kind:"word", say:[], accept:["d'avion","davion","d avion"]},
   mere: {name:"mère", kind:"object", art:"UNE", say:["Une","mère."], accept:["mère","mères","mer","mers","maire","maires"]},
   pere: {name:"père", kind:"object", art:"UN", say:["Un","père."], accept:["père","pères","paire","paires","pair"]},
   maman: {name:"maman", kind:"object", art:"UNE", say:["Une","maman."], accept:["maman","mamans"]},
@@ -1140,6 +1156,36 @@ function genLesson(c){ return {id:c.id, gen:true, exercises:c.exercises.map(e=>{
   Object.defineProperty(E, "parts", {enumerable:true, configurable:true, set(v){ parts=v; },
     get(){ if(!parts){ parts=e.parts.map(p=>({id:p.id, label:p.label, items:p.items.map(genItem).map(markOwn)})); GEN_MADE.push(E); for(const h of GEN_HOOKS) h(E); } return parts; }});
   GEN_ALL.push(E); return E; })}; }
+// (.133; Jon 6 Dec Helen L10E10 audit) Attach crossed-out 🚫 negated reference card on all "C'est un/une X ?" (Non.) + "C'est pas un/une X." items so French is tested, not short-term memory
+genEach(E => {
+  const NEG_FR2EN = {
+    livre:"book", maison:"house", voiture:"car", train:"train", chien:"dog", chat:"cat",
+    ballon:"ball", chaise:"chair", table:"table", pomme:"apple", stylo:"pen", chaussure:"shoe",
+    telephone:"phone", chapeau:"hat", sac:"bag", gateau:"cake", tasse:"cup", verre:"glass",
+    cle:"key", fleur:"flower", arbre:"tree", avion:"plane", bus:"bus", porte:"door",
+    fenetre:"window", lampe:"lamp", boite:"box", poisson:"fish", banane:"banana",
+    pain:"bread", fromage:"cheese", cafe:"coffee", assiette:"plate", tomate:"tomato",
+    velo:"bicycle", cheval:"horse", moto:"motorbike", bebe:"baby", feuille:"leaf",
+    journal:"newspaper", lettre:"letter", pizza:"pizza", chemise:"shirt", pantalon:"trousers", robe:"dress"
+  };
+  const normN = w => String(w||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z]/g,"");
+  for(const p of E.parts){
+    for(const it of (p.items||[])){
+      if(!it || !it.scene || !Array.isArray(it.scene.row) || it.scene.row.length!==1) continue;
+      const cur0 = it.scene.row[0];
+      if(!cur0 || typeof cur0!=="object" || !cur0.is || it.scene.prevCard || it.scene.prevPair || it.scene.negCard) continue;
+      const a = (it.answerUnits||[]).join(" ").trim();
+      const q = (it.questionUnits||[]).join(" ").trim();
+      let m = /^C'est pas (?:un|une) ([a-zà-ÿœ'-]+)\.?$/i.exec(a);
+      if(!m && /^Non\.?$/i.test(a)) m = /^C'est (?:un|une) ([a-zà-ÿœ'-]+)\s*\?$/i.exec(q);
+      if(!m) continue;
+      const negKind = NEG_FR2EN[normN(m[1])];
+      if(!negKind || negKind === cur0.is) continue;
+      it.scene = Object.assign({}, it.scene, {negCard: {is: negKind, count: 1}});
+      if(!it.at || it.at==="none") it.at = "s0";
+    }
+  }
+});
 function genRest(){ let i=0; const own=()=>{ try{ LESSONS[S.lesson].exercises.forEach(E=>void E.parts); }catch(e){} };
   const step=()=>{ const t0=performance.now(); while(i<GEN_ALL.length && performance.now()-t0<6) void GEN_ALL[i++].parts; if(i<GEN_ALL.length) whenIdle(step); };
   whenIdle(()=>{ own(); whenIdle(step); }); }
@@ -1307,7 +1353,25 @@ const LESSONS_HANDBUILT = [{
     return null;
   };
   const rowKey = sc => sc && sc.row && sc.row.length===1 && sc.row[0] && sc.row[0].is ? JSON.stringify(sc.row[0]) : null;
+  const FALLBACK_REPL = [
+    [{is:"house",looks:["red roof"],count:1,value:null},{is:"book",looks:["blue","closed"],count:1,value:null}],
+    [{is:"train",looks:["blue"],count:1,value:null},{is:"car",looks:["red"],count:1,value:null}],
+    [{is:"apple",looks:["red"],count:1,value:null},{is:"pen",looks:["blue"],count:1,value:null}],
+    [{is:"ball",looks:["blue"],count:1,value:null},{is:"chair",looks:["white"],count:1,value:null}]
+  ];
   for(const L of Object.values(window.COURSE)) for(const ex of (L.exercises||[])) for(const pt of (ex.parts||[])){
+    for(const it of (pt.items||[])){
+      const ans = String(it.answer||"").trim();
+      const sc = it.scene;
+      if(sc && Array.isArray(sc.row) && sc.row.length===2 && !sc.prevPair && /^il y avait\b/i.test(ans)){
+        const oldPair = sc.row.map(r => (r && r.was) ? Object.assign({}, r.was, {count:r.count||1, value:null}) : Object.assign({}, r));
+        const oldSet = new Set(oldPair.map(r => r && r.is));
+        const repl = FALLBACK_REPL.find(p => !oldSet.has(p[0].is) && !oldSet.has(p[1].is)) || FALLBACK_REPL[0];
+        sc.prevPair = oldPair;
+        sc.pastFocus = true;
+        sc.row = repl.map(r => Object.assign({}, r));
+      }
+    }
     const its = pt.items || [];
     for(let i=0; i<its.length; i++){
       const it = its[i];
@@ -1489,7 +1553,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:132, servedN:105, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:133, servedN:110, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1591,7 +1655,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=129)) migrate129();
   if(!(s.courseRev>=130)) migrate130();
   if(!(s.courseRev>=131)) migrate131();
-  if(!(s.courseRev>=132)) migrate132();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=132)) migrate132();
+  if(!(s.courseRev>=133)) migrate133();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   _sanitizeState(S);
@@ -1821,7 +1886,7 @@ function carryOn(rev, served, changed){
         G.next=eff; G.furthest=Math.max(G.furthest||0, eff); G.why=""; G.warmTo=null; G.again=null; G.replay=null; G.cur=null; moved=true; }
       localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){}
   const effOut = (rev===112 && moved && S.lesson===17) ? 17 : served;
-  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5,129:5,130:5,131:5,132:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
+  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5,129:5,130:5,131:5,132:5,133:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
   S.courseRev=rev;
 }
 /* (.114 Phase 2 Item 15) Shadow hashed-migration reconciler: compares hash-based drop set against carryOn(114, ...) and traces RECONCILE WOULD only on disagreement. */
@@ -1891,6 +1956,7 @@ function migrate129(){ reconcileActive(129, 85, S.courseRev||0); }
 function migrate130(){ reconcileActive(130, 90, S.courseRev||0); }
 function migrate131(){ reconcileActive(131, 95, S.courseRev||0); }
 function migrate132(){ reconcileActive(132, 100, S.courseRev||0); }
+function migrate133(){ reconcileActive(133, 105, S.courseRev||0); }
 function reconcileLesson(L){
   if(!L || !L.exercises) return 0;
   let dropped = 0;
@@ -2334,10 +2400,11 @@ const UI = (()=>{
     PROG.base=L.exercises.filter(e=>S.finished[e.id]).reduce((n,e)=>n+testsOf(e),0); progDraw(); }
   function progDraw(){ const bar=document.getElementById("bar"); if(!bar) return; const p=Math.max(0.02, Math.min(1, (PROG.base+PROG.done.size)/PROG.total));
     bar.style.setProperty("--p", p.toFixed(4)); bar.style.setProperty("--bw", bar.clientWidth+"px"); bar.setAttribute("aria-valuenow", Math.round(p*100)); }
-  function onLog(o){ if(!o || o.result!=="correct" || !o.task || o.lesson!==PROG.lesson) return;
+  function onLog(o){ if(!o || o.result!=="correct" || !o.task) return;
+    try{ if(!/^lead/.test(o.phase||"") && typeof flashCardBorder==="function") flashCardBorder("ok", o.tappedSlot || o.at || null); }catch(e){}
+    if(o.lesson!==PROG.lesson) return;
     if(!o.delayed) PROG.done.add(o.task); progDraw();
-    const bead=document.getElementById("bead"); if(bead){ bead.classList.remove("pop"); void bead.offsetWidth; bead.classList.add("pop"); }
-    try{ if(!/^lead/.test(o.phase||"") && typeof flashCardTick==="function") flashCardTick(); }catch(e){} }
+    const bead=document.getElementById("bead"); if(bead){ bead.classList.remove("pop"); void bead.offsetWidth; bead.classList.add("pop"); } }
   /* The stage is the app's own 400 x 700 drawing. It is fitted under the chrome and inside the frame; what is left over on a tall screen
      goes partly above the pictures and partly below the tutor, whom the screen's own bottom edge crops (never above y = 690 of the drawing,
      so her hands at rest stay in the picture). */
@@ -2765,6 +2832,8 @@ async function warmPictures(quiet){      // quiet: the loading screen's bar and 
       [sc.L, sc.R].forEach(w=>{ if(typeof w==="string") add("who|"+w, ()=>picture(w)); });
       row.forEach(x=>{ if(x) add("row|"+JSON.stringify(x), ()=>picture(x)); });
       if(sc.prevCard) add("row|"+JSON.stringify(sc.prevCard), ()=>picture(sc.prevCard));
+      if(sc.prevPair) sc.prevPair.forEach(x=>{ if(x) add("row|"+JSON.stringify(x), ()=>picture(x)); });
+      if(sc.negCard) add("row|"+JSON.stringify(sc.negCard), ()=>picture(sc.negCard));
       const l3 = row.length===2 && row.every(x=>x && typeof x==="object") && sc.learnerDoing && !sc.teacherDoing && !sc.bothDoing;
       if(l3){ const ing = Object.keys(ACT_NAME).find(k=>ACT_NAME[k]===sc.learnerDoing) || sc.learnerDoing; const y={person:"you", doing:ing}; add("row|"+JSON.stringify(y), ()=>picture(y)); }
       if(sc.teacherDoing){ const ing = Object.keys(ACT_NAME).find(k=>ACT_NAME[k]===sc.teacherDoing) || sc.teacherDoing; const c={person:"claire", doing:ing}; add("row|"+JSON.stringify(c), ()=>picture(c)); }
@@ -3363,9 +3432,10 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   if(_cue && /^\s*c'est\s+quoi\s*\??\s*$/i.test(_cue)){
     if(expect[0]==="UN"||expect[0]==="UNE"||expect[0]==="DES") extraAlts.push(["CEST", ...expect]);
     if(expect.length>=3 && expect[0]==="CEST" && (expect[1]==="UN"||expect[1]==="UNE"||expect[1]==="DES")) extraAlts.push(expect.slice(1));
-    if(expect.length===2 && expect[0]==="DES" && curScene && curScene.row && curScene.row.length===1){
+    if(((expect.length===2 && expect[0]==="DES") || (expect.length===3 && expect[0]==="CEST" && expect[1]==="DES")) && curScene && curScene.row && curScene.row.length===1){
+      const nounK = expect[expect.length-1];
       const c0 = curScene.row[0] && curScene.row[0].count;
-      if(c0>=2 && c0<=4){ extraAlts.push(["n"+c0, expect[1]]); extraAlts.push(["CEST", "n"+c0, expect[1]]); }
+      if(c0>=2 && c0<=4){ extraAlts.push(["n"+c0, nounK]); extraAlts.push(["CEST", "n"+c0, nounK]); }
     }
   }
   if(_cue && heard && heard.raw && expect.length>=5 && (expect[0]==="LE"||expect[0]==="LA") && expect[2]==="EST" && ["sur","sous","dans","devant","derriere","a_cote","cote"].includes(expect[3])){
@@ -3376,8 +3446,33 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
     const _who = curScene.row[0] && curScene.row[0].person;
     if(_who==="paul" || _who==="julie") extraAlts.push(["CA", "VA", _who]);
   }
+  // Rule H (.133; Jon L18E24): on "La phrase entière." after "Pierre/Sylvie <verb> ?", accept keeping the character's name ("Oui, Sylvie danse." / "Sylvie danse.") as well as il/elle
+  if(_cue && /la\s+phrase\s+enti[èe]re/i.test(_cue) && curScene && curScene.row && curScene.row.length){
+    const hasPaul = curScene.row.some(x=>x && x.person==="paul"), hasJulie = curScene.row.some(x=>x && x.person==="julie");
+    if(expect.length>=3 && expect[0]==="OUI" && (expect[1]==="IL" || expect[1]==="ELLE")){
+      const nm = expect[1]==="IL" ? (hasPaul ? "paul" : null) : (hasJulie ? "julie" : null);
+      if(nm){ extraAlts.push(["OUI", nm, ...expect.slice(2)]); extraAlts.push([nm, ...expect.slice(2)]); }
+    } else if(expect.length>=2 && (expect[0]==="IL" || expect[0]==="ELLE")){
+      const nm = expect[0]==="IL" ? (hasPaul ? "paul" : null) : (hasJulie ? "julie" : null);
+      if(nm){ extraAlts.push([nm, ...expect.slice(1)]); extraAlts.push(["OUI", nm, ...expect.slice(1)]); }
+    }
+  }
+  // Rule I (.133; Jon L18E13): on binary choice "Un/Une X ou un/une Y ?", accept optional "C'est " prefix ("C'est une fenêtre.")
+  if(_cue && /\bou\b/i.test(_cue) && expect.length===2 && (expect[0]==="UN" || expect[0]==="UNE")){
+    extraAlts.push(["CEST", ...expect]);
+  }
   const also2 = [...alsoOk, ...locAlts, ...extraAlts];
+  // Rule J (.133; Helen L10E10 Whisper-verified audit): Vosk French splits "c'est pas une X" into "c'est pas un une X" / "c'est pas (un) c'est une X", or doubles "pas un" in "c'est pas un pas un X".
+  // Strict anti-misrule guard: NEVER accepts missing "une" ("un maison") or missing "pas" ("c'est une maison") or wrong noun!
+  let tNegFix = null;
+  if(expect.length===4 && expect[0]==="CEST" && expect[1]==="PAS" && (expect[2]==="UN" || expect[2]==="UNE") && t.length>=5 && SLOT.CEST.includes(t[0]) && t[1]==="pas"){
+    const last2 = t.slice(-2), mid = t.slice(2, -2);
+    const isDup = w => w==="un" || w==="pas" || SLOT.CEST.includes(w);
+    if(expect[2]==="UNE" && last2[0]==="une" && mid.every(isDup)) tNegFix = [t[0],"pas","une",last2[1]];
+    else if(expect[2]==="UN" && last2[0]==="un" && mid.every(isDup)) tNegFix = [t[0],"pas","un",last2[1]];
+  }
   for(const want of [expect, ...also2]){ let nr=fits(want);
+    if(!nr && tNegFix) nr=fits(want, tNegFix);
     if(!nr && want[0]==="OUI" && t.length>=2 && (t[0]==="huit" || t[0]==="n8")) nr=fits(want, ["oui", ...t.slice(1)]);
     if(!nr && want[0]==="si" && t.length>=2 && (t[0]==="six" || t[0]==="n6" || t[0]==="sil" || t[0]==="s'il")) nr=fits(want, ["si", ...t.slice(1)]);
     if(!nr) continue;
@@ -4846,10 +4941,73 @@ function numberCard(id, look){
    left half with her right hand and to the right half with her left. */
 const TARGET={L:{x:108,y:150}, R:{x:292,y:150}};
 const frameRow=document.getElementById("frameRow"), fL=document.getElementById("frameL"), fR=document.getElementById("frameR");
-function buildRow(items, area={y:24, h:190}, prevCard=null){
+function buildRow(items, area={y:24, h:190}, prevCard=null, prevPair=null, pastFocus=false, negCard=null){
   // one row up to five pictures; six to ten (Lesson 10: ten numerals) in two rows, read left to right, top row first
   // area (.24): the row stands lower and smaller when a line of things to count is above it (counting silently, then the numerals)
   frameRow.replaceChildren(); LIT.slot=null; LIT.g=null;
+  if(prevPair && prevPair.length===2 && items.length===2){
+    // (.133; Jon 5 Dec L17-L18 audit) 2-object past-tense transformation:
+    // earlier pair moved UP and GREYED OUT (dashed past outline + gold focus frame when asking about the past)
+    // while two NEW vivid full-colour replacement objects sit in the present row below!
+    const uh=82, uw=uh*160/190, uk=uw/160, uy=12, ugap=56;
+    const ux0=Math.round(200 - uw - ugap/2), ux1=Math.round(200 + ugap/2);
+    // Soft past-band container behind the upper greyed-out pair
+    const pBand=document.createElementNS(svgNS,"g");
+    pBand.innerHTML=`<rect x="${ux0-8}" y="${uy-6}" width="${(ux1+uw)-(ux0)+16}" height="${uh+12}" rx="16" fill="#f3f0fa" fill-opacity="0.72" stroke="${pastFocus?"#d4a017":"#b8aed8"}" stroke-width="${pastFocus?3.2:1.6}" stroke-dasharray="${pastFocus?"":"6 4"}"/>`;
+    frameRow.appendChild(pBand);
+    prevPair.forEach((pItem, pi)=>{
+      const px = pi===0 ? ux0 : ux1;
+      const pg=document.createElementNS(svgNS,"g");
+      pg.setAttribute("transform",`translate(${px.toFixed(1)},${uy.toFixed(1)})`);
+      pg.setAttribute("opacity","0.58"); pg.style.filter="grayscale(1)"; pg.dataset.slot="prev"+pi;
+      pg.innerHTML=`<g class="cardIn">${CARD(uw, uh, Math.max(8, 16*uk))}</g>`;
+      const pIn=document.createElementNS(svgNS,"g"); pIn.setAttribute("transform",`scale(${uk.toFixed(4)})`);
+      pIn.setAttribute("clip-path","url(#cardClip)"); pIn.appendChild(picture(pItem)); pg.firstChild.appendChild(pIn);
+      frameRow.appendChild(pg);
+    });
+    // Compact backward past-tense badge nestled right between the two greyed-out upper cards
+    const sw=document.createElementNS(svgNS,"g");
+    sw.setAttribute("transform",`translate(182,${uy+Math.round(uh/2)-18})`);
+    sw.innerHTML=`<rect x="0" y="0" width="36" height="36" rx="18" fill="#f3f0fa" stroke="#a698d6" stroke-width="1.8"/>`
+      + `<g transform="translate(6,6) scale(0.5)"><path d="M12.5 34.8A16 16 0 1 0 9.6 17.5" fill="none" stroke="#5b4b8a" stroke-width="4.6" stroke-linecap="round"/><path d="M4.8 14.5L9.4 22.8L17.6 18.2" fill="none" stroke="#5b4b8a" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 14V25L31.5 29.8" fill="none" stroke="#5b4b8a" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    frameRow.appendChild(sw);
+    // Lower row: two NEW vivid full-colour replacement objects
+    const lh=98, lw=lh*160/190, lk=lw/160, ly=114, lgap=24;
+    const lx0=Math.round(200 - lw - lgap/2), lx1=Math.round(200 + lgap/2);
+    items.forEach((it, i)=>{
+      const x = i===0 ? lx0 : lx1;
+      const g=document.createElementNS(svgNS,"g");
+      g.setAttribute("transform",`translate(${x.toFixed(1)},${ly.toFixed(1)})`); g.dataset.slot="s"+i;
+      g.innerHTML=`<g class="cardIn">${CARD(lw, lh, Math.max(8, 16*lk))}</g>`;
+      const inner=document.createElementNS(svgNS,"g"); inner.setAttribute("transform",`scale(${lk.toFixed(4)})`);
+      inner.setAttribute("clip-path","url(#cardClip)"); inner.appendChild(picture(it)); g.firstChild.appendChild(inner);
+      frameRow.appendChild(g);
+      BOUNDS["s"+i]={x, y:ly, w:lw, h:lh};
+    });
+    return;
+  }
+  if(negCard && items.length===1 && items[0]!=null){
+    // (.133; Jon 6 Dec Helen L10E10 audit) Negation scene: focus card (s0, gold border) on left + crossed-out 🚫 negated card on right (NO gold border, zero memory burden)
+    const h=Math.min(188, area.h), w=h*160/190, k=w/160, y0=area.y+(area.h-h)/2, xFocus=28;
+    const g=document.createElementNS(svgNS,"g"); g.setAttribute("transform",`translate(${xFocus.toFixed(1)},${y0.toFixed(1)})`);
+    g.innerHTML=`<g class="cardIn">${CARD(w, h, Math.max(8, 16*k))}</g>`;
+    const inner=document.createElementNS(svgNS,"g"); inner.setAttribute("transform",`scale(${k.toFixed(4)})`); inner.setAttribute("clip-path","url(#cardClip)"); inner.appendChild(picture(items[0])); g.firstChild.appendChild(inner);
+    g.dataset.slot="s0"; inner.classList.add("pic");
+    frameRow.appendChild(g); TARGET["s0"]={x:xFocus+w/2, y:y0+h*0.62}; BOUNDS["s0"]={x:xFocus,y:y0,w,h,r:Math.max(8, 16*k)};
+    // Right card: negated object (smaller, softer saturation, crisp red 🚫 prohibition ring + diagonal slash)
+    const nh=Math.round(h*0.86), nw=nh*160/190, nk=nw/160, nx=Math.min(376-nw, Math.round(xFocus+w+34)), ny=y0+(h-nh)/2;
+    const ng=document.createElementNS(svgNS,"g"); ng.setAttribute("transform",`translate(${nx.toFixed(1)},${ny.toFixed(1)})`);
+    ng.dataset.slot="neg";
+    ng.innerHTML=`<g class="cardIn">${CARD(nw, nh, Math.max(8, 16*nk))}</g>`;
+    const nIn=document.createElementNS(svgNS,"g"); nIn.setAttribute("transform",`scale(${nk.toFixed(4)})`); nIn.setAttribute("clip-path","url(#cardClip)"); nIn.setAttribute("opacity","0.72"); nIn.style.filter="saturate(0.55)"; nIn.appendChild(picture(negCard)); ng.firstChild.appendChild(nIn);
+    const cx=nw/2, cy=nh/2, r=Math.min(nw,nh)*0.36, d=r*0.707;
+    const noSym=document.createElementNS(svgNS,"g"); noSym.setAttribute("pointer-events","none");
+    noSym.innerHTML=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="rgba(220,38,38,0.08)" stroke="#dc2626" stroke-width="8.5" opacity="0.88"/>`
+      + `<line x1="${(cx-d).toFixed(1)}" y1="${(cy-d).toFixed(1)}" x2="${(cx+d).toFixed(1)}" y2="${(cy+d).toFixed(1)}" stroke="#dc2626" stroke-width="8.5" stroke-linecap="round" opacity="0.88"/>`;
+    ng.firstChild.appendChild(noSym);
+    frameRow.appendChild(ng);
+    return;
+  }
   if(prevCard && items.length===1 && items[0]!=null){
     // (.119; Jon 2 Dec 08:19 L14E5) Two-slot past-tense stage: faded previous card on the left, vivid current card in focus.
     const h=Math.min(190, area.h), w=h*160/190, k=w/160, y0=area.y+(area.h-h)/2;
@@ -4987,12 +5145,13 @@ async function setPortraits(sc){
   const first = curSceneKey===null;
   if(PAIR.on){ PAIR.on=null; selfTag(false); } goldOff(); tagLit(null); lastPoint=null;      // (.85) a new scene ends a pair's lighting, as pointAt does
   // the new pictures replace the old at once: no fade (Jon 9 Nov 14:21: the gap between responses is what counts)
-  if(sc.row){ buildRow(sc.row, sc.strip ? {y:118, h:96} : (sc.hideTutor && sc.row.length===1) ? {y:145, h:340} : (BOARD_TALL && sc.row.length<=2) ? {y:24, h:166} : undefined, sc.prevCard||null); buildStrip(sc.strip, sc.row.length>0); fL.style.opacity=0; fR.style.opacity=0; frameRow.style.opacity=1; }
+  clearFeedbackBorder();
+  if(sc.row){ buildRow(sc.row, sc.strip ? {y:118, h:96} : (sc.hideTutor && sc.row.length===1) ? {y:145, h:340} : (BOARD_TALL && sc.row.length<=2) ? {y:24, h:166} : undefined, sc.prevCard||null, sc.prevPair||null, !!sc.pastFocus, sc.negCard||null); buildStrip(sc.strip, sc.row.length>0); fL.style.opacity=0; fR.style.opacity=0; frameRow.style.opacity=1; if(sc.negCard && BOUNDS.s0) goldOn('s0'); }
   else { slotL.replaceChildren(picture(sc.L)); slotR.replaceChildren(picture(sc.R)); fL.style.opacity=1; fR.style.opacity=1; frameRow.style.opacity=0;
     slotL.style.opacity=1; slotR.style.opacity=1; }
   setSideBadges(sc.side||{});
   { const tag=document.getElementById("claireTag"); if(tag) tag.style.opacity = sc.claireTag===false ? 0 : 1; }
-  { const tut=document.getElementById("tutor"), ps=document.getElementById("peerStage"); const hideT=!!(sc.hideTutor || sc.peerBack); if(tut) tut.style.opacity = hideT ? 0 : 1; if(ps){ ps.classList.remove("asking"); if(sc.peerBack && window.PICS && PICS.peerBack){ ps.replaceChildren(PICS.peerBack(sc.peerBack, VOCAB[sc.peerBack]?VOCAB[sc.peerBack].name:"")); ps.setAttribute("opacity","1"); } else { ps.setAttribute("opacity","0"); ps.replaceChildren(); } } }
+  { const rm=document.getElementById("room"), inCorr=!!(rm && rm.classList.contains("corrMode")); const tut=document.getElementById("tutor"), ps=document.getElementById("peerStage"); if(!inCorr){ const hideT=!!(sc.hideTutor || sc.peerBack); if(tut) tut.style.opacity = hideT ? 0 : 1; if(ps){ ps.classList.remove("asking"); if(sc.peerBack && window.PICS && PICS.peerBack){ ps.replaceChildren(PICS.peerBack(sc.peerBack, VOCAB[sc.peerBack]?VOCAB[sc.peerBack].name:"")); ps.setAttribute("opacity","1"); ps.style.opacity="1"; } else { ps.setAttribute("opacity","0"); ps.style.opacity="0"; ps.replaceChildren(); } } } }
   { const b=boxOf(sc); if(b) actBox(b[0], b[1], Object.assign({}, b[2], sc.boxLeft ? {left:true} : {}, sc.boxWith ? {withP:sc.boxWith} : {})); else actBox(null); }
   curScene=sc; curSceneKey=key;
   /* (HAND-OVER HOOK) a new hand-over: the line waits until the thing is held out between the two hands (HO.t[1] of the 2.6 s loop: 1.04 s) */
@@ -5004,6 +5163,8 @@ async function setPortraits(sc){
     frameRow.style.transition="opacity .6s ease-out, transform .6s ease-out"; frameRow.style.transform=""; frameRow.style.opacity=1;
     await sleep(700); frameRow.style.transition=""; } }
   if(TXT.g.firstChild && TXT.cur!=="board") TXT.g.setAttribute("opacity", 0.3);      // (.28) not the exercise's board: it stays as it is       // writing left by the task before, under new pictures: faint until the next thing is said
+
+  if(sc.row && sc.row.some(x=>x && x.greet==="in") && !window.__SKIP_GREET_SYNC){ await sleep(380); }
 
 }
 /* (.63) "C'était quoi ?" (Lesson 10): the thing that was just named is seen to be taken away, not a blank screen that comes as the next
@@ -5135,12 +5296,14 @@ const TENSE_ICON = {
 };
 function tenseOf(it){
   if(!it || it.kind==="figure" || it.type==="figure") return null;
+  const sc = it.scene || {};
+  if(sc.prevPair || sc.pastGate) return "past";
   const m = /^L(\d+)/.exec(String(it.id||""));
   const n = m ? +m[1] : 0;
   if(!n) return null;
   const txt = ([].concat(it.teacherUnits||it.teacher||[]).join(" ") + " " + String(it.answer||"")).toLowerCase();
   if(n>=12 && n<=15 && /\b(?:va|vas|vais)\s+[a-zà-ÿ]{3,}(?:er|ir|re)\b/i.test(txt)) return "future";
-  if(n>=14 && n<=17 && /(?:c['’]était|il y avait)/i.test(txt)) return "past";
+  if(n>=14 && /(?:c['’]était|il y avait)/i.test(txt)) return "past";
   return null;
 }
 function tenseMark(kind){
@@ -5399,13 +5562,10 @@ function slotOfPerson(who){
   if(curScene && curScene.row){ const i=curScene.row.findIndex(x=>(x && typeof x==="object" ? x.person : String(x).split(":")[0])===who); if(i>=0) return "s"+i; }
   return null;
 }
-function speakLit(who, on, at){            // at: where the speaker is, for someone with no name (the man and the woman of Lesson 7)
+function speakLit(who, on, at){            // (.133; Jon 6 Dec) No green card border when a character speaks; green border is reserved exclusively for right answers
   badgeLit(who, on);
   { const ps=document.getElementById("peerStage"); if(ps) ps.classList.toggle("asking", !!(on && curScene && curScene.peerBack===who)); }
-  const g=document.getElementById("speakRing"); if(!g) return;
-  const slot = on ? (slotOfPerson(who) || (at && at!=="none" ? sideOf(at) : null)) : null, b = slot && /^s\d+$/.test(slot) ? BOUNDS[slot] : null;
-  if(!b){ g.setAttribute("opacity",0); return; }
-  const m=10; g.setAttribute("x",b.x-m); g.setAttribute("y",b.y-m); g.setAttribute("width",b.w+2*m); g.setAttribute("height",b.h+2*m); g.setAttribute("rx",b.r+m); g.setAttribute("opacity",1);
+  const g=document.getElementById("speakRing"); if(g) g.setAttribute("opacity",0);
 }
 async function sayAs(voice, units){
   if(voice==="teacher") return say(units);
@@ -5930,7 +6090,8 @@ async function presentTap(t, {retest=false, firstSeen=null, cued=false}={}){
   /* (.37, Jon 12 Nov 21:00: "Let's get rid of the ding and the pause. The learner gets no feedback for getting individual tasks right;
      if they get it wrong, then there's the normal sequence ... Saving 15% of the time is crucial.") no ding, no smile, no wait */
   if(t.leadHand && !holdHand) handHide();
-  if(ok){ textReveal(t); ringSlot(r.slot, true); handAt("you", r.slot); if(t.text && t.text.reveal==="after") await sleep(900); ringSlot(r.slot, false); if(!holdHand) handHide(); }
+  if(ok){ try{ flashCardBorder("ok", r && r.slot); }catch(e){} textReveal(t); ringSlot(r.slot, true); handAt("you", r.slot); await sleep(t.text && t.text.reveal==="after" ? 900 : 190); ringSlot(r.slot, false); if(!holdHand) handHide(); }
+  else { try{ flashCardBorder("err", (r && r.slot) || (t.correct && t.correct[0])); }catch(e){} }
   return ok;
 }
 // counting aloud at the touches: ONE response, the N number words in order. The hand is on the first thing when the turn
@@ -6141,10 +6302,10 @@ const XROW3 = () => [{person: "paul"}, {person: "julie"}, {person: "you"}];
 const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that is clutter) the words kept to the minimum; the pictures do the work
   intro: {t: "How a lesson works", ok: "Start", parts: [
     {pic: () => XPIC.pair({turn: "listen", pose: POSE.ear, label: "Listen"}, {turn: "speak", pose: {R: palmUp("R")}, label: "Grey: speak"}),
-     h: `<p>Only speak when the <b>grey frame</b> and microphone appear. A quick <b style="color:#16a34a">green tick</b> on the card means you got it right.</p>`},
+     h: `<p>Only speak when the <b>grey frame</b> and microphone appear. A quick <b style="color:#16a34a">green border</b> on the card means right; a <b style="color:#dc2626">red border</b> means try again.</p>`},
     {pic: () => XPIC.learner({turn: "speak", pose: {R: palmUp("R")}, label: "Grey frame: your turn to speak"}, VOCAB.claire.name + "."),
      h: `<p>${XSAY("Répète : " + VOCAB.claire.name + ".", "Répète")}: say it after her, once.</p>`},
-    {h: `<div class="xc-row"><svg class="icon" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#16a34a"/><path d="M9 14.5l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Green tick:</b> right answer!</p></div><div class="xc-row"><svg class="icon" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><path d="M10 10.5A6.5 6.5 0 1 1 9 17" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/><path d="M8.5 7.5L9.5 12L14 10.5" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Mistakes &amp; starting over:</b> If you miss one, Marie moves to the top, and Pierre or Sylvie shows the whole answer sequence while you watch. Then you try again, and this <b>backwards arrow</b> shows the short set is starting over from the beginning.</p></div>`},
+    {h: `<div class="xc-row"><svg class="icon" viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="4" width="20" height="20" rx="5" fill="#fffdf6" stroke="#16a34a" stroke-width="3.2"/></svg><p><b>Green / red border:</b> card flashes <b style="color:#16a34a">green</b> when you're right, <b style="color:#dc2626">red</b> on a mistake.</p></div><div class="xc-row"><svg class="icon" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><path d="M10 10.5A6.5 6.5 0 1 1 9 17" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/><path d="M8.5 7.5L9.5 12L14 10.5" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Mistakes &amp; starting over:</b> If you miss one, Marie says the right answer, then Pierre or Sylvie demonstrates the whole question-and-answer sequence with Marie while you watch. Then you try again, and this <b>backwards arrow</b> shows the short set is starting over from the beginning.</p></div>`},
     {h: `<div class="xc-row"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg><p>Speak clearly and loudly.</p></div><div class="xc-row"><svg class="icon" aria-hidden="true"><use href="#i-flat"/></svg><p>Phone flat on a table. Don't touch it.</p></div><div class="xc-row"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><p>To stop: the cross, then <b>Leave</b>.</p></div>`}]},
   /* (.84; the reader of the .84 Lesson 1, B1: the card said "Pierre." before a question whose answer is "C'est Pierre.") a card's example answer
      is the answer of the item it comes before (xExample); the release test truth84 fails a card example the next test does not accept */
@@ -6412,19 +6573,21 @@ function _hasVerbOrNoun(it){
 function hideNewWordChip(){
   const g = document.getElementById("newWordChip");
   if(g){ g.setAttribute("opacity","0"); g.replaceChildren(); }
+  const p = document.getElementById("newWordPill");
+  if(p){ p.classList.remove("on","belowCheck"); p.textContent=""; }
 }
 function showNewWordChip(text){
   const g = document.getElementById("newWordChip");
-  if(!g) return;
+  if(g){ g.setAttribute("opacity","0"); g.replaceChildren(); }
+  const p = document.getElementById("newWordPill");
+  if(!p) return;
   const s = String(text||"").trim();
   if(!s || (TXT && TXT.g && TXT.g.childElementCount>0 && TXT.g.getAttribute("opacity")!=="0")){ hideNewWordChip(); return; }
-  const fs = s.length > 26 ? 15 : s.length > 18 ? 17 : 20;
-  const w = Math.min(352, Math.max(92, Math.round(s.length * fs * 0.56) + 34));
-  const x = Math.round((400 - w) / 2), y = 238, h = 36;
-  const esc = s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  g.innerHTML = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#fffdf6" fill-opacity="0.96" stroke="#d5cfc2" stroke-width="1.8"/>`
-    + `<text x="200" y="${y+24}" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="${fs}" font-weight="700" fill="#1b2433">${esc}</text>`;
-  g.setAttribute("opacity","1");
+  p.style.fontSize = s.length > 28 ? "14px" : s.length > 20 ? "16px" : "18px";
+  p.textContent = s;
+  const chkOn = !!(typeof XCHECK !== "undefined" && XCHECK.el && !XCHECK.el.hidden);
+  p.classList.toggle("belowCheck", chkOn);
+  p.classList.add("on");
 }
 function itemStart(it){
   textCtx(it);
@@ -7034,7 +7197,8 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   if(r.ok && t.text && t.text.reveal==="after"){ textReveal(t); }
   else if(r.ok && t.text && t.text.stage==="W3" && t.text.a) textShow(t.text.A, t.text.a, null);       // the looser stage: the written answer comes only now, after the response
   LAST_TEST={id:t.id, ok:!!r.ok, retest, fullChainDone:!!(r && r.fullChainDone)};
-  if(r.ok){ rest(); }        // (.37, Jon 12 Nov 21:00) a right answer gets nothing: no ding, no smile, no pause; the next task follows
+  if(r.ok){ try{ flashCardBorder("ok", t.at); }catch(e){} await sleep(190); rest(); }        // (.133; Jon 6 Dec) brief green card border on right answer, cleared before next card
+  else { try{ flashCardBorder("err", t.at); }catch(e){} }
   return r.ok;
 }
 let LAST_TEST={id:null, ok:false, retest:false};      // (.25) the confirmation line ("Oui, trois.") follows only a test answered right first time
@@ -7290,23 +7454,79 @@ const corrKind = t => isOwnName(t) ? "own name" : t.tapTask ? "tap" : t.corr ? "
    A tap task keeps the .45 frame ("Non, écoute."  -  the cue and her hand's tap  -  "Vas-y."). */
 const oralCorr = t => !t.tapTask;
 const retestOpts = t => oralCorr(t) ? {retest:true, atoi:false, quiet:true} : {retest:true, atoi:false, afterAtoi:true, quiet:true, cued:true};
-/* (.132; Jon 5 Dec Helen L9 audit) Quick green tick at top-right corner of the active card on right answers */
-let _cardTickTimer=0;
-function flashCardTick(){
-  const el=document.getElementById("cardTick"); if(!el) return;
+/* (.133; Jon 6 Dec Helen audit) Instant card-border feedback flash: GREEN on right answer, RED on wrong answer (auto-cleared on card swap) */
+/* (.133; Jon 6 Dec) Crisp high-pitched bell 'ding' played at the exact moment the card border turns green on a right answer */
+let _lastDingAt=0;
+function playCorrectDing(){
+  const nowMs=Date.now();
+  if(nowMs - _lastDingAt < 250) return;
+  _lastDingAt = nowMs;
+  try{
+    audioUnlock();
+    if(!actx || actx.state==="closed") return;
+    const t0=actx.currentTime;
+    const osc=actx.createOscillator(), osc2=actx.createOscillator(), g=actx.createGain(), g2=actx.createGain();
+    osc.type="sine"; osc.frequency.setValueAtTime(1046.5, t0);
+    osc2.type="sine"; osc2.frequency.setValueAtTime(2093.0, t0);
+    g2.gain.setValueAtTime(0.28, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+    osc.connect(g); osc2.connect(g2).connect(g); g.connect(actx.destination);
+    osc.start(t0); osc2.start(t0);
+    osc.stop(t0 + 0.17); osc2.stop(t0 + 0.17);
+  }catch(e){}
+}
+let _fbRingTimer=0;
+function clearFeedbackBorder(){
+  clearTimeout(_fbRingTimer);
+  const el=document.getElementById("feedbackRing"); if(!el) return;
+  el.style.transition="none"; el.style.opacity="0"; el.setAttribute("opacity","0");
+}
+function flashCardBorder(kind, slotHint){
+  const el=document.getElementById("feedbackRing"); if(!el) return;
   let b=null;
   const gr=document.getElementById("goldRing");
-  if(gr && +gr.getAttribute("opacity")>0 && +gr.getAttribute("width")>20){
-    b={x:+gr.getAttribute("x"), y:+gr.getAttribute("y"), w:+gr.getAttribute("width"), h:+gr.getAttribute("height")};
-  } else if(typeof BOUNDS!=="undefined" && BOUNDS){
-    for(const k of ["s0","s1","L","R"]) if(BOUNDS[k] && BOUNDS[k].w>20){ b=BOUNDS[k]; break; }
+  if(slotHint && typeof boundsOf==="function"){
+    const hb=boundsOf(slotHint); if(hb && hb.w>20) b=hb;
   }
-  const x = b ? Math.min(378, b.x + b.w - 10) : 356;
-  const y = b ? Math.max(24, b.y + 10) : 40;
-  el.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
-  el.style.opacity=1;
-  clearTimeout(_cardTickTimer);
-  _cardTickTimer=setTimeout(()=>{ el.style.opacity=0; }, 440);
+  if(!b && gr && +gr.getAttribute("opacity")>0 && +gr.getAttribute("width")>20){
+    b={x:+gr.getAttribute("x"), y:+gr.getAttribute("y"), w:+gr.getAttribute("width"), h:+gr.getAttribute("height"), r:+gr.getAttribute("rx")||14};
+  }
+  if(!b && typeof BOUNDS!=="undefined" && BOUNDS){
+    for(const k of ["actBox","actYou","actMarie","s0","s1","s2","strip"]){
+      if(BOUNDS[k] && BOUNDS[k].w>20){ b=BOUNDS[k]; break; }
+    }
+    if(!b){
+      const fL=document.getElementById("frameL"), fR=document.getElementById("frameR");
+      if(fL && fL.style.opacity!=="0" && BOUNDS.L) b=BOUNDS.L;
+      else if(fR && fR.style.opacity!=="0" && BOUNDS.R) b=BOUNDS.R;
+    }
+  }
+  if(!b) return;
+  const isErr = (kind==="err");
+  if(!isErr) playCorrectDing();
+  const col = isErr ? "#dc2626" : "#16a34a";
+  const glow = isErr ? "rgba(220,38,38,.45)" : "rgba(22,163,74,.45)";
+  const m = 5;
+  el.setAttribute("x", (b.x-m).toFixed(1));
+  el.setAttribute("y", (b.y-m).toFixed(1));
+  el.setAttribute("width", (b.w+2*m).toFixed(1));
+  el.setAttribute("height", (b.h+2*m).toFixed(1));
+  el.setAttribute("rx", ((b.r||14)+m).toFixed(1));
+  el.setAttribute("stroke", col);
+  el.style.filter = `drop-shadow(0 0 7px ${glow})`;
+  clearTimeout(_fbRingTimer);
+  el.style.transition="none";
+  el.setAttribute("opacity","1");
+  el.style.opacity="1";
+  void el.getBoundingClientRect();
+  const holdMs = isErr ? 480 : 240;
+  _fbRingTimer=setTimeout(()=>{
+    el.style.transition="opacity .12s ease-out";
+    el.style.opacity="0";
+    el.setAttribute("opacity","0");
+  }, holdMs);
 }
 
 /* (.132; Jon 5 Dec) Backwards starting-over arrow before step-3 part-firming rewind */
@@ -7319,30 +7539,37 @@ async function showRestartArrow(){
   await sleep(160);
 }
 
-/* (.132; Jon 5 Dec) Peer-model correction stage: Marie moves cleanly to top, Pierre/Sylvie appears at bottom facing away toward Marie */
+/* (.133; Jon 6 Dec) Peer-model correction: quick fade out/in (no zoom!), Card TOP, Marie MIDDLE, Pierre/Sylvie BOTTOM, peer's OWN voice */
 let _corrPeerToggle=0;
-function pickCorrPeer(steps){
-  for(const st of steps){
-    const cv=corrVoiceOf((st.answerUnits||[]).join(" "), st);
-    if(cv==="paul" || cv==="julie") return cv;
-  }
-  const allA=steps.map(st=>(st.answerUnits||[]).join(" ")).join(" ");
-  if(/\bPierre\b/i.test(allA) && !/\bSylvie\b/i.test(allA)) return "julie";
-  if(/\bSylvie\b/i.test(allA) && !/\bPierre\b/i.test(allA)) return "paul";
-  return (_corrPeerToggle++ % 2 === 0) ? "paul" : "julie";
-}
 function hasLearnerAudio(who, units){
   if(!units || !units.length || !(LEARNER && LEARNER.index)) return false;
   const line=voiceLine(who, units);
   const k=LEARNER_CLIP(line).replace(/^.*\//,"").replace(/\.mp3$/,"");
   return !!LEARNER.index[k];
 }
+function pickCorrPeer(steps){
+  const okAll = v => steps.every(st => hasLearnerAudio(v, st.answerUnits));
+  for(const st of steps){
+    const cv=corrVoiceOf((st.answerUnits||[]).join(" "), st);
+    if((cv==="paul" || cv==="julie") && okAll(cv)) return cv;
+  }
+  const allA=steps.map(st=>(st.answerUnits||[]).join(" ")).join(" ");
+  if(/\bPierre\b/i.test(allA) && !/\bSylvie\b/i.test(allA) && okAll("julie")) return "julie";
+  if(/\bSylvie\b/i.test(allA) && !/\bPierre\b/i.test(allA) && okAll("paul")) return "paul";
+  const pOk=okAll("paul"), jOk=okAll("julie");
+  if(pOk && jOk) return (_corrPeerToggle++ % 2 === 0) ? "paul" : "julie";
+  if(pOk) return "paul";
+  if(jOk) return "julie";
+  if(/\bPierre\b/i.test(allA) && !/\bSylvie\b/i.test(allA)) return "julie";
+  if(/\bSylvie\b/i.test(allA) && !/\bPierre\b/i.test(allA)) return "paul";
+  return (_corrPeerToggle++ % 2 === 0) ? "paul" : "julie";
+}
 function setCorrStage(on, who){
   const rm=document.getElementById("room"), ps=document.getElementById("peerStage"), tu=document.getElementById("tutor");
   if(!rm || !ps) return;
   if(on){
     rm.classList.add("corrMode");
-    /* Marie scales cleanly into top band y=32..204 */
+    if(tu) tu.style.opacity="1";
     if(window.PICS && PICS.peerBack){
       ps.innerHTML="";
       const node=PICS.peerBack(who||"paul");
@@ -7350,56 +7577,88 @@ function setCorrStage(on, who){
       if(qb) qb.style.display="none";
       ps.appendChild(node);
     }
+    ps.setAttribute("opacity","1");
     ps.style.opacity="1";
     ps.classList.remove("asking","answering");
   } else {
     rm.classList.remove("corrMode");
-    if(tu) tu.removeAttribute("clip-path");
+    if(tu){ tu.removeAttribute("clip-path"); if(curScene && (curScene.hideTutor || curScene.peerBack)) tu.style.opacity="0"; }
     ps.classList.remove("asking","answering");
-    if(!(curScene && curScene.peerBack)){ ps.style.opacity="0"; ps.innerHTML=""; }
+    if(!(curScene && curScene.peerBack)){ ps.setAttribute("opacity","0"); ps.style.opacity="0"; ps.innerHTML=""; }
   }
+}
+async function fadeCorrStage(on, who){
+  const rm=document.getElementById("room");
+  if(!rm){ setCorrStage(on, who); return; }
+  hideNewWordChip();
+  rm.style.transition="opacity .15s ease-out";
+  rm.style.opacity="0";
+  await sleep(165);
+  setCorrStage(on, who);
+  void rm.getBoundingClientRect();
+  rm.style.transition="opacity .16s ease-in";
+  rm.style.opacity="1";
+  await sleep(175);
+  rm.style.transition="";
 }
 async function peerCorrRespond(peerWho, st){
   const ps=document.getElementById("peerStage");
-  const a=(st.answerUnits||[]).join(" ").trim();
+  const units=st.answerUnits||[];
+  const a=units.join(" ").trim();
+  const who=(peerWho in VOICE_PREFIX) ? peerWho : "paul";
   if(ps) ps.classList.add("answering");
   try{
-    if(a) showNewWordChip(st, a);
-    await corrModel(st);
+    if(a) showNewWordChip(a);
+    if(hasLearnerAudio(who, units)){
+      caption("["+voiceName(who)+"] "+a);
+      trace("say["+voiceName(who)+"]: "+units.join(" · "));
+      await playLearner(voiceLine(who, units));
+      lastSpeechEnd=Date.now();
+    } else {
+      await corrModel(st);
+    }
   } finally {
     if(ps) ps.classList.remove("answering");
   }
 }
 async function correction(task, nth, how="", chain=null){
   const steps=(Array.isArray(chain) && chain.length>=2) ? chain : [task];
-  const peerMode = oralCorr(task) && !isOwnName(task) && !task.corr;
+  const peerMode = oralCorr(task) && !isOwnName(task) && !task.corr && steps.every(st=>!jeOwn(st) && !jeRep(st) && !tuOwn(st) && !tuRep(st));
   ph("correction "+nth+(how?" ("+how+")":""));
   trace("correction frame: "+corrKind(task)+(peerMode ? " (Non. + peer full-task model, then the task again)" : oralCorr(task) ? " (Non. + target model, then the task again)" : ""));
   offering=false; gestureEar();
-  /* (.132; Jon 5 Dec Helen L9 audit) Marie says "Non." immediately on every mistake once "Non." is taught (R-126). */
-  if(corrWordOk("non")) await say(["Non."]);
+  /* (.133; Jon 6 Dec) Immediate Marie feedback on normal screen: "Non." + model of missed target, THEN quick fade out/in to Card-top / Marie-middle / Peer-bottom where Pierre/Sylvie answers in their OWN voice */
+  const missedA=(task.answerUnits||[]).join(" ").trim();
+  const saidNon = corrWordOk("non");
+  try{ flashCardBorder("err", task.at); }catch(e){}
+  if(saidNon) await say(["Non."]);
   if(peerMode){
+    if(task.cue!=="repeat" && !(saidNon && /^non\.?$/i.test(missedA))){
+      await sleep(140);
+      if(missedA) showNewWordChip(missedA);
+      await corrModel(task, {noTurn:true});
+    }
     const peerWho=pickCorrPeer(steps);
-    setCorrStage(true, peerWho);
     trace("peer correction model ("+voiceName(peerWho)+", "+steps.length+" step"+(steps.length>1?"s":"")+")");
+    await fadeCorrStage(true, peerWho);
     try{
       for(let si=0; si<steps.length; si++){
         const st=steps[si];
         if(st.scene) await setPortraits(st.scene);
-        if(si===0) await clipGap("before the model"); else await sleep(320);
-        // Marie asks this step's prompt (or points if touch-and-name), then Pierre/Sylvie responds correctly
+        if(si===0) await clipGap("before the model"); else await sleep(300);
         const q=st.questionUnits||[];
         if(q.length){
           if(st.cueVoice) await cueAs(st.cueVoice, q, st.cueAt, null);
           else { await pointAt(st); await say(q); }
-          await sleep(260);
+          await sleep(240);
         }
         await peerCorrRespond(peerWho, st);
       }
+      await fadeCorrStage(false);
       await clipGap("after the model");
       await litStill();
     } finally {
-      setCorrStage(false);
+      if(document.getElementById("room") && document.getElementById("room").classList.contains("corrMode")) setCorrStage(false);
     }
     rest(); return;
   }
@@ -8447,7 +8706,7 @@ $("gM").onclick=()=>{ S.learnerGender="m"; save(); $("gender").hidden=true; };
 $("gF").onclick=()=>{ S.learnerGender="f"; save(); $("gender").hidden=true; };
 FIRST_SCENE=LESSONS[S.lesson].exercises[Math.min(S.ex, LESSONS[S.lesson].exercises.length-1)].parts[0].items[0].scene;      // (speed) drawn after the first screen: see stageFirst
 FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_SET.ready=lessonAhead(); }); });
-window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead};
+window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 <script src="words.js"></script>
 <script src="shell.js"></script>
