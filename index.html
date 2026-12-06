@@ -77,9 +77,10 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
    Each colour sits on a band of the same hue a shade deeper at the screen's own edge, so the frame reads as an object, not a line. */
 #signal{position:fixed;inset:0;pointer-events:none;z-index:20}
 #signal i{position:absolute;display:block;opacity:0;transition:opacity .12s linear;will-change:opacity}
-#signal .fl{inset:var(--f-listen);border-radius:26px;box-shadow:0 0 0 90px var(--listen), 0 0 0 2px var(--listen-edge), inset 0 0 0 1px rgba(255,255,255,.55), inset 0 3px 9px -2px rgba(var(--shade),.20);opacity:1}
-#signal .fs{inset:var(--f-speak);border-radius:28px;box-shadow:0 0 0 90px var(--speak), inset 0 0 0 1px rgba(255,255,255,.6), inset 0 3px 10px -2px rgba(var(--shade),.18)}
-#signal .fg{inset:var(--f-speak);border-radius:28px;box-shadow:inset 0 0 26px 2px var(--speak-glow)}
+/* (.132; Jon 5 Dec Helen L9 audit) No red border when not responding; neutral grey outline when learner responds (mic tab stays unchanged) */
+#signal .fl{inset:var(--f-listen);border-radius:26px;opacity:0!important}
+#signal .fs{inset:var(--f-speak);border-radius:28px;box-shadow:0 0 0 90px #8b95a5, inset 0 0 0 1px rgba(255,255,255,.65), inset 0 3px 10px -2px rgba(var(--shade),.18)}
+#signal .fg{inset:var(--f-speak);border-radius:28px;box-shadow:inset 0 0 22px 2px rgba(139,149,165,.22)}
 #signal .ft{inset:var(--f-tap);border-radius:27px;box-shadow:0 0 0 90px var(--tap), inset 0 0 0 1px rgba(255,255,255,.6), inset 0 3px 10px -2px rgba(var(--shade),.18)}
 #signal.tap .ft{opacity:1}
 #signal.on .fl,#signal.tap .fl{opacity:0}
@@ -246,9 +247,14 @@ html[data-motion="less"] #signal .fg{animation:none!important;opacity:1} html[da
 html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-motion="less"] .btn, html[data-motion="less"] #turnTab > div{transition-duration:1ms!important}
 
 #xcardOk.wait{background:#d4d1c9!important;color:#4a4842!important;box-shadow:none!important;cursor:not-allowed;font-size:14px;line-height:1.25;padding:10px 16px;white-space:normal;text-align:center;min-height:52px}
-#tutor{transition:opacity .22s}
+#tutor{transition:opacity .22s, transform .34s cubic-bezier(.22,1,.36,1)}
+#frames{transition:transform .34s cubic-bezier(.22,1,.36,1)}
+#room.corrMode #tutor{transform:translate(200px,-22px) scale(0.42) translate(-200px,-310px);opacity:1!important}
+#room.corrMode #frames{transform:translate(200px,314px) scale(0.72) translate(-200px,-118px)}
+#room.corrMode #peerStage{transform:translateY(26px)}
 #peerStage .peer-q{opacity:.42;transition:opacity .15s}
 #peerStage.asking .peer-q{opacity:1;filter:drop-shadow(0 0 8px rgba(212,160,23,.7))}
+#peerStage.answering{filter:drop-shadow(0 0 10px rgba(22,163,74,.45))}
 </style>
 <link rel="stylesheet" href="shell.css">
 </head>
@@ -256,7 +262,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="brand/splash.js"></script>
 <div id="stage">
 <svg id="scene" viewBox="0 0 400 700" aria-hidden="true">
-  <defs><clipPath id="cardClip"><rect x="0" y="0" width="160" height="190" rx="16"/></clipPath></defs>
+  <defs><clipPath id="cardClip"><rect x="0" y="0" width="160" height="190" rx="16"/></clipPath><clipPath id="corrTutorClip"><rect x="-120" y="0" width="640" height="214"/></clipPath></defs>
   <!-- demo scene: a person, seen from behind, using the app on a phone (first appearance of a new item) -->
   <g id="demoBg" class="fade" opacity="0">
     <rect x="-1200" y="-400" width="2800" height="852" fill="#e7e0d2"/>
@@ -294,6 +300,11 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
     <g id="tagMark"></g>
     <g id="tenseMark"></g>
     <g id="newWordChip" opacity="0" style="transition:opacity .15s;pointer-events:none"></g>
+    <!-- (.132; Jon 5 Dec) Quick green tick flashed at top-right of active card on right answer -->
+    <g id="cardTick" opacity="0" style="transition:opacity .15s ease-out;pointer-events:none">
+      <circle cx="0" cy="0" r="19" fill="#16a34a" stroke="#fff" stroke-width="3"/>
+      <path d="M-8 1 l5.5 5.5 l10.5 -11.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
   </g>
   <!-- the teacher: the figure of the picture library (people.js: PICS.tutor()) is put here when the page starts (see "the teacher on the figures' rig") -->
   <g id="tutor" style="transition:opacity .22s"></g>
@@ -322,6 +333,12 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
     </g>
   </g>
   <!-- (.45) the restart and delayed-test symbols are gone: no symbol marks any step of a correction (Jon, 13 Nov 2026) -->
+  <!-- (.132; Jon 5 Dec) Backwards starting-over arrow shown before step-3 part-firming rewind -->
+  <g id="restartArrow" opacity="0" style="transition:opacity .18s ease-out;pointer-events:none">
+    <circle cx="200" cy="260" r="44" fill="#ffffff" fill-opacity="0.96" stroke="#475569" stroke-width="3.5"/>
+    <path d="M180 248 A22 22 0 1 1 178 270" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+    <path d="M174 234 L177 254 L196 248" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
   <!-- end-of-exercise tick -->
   <g id="tick" class="fade" opacity="0">
     <circle cx="200" cy="120" r="58" fill="var(--go)"/>
@@ -498,7 +515,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson92.js"></script>
 <script src="course/lesson93.js"></script>
 <script src="course/lesson94.js"></script>
-<script src="course/lesson95.js"></script><script src="course/lesson96.js"></script><script src="course/lesson97.js"></script><script src="course/lesson98.js"></script><script src="course/lesson99.js"></script><script src="course/lesson100.js"></script>
+<script src="course/lesson95.js"></script><script src="course/lesson96.js"></script><script src="course/lesson97.js"></script><script src="course/lesson98.js"></script><script src="course/lesson99.js"></script><script src="course/lesson100.js"></script><script src="course/lesson101.js"></script><script src="course/lesson102.js"></script><script src="course/lesson103.js"></script><script src="course/lesson104.js"></script><script src="course/lesson105.js"></script>
 <script src="course/hashes113.js"></script>
 <script src="course/hashes114.js"></script>
 <script src="course/hashes115.js"></script>
@@ -515,7 +532,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/hashes126.js"></script>
 <script src="course/hashes127.js"></script>
 <script src="course/hashes128.js"></script>
-<script src="course/hashes129.js"></script><script src="course/hashes130.js"></script>
+<script src="course/hashes129.js"></script><script src="course/hashes130.js"></script><script src="course/hashes131.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -524,7 +541,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-05.131";      // must equal version.json
+const APP_VERSION="2026-12-05.132";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -927,6 +944,19 @@ const VOCAB = {
   jenai: {name:"j'en ai", kind:"phrase", say:[], accept:["jenai","j'en ai","jen ai","j en ai","genet","jean ai"]},
   jen: {name:"j'en", kind:"phrase", say:[], accept:["jen","j'en","gens","jean"]},
   parti: {name:"parti", kind:"word", say:[], accept:["parti","partie","partis","parties"]},
+  mangeais: {name:"mangeais", kind:"word", verb:true, il:"mangeait", say:[], accept:["mangeais","mangeait","mangeaient"]},
+  dormais: {name:"dormais", kind:"word", verb:true, il:"dormait", say:[], accept:["dormais","dormait","dormaient"]},
+  bu: {name:"bu", kind:"word", say:[], accept:["bu","bus","bue","but"]},
+  maintenant: {name:"maintenant", kind:"word", say:[], accept:["maintenant"]},
+  cherche: {name:"cherche", kind:"word", verb:true, tu:"cherches", say:[], accept:["cherche","cherches","cherchent"]},
+  laime: {name:"l'aime", kind:"word", say:[], accept:["l'aime","laime"]},
+  lhomme: {name:"l'homme", kind:"word", say:[], accept:["l'homme","lhomme"]},
+  larbre: {name:"l'arbre", kind:"word", say:[], accept:["l'arbre","larbre"]},
+  mere: {name:"mère", kind:"object", art:"UNE", say:["Une","mère."], accept:["mère","mères","mer","mers","maire","maires"]},
+  pere: {name:"père", kind:"object", art:"UN", say:["Un","père."], accept:["père","pères","paire","paires","pair"]},
+  maman: {name:"maman", kind:"object", art:"UNE", say:["Une","maman."], accept:["maman","mamans"]},
+  papa: {name:"papa", kind:"object", art:"UN", say:["Un","papa."], accept:["papa","papas"]},
+  animal: {name:"animal", kind:"object", art:"UN", say:["Un animal."], accept:["animal","animaux"]},
   javais: {name:"j'avais", kind:"phrase", say:[], accept:["javais","j'avais","j avais"]},
   pris: {name:"pris", kind:"word", say:[], accept:["pris","pri","prix"]},
   voulais: {name:"voulais", kind:"word", verb:true, il:"voulait", say:[], accept:["voulais","voulait","voulaient"]},
@@ -1459,7 +1489,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:131, servedN:100, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:132, servedN:105, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1560,7 +1590,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=128)) migrate128();
   if(!(s.courseRev>=129)) migrate129();
   if(!(s.courseRev>=130)) migrate130();
-  if(!(s.courseRev>=131)) migrate131();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=131)) migrate131();
+  if(!(s.courseRev>=132)) migrate132();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   _sanitizeState(S);
@@ -1790,7 +1821,7 @@ function carryOn(rev, served, changed){
         G.next=eff; G.furthest=Math.max(G.furthest||0, eff); G.why=""; G.warmTo=null; G.again=null; G.replay=null; G.cur=null; moved=true; }
       localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){}
   const effOut = (rev===112 && moved && S.lesson===17) ? 17 : served;
-  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5,129:5,130:5,131:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
+  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5,129:5,130:5,131:5,132:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
   S.courseRev=rev;
 }
 /* (.114 Phase 2 Item 15) Shadow hashed-migration reconciler: compares hash-based drop set against carryOn(114, ...) and traces RECONCILE WOULD only on disagreement. */
@@ -1859,6 +1890,7 @@ function migrate128(){ reconcileActive(128, 80, S.courseRev||0); }
 function migrate129(){ reconcileActive(129, 85, S.courseRev||0); }
 function migrate130(){ reconcileActive(130, 90, S.courseRev||0); }
 function migrate131(){ reconcileActive(131, 95, S.courseRev||0); }
+function migrate132(){ reconcileActive(132, 100, S.courseRev||0); }
 function reconcileLesson(L){
   if(!L || !L.exercises) return 0;
   let dropped = 0;
@@ -2304,7 +2336,8 @@ const UI = (()=>{
     bar.style.setProperty("--p", p.toFixed(4)); bar.style.setProperty("--bw", bar.clientWidth+"px"); bar.setAttribute("aria-valuenow", Math.round(p*100)); }
   function onLog(o){ if(!o || o.result!=="correct" || !o.task || o.lesson!==PROG.lesson) return;
     if(!o.delayed) PROG.done.add(o.task); progDraw();
-    const bead=document.getElementById("bead"); if(bead){ bead.classList.remove("pop"); void bead.offsetWidth; bead.classList.add("pop"); } }
+    const bead=document.getElementById("bead"); if(bead){ bead.classList.remove("pop"); void bead.offsetWidth; bead.classList.add("pop"); }
+    try{ if(!/^lead/.test(o.phase||"") && typeof flashCardTick==="function") flashCardTick(); }catch(e){} }
   /* The stage is the app's own 400 x 700 drawing. It is fitted under the chrome and inside the frame; what is left over on a tall screen
      goes partly above the pictures and partly below the tutor, whom the screen's own bottom edge crops (never above y = 690 of the drawing,
      so her hands at rest stay in the picture). */
@@ -3337,6 +3370,11 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   }
   if(_cue && heard && heard.raw && expect.length>=5 && (expect[0]==="LE"||expect[0]==="LA") && expect[2]==="EST" && ["sur","sous","dans","devant","derriere","a_cote","cote"].includes(expect[3])){
     extraAlts.push([expect[0], expect[1], ...expect.slice(3)]);
+  }
+  // Rule G (.132; Helen L8E12): on "Dis : ça va ?" -> "Ça va ?", accept optional vocative matching the pictured character ("Ça va, Pierre ?" / "Ça va, Sylvie ?")
+  if(_cue && /^\s*dis\s*:\s*ça\s+va\s*\??\s*$/i.test(_cue) && expect.length===2 && expect[0]==="CA" && expect[1]==="VA" && curScene && curScene.row && curScene.row.length===1){
+    const _who = curScene.row[0] && curScene.row[0].person;
+    if(_who==="paul" || _who==="julie") extraAlts.push(["CA", "VA", _who]);
   }
   const also2 = [...alsoOk, ...locAlts, ...extraAlts];
   for(const want of [expect, ...also2]){ let nr=fits(want);
@@ -6015,7 +6053,7 @@ const XPIC = (() => {
     if (o.hand && B[o.hand.at]) room.insertAdjacentHTML("beforeend", hand(B[o.hand.at], o.hand.by));
     if (o.tapAll) room.insertAdjacentHTML("beforeend", tapHands(o.tapAll.map(i => B[i]).filter(Boolean)));
     // the turn frame: the colour round the screen (the stage's #signal: listen 8 px, speak 14 px, tap 11 px), and the tab at the bottom edge
-    const T = { listen: [8.6, 28, "var(--listen)"], speak: [15, 30, "var(--speak)"], tap: [11.8, 29, "var(--tap)"] }[o.turn || "listen"], d = T[0], r = T[1];
+    const T = { listen: [0, 28, "transparent"], speak: [15, 30, "#8b95a5"], tap: [11.8, 29, "var(--tap)"] }[o.turn || "listen"], d = T[0], r = T[1];
     s.insertAdjacentHTML("beforeend", `<path fill-rule="evenodd" fill="${T[2]}" d="M-20 -20H${PW + 20}V${PH + 20}H-20Z M${d + r} ${d}H${PW - d - r}A${r} ${r} 0 0 1 ${PW - d} ${d + r}V${PH - d - r}A${r} ${r} 0 0 1 ${PW - d - r} ${PH - d}H${d + r}A${r} ${r} 0 0 1 ${d} ${PH - d - r}V${d + r}A${r} ${r} 0 0 1 ${d + r} ${d}Z"/>`
       + `<rect x="${d}" y="${d}" width="${PW - 2 * d}" height="${PH - 2 * d}" rx="${r}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/>`);
     if (o.turn === "speak") { const x = PW / 2 - 70, bars = [0.55, 0.9, 0.7, 1, 0.6, 0.8].map((h, i) => `<rect x="${f1(x + 64 + i * 9.6)}" y="${f1(PH - 33 - 16 * h)}" width="5.4" height="${f1(32 * h)}" rx="2.7" fill="#fff"/>`).join("");
@@ -6043,7 +6081,7 @@ const XPIC = (() => {
     p.innerHTML = `<defs><clipPath id="${cl}"><rect x="-17" y="${top}" width="${PW + 34}" height="${bot - top}"/></clipPath></defs>`;
     const gg = mk("g", { "clip-path": `url(#${cl})` }); gg.appendChild(screen(o)); p.appendChild(gg); return { g: p, w: (PW + 32) * k, h: (bot - top) * k }; }
   function phone(o){ const c = o.crop || [0, PH], p = part(o, c, 1, 0, 0); return view(p.w, p.h, p.g, o.label); }
-  const tint = t => t === "speak" ? "var(--speak-deep)" : t === "tap" ? "var(--tap-deep)" : "var(--listen)";
+  const tint = t => t === "speak" ? "#475569" : t === "tap" ? "var(--tap-deep)" : "var(--ink-2)";
   function pair(a, b){
     const c = [370, PH], k = 0.4, g = mk("g"); let h = 0;
     [[a, 0], [b, 200]].forEach(([o, x]) => { const p = part(o, c, k, x + (200 - (PW + 32) * k) / 2, 4); g.appendChild(p.g); h = p.h;
@@ -6102,11 +6140,11 @@ const xRowOf = it => { if (!it) return {row: [{person: "paul"}, {person: "julie"
 const XROW3 = () => [{person: "paul"}, {person: "julie"}, {person: "you"}];
 const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that is clutter) the words kept to the minimum; the pictures do the work
   intro: {t: "How a lesson works", ok: "Start", parts: [
-    {pic: () => XPIC.pair({turn: "listen", pose: POSE.ear, label: "Red: listen"}, {turn: "speak", pose: {R: palmUp("R")}, label: "Green: you speak"}),
-     h: `<p>Watch the frame round the screen.</p>`},
-    {pic: () => XPIC.learner({turn: "speak", pose: {R: palmUp("R")}, label: "The frame is green: the learner says it"}, VOCAB.claire.name + "."),
+    {pic: () => XPIC.pair({turn: "listen", pose: POSE.ear, label: "Listen"}, {turn: "speak", pose: {R: palmUp("R")}, label: "Grey: speak"}),
+     h: `<p>Only speak when the <b>grey frame</b> and microphone appear. A quick <b style="color:#16a34a">green tick</b> on the card means you got it right.</p>`},
+    {pic: () => XPIC.learner({turn: "speak", pose: {R: palmUp("R")}, label: "Grey frame: your turn to speak"}, VOCAB.claire.name + "."),
      h: `<p>${XSAY("Répète : " + VOCAB.claire.name + ".", "Répète")}: say it after her, once.</p>`},
-    {h: `<p class="xc-rule">Only speak when the frame is green.</p>`},
+    {h: `<div class="xc-row"><svg class="icon" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#16a34a"/><path d="M9 14.5l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Green tick:</b> right answer!</p></div><div class="xc-row"><svg class="icon" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><path d="M10 10.5A6.5 6.5 0 1 1 9 17" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/><path d="M8.5 7.5L9.5 12L14 10.5" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Mistakes &amp; starting over:</b> If you miss one, Marie moves to the top, and Pierre or Sylvie shows the whole answer sequence while you watch. Then you try again, and this <b>backwards arrow</b> shows the short set is starting over from the beginning.</p></div>`},
     {h: `<div class="xc-row"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg><p>Speak clearly and loudly.</p></div><div class="xc-row"><svg class="icon" aria-hidden="true"><use href="#i-flat"/></svg><p>Phone flat on a table. Don't touch it.</p></div><div class="xc-row"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><p>To stop: the cross, then <b>Leave</b>.</p></div>`}]},
   /* (.84; the reader of the .84 Lesson 1, B1: the card said "Pierre." before a question whose answer is "C'est Pierre.") a card's example answer
      is the answer of the item it comes before (xExample); the release test truth84 fails a card example the next test does not accept */
@@ -7252,18 +7290,126 @@ const corrKind = t => isOwnName(t) ? "own name" : t.tapTask ? "tap" : t.corr ? "
    A tap task keeps the .45 frame ("Non, écoute."  -  the cue and her hand's tap  -  "Vas-y."). */
 const oralCorr = t => !t.tapTask;
 const retestOpts = t => oralCorr(t) ? {retest:true, atoi:false, quiet:true} : {retest:true, atoi:false, afterAtoi:true, quiet:true, cued:true};
-async function correction(task, nth, how=""){
-  ph("correction "+nth+(how?" ("+how+")":"")); trace("correction frame: "+corrKind(task)+(oralCorr(task) ? " (the target only, then the task again)" : ""));
-  if(oralCorr(task)){ offering=false; gestureEar(); await sleep(CORR_GAP); await corrModel(task); await clipGap("after the model"); await litStill(); rest(); return; }
-  /* (.54; Jon, 15 Nov 2026: "I'd lean towards removing écoute since a truly naive learner doesn't know what it means since we didn't teach it")
-     A tap's correction is "Non."  -  0.5 s  -  the cue and her hand's tap  -  0.5 s  -  "Vas-y.". "Écoute." is said nowhere now (a model's
-     opening "Écoute." has not been said since 9 Nov: presentGenModel). */
-  offering=false; gestureEar(); if(corrWordOk("non")) await say(["Non."]);
+/* (.132; Jon 5 Dec Helen L9 audit) Quick green tick at top-right corner of the active card on right answers */
+let _cardTickTimer=0;
+function flashCardTick(){
+  const el=document.getElementById("cardTick"); if(!el) return;
+  let b=null;
+  const gr=document.getElementById("goldRing");
+  if(gr && +gr.getAttribute("opacity")>0 && +gr.getAttribute("width")>20){
+    b={x:+gr.getAttribute("x"), y:+gr.getAttribute("y"), w:+gr.getAttribute("width"), h:+gr.getAttribute("height")};
+  } else if(typeof BOUNDS!=="undefined" && BOUNDS){
+    for(const k of ["s0","s1","L","R"]) if(BOUNDS[k] && BOUNDS[k].w>20){ b=BOUNDS[k]; break; }
+  }
+  const x = b ? Math.min(378, b.x + b.w - 10) : 356;
+  const y = b ? Math.max(24, b.y + 10) : 40;
+  el.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+  el.style.opacity=1;
+  clearTimeout(_cardTickTimer);
+  _cardTickTimer=setTimeout(()=>{ el.style.opacity=0; }, 440);
+}
+
+/* (.132; Jon 5 Dec) Backwards starting-over arrow before step-3 part-firming rewind */
+async function showRestartArrow(){
+  const el=document.getElementById("restartArrow"); if(!el) return;
+  trace("restart arrow shown");
+  el.style.opacity=1;
+  await sleep(650);
+  el.style.opacity=0;
+  await sleep(160);
+}
+
+/* (.132; Jon 5 Dec) Peer-model correction stage: Marie moves cleanly to top, Pierre/Sylvie appears at bottom facing away toward Marie */
+let _corrPeerToggle=0;
+function pickCorrPeer(steps){
+  for(const st of steps){
+    const cv=corrVoiceOf((st.answerUnits||[]).join(" "), st);
+    if(cv==="paul" || cv==="julie") return cv;
+  }
+  const allA=steps.map(st=>(st.answerUnits||[]).join(" ")).join(" ");
+  if(/\bPierre\b/i.test(allA) && !/\bSylvie\b/i.test(allA)) return "julie";
+  if(/\bSylvie\b/i.test(allA) && !/\bPierre\b/i.test(allA)) return "paul";
+  return (_corrPeerToggle++ % 2 === 0) ? "paul" : "julie";
+}
+function hasLearnerAudio(who, units){
+  if(!units || !units.length || !(LEARNER && LEARNER.index)) return false;
+  const line=voiceLine(who, units);
+  const k=LEARNER_CLIP(line).replace(/^.*\//,"").replace(/\.mp3$/,"");
+  return !!LEARNER.index[k];
+}
+function setCorrStage(on, who){
+  const rm=document.getElementById("room"), ps=document.getElementById("peerStage"), tu=document.getElementById("tutor");
+  if(!rm || !ps) return;
+  if(on){
+    rm.classList.add("corrMode");
+    /* Marie scales cleanly into top band y=32..204 */
+    if(window.PICS && PICS.peerBack){
+      ps.innerHTML="";
+      const node=PICS.peerBack(who||"paul");
+      const qb=node.querySelector && node.querySelector(".peer-q");
+      if(qb) qb.style.display="none";
+      ps.appendChild(node);
+    }
+    ps.style.opacity="1";
+    ps.classList.remove("asking","answering");
+  } else {
+    rm.classList.remove("corrMode");
+    if(tu) tu.removeAttribute("clip-path");
+    ps.classList.remove("asking","answering");
+    if(!(curScene && curScene.peerBack)){ ps.style.opacity="0"; ps.innerHTML=""; }
+  }
+}
+async function peerCorrRespond(peerWho, st){
+  const ps=document.getElementById("peerStage");
+  const a=(st.answerUnits||[]).join(" ").trim();
+  if(ps) ps.classList.add("answering");
+  try{
+    if(a) showNewWordChip(st, a);
+    await corrModel(st);
+  } finally {
+    if(ps) ps.classList.remove("answering");
+  }
+}
+async function correction(task, nth, how="", chain=null){
+  const steps=(Array.isArray(chain) && chain.length>=2) ? chain : [task];
+  const peerMode = oralCorr(task) && !isOwnName(task) && !task.corr;
+  ph("correction "+nth+(how?" ("+how+")":""));
+  trace("correction frame: "+corrKind(task)+(peerMode ? " (Non. + peer full-task model, then the task again)" : oralCorr(task) ? " (Non. + target model, then the task again)" : ""));
+  offering=false; gestureEar();
+  /* (.132; Jon 5 Dec Helen L9 audit) Marie says "Non." immediately on every mistake once "Non." is taught (R-126). */
+  if(corrWordOk("non")) await say(["Non."]);
+  if(peerMode){
+    const peerWho=pickCorrPeer(steps);
+    setCorrStage(true, peerWho);
+    trace("peer correction model ("+voiceName(peerWho)+", "+steps.length+" step"+(steps.length>1?"s":"")+")");
+    try{
+      for(let si=0; si<steps.length; si++){
+        const st=steps[si];
+        if(st.scene) await setPortraits(st.scene);
+        if(si===0) await clipGap("before the model"); else await sleep(320);
+        // Marie asks this step's prompt (or points if touch-and-name), then Pierre/Sylvie responds correctly
+        const q=st.questionUnits||[];
+        if(q.length){
+          if(st.cueVoice) await cueAs(st.cueVoice, q, st.cueAt, null);
+          else { await pointAt(st); await say(q); }
+          await sleep(260);
+        }
+        await peerCorrRespond(peerWho, st);
+      }
+      await clipGap("after the model");
+      await litStill();
+    } finally {
+      setCorrStage(false);
+    }
+    rest(); return;
+  }
+  if(oralCorr(task)){ await clipGap("before the model"); await corrModel(task); await clipGap("after the model"); await litStill(); rest(); return; }
   await clipGap("before the model"); await corrModel(task);
   await clipGap("after the model");
   // "Vas-y.": the open palm, the border on what is asked about; the learner's turn opens when it has ended
-  if(task.tapTask){ rest(); const u=corrTurn(task); if(u.length){ if(task.cueVoice && u===task.questionUnits) await cueAs(task.cueVoice, u, task.cueAt, null); else await say(u); } return; }      // (.84) "Vas-y." or the item's own cue again (.86: in the voice of the model learner who gives it)
-  if(task.cue==="point"){ rest(); if(corrWordOk("vas-y")) await say(PHR.atoi); pointAt(task); return; }      // touch-and-name: the border on what to name comes on as "Vas-y." ends, as the pointing is its cue (askAndListen)
+  if(task.tapTask){ rest(); const u=corrTurn(task); if(u.length){ if(task.cueVoice && u===task.questionUnits) await cueAs(task.cueVoice, u, task.cueAt, null); else await say(u); } return; }
+  if(task.cue==="you"){ await gesturePalm(task); const u=corrTurn(task); if(u.length) await say(u); return; }
+  if(task.cue==="point"){ rest(); if(corrWordOk("vas-y")) await say(PHR.atoi); pointAt(task); return; }
   await gesturePalm(task); await Promise.all([(async()=>{ const u=corrTurn(task); if(u.length){ if(task.cueVoice && u===task.questionUnits) await cueAs(task.cueVoice, u, task.cueAt, null); else await say(u); } })(), (async()=>{ await sleep(200); await pointAt(isOwnName(task) ? "you" : task); })()]);
 }
 // (.43) what a task is, whatever its id: what is asked, the answer, what the judge expects. Kept with a saved delayed test (see load).
@@ -7423,7 +7569,7 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
         // DISE: about seven trials on an item, then model it, move on, and bring it back at the next lesson. Counted over the
         // whole exercise, not per correction (a test of 9 Nov 2026 with scattered errors corrected one task 82 times)
         if(tries>=TRIAL_LIMIT || errorsByTask[it.id]>=TRIAL_LIMIT) break;
-        await correction(missIt, errorsByTask[it.id]);
+        await correction(missIt, errorsByTask[it.id], "", (cH && cF) ? [cH, cF] : null);
         if(cH && cF){
           const hOk=await presentTest(cH, Object.assign(retestOpts(cH), cFull ? {fullExpect: cF.expect} : {}));
           if(!hOk){ missIt=cH; fixed=false; }
@@ -7454,6 +7600,8 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
       /* (.37, Jon 12 Nov 21:00: "for step 3 it should go back two 'things': two problems, sounds, pictures, etc. Where it is closer to the
          start of the part it should go back to the start of the part. This is a time saving device.") back two tasks from the one with
          the error, with what goes with the first of them; within the first two tasks of the part, back to its start */
+      // (.132; Jon 5 Dec Helen L9 audit) Show backwards starting-over arrow so learner knows they succeeded and the part is starting over
+      await showRestartArrow();
       if(run && run.only && run.escalate){
         // (.96; Jon, 22 Nov 2026 16:22 UTC) an error on a delayed test escalates back to Step 1 of the part-firming procedure:
         // expand from the single delayed task to the full part's test tasks and repeat from the start of the part
@@ -7750,7 +7898,7 @@ const VOSK = {model:null, grammar:null, failed:false};
 /* A word the listener's model does not have is dropped from its list without any error, and the answer can then never be
    heard: found for "dansais" (dev/harness/replay/vocabcheck.js lists every such word; run it whenever words are added). The
    list is given a word the model has that sounds the same, here "dansait"; the judge takes either spelling (VOCAB accept). */
-const LISTENER_SPELLING = {"dansais":"dansait"};
+const LISTENER_SPELLING = {"dansais":"dansait","sautais":"sautait","marchais":"marchait","mangeais":"mangeait","dormais":"dormait"};
 const listenerWords = t => t.split(" ").map(w=>LISTENER_SPELLING[w]||w).join(" ");
 function courseGrammar(expect){
   const norm=t=>listenerWords(t.toLowerCase().replace(/[’]/g,"'").replace(/…/g," ").replace(/[^a-zà-ÿœæ' -]/g," ").replace(/\s+/g," ").trim());
