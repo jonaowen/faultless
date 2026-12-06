@@ -3462,6 +3462,150 @@ function past_weather_card(k, spec){
     : `<circle cx="80" cy="156" r="8" fill="#16a34a"/>`;
   return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${isHot?'#fcd34d':'#93c5fd'}" stroke-width="2"/>${wx}${badge}</g>`;
 }
+function family_card(k, spec){
+  const [rel, who, lk] = String((spec && spec.value) || "mother:paul:0").split(":");
+  const isJulie = who === "julie", bg = ["#fdf2f8","#eff6ff","#fefce8","#f0fdf4"][(+lk||0)%4];
+  if (rel === "self") {
+    const fig = isJulie
+      ? `<circle cx="80" cy="70" r="19" fill="#f3c5a2"/><path d="M61 66q19-21 38 0v18H61z" fill="#7c4a26"/><path d="M62 92h36l8 56H54z" fill="#d96584"/>`
+      : `<circle cx="80" cy="70" r="19" fill="#f3c5a2"/><path d="M61 67q19-19 38 0z" fill="#4b3425"/><rect x="61" y="92" width="38" height="56" rx="9" fill="#2563eb"/>`;
+    return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="#cbd5e1" stroke-width="2"/>${fig}</g>`;
+  }
+  const isMom = rel === "mother";
+  const parent = isMom
+    ? `<circle cx="52" cy="64" r="18" fill="#f3c5a2"/><path d="M32 60q20-22 40 0v22H32z" fill="#6b7280"/><path d="M34 86h36l8 58H26z" fill="#7c3aed"/>`
+    : `<circle cx="52" cy="64" r="18" fill="#f3c5a2"/><path d="M34 58q18-16 36 0z" fill="#6b7280"/><rect x="33" y="86" width="38" height="58" rx="9" fill="#0f766e"/>`;
+  const child = isJulie
+    ? `<circle cx="114" cy="90" r="13" fill="#f3c5a2"/><path d="M101 87q13-15 26 0v13h-26z" fill="#7c4a26"/><path d="M102 105h24l5 39h-34z" fill="#d96584"/>`
+    : `<circle cx="114" cy="90" r="13" fill="#f3c5a2"/><path d="M101 88q13-14 26 0z" fill="#4b3425"/><rect x="101" y="105" width="26" height="39" rx="7" fill="#2563eb"/>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="#cbd5e1" stroke-width="2"/>${parent}${child}`
+    + `<path d="M74 114h22" stroke="#f59e0b" stroke-width="4" stroke-dasharray="5 4" stroke-linecap="round"/></g>`;
+}
+function eli_un_card(k, spec){
+  const [kind, lk] = String((spec && spec.value) || "man:0").split(":");
+  const bg = ["#eff6ff","#f0fdf4","#fef2f2","#fffbeb"][(+lk||0)%4];
+  const art = kind === "man"
+    ? `<circle cx="80" cy="64" r="20" fill="#f3c5a2"/><path d="M60 60q20-18 40 0z" fill="#4b3425"/><rect x="56" y="88" width="48" height="60" rx="12" fill="#334155"/>`
+    : kind === "tree"
+    ? `<rect x="70" y="106" width="20" height="48" rx="4" fill="#92400e"/><circle cx="80" cy="76" r="34" fill="#16a34a"/><circle cx="60" cy="90" r="22" fill="#15803d"/><circle cx="100" cy="90" r="22" fill="#22c55e"/>`
+    : `<g transform="translate(26,22) scale(0.68)">${_miniThing(kind, k, spec)}</g>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="#cbd5e1" stroke-width="2"/>${art}</g>`;
+}
+function eli_l_card(k, spec){
+  const parts = String((spec && spec.value) || "il:tree:0").split(":");
+  const subj = parts[0], kind = parts[1] || "tree", lk = parts[2] || "0";
+  const isF = subj === "elle", bg = ["#f5f3ff","#ecfeff","#fffbeb","#fdf2f8"][(+lk||0)%4];
+  const fig = isF
+    ? `<circle cx="44" cy="72" r="15" fill="#f3c5a2"/><path d="M29 68q15-18 30 0v14H29z" fill="#7c4a26"/><path d="M30 89h28l6 46H24z" fill="#d96584"/>`
+    : `<circle cx="44" cy="72" r="15" fill="#f3c5a2"/><path d="M29 69q15-16 30 0z" fill="#4b3425"/><rect x="29" y="89" width="30" height="46" rx="8" fill="#2563eb"/>`;
+  const obj = kind === "man"
+    ? `<g transform="translate(110,94)"><circle cx="0" cy="-24" r="14" fill="#f3c5a2"/><path d="M-14-27q14-14 28 0z" fill="#4b3425"/><rect x="-15" y="-8" width="30" height="42" rx="8" fill="#334155"/></g>`
+    : kind === "tree"
+    ? `<g transform="translate(112,96)"><rect x="-7" y="10" width="14" height="32" rx="3" fill="#92400e"/><circle cx="0" cy="-8" r="24" fill="#16a34a"/></g>`
+    : `<g transform="translate(82,54) scale(0.42)">${_miniThing(kind, k, spec)}</g>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="#a78bfa" stroke-width="2.5"/>${fig}`
+    + `<path d="M58 102h26" stroke="#f3c5a2" stroke-width="7" stroke-linecap="round"/>${obj}</g>`;
+}
+function imp_act_card(k, spec){
+  const [subj, act, lk] = String((spec && spec.value) || "il:dance:0").split(":");
+  const isF = subj === "elle", bg = ["#f5f3ff","#fdf4ff","#eef2ff","#f0f9ff"][(+lk||0)%4];
+  const fig = isF
+    ? `<circle cx="52" cy="70" r="15" fill="#f3c5a2"/><path d="M37 66q15-18 30 0v15H37z" fill="#7c4a26"/><path d="M38 88h28l6 44H32z" fill="#d96584"/>`
+    : `<circle cx="52" cy="70" r="15" fill="#f3c5a2"/><path d="M37 67q15-16 30 0z" fill="#4b3425"/><rect x="37" y="88" width="30" height="44" rx="8" fill="#2563eb"/>`;
+  const actSvg = {
+    dance: `<path d="M96 64q12-12 22 0m-16 14l16-6m-14 18l16 8" stroke="#7c3aed" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="118" cy="54" r="5" fill="#7c3aed"/>`,
+    jump:  `<path d="M104 62v26m-12-16l12-12 12 12" stroke="#0284c7" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><line x1="90" y1="100" x2="118" y2="100" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="4 3"/>`,
+    eat:   `<circle cx="108" cy="84" r="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><circle cx="108" cy="84" r="7" fill="#ef4444"/>`,
+    sleep: `<path d="M104 60a14 14 0 1 0 16 19 10 10 0 1 1-16-19z" fill="#4f46e5"/><path d="M90 98h36" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>`,
+  }[act] || `<circle cx="108" cy="84" r="12" fill="#7c3aed"/>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="#c4b5fd" stroke-width="2"/>${fig}${actSvg}`
+    + `<g transform="translate(80,158)"><circle r="15" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/><path d="M-4-4a6 6 0 1 1-1 6m-2-6h4v4" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round"/></g></g>`;
+}
+function drank_card(k, spec){
+  const [subj, drink, lk] = String((spec && spec.value) || "il:coffee:0").split(":");
+  const isF = subj === "elle", bg = ["#fffbeb","#f0f9ff","#fefce8","#ecfeff"][(+lk||0)%4];
+  const fig = isF
+    ? `<circle cx="48" cy="70" r="15" fill="#f3c5a2"/><path d="M33 66q15-18 30 0v15H33z" fill="#7c4a26"/><path d="M34 88h28l6 44H28z" fill="#d96584"/>`
+    : `<circle cx="48" cy="70" r="15" fill="#f3c5a2"/><path d="M33 67q15-16 30 0z" fill="#4b3425"/><rect x="33" y="88" width="30" height="44" rx="8" fill="#2563eb"/>`;
+  const cup = drink === "coffee"
+    ? `<rect x="92" y="76" width="28" height="30" rx="5" fill="#78350f" stroke="#451a03" stroke-width="2.5"/><path d="M120 82h8a7 7 0 0 1 0 14h-8" fill="none" stroke="#451a03" stroke-width="3"/><path d="M100 66q4-6 0-12m12 12q4-6 0-12" stroke="#92400e" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+    : drink === "cup" ? `<g transform="translate(82,50) scale(0.44)">${_miniThing("cup", k, spec)}</g>`
+    : drink === "bottle" ? `<g transform="translate(82,48) scale(0.44)">${_miniThing("bottle", k, spec)}</g>`
+    : `<path d="M94 72h26l-4 36H98z" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/><path d="M96 92h22l-2 14H98z" fill="#38bdf8"/>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="#cbd5e1" stroke-width="2"/>${fig}${cup}`
+    + `<g transform="translate(80,158)"><circle r="14" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><path d="M-6 0l4 4 8-8" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
+}
+function poss_owner_card(k, spec){
+  const [owner, en, lk] = String((spec && spec.value) || "julie:book:0").split(":");
+  const isF = owner === "julie", bg = ["#fdf2f8","#eff6ff","#f5f3ff","#ecfeff"][(+lk||0)%4];
+  const fig = isF
+    ? `<circle cx="46" cy="74" r="16" fill="#f3c5a2"/><path d="M30 70q16-19 32 0v16H30z" fill="#7c4a26"/><path d="M31 92h30l6 46H25z" fill="#d96584"/>`
+    : `<circle cx="46" cy="74" r="16" fill="#f3c5a2"/><path d="M30 71q16-17 32 0z" fill="#4b3425"/><rect x="30" y="92" width="32" height="46" rx="8" fill="#2563eb"/>`;
+  const m = _miniThing(en, k, spec);
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="#cbd5e1" stroke-width="2"/>`
+    + `${fig}<path d="M68 104h18m-6-6l6 6-6 6" stroke="#6366f1" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+    + `<g transform="translate(84,54) scale(0.44)">${m}</g></g>`;
+}
+function not_now_card(k, spec){
+  const [code, lk] = String((spec && spec.value) || "notme_dance:0").split(":");
+  const isPos = code.startsWith("yes"), isNow = code.includes("now");
+  const bg = isPos ? "#f0fdf4" : "#fff1f2";
+  const mid = isNow
+    ? `<circle cx="80" cy="84" r="32" fill="#fff" stroke="#475569" stroke-width="4"/><line x1="80" y1="84" x2="80" y2="62" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><line x1="80" y1="84" x2="98" y2="84" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>`
+    : `<circle cx="80" cy="66" r="16" fill="#f3c5a2"/><rect x="60" y="86" width="40" height="40" rx="10" fill="#10b981"/>`;
+  const ov = isPos
+    ? `<g transform="translate(80,152)"><circle r="16" fill="#16a34a"/><path d="M-7 1l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`
+    : `<circle cx="80" cy="92" r="44" fill="none" stroke="#dc2626" stroke-width="7"/><line x1="50" y1="62" x2="110" y2="122" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${isPos?'#86efac':'#fca5a5'}" stroke-width="2"/>${mid}${ov}</g>`;
+}
+function snd27_card(k, spec){
+  const [code, lk] = String((spec && spec.value) || "veux_dance:0").split(":");
+  const isVeux = code.startsWith("veux"), isDance = code.endsWith("dance");
+  const bg = isVeux ? "#fdf4ff" : "#ecfeff";
+  const act = isDance
+    ? `<circle cx="80" cy="60" r="8" fill="#7c3aed"/><path d="M80 68v22m-14-12l14-4 14-8m-14 24l-12 16m12-16l14 14" stroke="#7c3aed" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="80" cy="54" r="8" fill="#0284c7"/><path d="M80 62v20m-14-14l14 6 14-6m-14 14l-10 14m10-14l10 14" stroke="#0284c7" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M60 104h40" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="4 4"/>`;
+  const cue = isVeux
+    ? `<ellipse cx="80" cy="78" rx="46" ry="38" fill="#fff" stroke="#a855f7" stroke-width="3"/><circle cx="52" cy="128" r="7" fill="#fff" stroke="#a855f7" stroke-width="2.5"/><circle cx="42" cy="142" r="4.5" fill="#fff" stroke="#a855f7" stroke-width="2"/>${act}`
+    : `<rect x="28" y="34" width="104" height="84" rx="14" fill="#fff" stroke="#0891b2" stroke-width="3"/>${act}<path d="M52 146h52m-12-10l12 10-12 10" stroke="#0891b2" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${isVeux?'#d8b4fe':'#67e8f9'}" stroke-width="2"/>${cue}</g>`;
+}
+function seek_card(k, spec){
+  const [subj, en, lk] = String((spec && spec.value) || "il:cat:0").split(":");
+  const isF = subj === "elle", bg = ["#f0fdf4","#eff6ff","#fefce8","#fff7ed"][(+lk||0)%4];
+  const fig = isF
+    ? `<circle cx="46" cy="72" r="15" fill="#f3c5a2"/><path d="M31 68q15-18 30 0v14H31z" fill="#7c4a26"/><path d="M32 89h28l6 46H26z" fill="#d96584"/>`
+    : `<circle cx="46" cy="72" r="15" fill="#f3c5a2"/><path d="M31 69q15-16 30 0z" fill="#4b3425"/><rect x="31" y="89" width="30" height="46" rx="8" fill="#2563eb"/>`;
+  const m = _miniThing(en, k, spec);
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="#cbd5e1" stroke-width="2"/>${fig}`
+    + `<g transform="translate(82,50) scale(0.42)">${m}</g>`
+    + `<circle cx="110" cy="88" r="24" fill="none" stroke="#0f766e" stroke-width="4.5"/><line x1="127" y1="105" x2="140" y2="122" stroke="#0f766e" stroke-width="6" stroke-linecap="round"/></g>`;
+}
+function like_person_card(k, spec){
+  const [code, lk] = String((spec && spec.value) || "like_paul:0").split(":");
+  const isLove = code.startsWith("love"), bg = isLove ? "#fff1f2" : "#f0fdf4";
+  const paul = (cx) => `<g transform="translate(${cx},0)"><circle cx="0" cy="74" r="15" fill="#f3c5a2"/><path d="M-15 71q15-16 30 0z" fill="#4b3425"/><rect x="-15" y="91" width="30" height="44" rx="8" fill="#2563eb"/></g>`;
+  const julie = (cx) => `<g transform="translate(${cx},0)"><circle cx="0" cy="74" r="15" fill="#f3c5a2"/><path d="M-15 70q15-18 30 0v15h-30z" fill="#7c4a26"/><path d="M-14 91h28l6 44h-40z" fill="#d96584"/></g>`;
+  let figs = "";
+  if (code === "like_paul") figs = paul(80);
+  else if (code === "like_julie") figs = julie(80);
+  else if (code === "love_il") figs = paul(48) + julie(114);
+  else figs = julie(48) + paul(114);
+  const badge = isLove
+    ? `<path d="M80 48c-8-14-26-8-26 6 0 13 26 26 26 26s26-13 26-26c0-14-18-20-26-6z" fill="#e11d48"/>`
+    : `<g transform="translate(80,156)"><circle r="18" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/><path d="M-6 2h4v8h-4zm5 0l4-8c1.5 0 3 1.5 2 4h5c1.5 0 2.5 1.5 2 3l-1.5 5c-.4 1.2-1.4 2-2.7 2H-1z" fill="#16a34a"/></g>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${isLove?'#fda4af':'#86efac'}" stroke-width="2"/>${figs}${badge}</g>`;
+}
+function class_card(k, spec){
+  const [en, lk] = String((spec && spec.value) || "dog:0").split(":");
+  const isAnim = (en === "dog" || en === "cat"), bg = isAnim ? "#fefce8" : "#f0fdf4";
+  const m = _miniThing(en, k, spec);
+  const badge = isAnim
+    ? `<g transform="translate(80,158)" fill="#a16207"><circle cx="-10" cy="-6" r="4"/><circle cx="0" cy="-9" r="4"/><circle cx="10" cy="-6" r="4"/><ellipse cx="0" cy="4" rx="10" ry="7"/></g>`
+    : `<g transform="translate(80,158)"><circle cx="-8" cy="2" r="7" fill="#dc2626"/><circle cx="8" cy="2" r="7" fill="#eab308"/><path d="M-8-5q4-6 8-4" stroke="#15803d" stroke-width="2.5" fill="none"/></g>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${isAnim?'#fde047':'#86efac'}" stroke-width="2"/>`
+    + `<g transform="translate(26,18) scale(0.68)">${m}</g>${badge}</g>`;
+}
 function left_count_card(k, spec){
   const [en, cntS, lk] = String((spec && spec.value) || "apple:2:0").split(":");
   const cnt = Math.max(1, Math.min(4, parseInt(cntS || "2", 10)));
@@ -3493,6 +3637,7 @@ function snd20_card(k, spec){
 
 const DRAW = {
   snd20_card, leave_card, like_kind_card, had_thing_card, took_thing_card, wanted_act_card, past_weather_card, left_count_card,
+  family_card, eli_un_card, eli_l_card, imp_act_card, drank_card, poss_owner_card, not_now_card, snd27_card, seek_card, like_person_card, class_card,
   person_have_count, was_at_place, come_card, yes_badge, ask_count_card,
   action_group, seq_two, taste_cmp, same_pair, route_card, have_count, same_size_pair, super_trio, have_obj, act_obj, cmp_count, have_group, todo_card, plan_obj, very_card, place_card_go, wheel, juice, crowd_act, curtain_act, near_far, size_pair, place_group, skill_badge, food_amount, near_obj, empty_room, meal_well, meal_lots, mystery_box, quant_set, season_scene, think_act, forest, castle, pool, piano, plant, lion, tv, house, train, book, car, town, restaurant, bus, phone, heart, coffee, door, photo, street, dog, cat, horse, fish, shoe, bread, soup, bottle, table, box, newspaper, radio, computer, leaf, mountain, sea, shop, glass, plate, ball, hat, flower, tomato, cheese, lamp, key, shirt, trousers, dress, chair, bag, tree, bicycle, motorbike, plane, window: windowPic, park, beach, garden, station, kitchen, cake, pizza, banana, apple, pen, letter, metro, flag, "french flag": flag, weather, bridge, bowl, wall, cup, sun, suitcase, knife, truck, watch, skirt, cloud: cloudPic, boat, cow, rabbit, bird, carrot, coat, school, wardrobe, hen, roof, branch, banknote, bedroom, fruit, coin, sofa, pencil, lemon, colour: colourSwatch, gift, guitar, rug, ice_cream, mirror, turtle, basket, feather, arrow_left, arrow_right, calendar, empty_table, bike_rider };
 const PLACED = /^(in an open box|on a table|under a table)$/;

@@ -1460,7 +1460,7 @@ const SHELL = (()=>{
     try{ if(typeof synth!=="undefined" && synth && synth.speaking) return; }catch(e){}
     try{ if(typeof actx!=="undefined" && actx && CLIP.e && actx.currentTime < CLIP.e+0.03) return; }catch(e){}      // Marie's clip is playing, or starts within the sound
     try{ (BEAD[RULES.BEAD_SOUND]||BEAD.B)(beadAC, beadAC.currentTime+0.005, beadK++, 0.07); }catch(e){} }
-  { const ol0=UI.onLog; UI.onLog=function(o){ const r=ol0.apply(this, arguments); try{ if(o && o.result==="correct" && o.task && !/^lead/.test(o.phase||"") && document.body.classList.contains("inLesson")) beadSound(); }catch(e){} return r; }; }
+  /* (.132; Jon 5 Dec Helen L9 audit) Right-answer 3-tone audio chime removed; replaced by quick green #cardTick in index.html. */
 
   /* ---- home: today's two moments, the week, the next lesson, the path ---- */
   /* (owner, 16 Nov: "the two figures I circled are flashing") a small picture on a card is a STILL picture: the frozen frame where the drawing has one
@@ -1936,7 +1936,7 @@ const SHELL = (()=>{
     o.innerHTML=`<div class="tabhead"><h1>You</h1></div>
       <button class="card me" id="youRank" data-coach="youRank" aria-label="${esc(S.learnerName||"")}: your wardrobe. How you look, and things to wear${tok ? ": "+tok+" token"+(tok===1?"":"s")+" to spend" : ""}"><div class="face">${avOut("portrait", "t")}</div><div class="l"><b>${esc(S.learnerName||"")}</b><small>Your wardrobe ${ic("chev")}</small><span class="msub">${G.makerOffer ? "Make your figure look like you" : "How you look, and things to wear"+(nOwn ? " · "+nOwn+" of yours" : "")}</span></div><div class="wtok">${tokenIcon()}${MV.num("tokY", tok)}<small>to spend</small></div></button>
       <h3 class="gh">Your two moments</h3><div class="card grp">${row("setA1","First lesson","After "+esc(A.first.after),"sun",`<span class="num">${hm(atToday(A.first.time))}</span>`)}${G.goal!==1?row("setA2","Second lesson","After "+esc(A.second.after),"moon",`<span class="num">${hm(atToday(A.second.time))}</span>`):row("setA2","Lessons a day","One for now","moon","")}</div>
-      <h3 class="gh">Sound and touch</h3><div class="card grp">${sw("setBead", UI.pref.beadSound!==false, "Sound for right answers", "", "speaker")}${sw("setSound", !!UI.pref.sound, "Sounds when you press", "", "speaker")}${sw("setVibe", !!UI.pref.haptics, "Vibration", "", "vibe")}</div>
+      <h3 class="gh">Sound and touch</h3><div class="card grp">${sw("setSound", !!UI.pref.sound, "Sounds when you press", "", "speaker")}${sw("setVibe", !!UI.pref.haptics, "Vibration", "", "vibe")}</div>
       <h3 class="gh">Seeing</h3><div class="card grp"><div class="grow"><div class="ic">${ic("text")}</div><div class="l">Text size</div></div><div class="seg size" role="group" aria-label="Text size">${[1,2,3].map(k=>`<button class="${tz===k?"on":""}" data-tz="${k}" aria-pressed="${tz===k}" aria-label="Text size: ${["standard","large","largest"][k-1]}"><span style="font-size:${[16,20,24][k-1]}px">A</span></button>`).join("")}</div>${sw("setMotion", UI.pref.motion==="less", "Less movement", "", "eye")}</div>
       <h3 class="gh">You and this phone</h3><div class="card grp">${row("setName","Your first name","",  "you", esc(S.learnerName||""))}${row("youWho","Who is learning?", USERS.list.length>1 ? USERS.list.length+" learners on this phone" : "Add someone", "you")}</div>
       <h3 class="gh">Help improve the course</h3><div class="card grp">${row("setRun","Save the run file","Everything you said and tapped, for the course's makers.","file")}${row("setIntro","How lessons work","","play")}${row("youHow","How the app works","","info")}</div>
@@ -1947,7 +1947,7 @@ const SHELL = (()=>{
     $("youWho").onclick=()=>who(true);
     $("setA1").onclick=$("setA2").onclick=()=>anchors(false, ()=>you());
     const flip=(id, f)=>{ $(id).onclick=()=>{ f(); UI.savePref(); tick(); const b=$(id), on=b.getAttribute("aria-checked")!=="true"; b.setAttribute("aria-checked", on); b.querySelector(".sw").classList.toggle("on", on); }; };
-    flip("setSound", ()=>{ UI.pref.sound=!UI.pref.sound; }); flip("setBead", ()=>{ UI.pref.beadSound = UI.pref.beadSound===false; if(UI.pref.beadSound){ beadCtx(); setTimeout(beadSound, 120); } }); flip("setVibe", ()=>{ UI.pref.haptics=!UI.pref.haptics; }); flip("setMotion", ()=>{ UI.pref.motion = UI.pref.motion==="less" ? "auto" : "less"; });
+    flip("setSound", ()=>{ UI.pref.sound=!UI.pref.sound; }); flip("setVibe", ()=>{ UI.pref.haptics=!UI.pref.haptics; }); flip("setMotion", ()=>{ UI.pref.motion = UI.pref.motion==="less" ? "auto" : "less"; });
     o.querySelectorAll("[data-tz]").forEach(b=>{ b.onclick=()=>{ UI.pref.text=+b.dataset.tz; UI.savePref(); textSize(); tick(); you(); }; });
     $("setName").onclick=()=>ask({title:"Your first name", label:"", ok:"Save", value:S.learnerName||""}, v=>{ const nm=cleanName(v||""); if(!nm) return "Type a name.";
       if(USERS.list.some(x=>x.id!==uid && x.name.toLowerCase()===nm.toLowerCase())) return "Someone on this phone is already called "+nm+".";
