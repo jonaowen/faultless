@@ -185,7 +185,7 @@
 #lessonsL .tabhead h1{margin-bottom:6px} .tsub{margin:0 4px 4px;font:500 17px/1.35 var(--font-ui);color:var(--ink-2)} .tsub b{font-weight:700;color:var(--ink)}
 #lessonsL .pathhead{margin-top:18px} #lessonsL .foot{margin-top:18px}
 /* (.78) what a stage teaches: the bubble under its header, and its card */
-#lessonsL .pathhead{margin-bottom:8px} .stq{display:inline-flex;align-items:center;gap:6px;height:36px;margin:0 0 14px 2px;padding:0 14px 0 10px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--e0);font:700 15px/1 var(--font-ui);color:var(--ink-2);cursor:pointer;transition:transform 80ms}
+#lessonsL .pathhead{margin-bottom:12px} .stq{display:inline-flex;align-items:center;gap:6px;height:36px;margin:12px 0 6px 2px;padding:0 14px 0 10px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--e0);font:700 15px/1 var(--font-ui);color:var(--ink-2);cursor:pointer;transition:transform 80ms}
 .stq .icon{width:18px;height:18px;color:var(--accent)} .stq:active{transform:scale(.96)}
 .stprog{display:grid;gap:8px;margin-bottom:6px} .stprog span{font:600 16px/1.2 var(--font-ui);color:var(--ink-2)} .stprog b{color:var(--ink)}
 .stsec{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 8px;font:var(--t-label);color:var(--ink-2)} .stsec span{font-weight:600}

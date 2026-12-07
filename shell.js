@@ -1629,7 +1629,7 @@ const SHELL = (()=>{
       <div class="tiles t3"><div class="tile">${ic("star")}${MV.num("points", G.points)}<small>${pl(G.points, "point")}</small></div><div class="tile">${badgeSvg(Math.max(1, pc), "badge t")}${MV.num("perfect", pc)}<small>${pl(pc, "lesson")}</small></div>
         <button class="tile go" id="hWords" data-coach="words" aria-label="${own} French ${pl(own, "word")}: see them in Lessons">${ic("words")}${MV.num("words", own)}<small>French ${pl(own, "word")} ${ic("chev")}</small></button></div>
       <div class="card badgesh"><div class="row"><b>Badges</b></div><div class="miles">${streakBadges()}${bs.slice().reverse().map(b=>`<div class="ms">${badgeSvg(b)}<span>${badgeName(b)}</span></div>`).join("")}${nextB ? `<div class="ms next">${badgeSvg(nextB)}<span>${pc} of ${nextB} lessons</span></div>` : ""}</div></div>
-      ${levelCard(true)}`;
+      ${levelCard(false)}`;
     { const ni=$("hNameIn"); if(ni) ni.onkeydown=ev=>{ if(ev.key!=="Enter") return; ev.preventDefault(); const v=cleanName(ni.value); if(v && nameSet(v)){ tick(); ni.blur(); home(); } }; }
     const slot=$("heroSlot"), how=$("howtoBox"), btn=$("playBtn"); slot.appendChild(how); slot.appendChild(btn); slot.style.display="grid"; slot.style.gap="11px";
     const lab=btn.querySelector(".ready"); if(lab && !play.classList.contains("afterDemo")) lab.textContent = A!=null ? "Start lesson "+n+" again" : G.why==="perfect" && !started && toPerfect(HI).length ? "Go for perfect: "+toPerfect(HI).length : (started?"Carry on with lesson ":"Start lesson ")+n;
@@ -1708,7 +1708,7 @@ const SHELL = (()=>{
       ${groups.map(g=>{
         if(!g.Lv) return `<div class="path">${pathRows(T, g.from, g.upto)}</div>`;
         const span=g.last-g.first+1, lvDone=Math.max(0, Math.min(g.last, done)-g.first+1);
-        return `<div class="pathhead"><h2>${esc(g.Lv.id)}</h2><span class="meta">${lvDone} of ${span} done</span></div>${(G.furthest||0)>=g.first-1 ? `<button class="stq" data-level="${esc(g.Lv.id)}">${ic("info")}What do I learn in ${esc(g.Lv.id)}?</button>` : `<div class="stq stlock" data-stlock="${esc(g.Lv.id)}" role="note">${ic("lock")}Reach ${esc(g.Lv.id)} to find out what you learn</div>`}<div class="path">${pathRows(T, g.from, g.upto)}</div>`;
+        return `<div class="pathhead"><h2>${esc(g.Lv.id)}</h2><span class="meta">${lvDone} of ${span} done</span></div><div class="path">${pathRows(T, g.from, g.upto)}</div>${(G.furthest||0)>=g.first-1 ? `<button class="stq" data-level="${esc(g.Lv.id)}">${ic("info")}What do I learn in ${esc(g.Lv.id)}?</button>` : `<div class="stq stlock" data-stlock="${esc(g.Lv.id)}" role="note">${ic("lock")}Reach ${esc(g.Lv.id)} to find out what you learn</div>`}`;
       }).join("")}`;
     o.hidden=false;
     o.querySelectorAll("[data-lv]").forEach(b=>{ b.onclick=()=>{ tick(); lessonView(+b.dataset.lv); }; });   // (owner, 16 Nov) the whole card, not only its "Exercises" / "Perfect" corner (the corner's button is inside it)
