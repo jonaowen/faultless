@@ -521,7 +521,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson92.js"></script>
 <script src="course/lesson93.js"></script>
 <script src="course/lesson94.js"></script>
-<script src="course/lesson95.js"></script><script src="course/lesson96.js"></script><script src="course/lesson97.js"></script><script src="course/lesson98.js"></script><script src="course/lesson99.js"></script><script src="course/lesson100.js"></script><script src="course/lesson101.js"></script><script src="course/lesson102.js"></script><script src="course/lesson103.js"></script><script src="course/lesson104.js"></script><script src="course/lesson105.js"></script><script src="course/lesson106.js"></script><script src="course/lesson107.js"></script><script src="course/lesson108.js"></script><script src="course/lesson109.js"></script><script src="course/lesson110.js"></script>
+<script src="course/lesson95.js"></script><script src="course/lesson96.js"></script><script src="course/lesson97.js"></script><script src="course/lesson98.js"></script><script src="course/lesson99.js"></script><script src="course/lesson100.js"></script><script src="course/lesson101.js"></script><script src="course/lesson102.js"></script><script src="course/lesson103.js"></script><script src="course/lesson104.js"></script><script src="course/lesson105.js"></script><script src="course/lesson106.js"></script><script src="course/lesson107.js"></script><script src="course/lesson108.js"></script><script src="course/lesson109.js"></script><script src="course/lesson110.js"></script><script src="course/lesson111.js"></script><script src="course/lesson112.js"></script><script src="course/lesson113.js"></script><script src="course/lesson114.js"></script><script src="course/lesson115.js"></script>
 <script src="course/hashes113.js"></script>
 <script src="course/hashes114.js"></script>
 <script src="course/hashes115.js"></script>
@@ -538,7 +538,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/hashes126.js"></script>
 <script src="course/hashes127.js"></script>
 <script src="course/hashes128.js"></script>
-<script src="course/hashes129.js"></script><script src="course/hashes130.js"></script><script src="course/hashes131.js"></script><script src="course/hashes132.js"></script><script src="course/hashes133.js"></script>
+<script src="course/hashes129.js"></script><script src="course/hashes130.js"></script><script src="course/hashes131.js"></script><script src="course/hashes132.js"></script><script src="course/hashes133.js"></script><script src="course/hashes134.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -547,7 +547,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-06.134";      // must equal version.json
+const APP_VERSION="2026-12-07.135";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -976,6 +976,9 @@ const VOCAB = {
   animal: {name:"animal", kind:"object", art:"UN", say:["Un animal."], accept:["animal","animaux"]},
   javais: {name:"j'avais", kind:"phrase", say:[], accept:["javais","j'avais","j avais"]},
   pris: {name:"pris", kind:"word", say:[], accept:["pris","pri","prix"]},
+  vu: {name:"vu", kind:"word", say:[], accept:["vu","vue","vus","vues"]},
+  arrive_pp: {name:"arrivé", kind:"word", say:[], accept:["arrivé","arrivée","arrivés","arrivées","arrive"]},
+  LES: {name:"les", kind:"art", say:[], accept:["les","le","lait","l'"]},
   voulais: {name:"voulais", kind:"word", verb:true, il:"voulait", say:[], accept:["voulais","voulait","voulaient"]},
   faisait: {name:"faisait", kind:"word", verb:true, say:[], accept:["faisait","faisais","faisaient"]},
   reste: {name:"reste", kind:"word", say:[], accept:["reste","restes","restent"]},
@@ -1572,7 +1575,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:134, servedN:110, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:135, servedN:115, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1676,7 +1679,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=131)) migrate131();
   if(!(s.courseRev>=132)) migrate132();
   if(!(s.courseRev>=133)) migrate133();
-  if(!(s.courseRev>=134)) migrate134();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=134)) migrate134();
+  if(!(s.courseRev>=135)) migrate135();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   _sanitizeState(S);
@@ -1906,7 +1910,7 @@ function carryOn(rev, served, changed){
         G.next=eff; G.furthest=Math.max(G.furthest||0, eff); G.why=""; G.warmTo=null; G.again=null; G.replay=null; G.cur=null; moved=true; }
       localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){}
   const effOut = (rev===112 && moved && S.lesson===17) ? 17 : served;
-  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5,129:5,130:5,131:5,132:5,133:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
+  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5,129:5,130:5,131:5,132:5,133:5,135:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
   S.courseRev=rev;
 }
 /* (.114 Phase 2 Item 15) Shadow hashed-migration reconciler: compares hash-based drop set against carryOn(114, ...) and traces RECONCILE WOULD only on disagreement. */
@@ -1978,6 +1982,7 @@ function migrate131(){ reconcileActive(131, 95, S.courseRev||0); }
 function migrate132(){ reconcileActive(132, 100, S.courseRev||0); }
 function migrate133(){ reconcileActive(133, 105, S.courseRev||0); }
 function migrate134(){ reconcileActive(134, 110, S.courseRev||0); }
+function migrate135(){ reconcileActive(135, 110, S.courseRev||0); }
 function reconcileLesson(L){
   if(!L || !L.exercises) return 0;
   let dropped = 0;
@@ -3931,10 +3936,9 @@ function vowelLeLa(text, expect, allW, audio){
   const span = allW[at + gi];
   if(!span || !(span.e > span.s)) return null;
   const dur = span.e - span.s;
-  const f1 = vowelF1(audio, span.s + 0.25*dur, span.e);
+  const f1 = vowelF1(audio, span.s + 0.20*dur, span.s + 0.80*dur);
   if(!f1) return null;
   if(wantArt==="le" && f1 >= VOWEL_LELA.leMaxF1) return {ok:false, f1:Math.round(f1), want:"le", heardArt:"la", reason:'said "la" for "le" (vowel F1)'};
-  if(wantArt==="la" && f1 <= VOWEL_LELA.laMinF1) return {ok:false, f1:Math.round(f1), want:"la", heardArt:"le", reason:'said "le" for "la" (vowel F1)'};
   return null;
 }
 function vowelIE(text, expect, allW, audio){

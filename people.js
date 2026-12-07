@@ -466,7 +466,7 @@ const STYLE = {
   side:  { v: 0.1, top: 0.1, quiff: 0.14, at: SHORT.map(q => [-q[0], q[1]]).reverse(), flip: -1 },
   crop:  { v: 0.05, top: 0.02, quiff: 0, at: TIGHT },
   kid:   { v: 0.13, top: 0.12, quiff: 0.2, at: SHORT },
-  pony:  { v: 0.07, top: 0.05, quiff: 0.04, ears: false, at: [[-180, -40], [-140, -36], [-112, -34], [-97, -32], [-86, -30], [-75, -4], [-62, 22], [-36, 38], [0, 42], [36, 38], [62, 22], [75, -4], [86, -30], [97, -32], [112, -34], [140, -36], [180, -40]], tail: { a: [0.36, 0.5, -0.8], len: 1.4, r: [0.3, 0.14] },
+  pony:  { v: 0.07, top: 0.05, quiff: 0.04, ears: false, at: [[-180, -40], [-140, -36], [-112, -34], [-97, -32], [-86, -30], [-75, -4], [-62, 22], [-36, 38], [0, 42], [36, 38], [62, 22], [75, -4], [86, -30], [97, -32], [112, -34], [140, -36], [180, -40]], tail: { a: [0.32, 0.55, -0.92], len: 1.85, r: [0.34, 0.19] },
     mass: [{ a: [0.78, 0.3, 0.26], drop: 0.4, r: [0.1, 0.4, 0.12], fwd: 1, lock: [[-0.02, 0, 0.08, 0.08], [0.04, 0.4, 0.07, 0.14], [0.02, 0.8, 0.05, 0.08], [-0.04, 1.0, 0.025, 0.025]] }, { a: [-0.78, 0.3, 0.26], drop: 0.4, r: [0.1, 0.4, 0.12], fwd: 1, lock: [[0.02, 0, 0.08, 0.08], [-0.04, 0.4, 0.07, 0.14], [-0.02, 0.8, 0.05, 0.08], [0.04, 1.0, 0.025, 0.025]] }] },      // (and a lock left loose before each ear, down to the jaw)      // swept back over the ears; tied high at the back and a little to one side, so it shows beside the head from the front
   long:  { v: 0.09, top: 0.05, quiff: 0, at: DOWN, ears: false, mass: [{ a: [0, -0.1, -0.3], drop: 0.98, r: [0.9, 1.32, 0.5] }, { a: [0.76, -0.2, -0.08], drop: 0.62, r: [0.19, 0.9, 0.27] }, { a: [-0.76, -0.2, -0.08], drop: 0.62, r: [0.19, 0.9, 0.27] }] },
   loose: { v: 0.11, top: 0.06, quiff: 0.05, at: SIDE, ears: false, mass: [{ a: [0, -0.1, -0.3], drop: 0.6, r: [0.97, 0.94, 0.52] }, { a: [0.8, 0.1, -0.06], drop: 0.6, r: [0.2, 0.7, 0.3], fwd: 1, lock: [[0, 0, 0.14, 0.1], [0.03, 0.6, 0.16, 0.2], [0.07, 1.14, 0.2, 0.07]] },
@@ -529,7 +529,7 @@ function head(J, B, cam, c, out, zb){
     let E = E0; if (m.lock){ E = { lock: m.lock.map(k => { const Ek = ellipse(cam.pt(add(add(top, mul(hx, k[0] * hh)), [0, -k[1] * hh, 0])), [cam.lin(mul(hx, k[2] * hh)), cam.lin([0, k[3] * hh, 0]), cam.lin(mul(hz, m.r[2] * hh))]); Ek.n = 16; return Ek; }) }; }
     const shape = (g, dx, dy) => E.lock ? hullOf(E.lock, g, dx, dy) : ellPath(E, g, dx, dy);
     extra.push({ id: "hm" + i, z: m.fwd ? (vl[2] > 0.3 ? z - 0.001 : q[2] - 0.004) /* (hair to the shoulder: in front of the jumper, behind the face) */ : m.a[2] < 0 ? (vl[2] > 0.3 ? Math.min(q[2] - 0.004, cam.pt(J.chest)[2] - 0.006) : q[2] - 0.004) : q[2] + 0.033 /* hair down the back: behind the neck and the shoulders of a head that faces the viewer */, mat: "hm" + i, layers: [[shape(0, 0, 0), hr.n[1]], [shape(-me, LIGHT[0] * me, LIGHT[1] * me), hr.n[0]]] }); });
-  if (L.tail){ const t = L.tail, A = at(o, Bh, mul(t.a, hh)), Z = add(add(A, [0, -t.len * hh, 0]), mul(Bh.z, -0.22 * hh)), M = [(A[0] + Z[0]) / 2 - Bh.z[0] * 0.14 * hh, (A[1] + Z[1]) / 2, (A[2] + Z[2]) / 2 - Bh.z[2] * 0.14 * hh];
+  if (L.tail){ const t = L.tail, A = at(o, Bh, mul(t.a, hh)), Z = add(add(A, [0, -t.len * hh, 0]), mul(Bh.z, -0.78 * hh)), M = [(A[0] + Z[0]) / 2 - Bh.z[0] * 0.36 * hh, (A[1] + Z[1]) / 2, (A[2] + Z[2]) / 2 - Bh.z[2] * 0.36 * hh];
     const Es = [disc(cam.pt(A), t.r[0] * px), disc(cam.pt(M), t.r[0] * 0.92 * px), disc(cam.pt(Z), t.r[1] * px)]; Es.forEach(E => E.n = 14); const te = 0.05 * px, zq = cam.pt(M)[2];
     extra.push({ id: "tail", z: zq - 0.004, mat: "tail", layers: [[hullOf(Es, 0, 0, 0), hr.n[1]], [hullOf(Es, -te, LIGHT[0] * te, LIGHT[1] * te), hr.n[0]]] });
     extra.push({ id: "band", z: zq - 0.003, mat: "band", layers: [[ellPath(disc(cam.pt(A), 0.13 * px), 0, 0, 0), c.bow || "#3fa9a3"]] }); }
@@ -1223,22 +1223,22 @@ function act(name, c, o){
     if (!o.bare){
       if (left){
         // Leaving: cutaway house on the left, open door at x=92, garden & sun on right
-        back += `<path d="M-4 52L44 12L96 52Z" fill="#AB3529"/><path d="M-4 52L44 12L60 25L26 52Z" fill="#DB4D3A"/><rect x="4" y="50" width="86" height="${GY - 46}" fill="#F6E7C6"/><rect x="4" y="150" width="86" height="${GY - 146}" fill="#E4CC9C"/><path d="M4 150H90" stroke="#D2B781" stroke-width="1.6"/>
+        back += `<path d="M-4 52L44 12L96 52Z" fill="#AB3529"/><path d="M-4 52L44 12L60 25L26 52Z" fill="#DB4D3A"/><rect x="4" y="50" width="86" height="${GY - 46}" fill="#FAF9F5"/><rect x="4" y="150" width="86" height="${GY - 146}" fill="#E4CC9C"/><path d="M4 150H90" stroke="#D2B781" stroke-width="1.6"/>
           <rect x="13" y="76" width="30" height="34" rx="2" fill="#FBF8F0"/><rect x="16" y="79" width="24" height="28" fill="#CBE6F0"/><path d="M28 79V107M16 93H40" stroke="#FBF8F0" stroke-width="2.4"/><path d="M16 79h10l-10 12z" fill="#E4F2F7"/>
           <path d="M56 52V63" stroke="#838B99" stroke-width="1.6"/><path d="M47 76L51 63H61L65 76Z" fill="#F3BC3F"/><path d="M47 76L51 63H55L52 76Z" fill="#F8D47A"/>
           <ellipse cx="128" cy="${GY + 6}" rx="38" ry="7" fill="#77B97F"/><ellipse cx="122" cy="${GY + 4}" rx="26" ry="4" fill="#93CB98"/><circle cx="138" cy="28" r="11" fill="#F3BC3F"/><circle cx="136" cy="26" r="8" fill="#F8D47A"/>
           <rect x="0" y="48" width="6" height="${GY - 40}" fill="#B9B0A0"/><rect x="0" y="46" width="96" height="6" fill="#B9B0A0"/><rect x="90" y="50" width="6" height="22" fill="#B9B0A0"/><rect x="0" y="${GY + 2}" width="96" height="6" fill="#A99F8E"/>
-          <path d="M96 72L118 66V${GY + 1}L96 ${GY + 4}Z" fill="#B58349"/><path d="M96 72L118 66V${GY + 1}L96 ${GY + 4}Z" fill="#DDAA6C" transform="translate(-1.5 0)"/><path d="M101 80L113 77V114L101 116ZM101 124L113 122V${GY - 8}L101 ${GY - 6}Z" fill="#C4935A"/><circle cx="114" cy="121" r="2.2" fill="#F3BC3F"/>`;
+          <path d="M96 72L118 66V${GY + 1}L96 ${GY + 4}Z" fill="#7E9DB9"/><path d="M96 72L118 66V${GY + 1}L96 ${GY + 4}Z" fill="#C5DBEC" transform="translate(-1.5 0)"/><path d="M101 80L113 77V114L101 116ZM101 124L113 122V${GY - 8}L101 ${GY - 6}Z" fill="#A5C3DC"/><circle cx="114" cy="121" r="2.2" fill="#F3BC3F"/>`;
       } else {
         // Arriving: sunlit lawn on left, cutaway house on the right (x=72..160) with swinging front door opening inward as the person reaches it and steps inside
         const dOpen = still ? "" : `<animateTransform attributeName="transform" type="scale" values="0.14 1;0.14 1;1 1;1 1" keyTimes="0;0.08;0.32;1" dur="${DUR}s" repeatCount="indefinite"/>`;
         back += `<ellipse cx="34" cy="${GY + 6}" rx="38" ry="7" fill="#77B97F"/><ellipse cx="40" cy="${GY + 4}" rx="26" ry="4" fill="#93CB98"/><circle cx="24" cy="28" r="11" fill="#F3BC3F"/><circle cx="22" cy="26" r="8" fill="#F8D47A"/>
           <path d="M64 52L116 12L164 52Z" fill="#AB3529"/><path d="M64 52L116 12L134 26L94 52Z" fill="#DB4D3A"/>
-          <rect x="70" y="50" width="88" height="${GY - 46}" fill="#F6E7C6"/><rect x="70" y="150" width="88" height="${GY - 146}" fill="#E4CC9C"/><path d="M70 150H158" stroke="#D2B781" stroke-width="1.6"/>
+          <rect x="70" y="50" width="88" height="${GY - 46}" fill="#FAF9F5"/><rect x="70" y="150" width="88" height="${GY - 146}" fill="#E4CC9C"/><path d="M70 150H158" stroke="#D2B781" stroke-width="1.6"/>
           <rect x="118" y="76" width="30" height="34" rx="2" fill="#FBF8F0"/><rect x="121" y="79" width="24" height="28" fill="#CBE6F0"/><path d="M133 79V107M121 93H145" stroke="#FBF8F0" stroke-width="2.4"/><path d="M121 79h10l-10 12z" fill="#E4F2F7"/>
           <path d="M104 52V63" stroke="#838B99" stroke-width="1.6"/><path d="M95 76L99 63H109L113 76Z" fill="#F3BC3F"/><path d="M95 76L99 63H103L100 76Z" fill="#F8D47A"/>
           <rect x="64" y="46" width="96" height="6" fill="#B9B0A0"/><rect x="64" y="50" width="6" height="22" fill="#B9B0A0"/><rect x="154" y="48" width="6" height="${GY - 40}" fill="#B9B0A0"/><rect x="64" y="${GY + 2}" width="96" height="6" fill="#A99F8E"/>
-          <g transform="translate(70 0)"><g${still ? "" : ""}>${dOpen}<path d="M0 72L24 66V${GY + 1}L0 ${GY + 4}Z" fill="#B58349"/><path d="M0 72L24 66V${GY + 1}L0 ${GY + 4}Z" fill="#DDAA6C" transform="translate(-1.5 0)"/><path d="M5 80L19 77V114L5 116ZM5 124L19 122V${GY - 8}L5 ${GY - 6}Z" fill="#C4935A"/><circle cx="20" cy="121" r="2.2" fill="#F3BC3F"/></g></g>`;
+          <g transform="translate(70 0)"><g${still ? "" : ""}>${dOpen}<path d="M0 72L24 66V${GY + 1}L0 ${GY + 4}Z" fill="#7E9DB9"/><path d="M0 72L24 66V${GY + 1}L0 ${GY + 4}Z" fill="#C5DBEC" transform="translate(-1.5 0)"/><path d="M5 80L19 77V114L5 116ZM5 124L19 122V${GY - 8}L5 ${GY - 6}Z" fill="#A5C3DC"/><circle cx="20" cy="121" r="2.2" fill="#F3BC3F"/></g></g>`;
         // Doorframe edge in front so figure visibly passes INTO the doorway
         front += `<rect x="64" y="50" width="6" height="22" fill="#B9B0A0"/>`;
       }
