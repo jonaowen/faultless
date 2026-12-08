@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Faultless French — v2 (DI Block 1)</title>
+<meta name="theme-color" content="#F7F2E8">
+<link rel="icon" href="../brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="turnFrame" aria-hidden="true"></div>
+<div id="micTab" aria-live="polite"><span class="dot"></span><span id="micTabText">Parle maintenant</span></div>
+
+<header class="topbar">
+  <button class="brand" id="btnHome" title="Accueil">
+    <span>Faultless</span><span class="brand-badge">v2 · Rev 2</span>
+  </button>
+  <div class="top-mid">
+    <div class="top-label" id="topLabel">Bloc 1 · Leçons 1–24</div>
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" id="btnMode" title="Basculer Micro / Manuel">🎙 Micro</button>
+    <button class="pill-btn" id="btnDrawer" title="Menu testeur">⚙</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HOME VIEW -->
+  <section id="viewHome" class="home-wrap">
+    <div class="hero-card">
+      <h1>Faultless French · v2</h1>
+      <p>Direct Instruction Block 1 (24 learner-numbered lessons = Content L1–L20 with seamless built-in consolidation + 45-item Stop-Go Mastery Gate). Pure Model–Test · 100% Spoken Hexagonal French · Real Piper French voices · In-browser Vosk recognition.</p>
+      <div class="hero-row">
+        <button class="primary-btn" id="btnResume">▶ Commencer · Leçon 1</button>
+        <button class="sec-btn" id="btnDownloadRun">⬇ Journal (.json)</button>
+        <span class="vosk-pill" id="voskStatus">⏳ Chargement Vosk…</span>
+      </div>
+    </div>
+    <div class="lesson-grid" id="lessonGrid"></div>
+  </section>
+
+  <!-- ORIENTATION OVERLAY (Days 1–3 only) -->
+  <section id="viewOrient" class="modal-card hidden">
+    <h2 id="orientTitle">Lesson 1 — How It Works</h2>
+    <p id="orientBody"></p>
+    <ul>
+      <li><strong>Grey screen outline + mic badge:</strong> Your turn to speak clearly in French.</li>
+      <li><strong>Green card border + ding:</strong> Correct!</li>
+      <li><strong>Red card border + Marie "Non.":</strong> Watch Marie &amp; Pierre/Sylvie model the full answer, then try again.</li>
+      <li><strong>↺ symbol:</strong> Rewinding to the start of the current part so it becomes completely firm.</li>
+    </ul>
+    <button class="primary-btn" id="btnOrientStart">▶ Start Lesson</button>
+  </section>
+
+  <!-- ACTIVE LESSON / GATE STAGE -->
+  <section id="stageWrap" class="hidden">
+    <div class="ex-strip">
+      <span id="exCounter">Exercice 1 / 10</span>
+      <span class="ex-pill new" id="exBadge">Nouveau</span>
+    </div>
+
+    <div id="restartBadge" class="hidden">↺ On recommence cette partie</div>
+    <div id="wordBar" class="hidden"></div>
+
+    <div id="sceneCard" aria-live="polite"></div>
+
+    <div id="peerBanner" class="peer-banner hidden">Modèle · Regarde et écoute</div>
+
+    <div class="speaker-tier" id="teacherTier">
+      <div class="avatar" id="teacherAvatar"></div>
+      <div class="spk-info">
+        <div class="spk-name" id="teacherName">Marie</div>
+        <div class="spk-text hidden" id="teacherText"></div>
+        <div class="spk-gloss hidden" id="teacherGloss"></div>
+      </div>
+      <button class="replay-btn" id="btnReplay" title="Réécouter">🔊</button>
+    </div>
+
+    <div class="speaker-tier peer-tier hidden" id="peerTier">
+      <div class="avatar" id="peerAvatar"></div>
+      <div class="spk-info">
+        <div class="spk-name" id="peerName">Pierre</div>
+        <div class="spk-text hidden" id="peerText"></div>
+        <div class="spk-gloss hidden" id="peerGloss"></div>
+      </div>
+    </div>
+
+    <div id="controlZone">
+      <div id="heardBox" class="heard-box hidden"></div>
+      <button id="btnTprDone" class="tpr-btn hidden">Fait ✓</button>
+      <div id="manualBar" class="manual-bar hidden">
+        <div class="manual-expect" id="manualExpect"></div>
+        <div class="manual-btns">
+          <button class="btn-ok" id="btnManualOk">✓ Juste</button>
+          <button class="btn-err" id="btnManualErr">✗ Erreur</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON / GATE SUMMARY -->
+  <section id="viewSummary" class="modal-card hidden">
+    <h2 id="sumTitle">Leçon terminée !</h2>
+    <p id="sumSub"></p>
+    <div class="ftc-grid">
+      <div class="ftc-box"><div class="ftc-num" id="sumNewFtc">—</div><div class="ftc-lbl">New FTC% (Target ≥70%)</div></div>
+      <div class="ftc-box"><div class="ftc-num" id="sumRevFtc">—</div><div class="ftc-lbl">Review FTC% (Target ≥90%)</div></div>
+    </div>
+    <div id="sumRepeatAlert" class="repeat-alert hidden"></div>
+    <div id="sumDetails" style="font-size:13px;color:var(--ink-2);margin:8px 0 14px"></div>
+    <div class="hero-row">
+      <button class="primary-btn" id="btnNextLesson">Leçon suivante →</button>
+      <button class="sec-btn" id="btnRepeatLesson">↺ Recommencer</button>
+      <button class="sec-btn" id="btnSumDownload">⬇ Journal (.json)</button>
+    </div>
+  </section>
+</main>
+
+<!-- TESTER DRAWER -->
+<div id="drawerBackdrop" class="hidden"></div>
+<aside id="drawer" class="hidden" aria-label="Options testeur">
+  <h3><span>Options &amp; Testeur</span><button class="pill-btn" id="btnDrawerClose">✕</button></h3>
+  <div class="drawer-sec">
+    <label style="font-size:12.5px;font-weight:700;color:var(--ink-3)">Nom du testeur (journal)</label>
+    <input id="inpLearnerName" class="drawer-input" type="text" value="Jon" autocomplete="off">
+  </div>
+  <div class="drawer-sec">
+    <label class="toggle-row"><span>Mode Manuel (sans micro)</span><input type="checkbox" id="chkManual"></label>
+    <label class="toggle-row"><span>Afficher le script français</span><input type="checkbox" id="chkScript"></label>
+    <label class="toggle-row"><span>Afficher les gloses anglaises</span><input type="checkbox" id="chkGloss"></label>
+    <label class="toggle-row"><span>Sauter à l'exercice suivant</span><button class="pill-btn" id="btnSkipEx">Passer ⏭</button></label>
+  </div>
+  <div class="drawer-sec">
+    <div style="font-size:12.5px;font-weight:700;color:var(--ink-3)">Aller directement à une leçon :</div>
+    <div class="jump-grid" id="jumpGrid"></div>
+  </div>
+  <div class="drawer-sec">
+    <button class="sec-btn" id="btnDrawerDownload">⬇ Télécharger faultless-run-v2.json</button>
+    <button class="sec-btn" id="btnResetProgress" style="color:var(--wrong)">Effacer la progression locale</button>
+  </div>
+</aside>
+
+<script src="../listener/listener.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
