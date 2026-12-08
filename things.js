@@ -3989,7 +3989,252 @@ function mat_en_card(k, spec){
     + `<g transform="translate(26,22) scale(0.62)">${m}</g>` + badge + `</g>`;
 }
 
+
+/* (.137) Stage 25 cards (L121-L125) */
+function rel_qui_card(k, spec){
+  const [who, act] = String((spec && spec.value) || "man:dance:0").split(":");
+  const isF = (who === "woman");
+  const fig = (cx, isFem, doing, hl) => {
+    const hair = isFem ? `<path d="M-13-22q0-14 13-14t13 14v12h-4v-8q-9-5-18 0v8h-4z" fill="#7c2d12"/>` : `<path d="M-12-22q0-12 12-12t12 12z" fill="#334155"/>`;
+    const body = isFem ? `<path d="M-11-4h22l5 32h-32z" fill="${hl ? '#ec4899' : '#94a3b8'}"/>` : `<rect x="-11" y="-4" width="22" height="32" rx="6" fill="${hl ? '#2563eb' : '#94a3b8'}"/>`;
+    const prop = doing === "sing" ? `<line x1="8" y1="-6" x2="18" y2="-16" stroke="#1e293b" stroke-width="2.5"/><circle cx="19" cy="-17" r="3.5" fill="#475569"/><text x="-22" y="-26" font-size="14" fill="#7c3aed">♪</text>`
+      : doing === "dance" ? `<path d="M-12 0 L-22 -14 M12 0 L22 -14" stroke="#fed7aa" stroke-width="4" stroke-linecap="round"/><text x="14" y="-22" font-size="12" fill="#f59e0b">✦</text>`
+      : doing === "jump" ? `<path d="M-10 -2 L-18 -18 M10 -2 L18 -18" stroke="#fed7aa" stroke-width="4" stroke-linecap="round"/><path d="M-14 42 Q0 34 14 42" stroke="#f59e0b" stroke-width="2.5" fill="none"/>`
+      : `<path d="M-8 28 L-16 44 M8 28 L18 42" stroke="#334155" stroke-width="4" stroke-linecap="round"/>`;
+    const ring = hl ? `<rect x="-32" y="-44" width="64" height="100" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="3"/>` : `<rect x="-32" y="-44" width="64" height="100" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>`;
+    return `<g transform="translate(${cx},98)">${ring}<circle cx="0" cy="-20" r="12" fill="#fed7aa"/>${hair}<circle cx="-4" cy="-21" r="1.7" fill="#1e293b"/><circle cx="4" cy="-21" r="1.7" fill="#1e293b"/>${body}${prop}</g>`;
+  };
+  const otherAct = act === "dance" ? "walk" : act === "sing" ? "jump" : act === "walk" ? "dance" : "sing";
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>${fig(45, isF, act, true)}${fig(115, isF, otherAct, false)}</g>`;
+}
+function read_group_card(k, spec){
+  const [grp, act] = String((spec && spec.value) || "men:read:0").split(":");
+  const isF = (grp === "women");
+  const bg = act === "read" ? "#eff6ff" : "#fefce8", stroke = act === "read" ? "#93c5fd" : "#fde047";
+  const p = (cx, col) => {
+    const hair = isF ? `<path d="M-12-20q0-14 12-14t12 14v12h-4v-8q-8-5-16 0v8h-4z" fill="#7c2d12"/>` : `<path d="M-11-20q0-12 11-12t11 12z" fill="#1e293b"/>`;
+    const body = isF ? `<path d="M-11-4h22l4 30h-30z" fill="${col}"/>` : `<rect x="-11" y="-4" width="22" height="30" rx="6" fill="${col}"/>`;
+    const prop = act === "read" ? `<path d="M-14 8 L0 12 L14 8 L14 26 L0 30 L-14 26 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/><line x1="0" y1="12" x2="0" y2="30" stroke="#fef2f2" stroke-width="1.5"/>`
+      : act === "eat" ? `<circle cx="0" cy="14" r="9" fill="#22c55e"/><path d="M0 5 L2 1" stroke="#78350f" stroke-width="2"/>`
+      : `<path d="M-11 0 L-20 -14 M11 0 L20 -14" stroke="#fed7aa" stroke-width="3.5" stroke-linecap="round"/>`;
+    return `<g transform="translate(${cx},98)"><circle cx="0" cy="-18" r="11" fill="#fed7aa"/>${hair}<circle cx="-4" cy="-19" r="1.6" fill="#1e293b"/><circle cx="4" cy="-19" r="1.6" fill="#1e293b"/>${body}${prop}</g>`;
+  };
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${p(52, isF ? '#ec4899' : '#2563eb')}${p(108, isF ? '#a855f7' : '#0ea5e9')}</g>`;
+}
+
+function etv_door_card(k, spec){
+  const [who, act] = String((spec && spec.value) || "paul:out:0").split(":");
+  const isF = (who === "julie");
+  const isOut = (act === "out"), isIn = (act === "in");
+  const bg = isOut ? "#fff7ed" : isIn ? "#ecfdf5" : "#eff6ff";
+  const stroke = isOut ? "#fb923c" : isIn ? "#34d399" : "#60a5fa";
+  const person = (cx, cy) => isF
+    ? `<g transform="translate(${cx},${cy})"><circle cx="0" cy="-18" r="12" fill="#fed7aa"/><path d="M-12-20q0-13 12-13t12 13v10h-4v-7q-8-5-16 0v7h-4z" fill="#92400e"/><circle cx="-4" cy="-19" r="1.8" fill="#1e293b"/><circle cx="4" cy="-19" r="1.8" fill="#1e293b"/><path d="M-11-4h22l4 28h-30z" fill="#ec4899"/></g>`
+    : `<g transform="translate(${cx},${cy})"><circle cx="0" cy="-18" r="12" fill="#fed7aa"/><path d="M-12-20q0-12 12-12t12 12z" fill="#334155"/><circle cx="-4" cy="-19" r="1.8" fill="#1e293b"/><circle cx="4" cy="-19" r="1.8" fill="#1e293b"/><rect x="-11" y="-4" width="22" height="28" rx="6" fill="#2563eb"/></g>`;
+  let scene = "";
+  if (isOut || isIn) {
+    const door = `<rect x="22" y="42" width="48" height="92" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2.5"/><rect x="28" y="48" width="36" height="86" fill="${isIn ? '#fef3c7' : '#e2e8f0'}"/><circle cx="60" cy="92" r="3" fill="#92400e"/>`;
+    const arrow = isOut
+      ? `<path d="M54 146 H124 M114 138 L126 146 L114 154" stroke="#ea580c" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+      : `<path d="M124 146 H54 M64 138 L52 146 L64 154" stroke="#16a34a" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    scene = door + person(isOut ? 112 : 86, 102) + arrow + `<circle cx="128" cy="34" r="12" fill="#22c55e"/><path d="M122 34 l4 4.5 l8-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  } else if (act === "eat") {
+    scene = person(62, 114) + `<circle cx="112" cy="108" r="20" fill="#22c55e"/><path d="M112 88 L116 80" stroke="#78350f" stroke-width="3"/><circle cx="128" cy="34" r="12" fill="#22c55e"/><path d="M122 34 l4 4.5 l8-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  } else {
+    scene = person(74, 114) + `<text x="108" y="88" font-size="28" fill="#f59e0b">♪</text><text x="30" y="76" font-size="22" fill="#f59e0b">♪</text><circle cx="128" cy="34" r="12" fill="#22c55e"/><path d="M122 34 l4 4.5 l8-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  }
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${scene}</g>`;
+}
+function read_pc_card(k, spec){
+  const [who, act] = String((spec && spec.value) || "paul:read_le:0").split(":");
+  const isF = (who === "julie"), isRead = act.startsWith("read");
+  const bg = isRead ? "#fefce8" : "#eff6ff", stroke = isRead ? "#eab308" : "#60a5fa";
+  const person = isF
+    ? `<g transform="translate(54,114)"><circle cx="0" cy="-18" r="12" fill="#fed7aa"/><path d="M-12-20q0-13 12-13t12 13v10h-4v-7q-8-5-16 0v7h-4z" fill="#92400e"/><circle cx="-4" cy="-19" r="1.8" fill="#1e293b"/><circle cx="4" cy="-19" r="1.8" fill="#1e293b"/><path d="M-11-4h22l4 28h-30z" fill="#ec4899"/></g>`
+    : `<g transform="translate(54,114)"><circle cx="0" cy="-18" r="12" fill="#fed7aa"/><path d="M-12-20q0-12 12-12t12 12z" fill="#334155"/><circle cx="-4" cy="-19" r="1.8" fill="#1e293b"/><circle cx="4" cy="-19" r="1.8" fill="#1e293b"/><rect x="-11" y="-4" width="22" height="28" rx="6" fill="#2563eb"/></g>`;
+  const prop = isRead
+    ? `<g transform="translate(90,74)"><rect x="0" y="0" width="46" height="58" rx="5" fill="${act==='read_le'?'#dc2626':'#2563eb'}" stroke="#1e293b" stroke-width="2"/><line x1="8" y1="0" x2="8" y2="58" stroke="#fef3c7" stroke-width="3"/><rect x="14" y="14" width="24" height="5" rx="2" fill="#fef3c7"/><rect x="14" y="26" width="20" height="4" rx="2" fill="#fef3c7"/></g>`
+    : act === "take"
+    ? `<g transform="translate(92,82)"><rect x="2" y="12" width="40" height="44" rx="8" fill="#d97706" stroke="#92400e" stroke-width="2"/><path d="M12 12 C12 0 32 0 32 12" fill="none" stroke="#92400e" stroke-width="3.5"/></g>`
+    : `<g transform="translate(110,108)"><circle cx="0" cy="0" r="18" fill="#f59e0b"/><polygon points="-14,-10 -6,-26 0,-14" fill="#f59e0b"/><polygon points="14,-10 6,-26 0,-14" fill="#f59e0b"/><circle cx="-6" cy="-2" r="2.2" fill="#1e293b"/><circle cx="6" cy="-2" r="2.2" fill="#1e293b"/></g>`;
+  const done = `<circle cx="128" cy="34" r="12" fill="#22c55e"/><path d="M122 34 l4 4.5 l8-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${person}${prop}${done}</g>`;
+}
+function hear_card(k, spec){
+  const [obj] = String((spec && spec.value) || "dog:0").split(":");
+  const bg = "#f0f9ff", stroke = "#38bdf8";
+  const ear = `<g transform="translate(38,104)"><path d="M0-24 C16-24 22-8 16 10 C12 22 0 24 -4 14" fill="#fed7aa" stroke="#9a3412" stroke-width="3" stroke-linecap="round"/><path d="M2-12 C10-12 12-2 8 6" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/><path d="M24-12 Q32 0 24 12 M34-20 Q45 0 34 20" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/></g>`;
+  const art = obj === "dog"
+    ? `<g transform="translate(112,102)"><circle cx="0" cy="0" r="22" fill="#b45309"/><ellipse cx="-18" cy="4" rx="7" ry="14" fill="#78350f"/><ellipse cx="18" cy="4" rx="7" ry="14" fill="#78350f"/><circle cx="-7" cy="-4" r="2.5" fill="#1e293b"/><circle cx="7" cy="-4" r="2.5" fill="#1e293b"/><ellipse cx="0" cy="5" rx="5" ry="3.5" fill="#1e293b"/></g>`
+    : obj === "cat"
+    ? `<g transform="translate(112,104)"><circle cx="0" cy="0" r="20" fill="#fb923c"/><polygon points="-16,-10 -8,-28 0,-14" fill="#fb923c"/><polygon points="16,-10 8,-28 0,-14" fill="#fb923c"/><circle cx="-6" cy="-3" r="2.4" fill="#1e293b"/><circle cx="6" cy="-3" r="2.4" fill="#1e293b"/><line x1="-24" y1="4" x2="-10" y2="5" stroke="#475569" stroke-width="1.8"/><line x1="10" y1="5" x2="24" y2="4" stroke="#475569" stroke-width="1.8"/></g>`
+    : obj === "train"
+    ? `<g transform="translate(82,82)"><rect x="0" y="10" width="60" height="30" rx="6" fill="#2563eb"/><rect x="8" y="16" width="14" height="12" rx="2" fill="#bae6fd"/><rect x="28" y="16" width="14" height="12" rx="2" fill="#bae6fd"/><circle cx="14" cy="44" r="6" fill="#334155"/><circle cx="46" cy="44" r="6" fill="#334155"/></g>`
+    : `<g transform="translate(82,86)"><rect x="2" y="16" width="58" height="22" rx="7" fill="#ef4444"/><path d="M14 16 L22 4 H44 L50 16 Z" fill="#dc2626"/><circle cx="16" cy="40" r="6" fill="#1e293b"/><circle cx="46" cy="40" r="6" fill="#1e293b"/></g>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${ear}${art}</g>`;
+}
+function purpose_card(k, spec){
+  const [who, act] = String((spec && spec.value) || "paul:dance:0").split(":");
+  const isF = (who === "julie");
+  const bg = "#f0fdf4", stroke = "#4ade80";
+  const park = `<rect x="16" y="128" width="128" height="44" rx="8" fill="#bbf7d0"/><circle cx="38" cy="122" r="14" fill="#22c55e"/><rect x="35" y="132" width="6" height="18" fill="#92400e"/>`;
+  const person = isF
+    ? `<g transform="translate(56,128)"><circle cx="0" cy="-16" r="10" fill="#fed7aa"/><path d="M-10-18q0-11 10-11t10 11v8h-3v-6q-7-4-14 0v6h-3z" fill="#92400e"/><path d="M-9-4h18l3 24h-24z" fill="#ec4899"/></g>`
+    : `<g transform="translate(56,128)"><circle cx="0" cy="-16" r="10" fill="#fed7aa"/><path d="M-10-18q0-10 10-10t10 10z" fill="#334155"/><rect x="-9" y="-4" width="18" height="24" rx="5" fill="#2563eb"/></g>`;
+  const bubble = `<circle cx="78" cy="96" r="5" fill="#fff" stroke="#16a34a" stroke-width="2"/><circle cx="88" cy="84" r="7" fill="#fff" stroke="#16a34a" stroke-width="2"/><rect x="64" y="22" width="78" height="56" rx="18" fill="#ffffff" stroke="#16a34a" stroke-width="2.5"/>`;
+  const goal = act === "dance"
+    ? `<text x="103" y="60" text-anchor="middle" font-size="30" fill="#f59e0b">♪</text>`
+    : act === "eat"
+    ? `<circle cx="103" cy="52" r="14" fill="#22c55e"/><path d="M103 38 L107 31" stroke="#78350f" stroke-width="3"/>`
+    : act === "read"
+    ? `<rect x="85" y="34" width="36" height="32" rx="4" fill="#ef4444"/><line x1="103" y1="34" x2="103" y2="66" stroke="#fff" stroke-width="2.5"/>`
+    : `<text x="103" y="59" text-anchor="middle" font-size="24" font-weight="800" fill="#6366f1">Zzz</text>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${park}${person}${bubble}${goal}</g>`;
+}
+function take_group_card(k, spec){
+  const [grp, obj] = String((spec && spec.value) || "m_pl:book:0").split(":");
+  const isF = grp.startsWith("f"), isPl = grp.endsWith("pl");
+  const bg = isF ? "#fdf2f8" : "#eff6ff", stroke = isF ? "#f472b6" : "#60a5fa";
+  const p = (cx, col) => {
+    const hair = isF ? `<path d="M-10-20q0-12 10-12t10 12v10h-3v-7q-7-4-14 0v7h-3z" fill="#92400e"/>` : `<path d="M-10-20q0-11 10-11t10 11z" fill="#334155"/>`;
+    const body = isF ? `<path d="M-9-5h18l3 24h-24z" fill="${col}"/>` : `<rect x="-9" y="-5" width="18" height="24" rx="5" fill="${col}"/>`;
+    return `<g transform="translate(${cx},86)"><circle cx="0" cy="-16" r="10" fill="#fed7aa"/>${hair}<circle cx="-3.5" cy="-17" r="1.5" fill="#1e293b"/><circle cx="3.5" cy="-17" r="1.5" fill="#1e293b"/>${body}</g>`;
+  };
+  const ppl = isPl ? p(54, isF ? "#ec4899" : "#2563eb") + p(106, isF ? "#a855f7" : "#0ea5e9") : p(80, isF ? "#ec4899" : "#2563eb");
+  const item = obj === "book"
+    ? `<rect x="58" y="122" width="44" height="36" rx="4" fill="#dc2626" stroke="#1e293b" stroke-width="2"/><line x1="80" y1="122" x2="80" y2="158" stroke="#fff" stroke-width="2"/>`
+    : obj === "bag"
+    ? `<rect x="60" y="124" width="40" height="36" rx="7" fill="#d97706" stroke="#92400e" stroke-width="2"/><path d="M70 124 C70 114 90 114 90 124" fill="none" stroke="#92400e" stroke-width="3"/>`
+    : obj === "cup"
+    ? `<rect x="64" y="126" width="30" height="30" rx="5" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><path d="M94 132 C104 132 104 150 94 150" fill="none" stroke="#0369a1" stroke-width="3"/>`
+    : `<circle cx="80" cy="142" r="17" fill="#22c55e"/><path d="M80 125 L84 117" stroke="#78350f" stroke-width="3"/>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${ppl}${item}</g>`;
+}
+function deja_card(k, spec){
+  const [who, state] = String((spec && spec.value) || "paul:not_yet:0").split(":");
+  const isF = (who === "julie"), gone = (state === "already");
+  const bg = gone ? "#ecfdf5" : "#fff7ed", stroke = gone ? "#34d399" : "#fb923c";
+  const door = `<rect x="26" y="34" width="54" height="114" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2.5"/><rect x="32" y="40" width="42" height="108" fill="${gone ? '#e2e8f0' : '#fef3c7'}"/>`;
+  const person = isF
+    ? `<g transform="translate(106,112)"><circle cx="0" cy="-18" r="12" fill="#fed7aa"/><path d="M-12-20q0-13 12-13t12 13v10h-4v-7q-8-5-16 0v7h-4z" fill="#92400e"/><path d="M-11-4h22l4 30h-30z" fill="#ec4899"/></g>`
+    : `<g transform="translate(106,112)"><circle cx="0" cy="-18" r="12" fill="#fed7aa"/><path d="M-12-20q0-12 12-12t12 12z" fill="#334155"/><rect x="-11" y="-4" width="22" height="30" rx="6" fill="#2563eb"/></g>`;
+  const cue = gone
+    ? `<path d="M62 110 H128 M118 102 L130 110 L118 118" stroke="#16a34a" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="122" cy="48" r="14" fill="#22c55e"/><path d="M115 48 l5 5 l10-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : person + `<circle cx="122" cy="48" r="14" fill="#ffffff" stroke="#ea580c" stroke-width="3"/><line x1="122" y1="48" x2="122" y2="39" stroke="#ea580c" stroke-width="2.5"/><line x1="122" y1="48" x2="129" y2="48" stroke="#ea580c" stroke-width="2.5"/>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${door}${cue}</g>`;
+}
+function only_qty_card(k, spec){
+  const [who, qty] = String((spec && spec.value) || "paul:2books:0").split(":");
+  const isF = (who === "julie"), n = qty.startsWith("3") ? 3 : qty.startsWith("2") ? 2 : 1, isBook = qty.includes("book");
+  const bg = "#faf5ff", stroke = "#c084fc";
+  const person = isF
+    ? `<g transform="translate(42,110)"><circle cx="0" cy="-16" r="11" fill="#fed7aa"/><path d="M-11-18q0-12 11-12t11 12v10h-3v-7q-8-4-16 0v7h-3z" fill="#92400e"/><path d="M-10-4h20l4 26h-28z" fill="#ec4899"/></g>`
+    : `<g transform="translate(42,110)"><circle cx="0" cy="-16" r="11" fill="#fed7aa"/><path d="M-11-18q0-11 11-11t11 11z" fill="#334155"/><rect x="-10" y="-4" width="20" height="26" rx="5" fill="#2563eb"/></g>`;
+  const oneObj = (cx, cy) => isBook
+    ? `<rect x="${cx-10}" y="${cy-13}" width="20" height="26" rx="3" fill="#dc2626" stroke="#1e293b" stroke-width="1.6"/><line x1="${cx}" y1="${cy-13}" x2="${cx}" y2="${cy+13}" stroke="#fff" stroke-width="1.4"/>`
+    : `<circle cx="${cx}" cy="${cy}" r="11" fill="#22c55e"/><path d="M${cx} ${cy-11} L${cx+3} ${cy-16}" stroke="#78350f" stroke-width="2.2"/>`;
+  const objs = n === 3 ? oneObj(94, 82) + oneObj(124, 82) + oneObj(109, 114)
+    : n === 2 ? oneObj(94, 98) + oneObj(124, 98)
+    : oneObj(109, 98);
+  const ring = `<rect x="74" y="56" width="70" height="82" rx="14" fill="#ffffff" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${person}${ring}${objs}</g>`;
+}
+
+function was_rating_card(k, spec){
+  const [topic, val] = String((spec && spec.value) || "park:super:0").split(":");
+  const isSuper = (val === "super"), isBien = (val === "bien");
+  const bg = isSuper ? "#fefce8" : isBien ? "#ecfdf5" : "#fef2f2";
+  const stroke = isSuper ? "#eab308" : isBien ? "#34d399" : "#f87171";
+  const topArt = topic === "park" ? `<rect x="42" y="42" width="76" height="44" rx="8" fill="#bbf7d0" opacity="0.7"/><circle cx="62" cy="58" r="12" fill="#22c55e" opacity="0.7"/><rect x="59" y="68" width="6" height="14" fill="#92400e" opacity="0.7"/>`
+    : topic === "train" ? `<rect x="40" y="48" width="80" height="32" rx="8" fill="#93c5fd" opacity="0.75"/><circle cx="56" cy="82" r="6" fill="#334155" opacity="0.7"/><circle cx="104" cy="82" r="6" fill="#334155" opacity="0.7"/>`
+    : `<rect x="52" y="42" width="56" height="44" rx="6" fill="#fca5a5" opacity="0.75"/><line x1="80" y1="42" x2="80" y2="86" stroke="#fff" stroke-width="2"/>`;
+  const face = isSuper
+    ? `<g transform="translate(80,132)"><circle r="28" fill="#fef08a" stroke="#eab308" stroke-width="3"/><circle cx="-10" cy="-7" r="3" fill="#1e293b"/><circle cx="10" cy="-7" r="3" fill="#1e293b"/><path d="M-14 5 Q0 23 14 5" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/><text x="-44" y="-12" font-size="18" fill="#eab308">★</text><text x="28" y="-12" font-size="18" fill="#eab308">★</text><text x="-6" y="-32" font-size="16" fill="#eab308">★</text></g>`
+    : isBien
+    ? `<g transform="translate(80,132)"><circle r="26" fill="#dcfce7" stroke="#22c55e" stroke-width="2.5"/><circle cx="-9" cy="-6" r="2.8" fill="#1e293b"/><circle cx="9" cy="-6" r="2.8" fill="#1e293b"/><path d="M-10 6 Q0 14 10 6" stroke="#15803d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="32" cy="-20" r="11" fill="#22c55e"/><path d="M27 -20 l3.5 4 l7-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`
+    : `<g transform="translate(80,132)"><circle r="28" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><circle cx="-10" cy="-7" r="3" fill="#1e293b"/><circle cx="10" cy="-7" r="3" fill="#1e293b"/><path d="M-11 14 Q0 3 11 14" stroke="#dc2626" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M-36 -22 L-22 -8 M-22 -22 L-36 -8" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/></g>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${topArt}${face}</g>`;
+}
+function learn_fr_card(k, spec){
+  const [who, act] = String((spec && spec.value) || "paul:learn:0").split(":");
+  const isF = (who === "julie"), isLearn = (act === "learn");
+  const bg = isLearn ? "#eff6ff" : "#fff7ed", stroke = isLearn ? "#60a5fa" : "#fdba74";
+  const person = isF
+    ? `<g transform="translate(56,112)"><circle cx="0" cy="-22" r="14" fill="#fed7aa"/><path d="M-14-24q0-15 14-15t14 15v12h-4v-9q-10-6-20 0v9h-4z" fill="#92400e"/><circle cx="-5" cy="-23" r="2" fill="#1e293b"/><circle cx="5" cy="-23" r="2" fill="#1e293b"/><path d="M-13-4h26l5 34h-36z" fill="#ec4899"/></g>`
+    : `<g transform="translate(56,112)"><circle cx="0" cy="-22" r="14" fill="#fed7aa"/><path d="M-14-24q0-14 14-14t14 14z" fill="#334155"/><circle cx="-5" cy="-23" r="2" fill="#1e293b"/><circle cx="5" cy="-23" r="2" fill="#1e293b"/><rect x="-14" y="-4" width="28" height="34" rx="7" fill="#2563eb"/></g>`;
+  const cue = isLearn
+    ? `<g transform="translate(96,42)"><rect x="0" y="0" width="14" height="30" fill="#2563eb"/><rect x="14" y="0" width="14" height="30" fill="#ffffff"/><rect x="28" y="0" width="14" height="30" fill="#dc2626"/><rect x="0" y="0" width="42" height="30" rx="3" fill="none" stroke="#475569" stroke-width="1.8"/><rect x="-4" y="42" width="50" height="32" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><line x1="21" y1="42" x2="21" y2="74" stroke="#d97706" stroke-width="1.8"/><circle cx="21" cy="96" r="13" fill="#22c55e"/><path d="M15 96 l4 5 l9-10" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round"/></g>`
+    : act === "eat"
+    ? `<g transform="translate(106,96)"><circle cx="0" cy="0" r="18" fill="#22c55e"/><path d="M0-18 L4-26" stroke="#78350f" stroke-width="3"/></g>`
+    : `<g transform="translate(106,96)"><text x="-12" y="6" font-size="28" fill="#f59e0b">♪</text></g>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${person}${cue}</g>`;
+}
+function path_verb_card(k, spec){
+  const [who, act] = String((spec && spec.value) || "paul:cross:0").split(":");
+  const isF = (who === "julie"), isCross = (act === "cross");
+  const bg = isCross ? "#f1f5f9" : "#fefce8", stroke = isCross ? "#64748b" : "#eab308";
+  const scene = isCross
+    ? `<rect x="16" y="102" width="128" height="62" rx="6" fill="#475569"/><rect x="28" y="114" width="20" height="8" fill="#fff"/><rect x="60" y="114" width="20" height="8" fill="#fff"/><rect x="92" y="114" width="20" height="8" fill="#fff"/><rect x="122" y="114" width="14" height="8" fill="#fff"/><path d="M36 146 H124" stroke="#f59e0b" stroke-width="4"/>`
+    : `<g transform="translate(82,42)"><polygon points="0,36 32,12 64,36" fill="#ef4444"/><rect x="6" y="36" width="52" height="72" fill="#fde68a" stroke="#d97706" stroke-width="2"/><rect x="18" y="62" width="26" height="46" rx="3" fill="#92400e"/><path d="M-26 92 H24" stroke="#16a34a" stroke-width="4"/></g>`;
+  const person = isF
+    ? `<g transform="translate(46,94)"><circle cx="0" cy="-18" r="12" fill="#fed7aa"/><path d="M-12-20q0-13 12-13t12 13v10h-4v-7q-8-5-16 0v7h-4z" fill="#92400e"/><path d="M-10-4h20l4 28h-28z" fill="#ec4899"/></g>`
+    : `<g transform="translate(46,94)"><circle cx="0" cy="-18" r="12" fill="#fed7aa"/><path d="M-12-20q0-12 12-12t12 12z" fill="#334155"/><rect x="-10" y="-4" width="20" height="28" rx="6" fill="#2563eb"/></g>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${scene}${person}</g>`;
+}
+function clock_frac_card(k, spec){
+  const _p = String((spec && spec.value) || "3:30:0").split(":");
+  const hh = Number(_p[0] || 3), mm = Number(_p[1] || 0);
+  const hAng = ((hh % 12) + mm / 60) * 30 - 90;
+  const mAng = mm * 6 - 90;
+  const hx = 80 + 28 * Math.cos(hAng * Math.PI / 180), hy = 95 + 28 * Math.sin(hAng * Math.PI / 180);
+  const mx = 80 + 44 * Math.cos(mAng * Math.PI / 180), my = 95 + 44 * Math.sin(mAng * Math.PI / 180);
+  const wedge = mm === 30 ? `<path d="M80 95 L80 45 A50 50 0 0 1 80 145 Z" fill="#bfdbfe" opacity="0.55"/>`
+    : mm === 15 ? `<path d="M80 95 L80 45 A50 50 0 0 1 130 95 Z" fill="#bbf7d0" opacity="0.6"/>`
+    : `<path d="M80 95 L30 95 A50 50 0 0 1 80 45 Z" fill="#fecaca" opacity="0.6"/>`;
+  let ticks = "";
+  for (let i = 0; i < 12; i++) {
+    const a = i * 30 * Math.PI / 180;
+    const x1 = 80 + 46 * Math.sin(a), y1 = 95 - 46 * Math.cos(a);
+    const x2 = 80 + 52 * Math.sin(a), y2 = 95 - 52 * Math.cos(a);
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#334155" stroke-width="${i % 3 === 0 ? 3 : 1.5}"/>`;
+  }
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>`
+    + `<circle cx="80" cy="95" r="56" fill="#ffffff" stroke="#334155" stroke-width="3.5"/>${wedge}${ticks}`
+    + `<text x="80" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">12</text>`
+    + `<text x="122" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">3</text>`
+    + `<text x="80" y="143" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">6</text>`
+    + `<text x="38" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">9</text>`
+    + `<line x1="80" y1="95" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>`
+    + `<line x1="80" y1="95" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>`
+    + `<circle cx="80" cy="95" r="4.5" fill="#dc2626"/></g>`;
+}
+function cond_unit_card(k, spec){
+  const [key] = String((spec && spec.value) || "parc:0").split(":");
+  const bg = "#f5f3ff", stroke = "#a78bfa";
+  const cloud = `<path d="M36 124 C20 124 18 96 34 90 C32 66 56 50 80 56 C100 44 130 58 128 84 C144 92 142 124 122 124 Z" fill="#ffffff" stroke="#8b5cf6" stroke-width="2.5"/>`;
+  const inner = key === "parc" ? `<circle cx="70" cy="84" r="16" fill="#22c55e"/><rect x="67" y="98" width="6" height="16" fill="#92400e"/><rect x="92" y="102" width="22" height="10" rx="2" fill="#d97706"/>`
+    : key === "bien" ? `<circle cx="80" cy="92" r="22" fill="#22c55e"/><path d="M70 92 l7 8 l14-16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    : key === "partir" ? `<rect x="64" y="68" width="28" height="44" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="2"/><path d="M94 90 H116 M110 84 L118 90 L110 96" stroke="#ea580c" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+    : `<rect x="48" y="92" width="64" height="16" rx="4" fill="#60a5fa"/><rect x="52" y="84" width="18" height="10" rx="3" fill="#e2e8f0"/><text x="92" y="80" font-size="16" font-weight="700" fill="#6366f1">zZ</text>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${cloud}${inner}<circle cx="52" cy="144" r="6" fill="#c4b5fd"/><circle cx="40" cy="158" r="4" fill="#c4b5fd"/></g>`;
+}
+function react_news_card(k, spec){
+  const [react, asker] = String((spec && spec.value) || "ahbon:paul:0").split(":");
+  const isF = (asker === "julie");
+  const bg = react === "ahbon" ? "#fffbeb" : react === "vrai" ? "#ecfdf5" : "#fdf2f8";
+  const stroke = react === "ahbon" ? "#f59e0b" : react === "vrai" ? "#10b981" : "#ec4899";
+  const sym = react === "ahbon" ? "!" : react === "vrai" ? "?" : "?!";
+  const scol = react === "ahbon" ? "#d97706" : react === "vrai" ? "#059669" : "#db2777";
+  const peer = isF
+    ? `<g transform="translate(52,126)"><circle cx="0" cy="-20" r="13" fill="#fed7aa"/><path d="M-13-22q0-14 13-14t13 14v12h-4v-8q-9-5-18 0v8h-4z" fill="#92400e"/><path d="M-12-4h24l4 30h-32z" fill="#ec4899"/></g>`
+    : `<g transform="translate(52,126)"><circle cx="0" cy="-20" r="13" fill="#fed7aa"/><path d="M-13-22q0-13 13-13t13 13z" fill="#334155"/><rect x="-12" y="-4" width="24" height="30" rx="6" fill="#2563eb"/></g>`;
+  const bub = `<g transform="translate(86,44)"><rect x="0" y="0" width="52" height="48" rx="14" fill="#ffffff" stroke="${scol}" stroke-width="3"/><text x="26" y="34" text-anchor="middle" font-size="26" font-weight="800" fill="${scol}">${sym}</text></g>`;
+  return `<g><rect x="6" y="6" width="148" height="178" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>${peer}${bub}</g>`;
+}
+
 const DRAW = {
+  etv_door_card, read_pc_card, hear_card, purpose_card, take_group_card, deja_card, only_qty_card,
+  rel_qui_card, read_group_card, was_rating_card, learn_fr_card, path_verb_card, clock_frac_card, cond_unit_card, react_news_card,
   poss_qui_card, liaison_z_card, fam_poss_card, seen_card, obj_pc_card, arrived_card, cleft_card, cmd_neg_card, stay_card, neg_obj_card, obj_fem_card, gift_pour_card, put_mis_card, empty_vu_card, side_gd_card, mat_en_card,
   snd20_card, leave_card, like_kind_card, had_thing_card, took_thing_card, wanted_act_card, past_weather_card, left_count_card,
   poss_owner_card, eli_pasde_card, class_card, agree_card, like_person_card, said_card, suggest_card, fetch_card,

@@ -521,7 +521,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson92.js"></script>
 <script src="course/lesson93.js"></script>
 <script src="course/lesson94.js"></script>
-<script src="course/lesson95.js"></script><script src="course/lesson96.js"></script><script src="course/lesson97.js"></script><script src="course/lesson98.js"></script><script src="course/lesson99.js"></script><script src="course/lesson100.js"></script><script src="course/lesson101.js"></script><script src="course/lesson102.js"></script><script src="course/lesson103.js"></script><script src="course/lesson104.js"></script><script src="course/lesson105.js"></script><script src="course/lesson106.js"></script><script src="course/lesson107.js"></script><script src="course/lesson108.js"></script><script src="course/lesson109.js"></script><script src="course/lesson110.js"></script><script src="course/lesson111.js"></script><script src="course/lesson112.js"></script><script src="course/lesson113.js"></script><script src="course/lesson114.js"></script><script src="course/lesson115.js"></script><script src="course/lesson116.js"></script><script src="course/lesson117.js"></script><script src="course/lesson118.js"></script><script src="course/lesson119.js"></script><script src="course/lesson120.js"></script>
+<script src="course/lesson95.js"></script><script src="course/lesson96.js"></script><script src="course/lesson97.js"></script><script src="course/lesson98.js"></script><script src="course/lesson99.js"></script><script src="course/lesson100.js"></script><script src="course/lesson101.js"></script><script src="course/lesson102.js"></script><script src="course/lesson103.js"></script><script src="course/lesson104.js"></script><script src="course/lesson105.js"></script><script src="course/lesson106.js"></script><script src="course/lesson107.js"></script><script src="course/lesson108.js"></script><script src="course/lesson109.js"></script><script src="course/lesson110.js"></script><script src="course/lesson111.js"></script><script src="course/lesson112.js"></script><script src="course/lesson113.js"></script><script src="course/lesson114.js"></script><script src="course/lesson115.js"></script><script src="course/lesson116.js"></script><script src="course/lesson117.js"></script><script src="course/lesson118.js"></script><script src="course/lesson119.js"></script><script src="course/lesson120.js"></script><script src="course/lesson121.js"></script><script src="course/lesson122.js"></script><script src="course/lesson123.js"></script><script src="course/lesson124.js"></script><script src="course/lesson125.js"></script>
 <script src="course/hashes113.js"></script>
 <script src="course/hashes114.js"></script>
 <script src="course/hashes115.js"></script>
@@ -538,7 +538,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/hashes126.js"></script>
 <script src="course/hashes127.js"></script>
 <script src="course/hashes128.js"></script>
-<script src="course/hashes129.js"></script><script src="course/hashes130.js"></script><script src="course/hashes131.js"></script><script src="course/hashes132.js"></script><script src="course/hashes133.js"></script><script src="course/hashes134.js"></script><script src="course/hashes135.js"></script>
+<script src="course/hashes129.js"></script><script src="course/hashes130.js"></script><script src="course/hashes131.js"></script><script src="course/hashes132.js"></script><script src="course/hashes133.js"></script><script src="course/hashes134.js"></script><script src="course/hashes135.js"></script><script src="course/hashes136.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
 <script src="people.js"></script>
 <script src="things.js"></script>
@@ -547,7 +547,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-07.136";      // must equal version.json
+const APP_VERSION="2026-12-07.137";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -982,7 +982,35 @@ const VOCAB = {
   prise: {name:"prise", kind:"word", say:[], accept:["prise","prises"]},
   mis: {name:"mis", kind:"word", say:[], accept:["mis","mi","mie"]},
   enbois: {name:"en bois", kind:"phrase", say:[], accept:["en bois","enbois","en boit"]},
+  lisent: {name:"lisent", kind:"word", verb:true, say:[], accept:["lisent","lise","lises"]},
+  super: {name:"super", kind:"word", say:[], accept:["super","supère","superbe"]},
+  nul: {name:"nul", kind:"word", say:[], accept:["nul","nulle","nuls","nulles"]},
+  appris: {name:"appris", kind:"word", say:[], accept:["appris","apprise","apprit"]},
+  francais: {name:"français", kind:"word", say:[], accept:["français","francais","française"]},
+  traverse: {name:"traverse", kind:"word", verb:true, say:[], accept:["traverse","traverses","traversent"]},
+  entre: {name:"entre", kind:"word", verb:true, say:[], accept:["entre","entres","entrent"]},
+  heures: {name:"heures", kind:"word", say:[], accept:["heures","heure"]},
+  demie: {name:"demie", kind:"word", say:[], accept:["demie","demi","demis","demies"]},
+  quart: {name:"quart", kind:"word", say:[], accept:["quart","quarts","car"]},
+  pourrait: {name:"pourrait", kind:"word", verb:true, say:[], accept:["pourrait","pourrais","pourraient"]},
+  serait: {name:"serait", kind:"word", verb:true, say:[], accept:["serait","serais","seraient"]},
+  faudrait: {name:"faudrait", kind:"word", verb:true, say:[], accept:["faudrait","faudrais"]},
+  jaimerais: {name:"j'aimerais", kind:"phrase", say:[], accept:["j'aimerais","jaimerais","j aimerais","j'aimerai"]},
+  aller: {name:"aller", kind:"word", say:[], accept:["aller","allé","allée","allez"]},
+  ce: {name:"ce", kind:"word", say:[], accept:["ce","se","c"]},
+  vraiment: {name:"vraiment", kind:"word", say:[], accept:["vraiment"]},
+  ahbon: {name:"ah bon", kind:"phrase", say:[], accept:["ah bon","ahbon","a bon","à bon"]},
   pour: {name:"pour", kind:"word", say:[], accept:["pour"]},
+  sorti: {name:"sorti", kind:"word", say:[], accept:["sorti","sortis","sortie","sorties"]},
+  entre_pp: {name:"entré", kind:"word", say:[], accept:["entré","entrée","entrés","entrées","entrer"]},
+  lu: {name:"lu", kind:"word", say:[], accept:["lu","lus","lue","lues"]},
+  jentends: {name:"j'entends", kind:"phrase", say:[], accept:["jentends","j'entends","j entends","j'entend"]},
+  entends: {name:"entends", kind:"word", verb:true, say:[], accept:["entends","entend","entendent"]},
+  prennent: {name:"prennent", kind:"word", verb:true, say:[], accept:["prennent","prenne","prennes"]},
+  prend: {name:"prend", kind:"word", verb:true, say:[], accept:["prend","prends"]},
+  deja: {name:"déjà", kind:"word", say:[], accept:["déjà","deja"]},
+  encore: {name:"encore", kind:"word", say:[], accept:["encore"]},
+  pourquoi: {name:"pourquoi", kind:"word", say:[], accept:["pourquoi"]},
   LES: {name:"les", kind:"art", say:[], accept:["les","le","lait","l'"]},
   voulais: {name:"voulais", kind:"word", verb:true, il:"voulait", say:[], accept:["voulais","voulait","voulaient"]},
   faisait: {name:"faisait", kind:"word", verb:true, say:[], accept:["faisait","faisais","faisaient"]},
@@ -1187,6 +1215,8 @@ genEach(E => {
       const q = (it.questionUnits||[]).join(" ").trim();
       let m = /^C'est pas (?:un|une) ([a-zà-ÿœ'-]+)\.?$/i.exec(a);
       if(!m && /^Non\.?$/i.test(a)) m = /^C'est (?:un|une) ([a-zà-ÿœ'-]+)\s*\?$/i.exec(q);
+      if(!m) m = /^(?:Non,\s*)?(?:il a|elle a|j'ai|tu as|on a)\s+pas\s+d(?:e |')([a-zà-ÿœ'-]+)\.?$/i.exec(a);
+      if(!m && /^Non\.?$/i.test(a)) m = /^(?:Il a|Elle a|Tu as|J'ai)\s+(?:un|une|du|de la|de l')\s*([a-zà-ÿœ'-]+)\s*\?$/i.exec(q);
       if(!m) continue;
       const negKind = NEG_FR2EN[normN(m[1])];
       if(!negKind || negKind === cur0.is) continue;
@@ -1580,7 +1610,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:136, servedN:120, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:137, servedN:125, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1686,7 +1716,8 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
   if(!(s.courseRev>=133)) migrate133();
   if(!(s.courseRev>=134)) migrate134();
   if(!(s.courseRev>=135)) migrate135();
-  if(!(s.courseRev>=136)) migrate136();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
+  if(!(s.courseRev>=136)) migrate136();
+  if(!(s.courseRev>=137)) migrate137();      // (.111) Fix static Pierre/Sylvie in L11E11/L12E12/L13E13, doorway arrive/leave & Bonjour/Au revoir scenes, clearer sur/sous audio + contrast, L10E11 infinitive transformation, Tu touches un/le      // (.110) Strict le/la judgement, L10 listener fixes (colours, au revoir, C'est pas), wrapped-hand eat/drink, sculpted high-heeled shoe, L10E4 speaker swap      // (.109) Atomic multi-response task chains (Steps 2/3/5/7), La phrase entiere & Dis: ca va? convention cards, aimer smile+thumbs-up cue, C'est pas & Il/Elle aime grammar fixes
   /* (.84) a place in a lesson this app does not serve (Lessons 2 on are coming): the start of the last lesson it serves, never a dead end
      (a state of this version made elsewhere, a test's crafted state, an app that serves fewer lessons than the one that saved it) */
   _sanitizeState(S);
@@ -1916,7 +1947,7 @@ function carryOn(rev, served, changed){
         G.next=eff; G.furthest=Math.max(G.furthest||0, eff); G.why=""; G.warmTo=null; G.again=null; G.replay=null; G.cur=null; moved=true; }
       localStorage.setItem(gk, JSON.stringify(G)); } }catch(e){}
   const effOut = (rev===112 && moved && S.lesson===17) ? 17 : served;
-  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5,129:5,130:5,131:5,132:5,133:5,135:5,136:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
+  if(moved || dropped) S.log.push({t:new Date().toISOString(), result:"SAVED PLACE CARRIED OVER for version "+APP_VERSION+": Lessons 1-"+Math.min(FIX_REVS.includes(rev) ? served : served+(({94:2,106:5,108:5,112:5,113:5,115:5,116:5,117:5,118:5,119:5,120:5,122:5,123:5,124:5,125:5,127:5,128:5,129:5,130:5,131:5,132:5,133:5,135:5,136:5,137:5})[rev]||1), LESSONS.length)+" served"+(dropped?"; records dropped of "+dropped+" exercises that changed":"")+(moved?"; Lesson "+effOut+" was passed: this learner goes on at the start of Lesson "+(effOut+1)+" (the Lesson "+effOut+" record kept)":""), heard:[]});
   S.courseRev=rev;
 }
 /* (.114 Phase 2 Item 15) Shadow hashed-migration reconciler: compares hash-based drop set against carryOn(114, ...) and traces RECONCILE WOULD only on disagreement. */
@@ -1990,6 +2021,7 @@ function migrate133(){ reconcileActive(133, 105, S.courseRev||0); }
 function migrate134(){ reconcileActive(134, 110, S.courseRev||0); }
 function migrate135(){ reconcileActive(135, 110, S.courseRev||0); }
 function migrate136(){ reconcileActive(136, 115, S.courseRev||0); }
+function migrate137(){ reconcileActive(137, 120, S.courseRev||0); }
 function reconcileLesson(L){
   if(!L || !L.exercises) return 0;
   let dropped = 0;
@@ -3321,10 +3353,11 @@ function tokensOf(text){
   n = n.replace(/(^| )ce n'? ?est pas(?= |$)/g, "$1c'est pas");                // (.117; Jon 1 Dec 21:48 L13E13-a4) formal "ce n'est pas" accepted as "c'est pas"
   n = n.replace(/(^| )ce pas(?= |$)/g, "$1c'est pas");                         // (.120; Jon 2 Dec 12:15 L14E16-a2/a4) Vosk writes "c'est pas" as "ce pas" ("ce pas" is never valid French)
   n = n.replace(/(^| )parce qu(?:' ?| )?il(?= |$)/g, "$1parcequil");            // (.118, F-LOG-04/05) parce qu'il: one unit
-  n = n.replace(/(^| )parce qu(?:' ?| )?elle(?= |$)/g, "$1parcequelle");        // (.118, F-LOG-04/05) parce qu'elle: one unit
+  n = n.replace(/(^| )parce qu(?:' ?| )?elle(?= |$)/g, "$1parcequelle");
+  n = n.replace(/(^| )j(?:' ?| )?entends?(?= |$)/g, "$1jentends");        // (.118, F-LOG-04/05) parce qu'elle: one unit
   n = n.replace(/(^| )qu(?:' ?| )?il(?= |$)/g, "$1quil");
   n = n.replace(/(^| )j(?:' ?| )?y(?= |$)/g, "$1jy");
-  n = n.replace(/(^| )en ?bo(?:is|it)(?= |$)/g, "$1enbois");
+  n = n.replace(/(^| )en ?bo(?:is|it)(?= |$)/g, "$1enbois").replace(/(^| )(?:j' ?|j )aimerai(?:s|t)?(?= |$)/g, "$1jaimerais").replace(/(^| )(?:ah|a|à) bon(?= |$)/g, "$1ahbon");
   n = n.replace(/(^| )l(?:' ?| )?ai(?= |$)/g, "$1lai");
   n = n.replace(/(^| )d(?:' ?| )?abord(?= |$)/g, "$1dabord");
   n = n.replace(/(^| )j(?:' ?| )?en ai(?= |$)/g, "$1jenai");
@@ -3512,6 +3545,16 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   if(_cue && /\bou\b/i.test(_cue) && expect.length===2 && (expect[0]==="UN" || expect[0]==="UNE")){
     extraAlts.push(["CEST", ...expect]);
   }
+  // Rule L (.137; Jon L20E9-b6 audit): on plain "C'est quoi ?" expecting ["UN"/"UNE", noun] when the pictured object has a colour look,
+  // accept optional trailing colour adjective matching the picture ("Une voiture verte." for a green car) once colours are known (L16+).
+  if(_cue && /^\s*c'est\s+quoi\s*\?\s*$/i.test(_cue) && expect.length===2 && (expect[0]==="UN" || expect[0]==="UNE") && curScene && Array.isArray(curScene.row) && curScene.row.length===1){
+    const _lks = (curScene.row[0] && curScene.row[0].looks) || [];
+    const _COL_MAP = expect[0]==="UNE" ? {red:"rouge", blue:"bleue", green:"verte", yellow:"jaune", black:"noire", white:"blanche"} : {red:"rouge", blue:"bleu", green:"vert", yellow:"jaune", black:"noir", white:"blanc"};
+    for(const _lk of _lks){
+      const _ct = _COL_MAP[String(_lk||"").toLowerCase().trim()];
+      if(_ct && VOCAB[_ct]) extraAlts.push([...expect, _ct]);
+    }
+  }
   const also2 = [...alsoOk, ...locAlts, ...extraAlts];
   // Rule J (.133; Helen L10E10 Whisper-verified audit): Vosk French splits "c'est pas une X" into "c'est pas un une X" / "c'est pas (un) c'est une X", or doubles "pas un" in "c'est pas un pas un X".
   // Strict anti-misrule guard: NEVER accepts missing "une" ("un maison") or missing "pas" ("c'est une maison") or wrong noun!
@@ -3522,8 +3565,21 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
     if(expect[2]==="UNE" && last2[0]==="une" && mid.every(isDup)) tNegFix = [t[0],"pas","une",last2[1]];
     else if(expect[2]==="UN" && last2[0]==="un" && mid.every(isDup)) tNegFix = [t[0],"pas","un",last2[1]];
   }
+  // Rule K (.137; Jon L20 #22/#184 audit): Vosk splits "il a un/une/pas" into "il la un/une/pas" via /l/ liaison.
+  // Strict anti-misrule guard: ONLY when want expects IL/ELLE + A_AV followed by UN/UNE/PAS/DE/DU/DES (NEVER on direct-object il l'a!).
+  let tIlAFix = null;
+  if(t.length>=3){
+    const _f = [];
+    for(let _i=0; _i<t.length; _i++){
+      if(_i+2<t.length && (SLOT.IL.includes(t[_i]) || SLOT.ELLE.includes(t[_i])) && t[_i+1]==="la" && ["un","une","pas","de","du","des","d"].includes(t[_i+2])){
+        _f.push(t[_i], "a"); _i++;
+      } else _f.push(t[_i]);
+    }
+    if(_f.join(" ") !== t.join(" ")) tIlAFix = _f;
+  }
   for(const want of [expect, ...also2]){ let nr=fits(want);
     if(!nr && tNegFix) nr=fits(want, tNegFix);
+    if(!nr && tIlAFix && want.some((k,j)=>(k==="IL"||k==="ELLE") && want[j+1]==="A_AV" && ["UN","UNE","PAS","DE","DU","DES"].includes(want[j+2]))) nr=fits(want, tIlAFix);
     if(!nr && want[0]==="OUI" && t.length>=2 && (t[0]==="huit" || t[0]==="n8")) nr=fits(want, ["oui", ...t.slice(1)]);
     if(!nr && want[0]==="si" && t.length>=2 && (t[0]==="six" || t[0]==="n6" || t[0]==="sil" || t[0]==="s'il")) nr=fits(want, ["si", ...t.slice(1)]);
     if(!nr) continue;
@@ -3615,7 +3671,8 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
        is rare (about one in a hundred on the one voice measured), and then corrected once, while the error itself was never corrected. */
     const echoed = (e, w) => { const q=String(curCue||"").trim();
       if(/^dis\s*:\s*tu\b/i.test(q) && e==="TU" && SLOT.JE.includes(w)) return true;
-      const cp = /\?\s*$/.test(q) ? (/^(je|j')\s|\bet\s+moi\b/i.test(q) ? "JE" : /^(?:tu\s|dis\s*:\s*tu\s)|\bet\s+toi\b/i.test(q) ? "TU" : null) : null;
+      // (.137; Richard L9 #171/#172 audit) Check trailing "Et toi ?" / "Et moi ?" BEFORE leading "Je dessine." so "Je dessine. Et toi ?" -> cp="TU", catching "tu danses" for "je danse"!
+      const cp = /\?\s*$/.test(q) ? (/\bet\s+toi\b/i.test(q) ? "TU" : /\bet\s+moi\b/i.test(q) ? "JE" : /^(je|j')\s/i.test(q) ? "JE" : /^(?:tu\s|dis\s*:\s*tu\s)/i.test(q) ? "TU" : null) : null;
       return !!cp && cp!==e && SLOT[cp].includes(w); };
     { const e0=whole[0], e1=whole[1], w0=t[0], w1=t[1], rest=bad.every(([e])=>e===e0 || e===e1);
       if(bad.length===2 && rest && ((e0==="JE" && e1==="VAIS" && SLOT.VA.includes(w1)) || (e0==="TU" && e1==="VA" && SLOT.VAIS.includes(w1))) && echoed(e0, w0))
@@ -3929,6 +3986,31 @@ function vowelF1(audio, s, e){
   if(!F1.length) return 0;
   F1.sort((a,b)=>a-b); const m=F1.length>>1; return F1.length%2 ? F1[m] : (F1[m-1]+F1[m])/2;
 }
+function vowelLeLaBand(audio, s, e){
+  // (.137; Richard L9 acoustic audit) Low-band centroid (220-1200 Hz) and E(640-1100)/E(240-520) on top 3.5 dB voiced vowel frames.
+  // Calibrated on 40 real clips: 9/9 true "la" had cent >= 422 Hz & ratio >= 0.02; 25/26 true "le" & 3/4 false-rejected "la train/livre" had cent <= 395 Hz & ratio <= 0.015.
+  const SRv=16000, a0=Math.max(0, Math.round(s*16)), a1=Math.min(audio.length, Math.round(e*16)), N=400, H=160;
+  const frames=[];
+  for(let k=a0; k+N<=a1; k+=H){ let en=0; for(let i=0;i<N;i++) en+=audio[k+i]*audio[k+i]; frames.push([en/N, k]); }
+  if(!frames.length) return null;
+  const mx=Math.max(...frames.map(f=>f[0])); if(!(mx>1e-10)) return null;
+  const goertzel=(k, f)=>{ const w=2*Math.PI*f/SRv, c=2*Math.cos(w); let s1=0, s2=0;
+    for(let i=0;i<N;i++){ const win=0.5-0.5*Math.cos(2*Math.PI*i/(N-1)); const s0=audio[k+i]*win+c*s1-s2; s2=s1; s1=s0; }
+    return Math.max(0, s1*s1+s2*s2-c*s1*s2); };
+  const F_LO=[260,310,360,410,460,510], F_HI=[660,740,820,900,980,1060], F_ALL=[240,300,360,420,480,540,620,700,780,860,940,1040,1140];
+  const ratios=[], cents=[];
+  for(const [en,k] of frames){
+    if(en < mx*0.45) continue;
+    let eLo=1e-12, eHi=1e-12, num=0, den=1e-12;
+    for(const f of F_LO) eLo+=goertzel(k,f);
+    for(const f of F_HI) eHi+=goertzel(k,f);
+    for(const f of F_ALL){ const eF=goertzel(k,f); num+=f*eF; den+=eF; }
+    ratios.push(eHi/eLo); cents.push(num/den);
+  }
+  if(!ratios.length) return null;
+  const med=a=>{ a.sort((x,y)=>x-y); const m=a.length>>1; return a.length%2 ? a[m] : (a[m-1]+a[m])/2; };
+  return {ratio:+med(ratios).toFixed(4), cent:Math.round(med(cents))};
+}
 function vowelLeLa(text, expect, allW, audio){
   if(!text || !audio || !allW || !allW.length || !Array.isArray(expect)) return null;
   const wantIdx = expect.findIndex(k => k==="LE" || k==="LA");
@@ -3947,6 +4029,30 @@ function vowelLeLa(text, expect, allW, audio){
   const f1 = vowelF1(audio, span.s + 0.20*dur, span.s + 0.80*dur);
   if(!f1) return null;
   if(wantArt==="le" && f1 >= VOWEL_LELA.leMaxF1) return {ok:false, f1:Math.round(f1), want:"le", heardArt:"la", reason:'said "la" for "le" (vowel F1)'};
+  return null;
+}
+function vowelLeLaRescue(text, expect, allW, audio){
+  // (.137; Richard L9 audit) Rescue British-accented "le train"/"le livre" misheard by Vosk as "la" ONLY when low-band centroid <= 395 Hz,
+  // E(640-1100)/E(240-520) <= 0.015, and LPC F1 <= 440 Hz (0/9 true "la" overlap!).
+  if(!text || !audio || !allW || !allW.length || !Array.isArray(expect)) return null;
+  if(!expect.includes("LE") || expect.includes("LA")) return null;
+  const got = text.split(" ");
+  const gi = got.indexOf("la");
+  if(gi < 0) return null;
+  const ws = allW.map(x=>x.w);
+  let at = -1;
+  for(let k=ws.length-got.length; k>=0; k--) if(got.every((w,j)=>ws[k+j]===w)){ at=k; break; }
+  if(at < 0) return null;
+  const span = allW[at + gi];
+  if(!span || !(span.e > span.s)) return null;
+  const dur = span.e - span.s;
+  const f1 = vowelF1(audio, span.s + 0.20*dur, span.s + 0.80*dur);
+  const b = vowelLeLaBand(audio, span.s, span.e);
+  if(!b || !f1) return null;
+  if(b.cent <= 395 && b.ratio <= 0.015 && f1 <= 440){
+    const fixed = got.slice(); fixed[gi] = "le";
+    return {text: fixed.join(" "), f1: Math.round(f1), cent: b.cent, ratio: b.ratio};
+  }
   return null;
 }
 function vowelIE(text, expect, allW, audio){
@@ -4026,7 +4132,57 @@ function infinitiveER(text, expect, audio){
     if(ratio > 0.8 && eF2 / (eHi + 1e-12) > 1.2) eFrames++;
   }
   const eMs = eFrames * 10;
-  if(eMs >= 40 && maxRatio >= 2.0) return {text: want.join(" "), wrote: stem, wantWord: lastW, eMs, ratio: +maxRatio.toFixed(2)};
+  if(eMs >= 50 && maxRatio >= 3.0) return {text: want.join(" "), wrote: stem, wantWord: lastW, eMs, ratio: +maxRatio.toFixed(2)};
+  return null;
+}
+const FINITE_STEMS_ER = new Set(["saute","danse","marche","parle","mange","chante","dessine","voyage","touche","regarde","ecoute","donne"]);
+function finiteNotInfER(text, expect, audio){
+  // (.137; Richard L9 #216 audit) Catch learner saying infinitive "-er" ("Sauter!" / "Elle sauter!") when finite stem ("Saute." / "Elle saute.") was expected.
+  if(!text || !audio || audio.length < 1600 || !Array.isArray(expect)) return null;
+  const want = listenerWords(phraseOf(expect).toLowerCase().replace(/[.!?,]/g," ").replace(/\s+/g," ").trim()).split(" ");
+  if(!want.length) return null;
+  const lastW = want[want.length - 1];
+  if(!FINITE_STEMS_ER.has(lastW)) return null;
+  const SR = 16000, N = 400, H = 160, frames = [];
+  for(let k = 0; k + N <= audio.length; k += H){
+    let en = 0; for(let i = 0; i < N; i++) en += audio[k+i]*audio[k+i];
+    frames.push([Math.sqrt(en / N + 1e-12), k]);
+  }
+  if(!frames.length) return null;
+  const peak = Math.max(...frames.map(f => f[0]));
+  let endI = -1; for(let i = frames.length - 1; i >= 0; i--) if(frames[i][0] > 0.14 * peak){ endI = i; break; }
+  if(endI < 0) return null;
+  const i0 = Math.max(0, endI - 21);
+  let eFrames = 0, maxRatio = 0;
+  const bandE = (k, freqs) => {
+    let tot = 0;
+    for(const f of freqs){
+      const w = 2 * Math.PI * f / SR, c = 2 * Math.cos(w);
+      let s1 = 0, s2 = 0;
+      for(let i = 0; i < N; i++){ const win = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)); const s0 = audio[k+i] * win + c * s1 - s2; s2 = s1; s1 = s0; }
+      tot += s1*s1 + s2*s2 - c*s1*s2;
+    }
+    return tot;
+  };
+  const F_MID = [800, 950, 1100, 1250, 1400], F_F2 = [1750, 1950, 2150, 2350, 2550], F_HI = [4200, 5000, 5800, 6600];
+  for(let idx = i0; idx <= endI; idx++){
+    const [rms, k] = frames[idx];
+    if(rms <= 0.12 * peak) continue;
+    let r0 = 0; for(let i = 0; i < N; i++) r0 += audio[k+i]*audio[k+i];
+    if(!(r0 > 1e-10)) continue;
+    let maxAc = 0;
+    for(let lag = 45; lag <= 220; lag += 2){
+      let acc = 0; for(let i = 0; i + lag < N; i++) acc += audio[k+i]*audio[k+i+lag];
+      if(acc > maxAc) maxAc = acc;
+    }
+    if(maxAc / r0 <= 0.45) continue;
+    const eMid = bandE(k, F_MID), eF2 = bandE(k, F_F2), eHi = bandE(k, F_HI);
+    const ratio = eF2 / (eMid + 1e-12);
+    if(ratio > maxRatio) maxRatio = ratio;
+    if(ratio > 0.8 && eF2 / (eHi + 1e-12) > 1.2) eFrames++;
+  }
+  const eMs = eFrames * 10;
+  if(eMs >= 50 && maxRatio >= 5.0) return {wantWord: lastW, eMs, ratio: +maxRatio.toFixed(2)};
   return null;
 }
 function splitWordStart(text, words, expect, alsoOk=[]){
@@ -4372,9 +4528,15 @@ async function listenVosk(expect, alsoOk=[]){
   if(!v.ok){ const inf=infinitiveER(text, expect, cap.all); if(inf){ const r=judge(inf.text, expect, [], alsoOk, {raw:inf.text}); if(r.ok){
     trace("INFINITIVE -ER BY VOWEL: the listener wrote \""+inf.wrote+"\" for \""+inf.wantWord+"\"; final /e/ voiced "+inf.eMs+" ms (F2/mid "+inf.ratio+"): heard as \""+inf.text+"\"");
     v={...r, reason:"the vowel decided (-er): the listener wrote \""+text+"\"", infVowel:inf.ratio}; } } }
+  if(!v.ok && cap.all && allW.length){ const vlr=vowelLeLaRescue(text, expect, allW, cap.all); if(vlr){ const r=judge(vlr.text, expect, [], alsoOk, {raw:vlr.text}); if(r.ok){
+    trace("LE BY VOWEL BAND: the listener wrote \""+text+"\"; cent="+vlr.cent+" Hz, ratio="+vlr.ratio+", F1="+vlr.f1+" Hz: heard as \""+vlr.text+"\"");
+    v={...r, reason:"the vowel decided (le): the listener wrote \""+text+"\"", vowelLeLa:vlr.f1}; } } }
   if(v.ok && cap.all && allW.length){ const vll=vowelLeLa(text, expect, allW, cap.all); if(vll){
     trace("LE / LA BY VOWEL F1: expected \""+vll.want+"\", vowel F1="+vll.f1+" Hz -> rejected ("+vll.reason+")");
     v={ok:false, reason:vll.reason, vowelLeLa:vll.f1}; } }
+  if(v.ok && cap.all){ const fni=finiteNotInfER(text, expect, cap.all); if(fni){
+    trace("FINITE VERB NOT -ER BY VOWEL: expected \""+fni.wantWord+"\", final /e/ voiced "+fni.eMs+" ms (F2/mid "+fni.ratio+") -> rejected");
+    v={ok:false, reason:"said infinitive \"-er\" for \""+fni.wantWord+"\"", finiteNotInf:fni.ratio}; } }
   if(either && (repeatedCue(raw, cue) || (v.ok && /\S\s+\[unk\]\s*$/.test(raw)))) v={ok:false, reason:"repeated the question", repeatedCue:true};     // "un [unk]" after "Un ou une ?": the rest of the question, not a cough
   if(!v.ok && !v.repeatedCue && sound){ const dw=droppedWordFault(text, expect, allW, sound); if(dw){
     trace("FAULT DROPPED WORD: the listener wrote \""+text+"\" ("+dw.s0+"-"+dw.e1+" ms), missing word "+dw.side+" it, with "+dw.ms+" ms of speech ("+dw.ratio+"x peak) in "+dw.win0+"-"+dw.win1+" ms; the turn is not scored");
@@ -6522,12 +6684,53 @@ const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that
   dis_moi_de_intro: {t: "Tell Marie what to do", parts: [
     {pic: () => XPIC.row([{person: "paul"}, {person: "julie"}], {ring: 1, label: "Sylvie tells Marie what to do"}),
      h: `<p>Tell Marie what to do; she does it. Watch Pierre and Sylvie first.</p>`}]},
+  pron_preprog: {t: "Before you start: 3 French pronunciation habits", parts: [
+    {h: `<p>French sounds different from English in three simple ways. Keep these in mind from the very first word:</p>
+         <p><b>1. Stress the LAST syllable</b> — never the first. Say Ma-<b>RIE</b>, mai-<b>SON</b>, voi-<b>TURE</b>, dan-<b>SER</b>, sau-<b>TER</b> (not <i>SAU-ter</i>).</p>
+         <p><b>2. Round your lips for "le"</b> — push your lips forward tightly for <b>le</b> (masculine <i>the</i>) so it never opens up into <b>la</b>.</p>
+         <p><b>3. Link words together (liaison)</b> — when a word ends in a silent <b>t</b> before a vowel, pronounce the <b>t</b> cleanly into the next word (e.g. <b>c'est‿une</b> sounds like <i>say-<b>t</b>une</i>).</p>`}]},
+  un_une_gender: {t: "Un and une (a / an)", parts: [
+    {h: `<p>In French, every noun is either <b>masculine</b> or <b>feminine</b>:</p>
+         <p>• <b>un</b> = <i>a</i> (masculine) &nbsp;·&nbsp; • <b>une</b> = <i>a</i> (feminine)</p>
+         <p>Always learn the little word together with the noun.</p>`}]},
+  liaison_cest: {t: "Linking words: c'est‿un / c'est‿une", parts: [
+    {h: o => { const a = o && o.it && (o.it.answerUnits||[]).join(" ").trim(); const btn = a && teacherKey(a, false) ? `<p>Tap to hear Marie link the <b>t</b> clearly: ${XSAY(a, a)}</p>` : "";
+      return `<p>When <b>c'est</b> (<i>this is / it is</i>) comes right before <b>un</b> or <b>une</b>, pronounce the <b>t</b> smoothly into the next word:</p>
+         <p>• <b>c'est‿un</b> → sounds like <i>say-<b>t</b>un</i><br>• <b>c'est‿une</b> → sounds like <i>say-<b>t</b>une</i></p>${btn}`; }}]},
+  cest_pas_neg: {t: "Making it negative: c'est pas", parts: [
+    {h: `<p><b>c'est pas</b> = <i>it is not</i> (everyday spoken French).</p>
+         <p>The word <b>pas</b> after the verb turns a sentence negative.</p>`}]},
+  pronouns_je_tu: {t: "Je (I) and tu (you)", parts: [
+    {h: `<p>• <b>je</b> = <i>I</i> (about yourself)<br>• <b>tu</b> = <i>you</i> (talking directly to Marie, Pierre, or Sylvie)</p>`}]},
+  pronouns_il_elle_on: {t: "Il (he), elle (she), and on (we)", parts: [
+    {h: `<p>• <b>il</b> = <i>he</i><br>• <b>elle</b> = <i>she</i><br>• <b>on</b> = <i>we</i> (you and Marie doing it together)</p>`}]},
+  le_la_gender: {t: "Le and la (the)", parts: [
+    {h: `<p><b>le</b> and <b>la</b> both mean <i>the</i>, and they match <b>un</b> and <b>une</b> directly:</p>
+         <p>• <b>un → le</b> (masculine — round your lips forward tightly!)<br>• <b>une → la</b> (feminine — open mouth)</p>`}]},
+  aimer_meaning: {t: "Aimer = to like", parts: [
+    {h: `<p><b>il aime</b> = <i>he likes</i> &nbsp;·&nbsp; <b>elle aime</b> = <i>she likes</i></p>
+         <p><b>Important:</b> <b>aimer</b> with things and actions means <b>to like</b> (smiling 👍) — <b>not</b> <i>to love</i> (a different word comes later).</p>`}]},
+  inf_stress: {t: "Stress the LAST syllable: sau-TER, dan-SER", parts: [
+    {h: o => { const a = o && o.it && (o.it.answerUnits||[]).join(" ").trim(); const btn = a && teacherKey(a, false) ? `<p>Tap to hear Marie's slow model: <button type="button" class="xc-say" data-rate="0.72" data-say="${escX(a)}">${escX(a)} (slow)</button></p>` : "";
+      return `<p>After <b>aime</b>, the action word ends in <b>-er</b> (pronounced <b>ay</b>): <i>to jump</i>, <i>to dance</i>.</p>
+         <p><b>Pronunciation key:</b> stress the <b>LAST</b> syllable — <b>sau-TER</b>, <b>dan-SER</b> — never the English first syllable (<i>SAU-ter</i>)!</p>${btn}`; }}]},
+  inf_stress_2: {t: "Reminder: stress the LAST syllable (-er)", parts: [
+    {h: `<p>Keep stressing the <b>LAST</b> syllable on every <b>-er</b> action word after <b>va</b> / <b>vais</b>:</p>
+         <p><b>dan-SER</b> · <b>sau-TER</b> · <b>man-GER</b> · <b>par-LER</b> (never <i>DAN-ser</i> or <i>SAU-ter</i>).</p>`}]},
+  avoir_meaning: {t: "Avoir = to have", parts: [
+    {h: `<p>• <b>j'ai</b> = <i>I have</i> &nbsp;·&nbsp; • <b>tu as</b> = <i>you have</i><br>• <b>il a</b> = <i>he has</i> &nbsp;·&nbsp; • <b>elle a</b> = <i>she has</i></p>`}]},
+  spatial_meaning: {t: "Where is it? (sur, sous, dans)", parts: [
+    {h: `<p>• <b>sur</b> = <i>on</i> &nbsp;·&nbsp; • <b>sous</b> = <i>under</i> &nbsp;·&nbsp; • <b>dans</b> = <i>in</i><br>• <b>devant</b> = <i>in front of</i> &nbsp;·&nbsp; • <b>derrière</b> = <i>behind</i></p>`}]},
+  avec_conv: {t: "Starting your answer: Avec « … »", parts: [
+    {h: `<p>When more than one good French sentence could fit, Marie tells you how to start your sentence with <b>Avec « … »</b> (<i>"With …"</i>):</p>
+         <p>1. When Marie adds <b>Avec « le livre »</b> (or another noun) → start with that noun (e.g. <i>Le livre est sur la table.</i>).</p>
+         <p>2. When Marie adds <b>Avec « il » ou « elle »</b> → start with the gender pronoun (<i>Il est …</i> / <i>Elle est …</i>).</p>`}]},
   swamped: {t: "A loud noise", ok: "OK", parts: [
     {h: `<div class="xc-row"><svg class="icon" aria-hidden="true"><use href="#i-flat"/></svg><p>Phone flat on a table. Don't touch it.</p></div>`}]}
 };
 const PHONE_H = 908;
 /* the cards that say how lessons work, for the You tab ("How lessons work"): every card a lesson can show, in the order they come */
-const XCARDS_ALL = ["intro", "q", "phrase_entiere", "touche_model", "touche_tap", "touches_en", "you_do", "count", "words", "blue", "underline", "wavy", "lis", "asker", "dis_intro", "doing_intro", "mirror_intro3", "dis_cava", "ask_intro", "futur_intro", "futur_q_intro", "tense_future", "tense_past", "dis_moi_de_intro"];
+const XCARDS_ALL = ["pron_preprog", "intro", "q", "phrase_entiere", "un_une_gender", "liaison_cest", "touche_model", "touche_tap", "touches_en", "cest_pas_neg", "you_do", "pronouns_je_tu", "pronouns_il_elle_on", "count", "words", "blue", "underline", "wavy", "lis", "asker", "le_la_gender", "aimer_meaning", "inf_stress", "dis_intro", "doing_intro", "mirror_intro3", "dis_cava", "ask_intro", "avoir_meaning", "spatial_meaning", "avec_conv", "futur_intro", "futur_q_intro", "inf_stress_2", "tense_future", "tense_past", "dis_moi_de_intro"];
 const XCARD = {open: false, done: null, el: null, saying: false};
 function xcardEl(){
   if (XCARD.el) return XCARD.el;
@@ -6539,10 +6742,10 @@ function xcardEl(){
   sc.addEventListener("scroll", hint, {passive: true}); window.addEventListener("resize", () => { if (XCARD.open) hint(); }); XCARD.hint = hint;
   more.onclick = () => sc.scrollBy({top: Math.round(sc.clientHeight * 0.7), behavior: (XPIC_STILL() ? "auto" : "smooth")});
   let _xcSayP = Promise.resolve();
-  o.addEventListener("click", async e => { const b = e.target && e.target.closest && e.target.closest(".xc-say"); if (!b || XCARD.saying) return;
+  o.addEventListener("click", async e => { const b = e.target && e.target.closest && e.target.closest(".xc-say"); if (!b || XCARD.saying) return; const _oldRate = S.settings.rate; if (b.dataset.rate) S.settings.rate = +b.dataset.rate;
     XCARD.saying = true; b.classList.add("on");
     _xcSayP = (async () => { try{ audioUnlock(); await say([b.dataset.say]); }catch(err){} finally{ XCARD.saying = false; b.classList.remove("on"); } })();
-    await _xcSayP; });
+    try { await _xcSayP; } finally { S.settings.rate = _oldRate; } });
   o.querySelector("#xcardOk").onclick = async () => { if (XCARD.saying) { try{ await _xcSayP; }catch(e){} } if (XCARD.done) XCARD.done("button"); };
   return o;
 }
@@ -6655,6 +6858,19 @@ async function convIntro0(it){
   if(isTouchesEn(it)) await convOnce("touches_en");      // (.82, R-158) the first "Touches-en un." / "Touches-en une."
   if(isPhraseEntiere(it)) await convOnce("phrase_entiere");      // (.109) first "La phrase entière." two-step convention
   if(isDisCava(it)) await convOnce("dis_cava");      // (.109) first "Dis : ça va ?" asking Pierre/Sylvie convention
+  if(isPronPreprog(it)) await convOnce("pron_preprog");      // (.137) French pronunciation pre-programme before L1E1
+  if(isUnUneAnchor(it)) await convOnce("un_une_gender");      // (.137) English anchor: un / une
+  if(isLiaisonCest(it)) await convOnce("liaison_cest");      // (.137) Early explicit liaison before C'est un/une
+  if(isCestPasAnchor(it)) await convOnce("cest_pas_neg");      // (.137) English anchor: c'est pas
+  if(isPronJeTuAnchor(it)) await convOnce("pronouns_je_tu");      // (.137) English anchor: je / tu
+  if(isPronIlElleOnAnchor(it)) await convOnce("pronouns_il_elle_on");      // (.137) English anchor: il / elle / on
+  if(isLeLaAnchor(it)) await convOnce("le_la_gender");      // (.137) English anchor: le / la
+  if(isAimerAnchor(it)) await convOnce("aimer_meaning");      // (.137) English anchor: aimer = like (NOT love)
+  if(isInfStress(it)) await convOnce("inf_stress");      // (.137) Infinitive final-syllable stress card (sau-TER, dan-SER)
+  if(isInfStress2(it)) await convOnce("inf_stress_2");      // (.137) Periodic infinitive final-syllable stress reminder
+  if(isAvoirAnchor(it)) await convOnce("avoir_meaning");      // (.137) English anchor: avoir = to have
+  if(isSpatialAnchor(it)) await convOnce("spatial_meaning");      // (.137) English anchor: sur / sous / dans / devant / derrière
+  if(isAvecConv(it)) await convOnce("avec_conv");      // (.137) Deterministic-answer "Avec « … »" convention
   if(isTenseFuture(it)) await convOnce("tense_future");      // (.121) first future tense clock-arrow convention
   if(isTensePast(it)) await convOnce("tense_past");      // (.121) first past tense clock-arrow & faded-card convention
   /* (.28; Jon, 11:40: "The explanation needs to come before the first time the learner has to do the thing") every line plays
@@ -6672,7 +6888,7 @@ async function convIntro0(it){
 // the conventions an item uses (what convIntro must have introduced before it), defined apart from the triggers above
 function convUsed(it){ const u=[], P=(it.board && it.board.parts)||[], has=k=>P.some(q=>(q[k]||[]).length);
   if(boardOn(it)){ u.push("words"); if(has(2)) u.push("blue"); if(has(3)) u.push("underline"); if(has(4)) u.push("wavy"); }
-  if(it.type==="tapshow" && /\bTouche\b/.test((it.questionUnits||[]).join(" "))) u.push("touche_model"); if(it.tapTask) u.push("touche_tap"); if(isTouchesEn(it)) u.push("touches_en"); if(isPhraseEntiere(it)) u.push("phrase_entiere"); if(isDisCava(it)) u.push("dis_cava"); if(isTenseFuture(it)) u.push("tense_future"); if(isTensePast(it)) u.push("tense_past");      // (.84; .109; .121)
+  if(it.type==="tapshow" && /\bTouche\b/.test((it.questionUnits||[]).join(" "))) u.push("touche_model"); if(it.tapTask) u.push("touche_tap"); if(isTouchesEn(it)) u.push("touches_en"); if(isPhraseEntiere(it)) u.push("phrase_entiere"); if(isDisCava(it)) u.push("dis_cava"); if(isPronPreprog(it)) u.push("pron_preprog"); if(isUnUneAnchor(it)) u.push("un_une_gender"); if(isLiaisonCest(it)) u.push("liaison_cest"); if(isCestPasAnchor(it)) u.push("cest_pas_neg"); if(isPronJeTuAnchor(it)) u.push("pronouns_je_tu"); if(isPronIlElleOnAnchor(it)) u.push("pronouns_il_elle_on"); if(isLeLaAnchor(it)) u.push("le_la_gender"); if(isAimerAnchor(it)) u.push("aimer_meaning"); if(isInfStress(it)) u.push("inf_stress"); if(isInfStress2(it)) u.push("inf_stress_2"); if(isAvoirAnchor(it)) u.push("avoir_meaning"); if(isSpatialAnchor(it)) u.push("spatial_meaning"); if(isAvecConv(it)) u.push("avec_conv"); if(isTenseFuture(it)) u.push("tense_future"); if(isTensePast(it)) u.push("tense_past");      // (.84; .109; .121; .137)
   if(typeof it.intro==="string") u.push(it.intro);
   if(it.touch && !it.touch.silent) u.push("count"); if(it.cueVoice) u.push("asker");
   if(it.scene && it.at==="you" && (it.type==="task" || it.type==="test")){ if(it.scene.learnerDoing) u.push("you_now"); if(it.scene.learnerDid) u.push("you_before"); }
@@ -6680,6 +6896,21 @@ function convUsed(it){ const u=[], P=(it.board && it.board.parts)||[], has=k=>P.
 const isTouchesEn = it => !!it && (it.tapTask || it.type==="tapshow") && /^touches-en\b/i.test(String((it.teacherUnits||[])[0]||""));      // (.82)
 const isPhraseEntiere = it => !!it && (it.questionUnits||[]).join(" ").trim()==="La phrase entière.";      // (.109)
 const isDisCava = it => !!it && /^dis\s*:\s*ça va\s*\?$/i.test((it.questionUnits||[]).join(" ").trim());      // (.109)
+const _ansStr = it => String((it && it.answerUnits || []).join(" ")).trim();
+const _queStr = it => String((it && it.questionUnits || []).join(" ")).trim();
+const isPronPreprog = it => !!it && typeof it.id==="string" && /^L1E1-/.test(it.id);
+const isUnUneAnchor = it => !!it && !it.tapTask && /^(?:Un|Une)(?:\.|\s+(?:train|livre|maison|voiture)\.?)$/i.test(_ansStr(it));
+const isLiaisonCest = it => !!it && /^C'est une?\s+/i.test(_ansStr(it));
+const isCestPasAnchor = it => !!it && /^C'est pas\s+/i.test(_ansStr(it));
+const isPronJeTuAnchor = it => !!it && /^(?:Je|Tu)\s+(?:danse|saute|marche|parle|mange|dessine|voyage|souris)/i.test(_ansStr(it));
+const isPronIlElleOnAnchor = it => !!it && /^(?:Il|Elle|On)\s+(?:danse|saute|marche|parle|mange|dessine|voyage)/i.test(_ansStr(it));
+const isLeLaAnchor = it => !!it && /^(?:Le|La)\s+(?:maison|voiture|train|livre|chaise|table|ballon|chien)\.?$/i.test(_ansStr(it));
+const isAimerAnchor = it => !!it && /^(?:Il|Elle)\s+aime\s+(?:le|la)\s+/i.test(_ansStr(it));
+const isInfStress = it => !!it && /^(?:Il|Elle)\s+aime\s+(?:danser|sauter|parler|manger|marcher|dessiner|voyager)\.?$/i.test(_ansStr(it));
+const isInfStress2 = it => !!it && /^(?:Il|Elle|Je|Tu|On)\s+(?:va|vais|vas)\s+(?:danser|sauter|parler|manger|marcher|dessiner|voyager)\.?$/i.test(_ansStr(it));
+const isAvoirAnchor = it => !!it && /^(?:J'ai|Tu as|Il a|Elle a)\s+(?:un|une)\s+/i.test(_ansStr(it));
+const isSpatialAnchor = it => !!it && /^(?:Sur|Sous|Dans)\s+(?:le|la)\s+/i.test(_ansStr(it));
+const isAvecConv = it => !!it && /Avec\s+«/i.test(_queStr(it));
 // a command answered by a tap ("Danse." with picture cards of actions): the learner's figure then does it
 const isCommandTap = t => !!(t.scene && t.scene.row && t.targets.some(s=>{ const m=/^s(\d+)$/.exec(s), x=m && t.scene.row[+m[1]]; return x && x.is==="picture card"; }));
 /* (.27; Jon's run of 12 Nov 10:59: "in the model [the hand] doesn't [move]") The counting hand of a model was moved by the written
@@ -7862,14 +8093,16 @@ async function correction(task, nth, how="", chain=null){
         await peerCorrRespond(peerWho, {answerUnits:[diag.isoPhrase]}, stressW);
         await fadeCorrStage(false);
         await sleep(120);
-        // Learner produces the isolated constituent cleanly (up to 2 tries)
+        // Learner produces the isolated constituent cleanly (up to 2 tries); (.137) also accept full target sentence cleanly if already produced!
+        let _isoFullOk = false;
+        const _isoAlts = (Array.isArray(task.expect) && task.expect.length) ? [task.expect] : [];
         for(let itry=0; itry<2; itry++){
           showNewWordChip(diag.isoPhrase, stressW);
           await say(["Dis."]);
           SAY_STRESS = stressW;
           try{ await say([diag.isoPhrase]); } finally { SAY_STRESS = null; }
-          const ir = await listen(diag.isoExpect, []);
-          if(ir && ir.ok){ try{ flashCardBorder("ok", task.at); }catch(e){} break; }
+          const ir = await listen(diag.isoExpect, _isoAlts);
+          if(ir && ir.ok){ try{ flashCardBorder("ok", task.at); }catch(e){} _isoFullOk = !!(ir.heard && ir.heard.length && _isoAlts.length && judge(ir.heard[0], task.expect, [], []).ok); break; }
           try{ flashCardBorder("err", task.at); }catch(e){}
           if(itry===0 && saidNon) await say(["Non."]);
         }
