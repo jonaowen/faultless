@@ -737,7 +737,7 @@ function frame(k, B, cam, c, floor, o){
   const hemS = { id: "hemS", z: zt - 0.001, mat: "hemS", layers: [[ellPath(Ehm, -0.004 * S, 0.006 * S, 0.02 * S), G.f[1]]] }; parts.push(hemS); let legsD = "";      // (the hem's shadow lies on the legs only: cut to them below, so no dark point shows beside the thighs)
   const Ecl = ellipse(P(at(J.nb, J.Bc, [0, -0.01, 0.004])), lax(J.Bc, [B.rNeck * 1.5, 0.02, B.rNeck * 1.42])), nk = (a, b) => capsule(a[0], a[1], B.rNeck * S, b[0], b[1], B.rNeck * 0.97 * S);
   if (!(WD && WD.noCollar)) parts.push({ id: "collar", z: zt + 0.001, mat: "collar", layers: [[ellPath(Ecl, 0, 0, 0), T.f[1]]] });
-  parts.push({ id: "neck", z: zt + 0.002, mat: "neck", layers: [[nk(P(add(J.nb, mul(sub(J.nb, J.skull), 0.05))), P(J.skull)), sk.n[1]]] });
+  parts.push({ id: "neck", z: zt + 0.002, mat: "neck", layers: [[nk(P(add(J.nb, mul(sub(J.skull, J.nb), 0.28))), P(J.skull)), sk.n[1]]] });
   if (!(WD && WD.noCollar)) parts.push({ id: "collarF", z: zt + 0.0025, mat: "collarF", layers: [[band(Ecl, 0.017 * S), T.rib]] });
   /* legs: thigh and shin in one outline (its root lies under the hem), the shoe; the hips in the colour of the legs */
   const Epv = ellipse(P(at(J.root, J.Bp, [0, -0.012, 0])), lax(J.Bp, [(B.hw + B.rHip * 0.92) * (B.hipK || 1), 0.062, 0.07]));
@@ -3169,7 +3169,7 @@ function closeUp(name, c, o){
   let front = "";
   if (name === "sleep"){ const z = (x, y, s, d) => `<g opacity="${o.still ? 1 : 0}">${o.still ? "" : `<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;${d};${f2(d + 0.15)};0.85;1" dur="${D.dur}s" repeatCount="indefinite"/>`}${zed(x, y, s)}</g>`; front = z(114, 52, 9, 0) + z(124, 34, 12, 0.2) + z(136, 12, 15, 0.4); }
   if (name === "sing"){ const note = (nx, ny, sc, d) => `<g transform="translate(${nx} ${ny}) scale(${sc})">${o.still ? "" : `<animateTransform attributeName="transform" type="translate" values="${nx} ${ny};${nx + 4} ${ny - 12}" dur="${D.dur}s" begin="${d}s" repeatCount="indefinite" additive="replace"/>`}<ellipse rx="5" ry="3.7" fill="#6a55b8" transform="rotate(-20)"/><path d="M4.6 -1V-17q7 2 9 8" stroke="#6a55b8" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`;
-    front = note(120, 52, 0.9, 0) + note(136, 30, 1.05, -0.5) + note(112, 22, 0.75, -1); }
+    front = note(28, 52, 0.9, 0) + note(18, 30, 1.05, -0.5) + note(40, 22, 0.75, -1); }
   if (name === "feel") front = feelFront(o.mood, D.at[0], D.at[1], D.at[2], o.frame !== "face");
   const g = mk(""), ph0 = o.phase != null ? o.phase : D.still, html = L => L.map(n => nodeHTML(n, u)).join("");
   if (o.still || !D.dur){ const F = listAt(ph0); g.innerHTML = `<defs>${F.defs}</defs>` + html(F.list) + front; return o.box === false ? g : inCard(g); }
@@ -3834,9 +3834,13 @@ const bare = el => { el.querySelectorAll('ellipse[fill="#000"]').forEach(e => e.
    empty hand and a faint ghost of the thing --- */
 function handCard(spec, draw){
   spec = spec || {};
-  const M = spec.who === "marie", F = figOf({ person: M ? "marie" : "you", sex: spec.sex }), e = spec.holding || spec.was; let t = "";
-  if (e){ const el = bare((draw || oneThing)(Object.assign({}, e, { count: 1, placed: 1 }))), cy = M ? 76 : 114, hh = fitted(el, 80, 0, 78, 78, false, 0.66).h; t = fitted(el, 80, cy + hh / 2, 78, 78, !spec.holding, 0.66).s; }
-  return mk(`<g${M ? ' transform="rotate(180 80 95)"' : ""}><g transform="translate(80 106) scale(1.34)">${handArt(F.c.skin, { n: 5, spread: 1, cuff: F.c.top, fx: M ? -1 : 1 })}</g></g>` + t);
+  const M = spec.who === "marie", F = figOf({ person: M ? "marie" : "you", sex: spec.sex }), e = spec.holding || spec.was;
+  // (.137; Jon L20E8-a9 audit) Show Marie herself cleanly holding the object (never an upside-down disembodied hand)
+  if (M && spec.holding) return person({ person: "marie", holding: spec.holding }, "Marie");
+  let t = "";
+  if (e){ const el = bare((draw || oneThing)(Object.assign({}, e, { count: 1, placed: 1 }))), cy = 114, hh = fitted(el, 80, 0, 78, 78, false, 0.66).h; t = fitted(el, 80, cy + hh / 2, 78, 78, !spec.holding, 0.66).s; }
+  const badge = M ? `<g transform="translate(80 24)"><rect x="-32" y="-12" width="64" height="24" rx="12" fill="#fffdf6" stroke="#b9ae98" stroke-width="1.8"/><text x="0" y="5" text-anchor="middle" font-size="13" font-weight="700" font-family="system-ui,-apple-system,sans-serif" fill="#2b2b30">Marie</text></g>` : "";
+  return mk(`<g transform="translate(80 106) scale(1.34)">${handArt(F.c.skin, { n: 5, spread: 1, cuff: F.c.top, fx: M ? -1 : 1 })}</g>` + t + badge);
 }
 /* --- a car seen from the front (for PICS.place: in front of the car is at its nose): windscreen, two headlights, grille, bumper --- */
 function carFront(k){
