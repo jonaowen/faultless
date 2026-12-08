@@ -146,9 +146,39 @@
   };
   const FILLERS = new Set(["euh","hum","hm","uh","ah","ben","bon","[unk]"]);
 
+  // 100% silent orthographic homophones in spoken Hexagonal French (determiners & audible consonants remain STRICTLY distinct!)
+  const SILENT_HOMOPHONES = {
+    // Silent plural -s / -x on nouns (number is strictly judged on un/une/le/la vs des/les/deux/trois!)
+    "livres":"livre","tasses":"tasse","chaussures":"chaussure","garcons":"garcon","stylos":"stylo",
+    "chaises":"chaise","filles":"fille","chiens":"chien","chats":"chat","voitures":"voiture",
+    "hommes":"homme","femmes":"femme","tables":"table","cafes":"cafe","verres":"verre","sacs":"sac",
+    "portes":"porte","velos":"velo","cles":"cle","maisons":"maison","manteaux":"manteau","trains":"train",
+    "bateaux":"bateau","vehicules":"vehicule","fenetres":"fenetre","murs":"mur","toits":"toit",
+    "parcs":"parc","gares":"gare","rues":"rue","hotels":"hotel","avions":"avion","amis":"ami",
+    "enfants":"enfant","numeros":"numero",
+    // Audibly identical gender/plural adjectives ONLY (vert/verte, blanc/blanche, grand/grande, petit/petite, chaud/chaude, froid/froide stay STRICTLY distinct!)
+    "rouges":"rouge","bleue":"bleu","bleus":"bleu","bleues":"bleu","jaunes":"jaune","noire":"noir","noirs":"noir","noires":"noir",
+    "grands":"grand","grandes":"grande","petits":"petit","petites":"petite","chauds":"chaud","chaudes":"chaude",
+    "froids":"froid","froides":"froid","verts":"vert","vertes":"verte","blancs":"blanc","blanches":"blanche",
+    // Silent -es / -ent on regular 1-stem -er verbs (infinitive -er /e/ stays STRICTLY distinct from present stem!)
+    "marches":"marche","marchent":"marche","sautes":"saute","sautent":"saute","manges":"mange","mangent":"mange",
+    "parles":"parle","parlent":"parle","touches":"touche","touchent":"touche","regardes":"regarde","regardent":"regarde",
+    "travailles":"travaille","travaillent":"travaille","joues":"joue","jouent":"joue","cherches":"cherche","cherchent":"cherche",
+    "portes":"porte","portent":"porte","habites":"habite","habitent":"habite","dessines":"dessine","dessinent":"dessine",
+    "arrives":"arrive","arrivent":"arrive","roules":"roule","roulent":"roule","montres":"montre","montrent":"montre",
+    "aimes":"aime","aiment":"aime","voles":"vole","volent":"vole","entres":"entre","entrent":"entre",
+    // Silent modal/aux singular homophones (peuvent / veulent / vont / vais remain STRICTLY distinct!)
+    "peux":"peut","veux":"veut","as":"a","vas":"va","es":"est","suis":"suis",
+    // Silent plural -s on il/elle when before consonant-initial verb (determiner/aux still enforces ils ont vs il a, ils vont vs il va!)
+    "ils":"il","elles":"elle",
+  };
+
   function normFr(str){
     let s = String(str || "").toLowerCase().trim();
     s = s.replace(/‿/g, " ").replace(/œ/g, "oe").replace(/[’‘`]/g, "'");
+    // Preserve audible /e/ participle ending (-é/-ée/-és/-ées) distinct from silent -e BEFORE stripping accents!
+    // Keeps nouns café/clé/côté untouched while making /e/ homophones (marché <-> marcher) match AND rejecting finite 'marche' (/maʁʃ/)!
+    s = s.replace(/(^|[^a-zà-ÿ])(?!(?:caf|cl|côt)é(?=$|[^a-zà-ÿ]))([a-zà-ÿ]{3,})é(?:e?s?)?(?=$|[^a-zà-ÿ])/g, "$1$2er");
     s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     // Keep apostrophe joins clear then normalize punctuation
     s = s.replace(/[-]/g, " ").replace(/[^a-z0-9'\s]/g, " ");
@@ -179,7 +209,7 @@
          .replace(/\b(?:a)\s+cote\s+de\b/g, "acotede")
          .replace(/\b(?:a)\s+cote\s+du\b/g, "acotedu")
          .replace(/'/g, "");
-    const toks = s.split(/\s+/).filter(Boolean);
+    const toks = s.split(/\s+/).filter(Boolean).map(w => SILENT_HOMOPHONES[w] || w);
     // Strip leading/trailing fillers only (internal [unk] still fails!)
     while(toks.length && FILLERS.has(toks[0])) toks.shift();
     while(toks.length && FILLERS.has(toks[toks.length - 1])) toks.pop();
@@ -268,7 +298,7 @@
     showHeard("🎙 Écoute en cours…", "");
     const gram = buildTaskGrammar(task.s, task.also_ok);
     const rec = new VOSK.model.KaldiRecognizer(16000, gram);
-    let finals = [], partial = "", earlyOk = false, stopNow = null, earlyTimer = null;
+    let finals = [], partial = "", earlyOk = false, stopNow = null, earlyTimer = null, onFinalResolve = null;
 
     const rawNow = () => (finals.join(" ") + (partial ? " " + partial : "")).trim();
     const checkEarly = () => {
@@ -292,7 +322,8 @@
       const t = (m.result && m.result.text) || "";
       if(t) finals.push(t);
       partial = "";
-      checkEarly();
+      if(onFinalResolve){ const fn = onFinalResolve; onFinalResolve = null; fn(); }
+      else checkEarly();
     });
 
     let buf = [], n = 0;
@@ -334,9 +365,9 @@
       try{ rec.acceptWaveformFloat(a, 16000); }catch(_){}
     }
     await new Promise(res => {
-      const t = setTimeout(res, 650);
-      rec.on("result", m => { const tx = (m.result && m.result.text) || ""; if(tx) finals.push(tx); clearTimeout(t); res(); });
-      try{ rec.retrieveFinalResult(); }catch(_){ clearTimeout(t); res(); }
+      const t = setTimeout(() => { onFinalResolve = null; res(); }, 650);
+      onFinalResolve = () => { clearTimeout(t); res(); };
+      try{ rec.retrieveFinalResult(); }catch(_){ clearTimeout(t); onFinalResolve = null; res(); }
     });
     try{ rec.remove(); }catch(_){}
     setTurnFrame(null);

@@ -1,5 +1,5 @@
 /* Faultless French v2 Service Worker — enables standalone PWA install & fast audio caching */
-const CACHE_SHELL = "ff-v2-shell-1";
+const CACHE_SHELL = "ff-v2-shell-2";
 const CACHE_AUDIO = "ff-v2-audio-1";
 const CORE = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./course/manifest.json"];
 
