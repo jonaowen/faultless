@@ -28,7 +28,7 @@ const CORE = ["index.html", "shell.js", "shell.css", "people.js", "things.js", "
   "brand/icon-monochrome-512.png", "brand/apple-touch-icon.png"];
 const LISTENER_FILES = [UP+"listener/vosk/vosk.js"];
 const skip = u => u.origin !== location.origin || /\/version\.json$/.test(u.pathname) || /\/listener\/model\//.test(u.pathname) ||
-  (!UP && (u.pathname.startsWith(SCOPE_PATH + "old/") || u.pathname.startsWith(SCOPE_PATH + "next/")));
+  (!UP && (u.pathname.startsWith(SCOPE_PATH + "old/") || u.pathname.startsWith(SCOPE_PATH + "next/") || u.pathname.startsWith(SCOPE_PATH + "v2/")));
 const same = (a, b) => !!a && !!b && ((a.headers.get("etag") && a.headers.get("etag") === b.headers.get("etag")) ||
   (a.headers.get("last-modified") && a.headers.get("last-modified") === b.headers.get("last-modified") && a.headers.get("content-length") === b.headers.get("content-length")));
 const late = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("slow")), ms))]);

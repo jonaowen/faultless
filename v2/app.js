@@ -1093,6 +1093,27 @@
       closeDrawer(); showHome();
     };
 
+    // Register v2 service worker for standalone PWA installation & offline audio caching
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(err => console.warn("SW register:", err));
+    }
+    let deferredInstall = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstall = e;
+      const bi = $("btnInstall");
+      if(bi){
+        bi.classList.remove("hidden");
+        bi.onclick = async () => {
+          if(!deferredInstall) return;
+          deferredInstall.prompt();
+          await deferredInstall.userChoice.catch(()=>{});
+          deferredInstall = null;
+          bi.classList.add("hidden");
+        };
+      }
+    });
+
     // Start loading Vosk French WASM model in background
     bootVosk();
   }
