@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-09.v2.4";      // must equal version.json
+const APP_VERSION="2026-12-09.v2.5";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2787,7 +2787,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-6";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-7";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -3557,6 +3557,10 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
     if(head.filter((w,i)=>w!==tail[i]).length===1) for(const want of [expect, ...also2]){
       if(want.length===half){ const nr=fits(want, tail); if(nr && !nr.length) return {...accept(want, tail, nr, "self-corrected mid-utterance"), selfCorrected:true}; }
     }
+  }
+  if(expect.length===2 && expect[0]==="jemappelle" && expect[1]==="REST" && t.length>=3 && (t[0]==="bonjour" || t[0]==="salut") && HESIT_WORDS.includes(t[1])){
+    const t2=[t[0], ...t.slice(2)];
+    for(const want of [expect, ...alsoOk]){ const nr=fits(want, t2); if(nr && !nr.length) return accept(want, t2, nr, hesNote(t[1])); }
   }
   if(expect[expect.length-1]==="REST" && t.length>=2 && t[0]==="cest"){
     const tRest=t.slice(1); const nr=fits(expect, tRest);
@@ -8857,6 +8861,34 @@ function courseGrammar(expect){
      Exercise 7). It is what the listener writes for the end of "une" let go (listenVosk, "said once and written as two
      words"): with it, such a "une" is "un deux" and is heard as "une"; without it the n is not written at all and three of a
      tester's five came out "un", a right answer corrected as the other word. */
+  /* (v2.5) Phonetic pronunciation-error foils: when early lessons have a small grammar, a target word with no
+     close acoustic neighbour acts as a gravity well that falsely accepts mispronunciations (e.g. "une chaise" /
+     "une chasse" / "une chasseur" accepted as "une chaussure"). Inject real French phonetic foils into the
+     grammar (never into VOCAB accept lists) so mispronunciations are caught cleanly and corrected immediately. */
+  const PRON_FOILS = {
+    chaussure: ["chaise","chasseur","chasseuse","chaussette","chasse","chose","chaussée","chanson","château","sœur","soupe","sucre","ciseaux"],
+    livre:     ["lit","lune","lettre","loup","ligne","liste","lac","lampe"],
+    tasse:     ["table","tête","terre","tarte","tente","tour","trousse","classe","place","trace"],
+    garcon:    ["gâteau","gant","garde","gare","glace","carton","ballon","bâton","poisson","maison","chanson","leçon"],
+    bonjour:   ["bonsoir","bon","jour","toujours","beaucoup","bureau","autour","retour"],
+    chaise:    ["chaussure","chasse","chose","château","chanson","chaîne","chèvre","chemise","fraise"],
+    stylo:     ["vélo","tableau","chapeau","bateau","manteau","couteau","piano","photo","radio","moto","métro","sirop"],
+    fille:     ["ville","mille","bille","feuille","famille","file","film","fil","fête","fleur"],
+    voiture:   ["nature","peinture","ceinture","lecture","chaussure","facture","culture","couverture"],
+    maison:    ["raison","saison","prison","leçon","chanson","garçon","poisson","ballon","mouton","bouton"],
+  };
+  if(Array.isArray(expect) && expect.length>=1 && expect.length<=3){
+    const lastKey = expect[expect.length-1];
+    const foils = PRON_FOILS[lastKey];
+    if(foils){
+      const art = expect.length>=2 ? expect[expect.length-2] : null;
+      const extra = foils.slice();
+      if(art==="UN" || art==="UNE"){ for(const f of foils) extra.push("un "+f, "une "+f); }
+      else if(art==="LE" || art==="LA"){ for(const f of foils) extra.push("le "+f, "la "+f); }
+      if(expect[0]==="CEST" && (art==="UN" || art==="UNE")){ for(const f of foils) extra.push("c'est un "+f, "c'est une "+f); }
+      base = base.concat(extra);
+    }
+  }
   if((expect||[]).length===1 && ["UN","UNE","n1"].includes(expect[0]) && !base.includes("deux")) base = base.concat(["deux"]);
   /* A count ("Un, deux, trois, quatre.") is heard against number counts only (.24; tester H 11 Nov 21:08: her "trois" in a count
      came out as "lève-toi"; .99, the owner's L11 run of 23 Nov 09:22: single number tokens broke a fluent 1..6 count; keep multi-word
