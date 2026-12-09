@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-09.v2.2";      // must equal version.json
+const APP_VERSION="2026-12-09.v2.3";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2787,7 +2787,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-4";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-5";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -7617,11 +7617,13 @@ function playOwn(o){
    own_frame_rows), and here, in every lesson, the correction of an own-name answer writes the frame with the learner's own name in the
    blank, from the model (OWN_FRAME.readMs where there is no recording to play) until the task is presented again (itemStart puts the
    board as the task has it: the blank again, or nothing). The marks on "Moi" and "c'est" are the course board's. Check: dev/harness/tests/ownframe.js. */
-const OWN_FRAME = {text:"Moi, c'est ", parts:[[0,3,[],[[1,3]],[],0,0],[5,10,[[8,10]],[],[],0,0]], readMs:1500};
-function ownFrameWith(name){ const text=OWN_FRAME.text+name; return {text, blanks:[], parts:OWN_FRAME.parts.map(p=>p.slice()).concat([[OWN_FRAME.text.length, text.length, [], [], [], 0, 0]])}; }
+const OWN_FRAME_MOI = {text:"Moi, c'est ", parts:[[0,3,[],[[1,3]],[],0,0],[5,10,[[8,10]],[],[],0,0]], readMs:1500};
+const OWN_FRAME = {text:"Je m'appelle ", parts:[[0,2,[],[],[],0,0],[3,12,[[11,12]],[],[],0,0]], readMs:1500};
+function ownFrameFor(task){ return (task && Array.isArray(task.expect) && task.expect.includes("moicest")) ? OWN_FRAME_MOI : OWN_FRAME; }
+function ownFrameWith(name, task){ const F=ownFrameFor(task), text=F.text+name; return {text, blanks:[], parts:F.parts.map(p=>p.slice()).concat([[F.text.length, text.length, [], [], [], 0, 0]])}; }
 async function ownNameCorrection(task, o={}){
   offering=false; const slot=learnerSlot(), why=o.why||"";
-  const nm=learnerTagName(), fb = nm ? ownFrameWith(nm) : null;
+  const nm=learnerTagName(), fb = nm ? ownFrameWith(nm, task) : null;
   if(fb){ TXT.timers.forEach(clearTimeout); TXT.timers=[]; boardShow(fb); trace("own-name correction: the frame written with the learner's own name (\""+OWN_FRAME.text+"\" + the name on the tag)"); }
   const own = S.settings.manual ? null : await ownRecording(task);
   const L = x => logEntry(Object.assign({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:task.id, phase, heard:[], delayed:!!ctx.delayedRec, why}, x));
