@@ -1,5 +1,5 @@
 /* Faultless French v2 standalone service worker (scoped strictly to /faultless/v2/) */
-const CACHE = "ff-v2-shell-8";
+const CACHE = "ff-v2-shell-9";
 const SHELL = [
   "./",
   "index.html",

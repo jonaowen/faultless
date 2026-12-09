@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-09.v2.6";      // must equal version.json
+const APP_VERSION="2026-12-09.v2.7";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2787,7 +2787,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-8";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-9";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -3466,7 +3466,7 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   }
   if(_cue && /^\s*c'est\s+quoi\s*\??\s*$/i.test(_cue)){
     if(expect[0]==="UN"||expect[0]==="UNE"||expect[0]==="DES") extraAlts.push(["CEST", ...expect]);
-    if(expect.length>=3 && expect[0]==="CEST" && (expect[1]==="UN"||expect[1]==="UNE"||expect[1]==="DES")) extraAlts.push(expect.slice(1));
+    if(!(heard && heard.strictFull) && expect.length>=3 && expect[0]==="CEST" && (expect[1]==="UN"||expect[1]==="UNE"||expect[1]==="DES")) extraAlts.push(expect.slice(1));
     if(((expect.length===2 && expect[0]==="DES") || (expect.length===3 && expect[0]==="CEST" && expect[1]==="DES")) && curScene && curScene.row && curScene.row.length===1){
       const nounK = expect[expect.length-1];
       const c0 = curScene.row[0] && curScene.row[0].count;
@@ -3482,7 +3482,7 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
     if(_who==="paul" || _who==="julie") extraAlts.push(["CA", "VA", _who]);
   }
   // Rule H (.133; Jon L18E24): on "La phrase entière." after "Pierre/Sylvie <verb> ?", accept keeping the character's name ("Oui, Sylvie danse." / "Sylvie danse.") as well as il/elle
-  if(_cue && /la\s+phrase\s+enti[èe]re/i.test(_cue) && curScene && curScene.row && curScene.row.length){
+  if(_cue && /(?:la\s+phrase\s+enti[èe]re|dis\s+(?:toute\s+)?la\s+phrase)/i.test(_cue) && curScene && curScene.row && curScene.row.length){
     const hasPaul = curScene.row.some(x=>x && x.person==="paul"), hasJulie = curScene.row.some(x=>x && x.person==="julie");
     if(expect.length>=3 && expect[0]==="OUI" && (expect[1]==="IL" || expect[1]==="ELLE")){
       const nm = expect[1]==="IL" ? (hasPaul ? "paul" : null) : (hasJulie ? "julie" : null);
@@ -6567,7 +6567,7 @@ const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that
     {pic: (it) => XPIC.learner(Object.assign({turn: "speak", pose: {R: palmUp("R")}, crop: [130, PHONE_H], k: 0.42, label: "Marie asks; the learner says only the answer"}, xRowOf(it)), xExample(it)),
      h: `<p>Say only the answer.</p>`}]},
   phrase_entiere: {t: "The whole sentence", parts: [
-    {h: `<p>Sometimes Marie asks for the whole sentence in two steps:</p><p>1. Marie: <b lang="fr">C'est qui ?</b> ("Who is this?") → You: <b lang="fr">Pierre.</b></p><p>2. Marie: <b lang="fr">La phrase entière.</b> ("The whole sentence.") → You: <b lang="fr">C'est Pierre.</b> ("This is Pierre.")</p>`}]},
+    {h: `<p>Sometimes Marie asks for the whole sentence in two steps:</p><p>1. Marie: <b lang="fr">C'est quoi ?</b> ("What is this?") → You: <b lang="fr">Un livre.</b></p><p>2. Marie: <b lang="fr">Dis toute la phrase.</b> ("Say the whole sentence.") → You: <b lang="fr">C'est un livre.</b> ("It's a book.")</p>`}]},
   onlyanswer: {t: "Just the answer", parts: [
     {pic: (it) => XPIC.learner(Object.assign({turn: "speak", pose: {R: palmUp("R")}, crop: [130, PHONE_H], k: 0.42, label: "Only the answer"}, xRowOf(it)), xExample(it)),
      h: `<p>Say only the answer, not the question.</p>`}]},
@@ -6859,7 +6859,7 @@ function convUsed(it){ const u=[], P=(it.board && it.board.parts)||[], has=k=>P.
   if(it.scene && it.at==="you" && (it.type==="task" || it.type==="test")){ if(it.scene.learnerDoing) u.push("you_now"); if(it.scene.learnerDid) u.push("you_before"); }
   return u; }
 const isTouchesEn = it => !!it && (it.tapTask || it.type==="tapshow") && /^touches-en\b/i.test(String((it.teacherUnits||[])[0]||""));      // (.82)
-const isPhraseEntiere = it => !!it && (it.questionUnits||[]).join(" ").trim()==="La phrase entière.";      // (.109)
+const isPhraseEntiere = it => !!it && /^(?:La phrase entière|Dis la phrase|Dis toute la phrase)\.?$/.test((it.questionUnits||[]).join(" ").trim());      // (.109)
 const isDisCava = it => !!it && /^dis\s*:\s*ça va\s*\?$/i.test((it.questionUnits||[]).join(" ").trim());      // (.109)
 const _ansStr = it => String((it && it.answerUnits || []).join(" ")).trim();
 const _queStr = it => String((it && it.questionUnits || []).join(" ")).trim();
@@ -7412,7 +7412,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   }
   /* (.116; Jon 1 Dec 14:10-14:15 L12E14-a10, L12E18-a2, L12E18-a5: after answering "Oui."/"Non." on step 1,
      "La phrase entière." rejected "Il danse." / "Il va danser." / "On danse pas." as left out "oui"/"non".) */
-  if(/(?:^| )(?:La phrase entière|Fais une phrase)\.$/.test((curCue||t.teacher||"").trim())){
+  if(/(?:^| )(?:La phrase entière|Fais une phrase|Dis la phrase|Dis toute la phrase)\.?$/.test((curCue||t.teacher||"").trim())){
     if(expect.length>=3 && (expect[0]==="OUI" || expect[0]==="NON")) alsoOk.push(expect.slice(1));
     else if(expect.length>=2 && expect[0]!=="OUI" && expect[0]!=="NON" && ctx && ctx.lastYesNo) alsoOk.push([ctx.lastYesNo, ...expect]);
   }
@@ -7495,7 +7495,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
         const how = other && judge(heardText, swapped, [], []).ok ? "the OTHER form was heard" : (without.length ? judge(heardText, without, [], []).ok : !!heardText.trim()) ? "the pair word was not heard" : null;
         if(how){ trace("FAULT SOUND UNSURE: "+how+" (heard \""+heardText+"\", expected \""+t.answerUnits.join(" ")+"\", pair "+t.soundPair.join(" / ")+"); accepted, not judged on the form; the recording is kept");
           r={...r, ok:true, unsure:true, soundJudged:how+"; accepted, not judged on the form", reason:"sound pair: "+how}; } } } }
-  if(fullExpect && r && r.status==="heard" && !r.repeatedCue){ const _ht=(r.heard||[])[0]||""; const _fr=judge(_ht, fullExpect, [], _fullAlts);
+  if(fullExpect && r && r.status==="heard" && !r.repeatedCue){ const _ht=(r.heard||[])[0]||""; const _fr=judge(_ht, fullExpect, [], _fullAlts, {strictFull:true});
     if(_fr.ok){ trace("full sentence given straight away on chain head (heard \""+_ht+"\"): accepted; skipping redundant La phrase entière.");
       r={...r, ok:true, fullChainDone:true, reason:"full sentence given straight away"}; } }
   if(W1_LENIENT && r && r.status==="heard" && !r.ok && !r.repeatedCue && t.w1 && (t.expect||[]).length===1 && !(VOCAB[t.expect[0]] && ["person","number","object","frag"].includes(VOCAB[t.expect[0]].kind))){
@@ -8190,8 +8190,8 @@ const isFigureAfterNaming = (it, prev) => it && it.type==="act" && it.kind==="fi
 // (.109) Atomic multi-response task chains (e.g. "C'est qui ?"/"C'est un train ?" + "La phrase entière.", or touch-count + "Combien ?"):
 // a linked system of responses is ONE indivisible task unit across Steps 2, 3, 5, and 7.
 const isChainFollow = (it, prev) => !!it && !!prev && it.type==="task" && it.kind==="test" && prev.type==="task" && prev.kind==="test" &&
-  ((it.questionUnits||[]).join(" ").trim()==="La phrase entière." || (prev.touch && !prev.touch.silent && /\bcombien\b/i.test((it.questionUnits||[]).join(" "))));
-const isCestFullChain = (head, follow) => !!head && !!follow && isChainFollow(follow, head) && (follow.questionUnits||[]).join(" ").trim()==="La phrase entière." &&
+  (/^(?:La phrase entière|Dis la phrase|Dis toute la phrase)\.?$/.test((it.questionUnits||[]).join(" ").trim()) || (prev.touch && !prev.touch.silent && /\bcombien\b/i.test((it.questionUnits||[]).join(" "))));
+const isCestFullChain = (head, follow) => !!head && !!follow && isChainFollow(follow, head) && /^(?:La phrase entière|Dis la phrase|Dis toute la phrase)\.?$/.test((follow.questionUnits||[]).join(" ").trim()) &&
   Array.isArray(follow.expect) && follow.expect[0]==="CEST" && Array.isArray(head.expect) && follow.expect.length===head.expect.length+1 && head.expect.every((e,k)=>follow.expect[k+1]===e);
 const goesBefore = (it, i, a) => isCountBefore(it, a[i+1]) || isNameModel(it, a[i+1]) || isActBefore(it, a[i+1]) || isStop(it) || isChainFollow(a[i+1], it);
 const goesAfter = (it, i, a) => isStop(it) || isReply(it, a[i-1]) || isFigureAfterTap(it, a[i-1]) || isFigureAfterNaming(it, a[i-1]) || isChainFollow(it, a[i-1]);
@@ -8305,7 +8305,7 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
       const chainHead = isChainFollow(it, items[i-1]) ? items[i-1] : null;
       const chainFollow = !chainHead && isChainFollow(items[i+1], it) ? items[i+1] : null;
       const cH = chainHead || (chainFollow ? it : null), cF = chainFollow || (chainHead ? it : null);
-      const cFull = !!(cH && cF && (cF.questionUnits||[]).join(" ").trim()==="La phrase entière." && Array.isArray(cF.expect) && cF.expect.length>=2);
+      const cFull = !!(cH && cF && /^(?:La phrase entière|Dis la phrase|Dis toute la phrase)\.?$/.test((cF.questionUnits||[]).join(" ").trim()) && Array.isArray(cF.expect) && cF.expect.length>=2);
       let fixed=false, tries=0, missIt=it;
       while(!fixed){
         errorsByTask[it.id]=(errorsByTask[it.id]||0)+1; tries++;
