@@ -453,14 +453,14 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <script src="course/lesson24.js"></script>
 <script src="course/lesson25.js"></script>
 <!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
-<script src="../people.js"></script>
+<script src="people.js"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-08.v2.1";      // must equal version.json
+const APP_VERSION="2026-12-09.v2.2";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2787,7 +2787,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-3";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-4";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -4770,7 +4770,7 @@ const mkG = html => { const g=document.createElementNS(svgNS,"g"); g.innerHTML=h
 const CARD = (w, h, r=16) => { const f=n=>(+n).toFixed(1); return `<rect class="cardSh" x="3" y="6" width="${f(w-2)}" height="${f(h-2)}" rx="${f(r)}"/><rect class="cardSh" x="5" y="9" width="${f(w-4)}" height="${f(h-3)}" rx="${f(r)}"/><rect class="cardSh" x="8" y="13" width="${f(w-8)}" height="${f(h-6)}" rx="${f(r)}"/><rect class="cardLip" y="${f(Math.min(3, h*0.02))}" width="${f(w)}" height="${f(h)}" rx="${f(r)}"/><rect class="cardFace" width="${f(w)}" height="${f(h)}" rx="${f(r)}"/>`; };
 const cardGroupOf = side => side==="L" ? fL : side==="R" ? fR : side==="pL" ? document.getElementById("badge_paul") : side==="pR" ? document.getElementById("badge_julie") : /^s\d+$/.test(side||"") ? frameRow.querySelector('[data-slot="'+side+'"]') : null;
 const ACT_NAME = {dancing:"dance", jumping:"jump", smiling:"smile", "not smiling":"not smiling", walking:"walk", "standing up":"stand up", "sitting down":"sit down", eating:"eat", drinking:"drink", sleeping:"sleep", singing:"sing", reading:"read", "raising a hand":"raise hand", talking:"talk", arriving:"arrive", leaving:"leave",      // (.48) parler, arriver, partir
-  working:"work", calling:"call", "going out":"go out", playing:"play", listening:"listen",      // (.55) travailler, appeler, sortir, jouer, écouter (people.js MOVES)
+  working:"work", calling:"call", "going out":"go out", playing:"play", listening:"listen", touching:"touch", looking:"look",      // (.55) travailler, appeler, sortir, jouer, écouter (people.js MOVES)
   writing:"write", running:"run", falling:"fall", swimming:"swim", climbing:"climb", drawing:"draw", clapping:"clap", travelling:"travel"};      // (act83) grimper, dessiner, applaudir (people.js climb, draw, clap)      // (figures 15) nager (Lessons 13-14): people.js swim; (.59) écrire (Lesson 7): a sheet flat on a table, the pen moving along a line (people.js writer); (.60) courir, tomber (Lessons 9-10)
 // things the library draws through PICS.thing (cake, coffee, table … plate, face, French flag, picture card); what it lacks is drawn simply here or shown as a plain card
 /* (.25) the text of a written word or a speech card, with its blue letters and lines (course entity field "marks"; the ninth
@@ -6992,7 +6992,7 @@ const ACT_HALF = 0.5;
 /* (figures 12; Jon, 16 Nov: "all the animations should be brought down to the speed of something like jumping, standing up, or sitting
    down ... the smiling one is too long") the smile's own floors go: one whole loop of it (1.6 s in people.js) is shown, as for every action */
 const FIGURE_TIME = act => Math.round((ACT_TIME[act]||3000)*0.5*ACT_HALF);
-const ACT_SHOWN=4, ACT_TIME={"stand up":3600, "sit down":3600, walk:3600, jump:3000, dance:3000, smile:3000, "raise hand":3600, eat:3600, drink:3600, stop:2200, swim:2400, climb:4800, draw:3000, clap:3000, travel:3000};      // (figures 15) swim: one loop (1.2 s)
+const ACT_SHOWN=4, ACT_TIME={"stand up":3600, "sit down":3600, walk:3600, jump:3000, dance:3000, smile:3000, "raise hand":3600, touch:3000, look:3000, eat:3600, drink:3600, stop:2200, swim:2400, climb:4800, draw:3000, clap:3000, travel:3000};      // (figures 15) swim: one loop (1.2 s)
 /* The box. who: "marie", "you", "both" (the learner and Marie together), or null to take it away. opt.still: one frozen frame;
    opt.stopped: has just stopped doing `act` (standing still); opt.face: the learner's own state. Asking for what is already
    shown changes nothing, so a figure goes on moving from one task into the next ("Danse." … "Tu fais quoi ?"). */
