@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-09.v2.7";      // must equal version.json
+const APP_VERSION="2026-12-09.v2.8";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2787,7 +2787,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-9";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-10";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -4265,8 +4265,9 @@ async function listenVosk(expect, alsoOk=[]){
      only with a finished result, so before any decision on words that all came from the first 0.45 s it is asked for
      one. One more allowance: an early short word followed by exactly the right answer ("trois un livre") is also taken
      as the speaker's, because no learner says that. Every early first word is written to the trace with its loudness. */
-  const ECHO_MS = 450, TAIL_END_MS = 250;
+  const ECHO_MS = 450, TAIL_END_MS = 250, VOSK_PAD_MS = 200;
   rec.setWords(true);
+  try{ rec.acceptWaveformFloat(new Float32Array(16 * VOSK_PAD_MS), 16000); }catch(e){}
   const finals=[]; let partial="", onFinal=null, rawSeen="", rawSince=Date.now(), lastWordEnd=0, sound=null, firstEarly=null, firstEarlyRaw="", spk=null, sawWord=false, nFinal=0, askedTimes=0; const micAt=Date.now();
   /* (.51) "Une." said once and written as two words. A tester's run of 14 Nov 2026 (Lesson 1, "Répète : une." and "Un ou une ?"):
      five answers that were one word, "une" said with weight, the tongue let go of the n at the end with a small puff ("une-uh"; an
@@ -4317,7 +4318,7 @@ async function listenVosk(expect, alsoOk=[]){
   const longTail=()=>{ if(!firstEarly || firstEarly.split(" ")[0]===want.split(" ")[0] || voskClean(rawAll())!==firstEarly) return false;
     trace("\""+firstEarly+"\" alone, over within 0.46 s of the microphone opening and not the answer: taken as the end of the teacher's own cue from the speaker, not counted; still listening");
     spk=firstEarlyRaw; firstEarly=null; noteRaw(); return true; };
-  rec.on("result", m=>{ const r=m.result||{}, t=r.text, ws=Array.isArray(r.result)?r.result:[]; nFinal++;
+  rec.on("result", m=>{ const r=m.result||{}, t=r.text, ws=Array.isArray(r.result)?r.result.map(x=>({...x, start:Math.max(0, x.start - VOSK_PAD_MS/1000), end:Math.max(0, x.end - VOSK_PAD_MS/1000)})):[]; nFinal++;
     if(ws.length){
       if(!sawWord){ sawWord=true; const w=ws[0], s0=Math.round(w.start*1000), e0=Math.round(w.end*1000);
         if(s0<200 || e0<=460){ const pk=sound?sound.peak(s0,e0):0, lv=sound?sound.level(20,80):0;
