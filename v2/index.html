@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-09.v2.11";      // must equal version.json
+const APP_VERSION="2026-12-09.v2.12";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2785,7 +2785,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-13";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-14";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -4008,6 +4008,67 @@ function vowelLeLaRescue(text, expect, allW, audio){
   }
   return null;
 }
+
+function vowelChatChienRescue(text, expect, allW, audio){
+  if(!text || !audio || !allW || !allW.length || !Array.isArray(expect)) return null;
+  if(!expect.includes("chat") || expect.includes("chien")) return null;
+  const got = text.split(" ");
+  const gi = got.lastIndexOf("chien");
+  if(gi < 0) return null;
+  const ws = allW.map(x=>x.w);
+  let at = -1;
+  for(let k=ws.length-got.length; k>=0; k--) if(got.every((w,j)=>ws[k+j]===w)){ at=k; break; }
+  if(at < 0) return null;
+  const span = allW[at + gi];
+  if(!span || !(span.e > span.s)) return null;
+  const SRv=16000, a0=Math.max(0, Math.round((span.s - 80)*16)), a1=Math.min(audio.length, Math.round((span.e + 120)*16));
+  const N=400, H=160, P=16;
+  if(a1 - a0 < N * 2) return null;
+  const goertzel=(k, f)=>{ const w=2*Math.PI*f/SRv, c=2*Math.cos(w); let s1=0, s2=0;
+    for(let i=0;i<N;i++){ const win=0.54-0.46*Math.cos(2*Math.PI*i/(N-1)); const s0=audio[k+i]*win+c*s1-s2; s2=s1; s1=s0; }
+    return Math.max(0, s1*s1+s2*s2-c*s1*s2); };
+  const F_HI=[2400,2900,3400,3900,4500,5200,6000], F_LO=[250,450,650,850,1100,1350,1550];
+  const frames=[];
+  for(let k=a0; k+N<=a1; k+=H){
+    let en=0; for(let i=0;i<N;i++) en+=audio[k+i]*audio[k+i];
+    const rms=Math.sqrt(en/N);
+    let eHi=1e-12, eLo=1e-12;
+    for(const f of F_HI) eHi+=goertzel(k,f);
+    for(const f of F_LO) eLo+=goertzel(k,f);
+    frames.push([k, rms, eHi/eLo]);
+  }
+  if(!frames.length) return null;
+  const peak=Math.max(...frames.map(f=>f[1]));
+  let fric=-1;
+  for(let i=frames.length-1; i>=0; i--) if(frames[i][1] > Math.max(0.012, 0.06*peak) && frames[i][2] > 1.2){ fric=i; break; }
+  if(fric < 0) return null;
+  const cand=[];
+  for(let j=fric+1; j<Math.min(frames.length, fric+14); j++) if(frames[j][2] < 0.35) cand.push(frames[j]);
+  if(!cand.length) return null;
+  const vPeak=Math.max(...cand.map(c=>c[1]));
+  const F1=[], F2=[], y=new Float64Array(N);
+  for(const [k, rms] of cand){
+    if(rms < 0.35*vPeak) continue;
+    for(let i=0;i<N;i++){ const x=i ? audio[k+i]-0.97*audio[k+i-1] : audio[k]; y[i]=x*(0.54-0.46*Math.cos(2*Math.PI*i/(N-1))); }
+    const r=new Float64Array(P+1); for(let j=0;j<=P;j++){ let t=0; for(let i=0;i+j<N;i++) t+=y[i]*y[i+j]; r[j]=t; }
+    if(!(r[0]>1e-12)) continue;
+    const c=new Float64Array(P+1); c[0]=1; let err=r[0];
+    for(let i=1;i<=P;i++){ let acc=r[i]; for(let j=1;j<i;j++) acc+=c[j]*r[i-j]; const kk=-acc/err; const prev=c.slice();
+      for(let j=1;j<i;j++) c[j]=prev[j]+kk*prev[i-j]; c[i]=kk; err*=(1-kk*kk); if(!(err>0)) break; }
+    const env=[]; for(let f=200; f<3200; f+=15){ const w=2*Math.PI*f/SRv; let re=0, im=0; for(let j=0;j<=P;j++){ re+=c[j]*Math.cos(w*j); im-=c[j]*Math.sin(w*j); } env.push([f, -10*Math.log10(re*re+im*im+1e-24)]); }
+    const pk=[]; for(let i=1;i<env.length-1;i++) if(env[i][1]>env[i-1][1] && env[i][1]>=env[i+1][1]) pk.push(env[i][0]);
+    if(pk.length>=2){ F1.push(pk[0]); F2.push(pk[1]); }
+  }
+  if(F1.length < 2) return null;
+  F1.sort((a,b)=>a-b); F2.sort((a,b)=>a-b);
+  const med=a=>{ const m=a.length>>1; return a.length%2 ? a[m] : (a[m-1]+a[m])/2; };
+  const f1Min=F1[0], f1Med=med(F1), f2Med=med(F2), f2P75=F2[Math.min(F2.length-1, Math.floor(0.75*F2.length))], ratio=f2Med/f1Med;
+  if(f1Min >= 420 && f2Med <= 1660 && f2P75 <= 1760 && ratio <= 2.75){
+    const fixed=got.slice(); fixed[gi]="chat";
+    return {text:fixed.join(" "), f1Min:Math.round(f1Min), f2Med:Math.round(f2Med), f2P75:Math.round(f2P75), ratio:+ratio.toFixed(2)};
+  }
+  return null;
+}
 function vowelIE(text, expect, allW, audio){
   if(!text || !audio || !allW || !allW.length) return null;
   const want=listenerWords(phraseOf(expect).toLowerCase().replace(/[.!?,]/g," ").replace(/\s+/g," ").trim()).split(" ");
@@ -4482,6 +4543,9 @@ async function listenVosk(expect, alsoOk=[]){
   if(!v.ok){ const inf=infinitiveER(text, expect, cap.all); if(inf){ const r=judge(inf.text, expect, [], alsoOk, {raw:inf.text}); if(r.ok){
     trace("INFINITIVE -ER BY VOWEL: the listener wrote \""+inf.wrote+"\" for \""+inf.wantWord+"\"; final /e/ voiced "+inf.eMs+" ms (F2/mid "+inf.ratio+"): heard as \""+inf.text+"\"");
     v={...r, reason:"the vowel decided (-er): the listener wrote \""+text+"\"", infVowel:inf.ratio}; } } }
+  if(!v.ok && cap.all && allW.length){ const vcc=vowelChatChienRescue(text, expect, allW, cap.all); if(vcc){ const r=judge(vcc.text, expect, [], alsoOk, {raw:vcc.text}); if(r.ok){
+    trace("CHAT NOT CHIEN BY FORMANTS: the listener wrote \""+text+"\"; F1min="+vcc.f1Min+" Hz, F2med="+vcc.f2Med+" Hz, F2p75="+vcc.f2P75+" Hz, F2/F1="+vcc.ratio+": heard as \""+vcc.text+"\"");
+    v={...r, reason:"the vowel decided (chat): the listener wrote \""+text+"\"", vowelChat:vcc.ratio}; } } }
   if(!v.ok && cap.all && allW.length){ const vlr=vowelLeLaRescue(text, expect, allW, cap.all); if(vlr){ const r=judge(vlr.text, expect, [], alsoOk, {raw:vlr.text}); if(r.ok){
     trace("LE BY VOWEL BAND: the listener wrote \""+text+"\"; cent="+vlr.cent+" Hz, ratio="+vlr.ratio+", F1="+vlr.f1+" Hz: heard as \""+vlr.text+"\"");
     v={...r, reason:"the vowel decided (le): the listener wrote \""+text+"\"", vowelLeLa:vlr.f1}; } } }
