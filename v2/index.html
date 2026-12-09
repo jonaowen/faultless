@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-09.v2.5";      // must equal version.json
+const APP_VERSION="2026-12-09.v2.6";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2787,7 +2787,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-7";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-8";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -6558,7 +6558,7 @@ const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that
     {pic: () => XPIC.pair({turn: "listen", pose: POSE.ear, label: "Listen"}, {turn: "speak", pose: {R: palmUp("R")}, label: "Grey: speak"}),
      h: `<p>Only speak when the <b>grey frame</b> and microphone appear. A quick <b style="color:#16a34a">green border</b> on the card means right; a <b style="color:#dc2626">red border</b> means try again.</p>`},
     {pic: () => XPIC.learner({turn: "speak", pose: {R: palmUp("R")}, label: "Grey frame: your turn to speak"}, VOCAB.claire.name + "."),
-     h: `<p>${XSAY("Répète : " + VOCAB.claire.name + ".", "Répète")}: say it after her, once.</p>`},
+     h: `<p>${XSAY("Dis : " + VOCAB.claire.name + ".", "Dis :")} means <b>"Say: …"</b> — repeat <b>only the word after</b> <b lang="fr">Dis :</b>, once.</p>`},
     {h: `<div class="xc-row"><svg class="icon" viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="4" width="20" height="20" rx="5" fill="#fffdf6" stroke="#16a34a" stroke-width="3.2"/></svg><p><b>Green / red border:</b> card flashes <b style="color:#16a34a">green</b> when you're right, <b style="color:#dc2626">red</b> on a mistake.</p></div><div class="xc-row"><svg class="icon" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><path d="M10 10.5A6.5 6.5 0 1 1 9 17" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/><path d="M8.5 7.5L9.5 12L14 10.5" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Mistakes &amp; starting over:</b> If you miss one, Marie says the right answer, then Pierre or Sylvie demonstrates the whole question-and-answer sequence with Marie while you watch. Then you try again, and this <b>backwards arrow</b> shows the short set is starting over from the beginning.</p></div>`},
     {h: `<div class="xc-row"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg><p>Speak clearly and loudly.</p></div><div class="xc-row"><svg class="icon" aria-hidden="true"><use href="#i-flat"/></svg><p>Phone flat on a table. Don't touch it.</p></div><div class="xc-row"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><p>To stop: the cross, then <b>Leave</b>.</p></div>`}]},
   /* (.84; the reader of the .84 Lesson 1, B1: the card said "Pierre." before a question whose answer is "C'est Pierre.") a card's example answer
@@ -6639,6 +6639,11 @@ const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that
   dis_moi_de_intro: {t: "Tell Marie what to do", parts: [
     {pic: () => XPIC.row([{person: "paul"}, {person: "julie"}], {ring: 1, label: "Sylvie tells Marie what to do"}),
      h: `<p>Tell Marie what to do; she does it. Watch Pierre and Sylvie first.</p>`}]},
+  dis_cue: {t: '"Dis : …" means "Say: …"', parts: [
+    {h: `<p>When Marie says <b lang="fr">Dis : …</b>, she is telling you <b>"Say: …"</b>.</p>
+         <p>Repeat <b>only the word or phrase after</b> <b lang="fr">Dis :</b> — never say <b lang="fr">Dis</b> itself.</p>
+         <div class="xc-row">${XSAY("Dis : bonjour.", "Dis : bonjour.")}<p>You say: <b lang="fr">Bonjour.</b></p></div>
+         <div class="xc-row">${XSAY("Dis : un.", "Dis : un.")}<p>You say: <b lang="fr">Un.</b></p></div>`}]},
   sound_warmup: {t: "Sound warmup — no pictures", parts: [
     {h: `<p>There are <b>no pictures or written words</b> on sound-warmup exercises — this is intentional.</p>
          <p>Watch Marie, listen carefully to the French sound, and repeat it aloud when it is your turn.</p>`}]},
@@ -6817,7 +6822,8 @@ async function convIntro0(it){
   if(isPhraseEntiere(it)) await convOnce("phrase_entiere");      // (.109) first "La phrase entière." two-step convention
   if(isDisCava(it)) await convOnce("dis_cava");      // (.109) first "Dis : ça va ?" asking Pierre/Sylvie convention
   if(isPronPreprog(it)) await convOnce("pron_preprog");
-  if(isSoundWarmup(it)) await convOnce("sound_warmup");      // (.137) French pronunciation pre-programme before L1E1
+  if(isSoundWarmup(it)) await convOnce("sound_warmup");
+  if(isDisCue(it)) await convOnce("dis_cue");      // (.137) French pronunciation pre-programme before L1E1
   if(isUnUneAnchor(it)) await convOnce("un_une_gender");      // (.137) English anchor: un / une
   if(isLiaisonCest(it)) await convOnce("liaison_cest");      // (.137) Early explicit liaison before C'est un/une
   if(isCestPasAnchor(it)) await convOnce("cest_pas_neg");      // (.137) English anchor: c'est pas
@@ -6847,7 +6853,7 @@ async function convIntro0(it){
 // the conventions an item uses (what convIntro must have introduced before it), defined apart from the triggers above
 function convUsed(it){ const u=[], P=(it.board && it.board.parts)||[], has=k=>P.some(q=>(q[k]||[]).length);
   if(boardOn(it)){ u.push("words"); if(has(2)) u.push("blue"); if(has(3)) u.push("underline"); if(has(4)) u.push("wavy"); }
-  if(it.type==="tapshow" && /\bTouche\b/.test((it.questionUnits||[]).join(" "))) u.push("touche_model"); if(it.tapTask) u.push("touche_tap"); if(isTouchesEn(it)) u.push("touches_en"); if(isPhraseEntiere(it)) u.push("phrase_entiere"); if(isDisCava(it)) u.push("dis_cava"); if(isPronPreprog(it)) u.push("pron_preprog"); if(isSoundWarmup(it)) u.push("sound_warmup"); if(isUnUneAnchor(it)) u.push("un_une_gender"); if(isLiaisonCest(it)) u.push("liaison_cest"); if(isCestPasAnchor(it)) u.push("cest_pas_neg"); if(isPronJeTuAnchor(it)) u.push("pronouns_je_tu"); if(isPronIlElleOnAnchor(it)) u.push("pronouns_il_elle_on"); if(isLeLaAnchor(it)) u.push("le_la_gender"); if(isAimerAnchor(it)) u.push("aimer_meaning"); if(isInfStress(it)) u.push("inf_stress"); if(isInfStress2(it)) u.push("inf_stress_2"); if(isAvoirAnchor(it)) u.push("avoir_meaning"); if(isSpatialAnchor(it)) u.push("spatial_meaning"); if(isAvecConv(it)) u.push("avec_conv"); if(isTenseFuture(it)) u.push("tense_future"); if(isTensePast(it)) u.push("tense_past");      // (.84; .109; .121; .137)
+  if(it.type==="tapshow" && /\bTouche\b/.test((it.questionUnits||[]).join(" "))) u.push("touche_model"); if(it.tapTask) u.push("touche_tap"); if(isTouchesEn(it)) u.push("touches_en"); if(isPhraseEntiere(it)) u.push("phrase_entiere"); if(isDisCava(it)) u.push("dis_cava"); if(isPronPreprog(it)) u.push("pron_preprog"); if(isSoundWarmup(it)) u.push("sound_warmup"); if(isDisCue(it)) u.push("dis_cue"); if(isUnUneAnchor(it)) u.push("un_une_gender"); if(isLiaisonCest(it)) u.push("liaison_cest"); if(isCestPasAnchor(it)) u.push("cest_pas_neg"); if(isPronJeTuAnchor(it)) u.push("pronouns_je_tu"); if(isPronIlElleOnAnchor(it)) u.push("pronouns_il_elle_on"); if(isLeLaAnchor(it)) u.push("le_la_gender"); if(isAimerAnchor(it)) u.push("aimer_meaning"); if(isInfStress(it)) u.push("inf_stress"); if(isInfStress2(it)) u.push("inf_stress_2"); if(isAvoirAnchor(it)) u.push("avoir_meaning"); if(isSpatialAnchor(it)) u.push("spatial_meaning"); if(isAvecConv(it)) u.push("avec_conv"); if(isTenseFuture(it)) u.push("tense_future"); if(isTensePast(it)) u.push("tense_past");      // (.84; .109; .121; .137)
   if(typeof it.intro==="string") u.push(it.intro);
   if(it.touch && !it.touch.silent) u.push("count"); if(it.cueVoice) u.push("asker");
   if(it.scene && it.at==="you" && (it.type==="task" || it.type==="test")){ if(it.scene.learnerDoing) u.push("you_now"); if(it.scene.learnerDid) u.push("you_before"); }
@@ -6859,6 +6865,7 @@ const _ansStr = it => String((it && it.answerUnits || []).join(" ")).trim();
 const _queStr = it => String((it && it.questionUnits || []).join(" ")).trim();
 const isPronPreprog = it => !!it && typeof it.id==="string" && /^L1E1-/.test(it.id);
 const isSoundWarmup = it => !!it && !!it.noPrint;
+const isDisCue = it => !!it && /^dis\s*:/i.test(_queStr(it)) && !isDisCava(it);
 const isUnUneAnchor = it => !!it && !it.tapTask && /^(?:Un|Une)(?:\.|\s+(?:train|livre|maison|voiture)\.?)$/i.test(_ansStr(it));
 const isLiaisonCest = it => !!it && /^C'est une?\s+/i.test(_ansStr(it));
 const isCestPasAnchor = it => !!it && /^C'est pas\s+/i.test(_ansStr(it));
