@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-09.v2.3";      // must equal version.json
+const APP_VERSION="2026-12-09.v2.4";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2787,7 +2787,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-5";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-6";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -6635,6 +6635,9 @@ const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that
   dis_moi_de_intro: {t: "Tell Marie what to do", parts: [
     {pic: () => XPIC.row([{person: "paul"}, {person: "julie"}], {ring: 1, label: "Sylvie tells Marie what to do"}),
      h: `<p>Tell Marie what to do; she does it. Watch Pierre and Sylvie first.</p>`}]},
+  sound_warmup: {t: "Sound warmup — no pictures", parts: [
+    {h: `<p>There are <b>no pictures or written words</b> on sound-warmup exercises — this is intentional.</p>
+         <p>Watch Marie, listen carefully to the French sound, and repeat it aloud when it is your turn.</p>`}]},
   pron_preprog: {t: "Before you start: 3 French pronunciation habits", parts: [
     {h: `<p>French sounds different from English in three simple ways. Keep these in mind from the very first word:</p>
          <p><b>1. Stress the LAST syllable</b> — never the first. Say Ma-<b>RIE</b>, mai-<b>SON</b>, voi-<b>TURE</b>, dan-<b>SER</b>, sau-<b>TER</b> (not <i>SAU-ter</i>).</p>
@@ -6809,7 +6812,8 @@ async function convIntro0(it){
   if(isTouchesEn(it)) await convOnce("touches_en");      // (.82, R-158) the first "Touches-en un." / "Touches-en une."
   if(isPhraseEntiere(it)) await convOnce("phrase_entiere");      // (.109) first "La phrase entière." two-step convention
   if(isDisCava(it)) await convOnce("dis_cava");      // (.109) first "Dis : ça va ?" asking Pierre/Sylvie convention
-  if(isPronPreprog(it)) await convOnce("pron_preprog");      // (.137) French pronunciation pre-programme before L1E1
+  if(isPronPreprog(it)) await convOnce("pron_preprog");
+  if(isSoundWarmup(it)) await convOnce("sound_warmup");      // (.137) French pronunciation pre-programme before L1E1
   if(isUnUneAnchor(it)) await convOnce("un_une_gender");      // (.137) English anchor: un / une
   if(isLiaisonCest(it)) await convOnce("liaison_cest");      // (.137) Early explicit liaison before C'est un/une
   if(isCestPasAnchor(it)) await convOnce("cest_pas_neg");      // (.137) English anchor: c'est pas
@@ -6839,7 +6843,7 @@ async function convIntro0(it){
 // the conventions an item uses (what convIntro must have introduced before it), defined apart from the triggers above
 function convUsed(it){ const u=[], P=(it.board && it.board.parts)||[], has=k=>P.some(q=>(q[k]||[]).length);
   if(boardOn(it)){ u.push("words"); if(has(2)) u.push("blue"); if(has(3)) u.push("underline"); if(has(4)) u.push("wavy"); }
-  if(it.type==="tapshow" && /\bTouche\b/.test((it.questionUnits||[]).join(" "))) u.push("touche_model"); if(it.tapTask) u.push("touche_tap"); if(isTouchesEn(it)) u.push("touches_en"); if(isPhraseEntiere(it)) u.push("phrase_entiere"); if(isDisCava(it)) u.push("dis_cava"); if(isPronPreprog(it)) u.push("pron_preprog"); if(isUnUneAnchor(it)) u.push("un_une_gender"); if(isLiaisonCest(it)) u.push("liaison_cest"); if(isCestPasAnchor(it)) u.push("cest_pas_neg"); if(isPronJeTuAnchor(it)) u.push("pronouns_je_tu"); if(isPronIlElleOnAnchor(it)) u.push("pronouns_il_elle_on"); if(isLeLaAnchor(it)) u.push("le_la_gender"); if(isAimerAnchor(it)) u.push("aimer_meaning"); if(isInfStress(it)) u.push("inf_stress"); if(isInfStress2(it)) u.push("inf_stress_2"); if(isAvoirAnchor(it)) u.push("avoir_meaning"); if(isSpatialAnchor(it)) u.push("spatial_meaning"); if(isAvecConv(it)) u.push("avec_conv"); if(isTenseFuture(it)) u.push("tense_future"); if(isTensePast(it)) u.push("tense_past");      // (.84; .109; .121; .137)
+  if(it.type==="tapshow" && /\bTouche\b/.test((it.questionUnits||[]).join(" "))) u.push("touche_model"); if(it.tapTask) u.push("touche_tap"); if(isTouchesEn(it)) u.push("touches_en"); if(isPhraseEntiere(it)) u.push("phrase_entiere"); if(isDisCava(it)) u.push("dis_cava"); if(isPronPreprog(it)) u.push("pron_preprog"); if(isSoundWarmup(it)) u.push("sound_warmup"); if(isUnUneAnchor(it)) u.push("un_une_gender"); if(isLiaisonCest(it)) u.push("liaison_cest"); if(isCestPasAnchor(it)) u.push("cest_pas_neg"); if(isPronJeTuAnchor(it)) u.push("pronouns_je_tu"); if(isPronIlElleOnAnchor(it)) u.push("pronouns_il_elle_on"); if(isLeLaAnchor(it)) u.push("le_la_gender"); if(isAimerAnchor(it)) u.push("aimer_meaning"); if(isInfStress(it)) u.push("inf_stress"); if(isInfStress2(it)) u.push("inf_stress_2"); if(isAvoirAnchor(it)) u.push("avoir_meaning"); if(isSpatialAnchor(it)) u.push("spatial_meaning"); if(isAvecConv(it)) u.push("avec_conv"); if(isTenseFuture(it)) u.push("tense_future"); if(isTensePast(it)) u.push("tense_past");      // (.84; .109; .121; .137)
   if(typeof it.intro==="string") u.push(it.intro);
   if(it.touch && !it.touch.silent) u.push("count"); if(it.cueVoice) u.push("asker");
   if(it.scene && it.at==="you" && (it.type==="task" || it.type==="test")){ if(it.scene.learnerDoing) u.push("you_now"); if(it.scene.learnerDid) u.push("you_before"); }
@@ -6850,6 +6854,7 @@ const isDisCava = it => !!it && /^dis\s*:\s*ça va\s*\?$/i.test((it.questionUnit
 const _ansStr = it => String((it && it.answerUnits || []).join(" ")).trim();
 const _queStr = it => String((it && it.questionUnits || []).join(" ")).trim();
 const isPronPreprog = it => !!it && typeof it.id==="string" && /^L1E1-/.test(it.id);
+const isSoundWarmup = it => !!it && !!it.noPrint;
 const isUnUneAnchor = it => !!it && !it.tapTask && /^(?:Un|Une)(?:\.|\s+(?:train|livre|maison|voiture)\.?)$/i.test(_ansStr(it));
 const isLiaisonCest = it => !!it && /^C'est une?\s+/i.test(_ansStr(it));
 const isCestPasAnchor = it => !!it && /^C'est pas\s+/i.test(_ansStr(it));
@@ -7829,21 +7834,37 @@ function flashCardBorder(kind, slotHint){
   const el=document.getElementById("feedbackRing"); if(!el) return;
   let b=null;
   const gr=document.getElementById("goldRing");
-  if(slotHint && typeof boundsOf==="function"){
-    const hb=boundsOf(slotHint); if(hb && hb.w>20) b=hb;
+  const actEl=document.getElementById("actBox");
+  const actVis=!!(actEl && +actEl.getAttribute("opacity")>0 && actEl.style.opacity!=="0" && (actEl.childElementCount||0)>0);
+  const hasRow=!!(typeof curScene!=="undefined" && curScene && Array.isArray(curScene.row) && curScene.row.length>0);
+  const framesEl=document.getElementById("frames");
+  const hasVisibleRow=hasRow && !!(framesEl && framesEl.childElementCount>0);
+  if(slotHint && slotHint!=="none" && typeof boundsOf==="function"){
+    if(slotHint==="self"){ b=boundsOf("self"); }
+    else if(hasVisibleRow || actVis){ const hb=boundsOf(slotHint); if(hb && hb.w>20) b=hb; }
   }
-  if(!b && gr && +gr.getAttribute("opacity")>0 && +gr.getAttribute("width")>20){
+  if(!b && (hasVisibleRow || actVis) && gr && +gr.getAttribute("opacity")>0 && +gr.getAttribute("width")>20){
     b={x:+gr.getAttribute("x"), y:+gr.getAttribute("y"), w:+gr.getAttribute("width"), h:+gr.getAttribute("height"), r:+gr.getAttribute("rx")||14};
   }
-  if(!b && typeof BOUNDS!=="undefined" && BOUNDS){
-    for(const k of ["actBox","actYou","actMarie","s0","s1","s2","strip"]){
+  if(!b && actVis && typeof BOUNDS!=="undefined" && BOUNDS){
+    for(const k of ["actBox","actYou","actMarie"]){
       if(BOUNDS[k] && BOUNDS[k].w>20){ b=BOUNDS[k]; break; }
     }
-    if(!b){
-      const fL=document.getElementById("frameL"), fR=document.getElementById("frameR");
-      if(fL && fL.style.opacity!=="0" && BOUNDS.L) b=BOUNDS.L;
-      else if(fR && fR.style.opacity!=="0" && BOUNDS.R) b=BOUNDS.R;
+  }
+  if(!b && hasVisibleRow && typeof BOUNDS!=="undefined" && BOUNDS){
+    for(const k of ["s0","s1","s2","strip"]){
+      if(BOUNDS[k] && BOUNDS[k].w>20){ b=BOUNDS[k]; break; }
     }
+  }
+  if(!b && !hasRow && !actVis){
+    const fL=document.getElementById("frameL"), fR=document.getElementById("frameR");
+    const vis = x => !!(x && x.getAttribute("opacity")!=="0" && x.style.opacity!=="0" && x.childElementCount>0);
+    if(vis(fL) && BOUNDS.L) b=BOUNDS.L;
+    else if(vis(fR) && BOUNDS.R) b=BOUNDS.R;
+  }
+  // When no card is on screen, flash Marie's own border instead of an empty phantom rectangle!
+  if(!b && typeof SELF_BOUNDS!=="undefined" && !(typeof curScene!=="undefined" && curScene && curScene.hideTutor)){
+    b=SELF_BOUNDS;
   }
   if(!b) return;
   const isErr = (kind==="err");
