@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-11.v2.17";      // must equal version.json
+const APP_VERSION="2026-12-11.v2.18";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2817,7 +2817,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-19";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-20";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -3602,15 +3602,22 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
     if(nr && !nr.length) return {...accept(expect, tRest, nr, "self-corrected mid-utterance"), selfCorrected:true};
   }
   if(_cue && t.length>=3){
-    const _SC_OK = new Set(["un","une","le","la","les","des","il","elle","cest","sur","sous","dans","y","et"]);
+    const _SC_OK = new Set(["un","une","le","la","les","des","il","elle","c'est","cest","sur","sous","dans","y","et"]);
     for(const want of [expect, ...also2]){
-      if(want.length>=2 && want[want.length-1]!=="REST" && t.length>want.length && t.length<=want.length+2){
+      if(want.length>=2 && want[want.length-1]!=="REST" && t.length>want.length && t.length<=want.length+3){
         const lead = t.slice(0, t.length - want.length), tail = t.slice(-want.length);
         const nr = fits(want, tail);
         if(nr && !nr.length && lead.every(w => _SC_OK.has(w) || tail.includes(w))){
           return {...accept(want, tail, nr, "self-corrected mid-utterance"), selfCorrected:true};
         }
       }
+    }
+  }
+  if(expect.length>=3 && expect.every(e=>VOCAB[e] && VOCAB[e].kind==="number") && t.length>expect.length){
+    const lead = t.slice(0, t.length - expect.length), tail = t.slice(-expect.length);
+    const nr = fits(expect, tail);
+    if(nr && !nr.length && lead.every(w=>{ const r=nameOf(w); return !!(r && VOCAB[r.n] && VOCAB[r.n].kind==="number"); })){
+      return {...accept(expect, tail, nr, "self-corrected mid-utterance"), selfCorrected:true};
     }
   }
   /* (.120/.121; Helen L6E13-a9 + Fable P1-4) Strip a single leading echo-bleed word ONLY when it actually matches the trailing word
@@ -4047,6 +4054,112 @@ function vowelLeLaRescue(text, expect, allW, audio){
   return null;
 }
 
+function _fftPow(audio, s0, L, N){
+  const re = new Float64Array(N), im = new Float64Array(N);
+  const M = Math.min(L, N);
+  for(let i=0; i<M; i++){ const win = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (M - 1)); re[i] = audio[s0 + i] * win; }
+  for(let i=1, j=0; i<N; i++){
+    let bit = N >> 1;
+    for(; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if(i < j){ const tr = re[i]; re[i] = re[j]; re[j] = tr; }
+  }
+  for(let len=2; len<=N; len<<=1){
+    const ang = -2 * Math.PI / len, wR = Math.cos(ang), wI = Math.sin(ang);
+    for(let i=0; i<N; i+=len){
+      let cR = 1, cI = 0;
+      for(let j=0; j<(len>>1); j++){
+        const uR = re[i+j], uI = im[i+j];
+        const vR = re[i+j+(len>>1)]*cR - im[i+j+(len>>1)]*cI;
+        const vI = re[i+j+(len>>1)]*cI + im[i+j+(len>>1)]*cR;
+        re[i+j] = uR + vR; im[i+j] = uI + vI;
+        re[i+j+(len>>1)] = uR - vR; im[i+j+(len>>1)] = uI - vI;
+        const nR = cR*wR - cI*wI; cI = cR*wI + cI*wR; cR = nR;
+      }
+    }
+  }
+  const pw = new Float64Array((N>>1) + 1);
+  for(let k=0; k<=N>>1; k++) pw[k] = re[k]*re[k] + im[k]*im[k];
+  return pw;
+}
+function vowelUneRescue(text, expect, allW, audio){
+  if(!text || !audio || !allW || !allW.length || !Array.isArray(expect)) return null;
+  if(expect.length < 2 || !expect.includes("UNE") || expect.includes("UN")) return null;
+  const got = text.split(" ");
+  const gi = got.indexOf("un");
+  if(gi < 0) return null;
+  const ws = allW.map(x=>x.w);
+  let at = -1;
+  for(let k=ws.length-got.length; k>=0; k--) if(got.every((w,j)=>ws[k+j]===w)){ at=k; break; }
+  if(at < 0) return null;
+  const span = allW[at + gi];
+  if(!span || !(span.e > span.s)) return null;
+  const dur = span.e - span.s;
+  if(dur < 140) return null;
+  const a0 = Math.max(0, Math.round(span.s * 16)), a1 = Math.min(audio.length, Math.round(span.e * 16));
+  if(a1 - a0 < 600) return null;
+  const mid = a0 + ((a1 - a0) >> 1);
+  const bandFeat = (s0, s1) => {
+    const L = s1 - s0; if(L < 64) return null;
+    const N = 1024;
+    const pw = _fftPow(audio, s0, L, N);
+    let eLow = 0, eMid = 0, eTot = 1e-12, num = 0, den = 1e-12;
+    for(let k=0; k<=N>>1; k++){
+      const f = k * 16000 / N, e = pw[k];
+      eTot += e;
+      if(f >= 100 && f <= 420) eLow += e;
+      else if(f > 420 && f <= 1000) eMid += e;
+      if(f >= 100 && f <= 3000){ num += f * e; den += e; }
+    }
+    return {low: +(eLow/eTot).toFixed(2), mid: +(eMid/eTot).toFixed(2), cent: Math.round(num/den)};
+  };
+  const h1 = bandFeat(a0, mid), h2 = bandFeat(mid, a1);
+  if(!h1 || !h2) return null;
+  if(h1.low >= 0.75 && h1.mid <= 0.20 && h1.cent <= 350 && h2.low >= 0.88 && h2.mid <= 0.08 && h2.cent <= 290){
+    const fixed = got.slice(); fixed[gi] = "une";
+    return {text: fixed.join(" "), dur: Math.round(dur), h1, h2};
+  }
+  return null;
+}
+function chaussureNotChaiseRescue(text, expect, allW, audio){
+  if(!text || !audio || !allW || !allW.length || !Array.isArray(expect)) return null;
+  if(!expect.includes("chaussure") || expect.includes("chaise")) return null;
+  const got = text.split(" ");
+  if(got[got.length - 1] !== "chaise") return null;
+  const ws = allW.map(x=>x.w);
+  let at = -1;
+  for(let k=ws.length-got.length; k>=0; k--) if(got.every((w,j)=>ws[k+j]===w)){ at=k; break; }
+  if(at < 0 || at + got.length !== allW.length) return null;
+  const span = allW[at + got.length - 1];
+  if(!span || !(span.e > span.s)) return null;
+  const w0 = Math.max(0, Math.round(span.s * 16)), w1 = Math.min(audio.length, Math.round(span.e * 16));
+  if(w1 - w0 < 400) return null;
+  let wSum = 0, wPk = 1e-9;
+  for(let i=w0; i<w1; i++){ const v = audio[i]; wSum += v*v; const av = Math.abs(v); if(av > wPk) wPk = av; }
+  const wRms = Math.sqrt(wSum / (w1 - w0) + 1e-12);
+  const a0 = Math.min(audio.length, Math.round((span.e + 10) * 16));
+  const win = 320, hop = 160, N = 512;
+  let firstAct = null, vcdMs = 0, tPk = 0;
+  for(let idx=0, k=a0; k+win<=audio.length; idx++, k+=hop){
+    let s2 = 0, pk = 0;
+    for(let i=0; i<win; i++){ const v = audio[k+i]; s2 += v*v; const av = Math.abs(v); if(av > pk) pk = av; }
+    if(pk > tPk) tPk = pk;
+    const rms = Math.sqrt(s2 / win + 1e-12);
+    if(rms > Math.max(0.012, 0.22 * wRms)){
+      if(firstAct === null) firstAct = idx * 10;
+      const pw = _fftPow(audio, k, win, N);
+      let eLo = 0, eTot = 1e-12;
+      for(let b=0; b<=N>>1; b++){ const f = b * 16000 / N; eTot += pw[b]; if(f >= 100 && f <= 1500) eLo += pw[b]; }
+      if(eLo / eTot > 0.50) vcdMs += 10;
+    }
+  }
+  const pkRat = +(tPk / wPk).toFixed(2);
+  if(firstAct !== null && firstAct <= 120 && vcdMs >= 220 && pkRat >= 0.45){
+    const fixed = got.slice(); fixed[fixed.length - 1] = "chaussure";
+    return {text: fixed.join(" "), gap: firstAct, vcdMs, pkRat};
+  }
+  return null;
+}
 function vowelChatChienRescue(text, expect, allW, audio){
   if(!text || !audio || !allW || !allW.length || !Array.isArray(expect)) return null;
   if(!expect.includes("chat") || expect.includes("chien")) return null;
@@ -4587,6 +4700,12 @@ async function listenVosk(expect, alsoOk=[]){
   if(!v.ok && cap.all && allW.length){ const vlr=vowelLeLaRescue(text, expect, allW, cap.all); if(vlr){ const r=judge(vlr.text, expect, [], alsoOk, {raw:vlr.text}); if(r.ok){
     trace("LE BY VOWEL BAND: the listener wrote \""+text+"\"; cent="+vlr.cent+" Hz, ratio="+vlr.ratio+", F1="+vlr.f1+" Hz: heard as \""+vlr.text+"\"");
     v={...r, reason:"the vowel decided (le): the listener wrote \""+text+"\"", vowelLeLa:vlr.f1}; } } }
+  if(!v.ok && cap.all && allW.length){ const vur=vowelUneRescue(text, expect, allW, cap.all); if(vur){ const r=judge(vur.text, expect, [], alsoOk, {raw:vur.text}); if(r.ok){
+    trace("UNE BY NASAL BAND: the listener wrote \""+text+"\"; dur="+vur.dur+" ms, h1="+vur.h1.low+"/"+vur.h1.mid+"/"+vur.h1.cent+", h2="+vur.h2.low+"/"+vur.h2.mid+"/"+vur.h2.cent+": heard as \""+vur.text+"\"");
+    v={...r, reason:"the vowel decided (une): the listener wrote \""+text+"\"", vowelUne:vur.h2.cent}; } } }
+  if(!v.ok && cap.all && allW.length){ const ccr=chaussureNotChaiseRescue(text, expect, allW, cap.all); if(ccr){ const r=judge(ccr.text, expect, [], alsoOk, {raw:ccr.text}); if(r.ok){
+    trace("CHAUSSURE NOT CHAISE BY 2ND SYLLABLE: the listener wrote \""+text+"\"; gap="+ccr.gap+" ms, voiced="+ccr.vcdMs+" ms, peak="+ccr.pkRat+"x: heard as \""+ccr.text+"\"");
+    v={...r, reason:"the 2nd syllable decided (chaussure): the listener wrote \""+text+"\"", tailSyll:ccr.vcdMs}; } } }
   if(v.ok && cap.all && allW.length){ const vll=vowelLeLa(text, expect, allW, cap.all); if(vll){
     trace("LE / LA BY VOWEL F1: expected \""+vll.want+"\", vowel F1="+vll.f1+" Hz -> rejected ("+vll.reason+")");
     v={ok:false, reason:vll.reason, vowelLeLa:vll.f1}; } }
@@ -8970,22 +9089,26 @@ function courseGrammar(expect){
   if((expect||[]).length===2 && expect[0]==="moicest" && expect[1]==="REST"){
     const PPL=new Set(Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="person").map(k=>norm(VOCAB[k].say[0])));
     base = base.filter(p=>/^(moi c'est|c'est|moi|toi|toi c'est)/.test(p) || PPL.has(p)); }
+  if((expect||[]).length>=2 && expect[expect.length-1]==="REST" && expect.includes("jemappelle")){
+    const PPL=Object.keys(VOCAB).filter(k=>VOCAB[k].kind==="person").map(k=>norm(VOCAB[k].say[0]));
+    const jm=["je m'appelle","m'appelle","bonjour","salut","bonjour je m'appelle","salut je m'appelle","c'est","moi c'est","tu t'appelles","il s'appelle","elle s'appelle"];
+    for(const p of PPL) jm.push(p, `je m'appelle ${p}`, `bonjour je m'appelle ${p}`, `salut je m'appelle ${p}`, `c'est ${p}`);
+    base = jm; }
   /* (.51) Where the answer is the front word alone ("Un." / "Une."), "deux" stays in the list before it is reached (Lesson 1
      Exercise 7). It is what the listener writes for the end of "une" let go (listenVosk, "said once and written as two
      words"): with it, such a "une" is "un deux" and is heard as "une"; without it the n is not written at all and three of a
      tester's five came out "un", a right answer corrected as the other word. */
-  /* (v2.5) Phonetic pronunciation-error foils: when early lessons have a small grammar, a target word with no
-     close acoustic neighbour acts as a gravity well that falsely accepts mispronunciations (e.g. "une chaise" /
-     "une chasse" / "une chasseur" accepted as "une chaussure"). Inject real French phonetic foils into the
-     grammar (never into VOCAB accept lists) so mispronunciations are caught cleanly and corrected immediately. */
+  /* (v2.5 / v2.18) Phonetic pronunciation-error foils: when early lessons have a small grammar, a target word with no
+     close acoustic neighbour acts as a gravity well that falsely accepts mispronunciations. Inject real French phonetic foils
+     into the grammar (never into VOCAB accept lists) while excluding false-reject traps for English-accented speech. */
   const PRON_FOILS = {
-    chaussure: ["chaise","chasseur","chasseuse","chaussette","chasse","chose","chaussée","chanson","château","sœur","soupe","sucre","ciseaux"],
+    chaussure: ["chaise","chaussette","chasse","chose","chaussée","chanson","soupe","sucre","ciseaux"],
     livre:     ["lit","lune","lettre","loup","ligne","liste","lac","lampe"],
-    tasse:     ["table","tête","terre","tarte","tente","tour","trousse","classe","place","trace"],
+    tasse:     ["table","tête","terre","tarte","tente","tour","classe","place"],
     garcon:    ["gâteau","gant","garde","gare","glace","carton","ballon","bâton","poisson","maison","chanson","leçon"],
     bonjour:   ["bonsoir","bon","jour","toujours","beaucoup","bureau","autour","retour"],
     chaise:    ["chaussure","chasse","chose","château","chanson","chaîne","chèvre","chemise","fraise"],
-    stylo:     ["vélo","tableau","chapeau","bateau","manteau","couteau","piano","photo","radio","moto","métro","sirop"],
+    stylo:     ["vélo","tableau","chapeau","manteau","couteau","piano","photo","radio","moto","métro","sirop"],
     fille:     ["ville","mille","bille","feuille","famille","file","film","fil","fête","fleur"],
     voiture:   ["nature","peinture","ceinture","lecture","chaussure","facture","culture","couverture"],
     maison:    ["raison","saison","prison","leçon","chanson","garçon","poisson","ballon","mouton","bouton"],
