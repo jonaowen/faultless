@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-11.v2.19";      // must equal version.json
+const APP_VERSION="2026-12-11.v2.20";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2817,7 +2817,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-21";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-22";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -4214,7 +4214,7 @@ function vowelChatChienRescue(text, expect, allW, audio){
   F1.sort((a,b)=>a-b); F2.sort((a,b)=>a-b);
   const med=a=>{ const m=a.length>>1; return a.length%2 ? a[m] : (a[m-1]+a[m])/2; };
   const f1Min=(F1.length >= 4 ? F1[1] : F1[0]), f1Med=med(F1), f2Med=med(F2), f2P75=F2[Math.min(F2.length-1, Math.floor(0.75*F2.length))], ratio=f2Med/f1Med;
-  if(f1Min >= 420 && f2Med <= 1660 && f2P75 <= 1760 && ratio <= 2.75){
+  if((f1Min >= 420 && f2Med <= 1660 && f2P75 <= 1760 && ratio <= 2.75) || (f1Med >= 630 && f2Med <= 2000 && f2P75 <= 2100 && ratio <= 2.85)){
     const fixed=got.slice(); fixed[gi]="chat";
     return {text:fixed.join(" "), f1Min:Math.round(f1Min), f2Med:Math.round(f2Med), f2P75:Math.round(f2P75), ratio:+ratio.toFixed(2)};
   }
@@ -4308,6 +4308,17 @@ function finiteNotInfER(text, expect, audio){
   if(!want.length) return null;
   const lastW = want[want.length - 1];
   if(!FINITE_STEMS_ER.has(lastW)) return null;
+  if(typeof VOSK !== "undefined" && VOSK.from && typeof S !== "undefined"){
+    const nowL = S.lesson || 0, nowE = S.ex || 0;
+    const infSet = new Set(Object.keys(VOCAB).filter(k => VOCAB[k] && VOCAB[k].inf && /er$/i.test(VOCAB[k].name || "")).map(k => VOCAB[k].name.toLowerCase()));
+    let infReached = false;
+    for(const [p, pos] of VOSK.from.entries()){
+      if(!pos || pos[0] > nowL || (pos[0] === nowL && pos[1] > nowE)) continue;
+      const pw = p.split(" ");
+      if(infSet.has(pw[pw.length - 1])){ infReached = true; break; }
+    }
+    if(!infReached) return null;
+  }
   const SR = 16000, N = 400, H = 160, frames = [];
   for(let k = 0; k + N <= audio.length; k += H){
     let en = 0; for(let i = 0; i < N; i++) en += audio[k+i]*audio[k+i];
@@ -4329,7 +4340,7 @@ function finiteNotInfER(text, expect, audio){
     }
     return tot;
   };
-  const F_MID = [800, 950, 1100, 1250, 1400], F_F2 = [1750, 1950, 2150, 2350, 2550], F_HI = [4200, 5000, 5800, 6600];
+  const F_F1 = [220, 320, 420, 520, 640], F_MID = [800, 950, 1100, 1250, 1400], F_F2 = [1750, 1950, 2150, 2350, 2550], F_HI = [4200, 5000, 5800, 6600];
   for(let idx = i0; idx <= endI; idx++){
     const [rms, k] = frames[idx];
     if(rms <= 0.12 * peak) continue;
@@ -4341,13 +4352,15 @@ function finiteNotInfER(text, expect, audio){
       if(acc > maxAc) maxAc = acc;
     }
     if(maxAc / r0 <= 0.45) continue;
-    const eMid = bandE(k, F_MID), eF2 = bandE(k, F_F2), eHi = bandE(k, F_HI);
+    const eF1 = bandE(k, F_F1), eMid = bandE(k, F_MID), eF2 = bandE(k, F_F2), eHi = bandE(k, F_HI);
     const ratio = eF2 / (eMid + 1e-12);
-    if(ratio > maxRatio) maxRatio = ratio;
-    if(ratio > 0.8 && eF2 / (eHi + 1e-12) > 1.2) eFrames++;
+    if(ratio > 0.8 && eF2 / (eHi + 1e-12) > 1.2 && eF2 / (eF1 + 1e-12) >= 0.02){
+      if(ratio > maxRatio) maxRatio = ratio;
+      eFrames++;
+    }
   }
   const eMs = eFrames * 10;
-  if(eMs >= 50 && maxRatio >= 5.0) return {wantWord: lastW, eMs, ratio: +maxRatio.toFixed(2)};
+  if(eMs >= 60 && maxRatio >= 5.0) return {wantWord: lastW, eMs, ratio: +maxRatio.toFixed(2)};
   return null;
 }
 function splitWordStart(text, words, expect, alsoOk=[]){
