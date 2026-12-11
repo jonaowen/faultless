@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-11.v2.18";      // must equal version.json
+const APP_VERSION="2026-12-11.v2.19";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1109,7 +1109,7 @@ function genItem(it){
   if(it.kind==="model") return Object.assign(o,{type:"model"});
   if(it.kind==="lead") return Object.assign(o,{type:"task", kind:"lead"});
   const t0=tu[0]||"";
-  const cue = it.at==="you" ? "you" : /^répète/i.test(t0) ? "repeat" : o.questionUnits.length ? "question" : "point";
+  const cue = it.at==="you" ? "you" : /^(?:répète\b|dis\s*:)/i.test(t0) ? "repeat" : o.questionUnits.length ? "question" : "point";
   return Object.assign(o,{type:"task", kind:"test", cue, vasy:/^vas-y/i.test(t0), tag:"new", expect:it.expect, noEcho:!!it.noEcho});
 }
 /* The learner's own name tag (.24, after tester H's run of 11 Nov 21:12: twelve own-name answers gave the name a model learner
@@ -2817,7 +2817,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-20";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-21";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -7162,7 +7162,7 @@ function showNewWordChip(text, stressWord=null){
 function itemStart(it){
   textCtx(it);
   _lastChipItem = it;
-  if(!it.noPrint && !it.board && !(it.scene && (it.scene.hideTutor || it.scene.peerBack)) && (it.type==="model" || it.cue==="repeat") && _hasVerbOrNoun(it)){ showNewWordChip((it.answerUnits||[]).join(" ") || it.answer); } else { hideNewWordChip(); }
+  if(!it.noPrint && !it.board && !(it.scene && (it.scene.hideTutor || it.scene.peerBack)) && (it.type==="model" || it.cue==="repeat")){ showNewWordChip((it.answerUnits||[]).join(" ") || it.answer); } else { hideNewWordChip(); }
   const counting = it.touch && !it.touch.silent;
   // counting at the touches: the hand touches the next thing at the onset of each number word said (Marie's, Pierre's, Sylvie's;
   // and in Marie's "Répète : un, deux." before the learner's count)
