@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-11.v2.16";      // must equal version.json
+const APP_VERSION="2026-12-11.v2.17";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2817,7 +2817,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-18";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-19";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -7658,7 +7658,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   if(r.ok && t.text && t.text.reveal==="after"){ textReveal(t); }
   else if(r.ok && t.text && t.text.stage==="W3" && t.text.a) textShow(t.text.A, t.text.a, null);       // the looser stage: the written answer comes only now, after the response
   LAST_TEST={id:t.id, ok:!!r.ok, retest, fullChainDone:!!(r && r.fullChainDone)};
-  if(r.ok){ try{ flashCardBorder("ok", t.at); }catch(e){} await sleep(190); rest(); }        // (.133; Jon 6 Dec) brief green card border on right answer, cleared before next card
+  if(r.ok){ try{ flashCardBorder("ok", t.at); }catch(e){} if(Array.isArray(t.expect) && (t.expect[0]==="touche" || t.expect[0]==="montre") && t.at && /^s\d+$/.test(t.at) && boundsOf(t.at)){ await handTap("teacher", t.at); handHide(); } else { await sleep(190); } rest(); }        // (.133; Jon 6 Dec) brief green card border on right answer, cleared before next card
   else { try{ flashCardBorder("err", t.at); }catch(e){} }
   return r.ok;
 }
