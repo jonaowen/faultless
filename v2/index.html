@@ -460,7 +460,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-11.v2.14";      // must equal version.json
+const APP_VERSION="2026-12-11.v2.15";      // must equal version.json
 (function checkVersion(){
   try{
     fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1153,22 +1153,51 @@ genEach(E => {
     fenetre:"window", lampe:"lamp", boite:"box", poisson:"fish", banane:"banana",
     pain:"bread", fromage:"cheese", cafe:"coffee", assiette:"plate", tomate:"tomato",
     velo:"bicycle", cheval:"horse", moto:"motorbike", bebe:"baby", feuille:"leaf",
-    journal:"newspaper", lettre:"letter", pizza:"pizza", chemise:"shirt", pantalon:"trousers", robe:"dress"
+    journal:"newspaper", lettre:"letter", pizza:"pizza", chemise:"shirt", pantalon:"trousers", robe:"dress",
+    homme:"man", femme:"woman", garcon:"boy", fille:"girl", enfant:"child", ami:"man",
+    bateau:"boat", mur:"wall", manteau:"coat", toit:"roof", soupe:"soup", viande:"plate",
+    eau:"glass", gare:"station", parc:"park", rue:"street", hotel:"house"
+  };
+  const NEG_COL = {
+    rouge:"red", rouges:"red", bleu:"blue", bleue:"blue", bleus:"blue", bleues:"blue",
+    jaune:"yellow", jaunes:"yellow", vert:"green", verte:"green", verts:"green", vertes:"green",
+    noir:"black", noire:"black", noirs:"black", noires:"black",
+    blanc:"white", blanche:"white", blancs:"white", blanches:"white",
+    grand:"big", grande:"big", petit:"small", petite:"small"
   };
   const normN = w => String(w||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z]/g,"");
+  const lookupNeg = w => {
+    const n = normN(w);
+    if(NEG_FR2EN[n]) return {is: NEG_FR2EN[n], pl: false};
+    if(n.endsWith("eaux") && NEG_FR2EN[n.slice(0,-1)]) return {is: NEG_FR2EN[n.slice(0,-1)], pl: true};
+    if(n.endsWith("aux") && NEG_FR2EN[n.slice(0,-3)+"al"]) return {is: NEG_FR2EN[n.slice(0,-3)+"al"], pl: true};
+    if(n.endsWith("s") && NEG_FR2EN[n.slice(0,-1)]) return {is: NEG_FR2EN[n.slice(0,-1)], pl: true};
+    return null;
+  };
   for(const p of E.parts){
     for(const it of (p.items||[])){
       if(!it || !it.scene || !Array.isArray(it.scene.row) || it.scene.row.length!==1) continue;
       const cur0 = it.scene.row[0];
       if(!cur0 || typeof cur0!=="object" || !cur0.is || it.scene.prevCard || it.scene.prevPair || it.scene.negCard) continue;
       const a = (it.answerUnits||[]).join(" ").trim();
-      const q = (it.questionUnits||[]).join(" ").trim();
-      let m = /^(?:Non[.,]\s*)?C'est pas (?:un|une|des) ([a-zà-ÿœ'-]+)\.?$/i.exec(a);
-      if(!m) m = /^(?:Non[.,]\s*)?(?:il y a|il y avait|il a|elle a|j'ai|tu as|on a)\s+pas\s+d(?:e |')([a-zà-ÿœ'-]+)\.?$/i.exec(a);
+      let isPl = false, adjWord = null;
+      let m = /^(?:Non[.,]\s*)?C'est pas (une|un|des|la|le|l')\s*([a-zà-ÿœ'-]+)(?:\s+([a-zà-ÿœ'-]+))?\.?$/i.exec(a);
+      if(m){ isPl = /^des$/i.test(m[1]); adjWord = m[3] || null; m = [m[0], m[2]]; }
+      if(!m) m = /^(?:Non[.,]\s*)?(?:il y a|il y avait|il a|elle a|j'ai|tu as|on a|une maison a|un [a-zà-ÿœ'-]+ a)\s+pas\s+d(?:e |')([a-zà-ÿœ'-]+)\.?$/i.exec(a);
       if(!m) continue;
-      const negKind = NEG_FR2EN[normN(m[1])];
-      if(!negKind || negKind === cur0.is) continue;
-      it.scene = Object.assign({}, it.scene, {negCard: {is: negKind, count: 1}});
+      const hit = lookupNeg(m[1]);
+      if(!hit) continue;
+      const negKind = hit.is;
+      const negLooks = [];
+      if(adjWord && NEG_COL[normN(adjWord)]) negLooks.push(NEG_COL[normN(adjWord)]);
+      if(negKind === "man") negLooks.push("beard");
+      if(negKind === "woman") negLooks.push("long hair");
+      if(negKind === "girl") negLooks.push("ponytail");
+      if(negKind === "car" && !negLooks.length) negLooks.push("red");
+      if(negKind === cur0.is && (!negLooks.length || (cur0.looks||[]).includes(negLooks[0]))) continue;
+      const negSpec = {is: negKind, count: (isPl || hit.pl) ? 2 : 1};
+      if(negLooks.length) negSpec.looks = negLooks;
+      it.scene = Object.assign({}, it.scene, {negCard: negSpec});
       if(!it.at || it.at==="none") it.at = "s0";
     }
   }
@@ -1276,9 +1305,12 @@ const LESSONS_HANDBUILT = [{
     const isOut=/\bau revoir\b/i.test(txt), isIn=!isOut && /\b(bonjour|salut)\b/i.test(txt);
     if(!isIn && !isOut) continue;
     const dir=isOut?"out":"in";
-    const who=it.cueVoice || (/Pierre/i.test(it.answer||"")?"paul":/Sylvie/i.test(it.answer||"")?"julie":"claire");
+    const isTutorMeta = /^\s*(?:dis\b|répète|à toi|demande\b|pose la question|c'est qui|regarde\b|écoute\b)/i.test(it.teacher||"");
+    if(isTutorMeta) continue;
     if(!it.scene) it.scene={row:[], side:{}};
     const row=it.scene.row || [];
+    const existingP = row.find(x=>x && x.person);
+    const who = it.cueVoice || (existingP ? existingP.person : (/Pierre/i.test(it.answer||"")?"paul":/Sylvie/i.test(it.answer||"")?"julie":"claire"));
     const idx=row.findIndex(x=>x && x.person===who);
     // (.114; Jon 30 Nov L12E15-a3) Show ONLY the single greeting/departing speaker's doorway card — zero redundant bystanders!
     if(idx>=0){
@@ -2785,7 +2817,7 @@ async function waitClips(get, LABEL){
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-16";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
+const CACHE_V="ff-v2-shell-17";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
