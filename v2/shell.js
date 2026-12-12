@@ -5,7 +5,7 @@
    Storage: frDIv2.g.<user> (the record), frDIv2.a.<user> (the avatar's short string). Nothing here touches the learner's saved state
    except, when a lesson is to be done again, the same fields the page itself resets when its last lesson is replayed. */
 "use strict";
-const SHELL = (()=>{
+const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
   /* ---- the rules, in one place. (owner) ruled by the owner; (work) a working value until he rules ---- */
   const RULES = {
     MASTERY: true,                    // (owner, 16 Nov ~20:15: "the next lesson should be locked if any exercise isn't perfect, not the current 90% criterion")
@@ -148,9 +148,34 @@ const SHELL = (()=>{
   const pic = spec=>spec==="claire" && window.PICS && PICS.portrait ? PICS.portrait("marie", "Marie") : picture(spec);
   function cardPic(c){ try{ if(c.spec!=null){ const g=pic(c.spec); return `<svg viewBox="0 0 160 190" aria-hidden="true">${g.outerHTML}</svg>`; } }catch(e){}
     return `<svg viewBox="0 0 160 190" aria-hidden="true"><text x="80" y="108" text-anchor="middle" font-family="Atkinson Hyperlegible Next" font-weight="700" font-size="${c.fr.length>8?24:30}" fill="#1B2433">${esc(c.fr)}</text></svg>`; }
-  let clipNow=null;
-  function playClip(key, btn){ if(!key) return; try{ if(clipNow){ clipNow.pause(); } const a=new Audio(window.teacherUrl ? window.teacherUrl(key) : "../audio/teacher/"+key+".mp3"); clipNow=a; if(btn){ btn.classList.add("playing"); a.onended=a.onerror=a.onpause=()=>btn.classList.remove("playing"); } a.play().catch(()=>{ if(btn) btn.classList.remove("playing"); }); }catch(e){} }
-  const wcard = (c, extra="", lz="")=>`<button class="wcard${extra}" data-clip="${esc(c.clip||"")}" aria-label="${esc(c.fr)}: play"${lz ? ` data-lz="${lz}"` : ""}>${lz ? "" : cardPic(c)}<span class="sp">${ic("speaker")}</span></button>`;
+  let clipNow=null, clipTicket=0;
+  async function playClip(key,btn){
+    if(!key) return;
+    const ticket=++clipTicket;
+    if(clipNow) { try{clipNow.stop();}catch{} clipNow=null; }
+    btn?.classList.add("playing");
+    const clean=()=>btn?.classList.remove("playing");
+    try{
+      audioUnlock();
+      if(!await requireIndexes()) throw Error("audio index unavailable");
+      if(ticket!==clipTicket) return clean();
+      const url=teacherUrl(key);
+      if(CLIPS.lost[url]) clipForget(url);
+      const buf=await teacherBuf(key);
+      if(ticket!==clipTicket) return clean();
+      if(!buf) throw Error("recording unavailable");
+      const source=actx.createBufferSource();
+      source.buffer=buf; source.connect(actx.destination);
+      source.onended=()=>{ if(clipNow===source) clipNow=null; clean(); };
+      clipNow=source;
+      source.start();
+    }catch(e){
+      clean();
+      trace("Word audio "+key+" unavailable: "+e.message);
+      if(ticket===clipTicket) alert("This recording is unavailable. Check your connection and try again.");
+    }
+  }
+  const wcard = (c, extra="", lz="")=>`<button class="wcard${extra}" data-clip="${esc(c.clip||"")}" aria-label="${esc(c.fr)}: play ${esc(c.said||c.fr)}"${lz ? ` data-lz="${lz}"` : ""}>${lz ? "" : cardPic(c)}<span class="sp">${ic("speaker")}</span></button>`;
   const wireCards = root=>root.querySelectorAll(".wcard").forEach(b=>{ b.onclick=()=>{ tick(); playClip(b.dataset.clip, b); }; });
 
   /* ---- which lesson is next (R-152, R-153, R-151). G.next: the lesson to do next (index); G.why: "" | "once" | "back" | "warm" | "perfect" (MASTERY: the lesson's yellow exercises before the next) ---- */
@@ -176,7 +201,17 @@ const SHELL = (()=>{
       if(tabNow!=="today"){ tabNow="today"; for(const [v,id] of NAVT){ const bb=$(id); if(bb){ bb.classList.toggle("on", v==="today"); if(v==="today") bb.setAttribute("aria-current","page"); else bb.removeAttribute("aria-current"); } } try{ MV.tabbed("today"); }catch(e2){} } }catch(e){}
     beadCtx(); try{ const hm=$("home"); if(hm && !hm.closest("[hidden]")) MV.openCard(hm.querySelector(".hero")); }catch(e){}
     if(!pendingEx && pendingAgain==null && G.why==="perfect" && G.next!=null && mark()===seen && toPerfect(G.next).length) pendingEx={li:G.next, ei:toPerfect(G.next)};      // (MASTERY) Home's start is "Go for perfect"
-    if(pendingEx){ const {li, ei}=pendingEx; pendingEx=null; startReplay(li, ei); exT0=""; G.cur={lesson:LESSONS[li].id, t0:new Date().toISOString(), kind:Array.isArray(ei)?"perfect":"exercise", p0:G.points, fromStart:false}; RUN.ex=[]; store(); look(); return; }
+    if(pendingEx){ const {li, ei}=pendingEx; pendingEx=null;
+      if(Array.isArray(ei)){
+        const missing=ei.filter(i=>!targetIds(LESSONS[li].exercises[i],{snap:S}).size);
+        if(missing.length===ei.length){
+          e.stopImmediatePropagation(); e.preventDefault();
+          alert("This older record has no saved task for exercise "+(missing[0]+1)+". Open the lesson and choose that exercise to practise it.");
+          return;
+        }
+        if(missing.length) ei.splice(0,ei.length,...ei.filter(i=>!missing.includes(i)));
+      }
+      startReplay(li, ei); exT0=""; G.cur={lesson:LESSONS[li].id, t0:new Date().toISOString(), kind:Array.isArray(ei)?"perfect":"exercise", p0:G.points, fromStart:false}; RUN.ex=[]; store(); look(); return; }
     if(mark()!==seen){ G.next=natural(); G.why=""; pendingAgain=null; look(); }
     const T = pendingAgain!=null ? pendingAgain : G.next; const kind = pendingAgain!=null ? "again" : (G.why||"");
     if(T!=null && T!==natural()){
@@ -191,15 +226,16 @@ const SHELL = (()=>{
   function score(lessonId, t0){ const es=(S.log||[]).filter(e=>e.lesson===lessonId && e.t>=t0); let X=0, F=0, E=0;
     for(const e of es){ const lead=/^lead/.test(e.phase||"");
       if(e.result==="correct" && !lead) X++;
-      if(e.first===true && !e.delayed && !lead){ if(e.result==="correct") F++; else if(e.result==="ERROR" && (RULES.UNSURE_COUNTS || !e.unsure)) E++; } }
-    const n=F+E; return {x:X, first:F, errors:E, y: n<10 ? 100 : Math.floor(100*F/n), scored:n}; }
+      if(e.first===true && !e.delayed && !lead){ if(e.result==="correct" && !e.selfCorrected) F++; else if(e.selfCorrected || e.result==="ERROR" && (RULES.UNSURE_COUNTS || !e.unsure)) E++; } }
+    const n=F+E; return {x:X, first:F, errors:E, y: n ? Math.floor(100*F/n) : 100, scored:n}; }
 
   /* ---- an exercise, at its end (the page's own end of an exercise): perfect or not, counted as the 90 % rule counts (scored answers only;
      a listener fault or an answer the app itself doubts is not an error; a delayed test belongs to the exercise that caused it). Points only
      for flawless work (the owner's rule): 2 for an exercise perfect the first time, 1 for one repaired later, 0 otherwise. ---- */
   let exT0="";      // when the exercise now running started (the start button, or the end of the exercise before)
   function exResult(exId, t0){ const es=(S.log||[]).filter(e=>e.ex===exId && e.t>=t0 && !e.delayed && !/^lead/.test(e.phase||""));
-    const errs=es.filter(e=>e.result==="ERROR" && (RULES.UNSURE_COUNTS || !e.unsure)).length; return {perfect: errs===0 && es.length>0, errs, n:es.length}; }
+    const errs=es.filter(e=>e.selfCorrected || e.result==="ERROR" && (RULES.UNSURE_COUNTS || !e.unsure)).length;
+    return {perfect:errs===0 && es.some(e=>e.first && e.result==="correct"),errs,n:es.length}; }
   const lessonPerfect = L=>L.exercises.every(x=>G.ex[x.id] && G.ex[x.id].g);
   const RUN={ex:[]};      // what this run of a lesson (or this replay) has earned, exercise by exercise
   { const ed0=UI.exerciseDone; UI.exerciseDone=function(){ const r=ed0.apply(this, arguments);
@@ -1243,7 +1279,7 @@ const SHELL = (()=>{
   function goPerfect(li){ const ei=toPerfect(li); if(!ei.length) return; pendingEx={li, ei}; pendingAgain=null; setTimeout(()=>{ const b=$("playBtn"); if(b) b.click(); }, 60); }
   function perfectRunDone(){ const R0=G.replay, L=LESSONS[R0.li], eis=R0.eis||[R0.ei], runs=RUN.ex.slice(); RUN.ex=[];
     const res=eis.map(k=>{ const id=L.exercises[k].id; return runs.filter(x=>x.id===id).pop() || {id, perfect:false, p:0}; });
-    restorePlace(); let bonus=0, badge=null; const today=dayOf();
+    restorePlace(true); let bonus=0, badge=null; const today=dayOf();
     if(lessonPerfect(L) && !G.lp[L.id]){ G.lp[L.id]=today; bonus=RULES.POINTS_PERFECT_LESSON; TY.bank("lesson", bonus); G.points+=bonus; badge=newBadge(today); }
     // (MASTERY) the lesson waiting on its yellows is all green now: it is passed, its words are the learner's, the next lesson opens
     const waits = RULES.MASTERY && G.why==="perfect" && G.next===R0.li, unlock = waits && lessonPerfect(L); let owned=[], lvUp=null;
@@ -1273,7 +1309,7 @@ const SHELL = (()=>{
     { const dl=$("doneLater"); if(dl) dl.onclick=()=>{ tick(); RK.stop(); TY.stop(); FIVE.stop(); o.hidden=true; stopFete(); after(); }; }
     const tally=()=>TY.run(o, how=>{ FIVE.after(); if(how!=="none") summaryIn(o); fete(o, (made>0 || unlock || !!(ranks && ranks.length)) && how!=="ward"); moments(o, {star:made>0 || !!bonus}); });
     FIVE.run(o, tally, unlock); }      // (hf2) the lesson completed by this run: its high five, as at a lesson's end; (hf3) else its heading alone first
-  const PLACE_KEYS=["lesson","ex","finished","delayed","exHadError","ftc","doneDay"];
+  const PLACE_KEYS=["lesson","ex","finished","finishedH","delayed","exHadError","exErrors","ftc","doneDay"];
   function restoreAgain(){ const A=G.again; if(!A) return; const sn=A.snap; if(isObj(sn)) for(const k of PLACE_KEYS) if(k in sn) S[k]=sn[k]; else delete S[k]; G.again=null; save(); store(); }
   /* a phone already caught by the fault (release .65: "The whole lesson again", then the lesson left): the page's place is inside a passed
      lesson, no rule sent the learner there, and the last "LESSON AGAIN" line of the log is the learner's own choice of that lesson. The place
@@ -1286,9 +1322,12 @@ const SHELL = (()=>{
       S.lesson=to; const k=LESSONS[to].exercises.findIndex(x=>!S.finished[x.id]); S.ex = k<0 ? LESSONS[to].exercises.length-1 : k; G.next=natural(); G.cur=null;
       logEntry({result:"PLACE PUT BACK: Lesson "+(from+1)+" was being done again by the learner's own choice and was left; the place is Lesson "+(to+1)+", exercise "+(S.ex+1)+" again", heard:[]}); save(); store();
       trace("a passed lesson done again by choice had been left (release .65's fault): the place is put back to Lesson "+(to+1)+", exercise "+(S.ex+1)); }catch(e){ try{ trace("FAULT untrap: "+e.message); }catch(_){} } }
-  function restorePlace(){ const R0=G.replay; if(!R0) return; const sn=R0.snap; if(isObj(sn)) for(const k of ["lesson","ex","finished","delayed","exHadError","ftc","doneDay"]) if(k in sn) S[k]=sn[k]; else delete S[k];
+  function restorePlace(keepMisses=false){ const R0=G.replay; if(!R0) return; const sn=R0.snap; if(isObj(sn)) for(const k of PLACE_KEYS){
+      if(k==="exErrors" && keepMisses) continue;
+      if(k in sn) S[k]=sn[k]; else if(k!=="exErrors" && k!=="finishedH") delete S[k];
+    }
     G.replay=null; save(); store(); }
-  function startReplay(li, ei){ const snap={}; for(const k of ["lesson","ex","finished","delayed","exHadError","ftc","doneDay"]) if(k in S) snap[k]=JSON.parse(JSON.stringify(S[k]));
+  function startReplay(li, ei){ const snap={}; for(const k of PLACE_KEYS) if(k in S) snap[k]=JSON.parse(JSON.stringify(S[k]));
     const eis = Array.isArray(ei) ? ei.slice() : [ei];      // (.71) "Go for perfect": several exercises, one after another, in one run
     G.replay={li, ei:eis[0], eis, run: eis.length>1 || Array.isArray(ei), p0:G.points, lp0:Object.keys(G.lp).length, lv0:(()=>{ try{ const n=levelNow(); return n && n.perf; }catch(e){ return null; } })(), snap, t0:new Date().toISOString()}; store();
     S.lesson=li; S.ex=eis[0]; LESSONS[li].exercises.forEach((x,k)=>{ if(eis.includes(k)) delete S.finished[x.id]; else S.finished[x.id]=true; }); S.delayed=[];
@@ -1297,7 +1336,7 @@ const SHELL = (()=>{
   // the exercises of a done lesson that are not yet perfect (an error, or done before the record began)
   const toPerfect = li => LESSONS[li].exercises.map((x,k)=>({x,k})).filter(o=>!(G.ex[o.x.id] && G.ex[o.x.id].g)).map(o=>o.k);
   // the progress bar of a replay counts that one exercise
-  { const ps0=UI.progStart; UI.progStart=function(L){ const r=ps0.apply(this, arguments); try{ if(G.replay && L && L.id===LESSONS[G.replay.li].id){ const eis=G.replay.eis || [G.replay.ei]; const countFor=k=>{ const ex=L.exercises[k]; if(G.replay.run){ const v=new Set(ex.parts.flatMap(p=>p.items.filter(it=>it.type==="task").map(it=>it.id))); const raw=(S.exErrors&&S.exErrors[ex.id]&&S.exErrors[ex.id].length)?S.exErrors[ex.id]:((G.replay.snap&&G.replay.snap.delayed)||[]).filter(d=>d.ex===ex.id).flatMap(d=>d.tasks||[]); const kept=raw.filter(id=>v.has(id)); if(kept.length) return kept.length; } return ex.parts.reduce((n,p)=>n+p.items.filter(it=>it.type==="task").length,0); }; UI.PROG.total=Math.max(1, eis.reduce((m,k)=>m+countFor(k),0)); UI.PROG.base=0; UI.progDraw(); } }catch(e){} return r; }; }
+  { const ps0=UI.progStart; UI.progStart=function(L){ const r=ps0.apply(this, arguments); try{ if(G.replay && L && L.id===LESSONS[G.replay.li].id){ const eis=G.replay.eis || [G.replay.ei]; const countFor=k=>selectedExercise(L.exercises[k],G.replay).parts.reduce((n,p)=>n+p.items.filter(it=>it.type==="task").length,0); UI.PROG.total=Math.max(1, eis.reduce((m,k)=>m+countFor(k),0)); UI.PROG.base=0; UI.progDraw(); } }catch(e){} return r; }; }
 
   /* ---- a lesson done, and every exercise in it: green when perfect, yellow when it had an error; any of them can be done again ---- */
   function lessonView(li){ const o=$("lessonV"), L=LESSONS[li], nP=L.exercises.filter(x=>G.ex[x.id]&&G.ex[x.id].g).length, known=L.exercises.filter(x=>G.ex[x.id]).length;
@@ -1731,7 +1770,7 @@ const SHELL = (()=>{
       return `<li class="${coming?"coming":got?"got":""}"><span class="mk">${coming ? "" : got ? ic("check") : ""}</span><span class="cw"><b>${esc(can)}</b>${coming ? `<small class="soon">Coming</small>` : `<button class="ex" data-clip="${keyFr(fr)}" lang="fr" aria-label="${esc(fr)}: play">${esc(fr)}${ic("speaker")}</button>`}</span></li>`;
     }).filter(Boolean).join("");
     const words=[]; for(let n=g.first; n<=Math.min(g.last, served); n++){ const L=LESSONS[n-1]; if(!L) continue; cardsOf(L.id).forEach(c=>words.push({c, open:n-1<G.furthest})); }
-    const chips=words.map(({c, open})=>open ? `<button class="wchip" data-clip="${esc(c.clip||"")}" lang="fr" aria-label="${esc(c.fr)}: play">${esc(c.fr)}</button>` : `<span class="wchip down" aria-hidden="true" style="--w:${Math.max(3, Math.min(9, c.fr.length))}"></span>`).join("");
+    const chips=words.map(({c, open})=>open ? `<button class="wchip" data-clip="${esc(c.clip||"")}" lang="fr" aria-label="${esc(c.fr)}: play ${esc(c.said||c.fr)}">${esc(c.fr)}</button>` : `<span class="wchip down" aria-hidden="true" style="--w:${Math.max(3, Math.min(9, c.fr.length))}"></span>`).join("");
     const nOpen=words.filter(w=>w.open).length;
     const span=g.last-g.first+1, done=Math.max(0, Math.min(g.last, Math.min(G.furthest||0, served))-g.first+1), pct=Math.round(100*done/span);
     const prog=`<div class="stprog"><span><b>${done}</b> of ${span} ${pl(span, "lesson")} done</span><div class="lvc"><i style="--p:${pct}%;--q:0%;display:block;width:100%;height:12px;border-radius:6px"></i></div></div>`;
@@ -1975,12 +2014,13 @@ const SHELL = (()=>{
 
   /* ---- offline and updates: a service worker keeps the app on the phone; a newer version on the site is offered, never forced in a lesson ---- */
   function offline(){ if(!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
-    navigator.serviceWorker.register("sw.js").then(reg=>{ const check=()=>{ try{ Promise.resolve(reg.update()).catch(()=>{}); }catch(e){} checkVersion(); };
+    checkVersion();
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{ const check=()=>{ try{ Promise.resolve(reg.update()).catch(()=>{}); }catch(e){} checkVersion(); };
       document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") check(); }); setInterval(check, 30*60e3); }).catch(e=>{ try{ trace("service worker not registered: "+e.message); }catch(x){} }); }
   let newer="";
   function checkVersion(){ fetch("version.json", {cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{ if(v && v.version && v.version!==APP_VERSION){ newer=v.version; offerUpdate(); } }).catch(()=>{}); }
   function offerUpdate(){ if(!newer || document.body.classList.contains("inLesson") || running) return; const t=$("upd"); t.innerHTML=`<div>${ic("redo")}<span><b>A new version is ready</b><small>Your place and record are kept.</small></span></div><button class="btn" id="updGo">Update</button>`; t.hidden=false;
-    $("updGo").onclick=()=>{ tick(); location.reload(); }; }
+    $("updGo").onclick=()=>{ tick(); const u=new URL(location.href); u.searchParams.set("v",newer); location.replace(u.href); }; }
 
   /* ---- a learner whose record is new: what the page's saved place already says (a phone carried over from the live app, or a tester's
      jump) is entered as passed, without figures, with the points the same rule gives; no run or streak is invented ---- */
@@ -2129,7 +2169,14 @@ const SHELL = (()=>{
     // let go): what the page kept back for this moment (the listener, the clips ahead, the stage under home) starts now, under the fade
     const first=()=>{ const go=()=>{ try{ dispatchEvent(new Event("ff-first-screen")); }catch(e){} }; try{ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(go, 0))); }catch(e){ go(); } };
     try{ UI.fonts().then(()=>{ try{ window.SPLASH && SPLASH.done(); }finally{ first(); } }); }catch(e){ try{ SPLASH.done(); }catch(x){} first(); } }
-  return {RULES, coach:COACH, rankEmblem, rankEn, matName, matHtml, MATERIALS, MAT_OF, TITLES, get G(){ return G; }, rankOf, rankName, ringsNow, weekGoal, wardrobe, WARDROBE, TIERS, home, lessonDone, who, maker, you, lessons, tab, anchors, score, init, AV, MIC, welcome, offerUpdate};
+  function cancelStart(){
+    if(G.replay) restorePlace();
+    if(G.again) restoreAgain();
+    G.cur=null; RUN.ex=[]; store();
+    try{ LISTENER.micOff(); }catch{}
+    showPlay(true);
+  }
+  return {cancelStart,RULES, coach:COACH, rankEmblem, rankEn, matName, matHtml, MATERIALS, MAT_OF, TITLES, get G(){ return G; }, rankOf, rankName, ringsNow, weekGoal, wardrobe, WARDROBE, TIERS, home, lessonDone, who, maker, you, lessons, tab, anchors, score, init, AV, MIC, welcome, offerUpdate};
 })();
 window.SHELL = SHELL;      // the page's hooks look for it there
-SHELL.init();
+if(SHELL) SHELL.init();

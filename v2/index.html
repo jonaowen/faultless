@@ -265,6 +265,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.21">
+<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.21">
+<link rel="preload" as="script" href="../things.js">
+<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.21">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -427,49 +431,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/lesson1.js"></script>
-<script src="course/lesson2.js"></script>
-<script src="course/lesson3.js"></script>
-<script src="course/lesson4.js"></script>
-<script src="course/lesson5.js"></script>
-<script src="course/lesson6.js"></script>
-<script src="course/lesson7.js"></script>
-<script src="course/lesson8.js"></script>
-<script src="course/lesson9.js"></script>
-<script src="course/lesson10.js"></script>
-<script src="course/lesson11.js"></script>
-<script src="course/lesson12.js"></script>
-<script src="course/lesson13.js"></script>
-<script src="course/lesson14.js"></script>
-<script src="course/lesson15.js"></script>
-<script src="course/lesson16.js"></script>
-<script src="course/lesson17.js"></script>
-<script src="course/lesson18.js"></script>
-<script src="course/lesson19.js"></script>
-<script src="course/lesson20.js"></script>
-<script src="course/lesson21.js"></script>
-<script src="course/lesson22.js"></script>
-<script src="course/lesson23.js"></script>
-<script src="course/lesson24.js"></script>
-<script src="course/lesson25.js"></script>
-<!-- (.84) the release serves the lessons whose rows are final, from Lesson 1 (.88: Lessons 1-5): the later lessons are shown as coming (shell.js COMING) until each is final -->
-<script src="people.js"></script>
+<script src="course/all.js?v=2026-12-12.v2.21"></script>
+<script src="people.js?v=2026-12-12.v2.21"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-11.v2.20";      // must equal version.json
-(function checkVersion(){
-  try{
-    fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
-      if(j && j.version && j.version!==APP_VERSION && !location.search.includes("v="+j.version)){
-        const _u=new URL(location.href); _u.searchParams.set("v", j.version); location.replace(_u.toString());
-      }
-    }).catch(()=>{});
-  }catch(e){}
-})();
+const APP_VERSION="2026-12-12.v2.21";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -1081,9 +1051,9 @@ const numPart = (n, k, sc) => ({ id:"P"+k, label:VOCAB[n].name+": model, lead, r
    who answers in a model (voice: the teacher, or Paul or Julie as model learners). */
 const unitsOf = t => (t||"").split(/(?<=[.?!])\s+/).map(x=>x.trim()).filter(Boolean);
 const keyOf = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"").replace(/[^a-z ]/g," ").trim().split(/\s+/).join("_");
-function genItem(it){
+function genItem(it,role){
   const tu=unitsOf(it.teacher), ans = it.answer.includes("… ") ? it.answer.split(/(?<=…)\s+/) : [it.answer];
-  const o={gen:true, id:it.id, target:keyOf(it.answer), at:it.at||"none", scene:it.scene, teacherUnits:tu, voice:it.voice||"teacher",
+  const o={gen:true, id:it.id, follows:it.follows, link:it.link, target:keyOf(it.answer), at:it.at||"none", scene:it.scene, teacherUnits:tu, voice:it.voice||"teacher",
     answerUnits:ans, questionUnits:tu.filter(u=>!/^avec moi/i.test(u) && !/^vas-y/i.test(u) && !/^écoute/i.test(u)), hold:it.hold};
   // a cue said by a pictured model learner in their own voice (course field cue_by): whose recordings, and where they are
   if(it.cueVoice){ o.cueVoice=it.cueVoice; o.cueAt=it.cueAt||"none"; }
@@ -1100,7 +1070,7 @@ function genItem(it){
   if(it.mark===false) o.mark=false;
   if(it.text && it.text.stage==="W1"){ const b=it.teacher.replace(/^\s*répète\s*:\s*/i,"").trim(); o.w1=true; o.bareUnits=[b.charAt(0).toUpperCase()+b.slice(1)]; }
   if(it.kind==="show" && it.act==="tap") return Object.assign(o,{type:"tapshow", kind:"show", act:"tap", tap:it.tap, target:"show tap "+keyOf(it.teacher)+" "+it.tap.at});
-  if(it.kind==="do" && it.act==="tap") return Object.assign(o,{type:"task", kind:"test", cue:"tap", tapTask:true, targets:it.targets, correct:it.correct, tag:"new", expect:[], noEcho:true,
+  if(it.kind==="do" && it.act==="tap") return Object.assign(o,{type:"task", kind:"test", cue:"tap", tapTask:true, targets:it.targets, correct:it.correct, tag:role, expect:[], noEcho:true,
     target:"tap "+keyOf(it.teacher)+" "+it.correct.join("+"), ...(it.leadHand ? {leadHand:it.leadHand} : {})});      // (.56) leadHand: a lead of a tap (presentTap)
   // "say" (Lessons 9+): the teacher says a line that nobody answers (her reply in a conversation; "Arrête." to a pictured person)
   if(it.kind==="say") return Object.assign(o,{type:"say", kind:"say", target:"say "+keyOf(it.teacher)});
@@ -1110,7 +1080,7 @@ function genItem(it){
   if(it.kind==="lead") return Object.assign(o,{type:"task", kind:"lead"});
   const t0=tu[0]||"";
   const cue = it.at==="you" ? "you" : /^(?:répète\b|dis\s*:)/i.test(t0) ? "repeat" : o.questionUnits.length ? "question" : "point";
-  return Object.assign(o,{type:"task", kind:"test", cue, vasy:/^vas-y/i.test(t0), tag:"new", expect:it.expect, noEcho:!!it.noEcho});
+  return Object.assign(o,{type:"task", kind:"test", cue, vasy:/^vas-y/i.test(t0), tag:role, expect:it.expect, noEcho:!!it.noEcho});
 }
 /* The learner's own name tag (.24, after tester H's run of 11 Nov 21:12: twelve own-name answers gave the name a model learner
    had just said). Every own-name item gets a card for the learner at the end of the row, with a name tag that reads the
@@ -1139,9 +1109,9 @@ function markOwn(o){
    the learner's own lesson first (genRest); whatever needs every lesson (the listener's word list, preloadLearner) simply reads them. */
 const GEN_HOOKS=[], GEN_MADE=[], GEN_ALL=[];
 const genEach = h => { GEN_HOOKS.push(h); GEN_MADE.slice().forEach(h); };
-function genLesson(c){ return {id:c.id, gen:true, exercises:c.exercises.map(e=>{ const E={id:e.id, title:e.title, track:e.track, h:e.h}; let parts=null;
+function genLesson(c){ return {id:c.id, gen:true, exercises:c.exercises.map(e=>{ const E={id:e.id, title:e.title, track:e.track, role:e.role, h:e.h}; let parts=null;
   Object.defineProperty(E, "parts", {enumerable:true, configurable:true, set(v){ parts=v; },
-    get(){ if(!parts){ parts=e.parts.map(p=>({id:p.id, label:p.label, items:p.items.map(genItem).map(markOwn)})); GEN_MADE.push(E); for(const h of GEN_HOOKS) h(E); } return parts; }});
+    get(){ if(!parts){ parts=e.parts.map(p=>({id:p.id, label:p.label, group:p.group, items:p.items.map(it=>genItem(it,e.role)).map(markOwn)})); GEN_MADE.push(E); for(const h of GEN_HOOKS) h(E); } return parts; }});
   GEN_ALL.push(E); return E; })}; }
 // (.133; Jon 6 Dec Helen L10E10 audit) Attach crossed-out 🚫 negated reference card on all "C'est un/une X ?" (Non.) + "C'est pas un/une X." items so French is tested, not short-term memory
 genEach(E => {
@@ -1205,7 +1175,7 @@ genEach(E => {
 function genRest(){ let i=0; const own=()=>{ try{ LESSONS[S.lesson].exercises.forEach(E=>void E.parts); }catch(e){} };
   const step=()=>{ const t0=performance.now(); while(i<GEN_ALL.length && performance.now()-t0<6) void GEN_ALL[i++].parts; if(i<GEN_ALL.length) whenIdle(step); };
   whenIdle(()=>{ own(); whenIdle(step); }); }
-const EXPECTED_LESSONS = Array.from(document.querySelectorAll('script[src^="course/lesson"]')).map(el=>{ const m=/^course\/lesson(\d+)\.js/.exec(el.getAttribute("src")||""); return m ? +m[1] : 0; }).filter(Boolean).sort((a,b)=>a-b);
+const EXPECTED_LESSONS = Array.from({length:25},(_,i)=>i+1);
 const MISSING_LESSONS = EXPECTED_LESSONS.filter(n=>!(window.COURSE && window.COURSE["L"+n]));
 window.__COURSE_INCOMPLETE = MISSING_LESSONS.length ? MISSING_LESSONS.slice() : null;
 const GEN = window.COURSE ? Object.keys(window.COURSE).sort((a,b)=>+a.slice(1)-+b.slice(1)).map(k=>genLesson(window.COURSE[k])) : [];
@@ -1356,80 +1326,6 @@ const LESSONS_HANDBUILT = [{
    attaches prevCard directly to each "C'était quoi ?" item (and any immediately preceding "C'est quoi ?"
    sharing the same vivid card) so the previous card stays faintly visible on the left — removing memory
    load and keeping isolated retests, delayed tests, Go for Perfect, and mixed reviews 100% self-contained. */
-(function annotateCoursePastCards(){
-  if(!window.COURSE) return;
-  const PAST_NOUN = {
-    train:"train", voiture:"car", maison:"house", livre:"book", chaise:"chair", ballon:"ball",
-    table:"table", chien:"dog", pomme:"apple", stylo:"pen", boite:"box", pied:"foot",
-    chaussure:"shoe", sac:"bag", cle:"key", chapeau:"hat", banane:"banana", porte:"door",
-    poisson:"fish", telephone:"phone", cafe:"coffee", pain:"bread", eau:"water", gateau:"cake",
-    soupe:"soup", lit:"bed", fenetre:"window", bus:"bus", avion:"plane", bateau:"boat",
-    oiseau:"bird", armoire:"cupboard", main:"hand"
-  };
-  const nounOf = ans => {
-    const toks = String(ans||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g," ").trim().split(/\s+/);
-    for(let i=toks.length-1; i>=0; i--) if(PAST_NOUN[toks[i]]) return PAST_NOUN[toks[i]];
-    return null;
-  };
-  const rowKey = sc => sc && sc.row && sc.row.length===1 && sc.row[0] && sc.row[0].is ? JSON.stringify(sc.row[0]) : null;
-  const FALLBACK_REPL = [
-    [{is:"house",looks:["red roof"],count:1,value:null},{is:"book",looks:["blue","closed"],count:1,value:null}],
-    [{is:"train",looks:["blue"],count:1,value:null},{is:"car",looks:["red"],count:1,value:null}],
-    [{is:"apple",looks:["red"],count:1,value:null},{is:"pen",looks:["blue"],count:1,value:null}],
-    [{is:"ball",looks:["blue"],count:1,value:null},{is:"chair",looks:["white"],count:1,value:null}]
-  ];
-  for(const L of Object.values(window.COURSE)) for(const ex of (L.exercises||[])) for(const pt of (ex.parts||[])){
-    for(const it of (pt.items||[])){
-      const ans = String(it.answer||"").trim();
-      const sc = it.scene;
-      if(sc && Array.isArray(sc.row) && sc.row.length===2 && !sc.prevPair && /^il y avait\b/i.test(ans)){
-        const _ansNouns = [];
-        const _ansLow = ans.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-        for(const [fr, en] of Object.entries(PAST_NOUN)){
-          const m = _ansLow.match(new RegExp("\\b" + fr + "\\b"));
-          if(m) _ansNouns.push([m.index, en]);
-        }
-        _ansNouns.sort((a,b)=>a[0]-b[0]);
-        if(_ansNouns.length>=2){
-          const oldPair = _ansNouns.slice(0,2).map(([,en])=>({is:en, looks:[], count:1, value:null}));
-          const oldSet = new Set(oldPair.map(r=>r.is));
-          sc.prevPair = oldPair;
-          sc.pastFocus = true;
-          if(sc.row.some(r=>r && oldSet.has(r.is))){
-            const repl = FALLBACK_REPL.find(p => !oldSet.has(p[0].is) && !oldSet.has(p[1].is)) || FALLBACK_REPL[0];
-            sc.row = repl.map(r => Object.assign({}, r));
-          }
-        } else {
-          const oldPair = sc.row.map(r => (r && r.was) ? Object.assign({}, r.was, {count:r.count||1, value:null}) : Object.assign({}, r));
-          const oldSet = new Set(oldPair.map(r => r && r.is));
-          const repl = FALLBACK_REPL.find(p => !oldSet.has(p[0].is) && !oldSet.has(p[1].is)) || FALLBACK_REPL[0];
-          sc.prevPair = oldPair;
-          sc.pastFocus = true;
-          sc.row = repl.map(r => Object.assign({}, r));
-        }
-      }
-    }
-    const its = pt.items || [];
-    for(let i=0; i<its.length; i++){
-      const it = its[i];
-      if(!it || !/c'était/i.test(it.teacher||"") || !it.scene || !it.scene.row || it.scene.row.length!==1) continue;
-      const want = nounOf(it.answer);
-      if(!want) continue;
-      const ansL = String(it.answer||"").toLowerCase();
-      const wantCnt = /\bquatre\b/.test(ansL) ? 4 : /\btrois\b/.test(ansL) ? 3 : /\bdeux\b/.test(ansL) ? 2 : 1;
-      let prevSpec = null;
-      for(let k=i-1; k>=Math.max(0, i-3); k--){
-        const p = its[k], r = p && p.scene && p.scene.row;
-        if(r && r.length===1 && r[0] && r[0].is===want){ prevSpec = Object.assign({}, r[0], {count:wantCnt}); break; }
-      }
-      if(!prevSpec) prevSpec = {is:want, looks:[], count:wantCnt, value:null};
-      it.scene = Object.assign({}, it.scene, {prevCard:prevSpec});
-      if(i>0 && its[i-1] && rowKey(its[i-1].scene)===rowKey(it.scene) && !/c'était/i.test(its[i-1].teacher||"")){
-        its[i-1].scene = Object.assign({}, its[i-1].scene, {prevCard:prevSpec});
-      }
-    }
-  }
-})();
 const LESSONS = GEN.length ? GEN : LESSONS_HANDBUILT;
 const ORDER = LESSONS.flatMap(l=>l.exercises.map(e=>({lesson:l.id, ex:e.id})));   // every exercise, in course order
 const nextExId = exId => { const i=ORDER.findIndex(o=>o.ex===exId); return i>=0 && i+1<ORDER.length ? ORDER[i+1].ex : null; };
@@ -2375,7 +2271,21 @@ function save(){
   if(!USERS.list.some(x=>x.id===KEY_ID)) return;      // (.77) this learner has been removed: nothing of theirs is written again
   for(let k=0;k<4;k++){ try{ localStorage.setItem(KEY, JSON.stringify(S)); break; }
     catch(e){ if(!S.trace || S.trace.length<50) break; S.trace.splice(0, Math.ceil(S.trace.length/2)); S.trace.push({t:new Date().toISOString(), task:"", phase:"", ev:"FAULT STORAGE FULL: the oldest half of the trace was dropped so that the place in the course could be saved"}); } }
-  backupUsersIDB(); renderPanel(); }
+  requestBackup();
+  if(!$("panel").hidden) renderPanel();
+  else if($("userName").textContent!==currentUser().name) $("userName").textContent=currentUser().name;
+}
+let backupTimer=0;
+function flushBackup(){
+  if(!backupTimer) return;
+  clearTimeout(backupTimer); backupTimer=0;
+  backupUsersIDB();
+}
+function requestBackup(){
+  if(!backupTimer) backupTimer=setTimeout(flushBackup,750);
+}
+addEventListener("pagehide",flushBackup);
+document.addEventListener("visibilitychange",()=>{if(document.hidden) flushBackup();});
 // Change who is using the app: this user's state is saved (short), the other becomes current, and the page starts again at
 // that user's place. Starting again is what stops the sound and the microphone cleanly, whatever was going on.
 function switchUser(id){
@@ -2670,15 +2580,66 @@ const clipName = url => url.replace(/^audio\//,"").replace(/\.mp3$/,"");
    signature (a clip recorded again has another entry, so another signature; .70 kept a clip a day before looking at it again). The
    service worker makes the same signature (sw.js, clipSig). The site ignores the "?s=". */
 const clipSig = e => { const s=JSON.stringify(e); let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; } return h.toString(36); };
-function clipFile(url){ const m=/^audio\/(teacher|learner)\/(.+)\.mp3$/.exec(url), who=m && {teacher:TEACHER, learner:LEARNER}[m[1]], e=who && who.index && who.index[m[2]];
-  return e ? url+"?s="+clipSig(e) : url; }
-/* a clip that had no answer (no connection) is asked for again when the lesson's set is (lessonLoad) */
-/* (speed, stage 2) a clip the service worker keeps under the very signature asked for is read straight from its copy (no request: the worker
-   is not even woken); any other is asked of the site through the worker */
-async function clipGet(url){ const f=clipFile(url), s=f.split("?s=")[1]||"";
-  if(window.caches) try{ const r=await caches.match(new URL(url, location.href).href, {cacheName:CACHE_V}); if(r && (!s || r.headers.get("x-ff-sig")===s)){      /* (a clip the index does not name: as the worker gives it, the copy kept) */ const b=await r.arrayBuffer(); CLIPS.kept[url]=true; return b; } }catch(e){}
-  const r=await fetch(f); return r.ok ? r.arrayBuffer() : null; }
-function clipForget(url){ delete CLIPS.raw[url]; delete CLIPS.here[url]; delete CLIPS.none[url]; delete CLIPS.lost[url]; delete CLIPS.kept[url]; const m=/^audio\/teacher\/(.*)\.mp3$/.exec(url); if(m) delete TEACHER.raw[m[1]]; }
+// The base and overlay indexes are a pair. A partial one silently chooses
+// the wrong speaker or path, so retry before presenting the first prompt.
+async function audioIndex(who, name){
+  const path="audio/"+name+"/index.json?v="+APP_VERSION;
+  const load=async url=>{
+    const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),12000);
+    try{
+      const r=await fetch(url,{signal:abort.signal});
+      if(!r.ok) throw Error("index "+r.status);
+      const ix=await r.json();
+      if(!ix || !Object.keys(ix).length) throw Error("empty index");
+      return ix;
+    }finally{ clearTimeout(timer); }
+  };
+  try {
+    const [base,extra]=await Promise.all([load("../"+path),load(path)]);
+    who.v2=new Set(Object.keys(extra));
+    who.index=Object.assign(base,extra);
+    return true;
+  } catch(e){ trace(name+" audio index unavailable: "+e.message); return false; }
+}
+async function requireIndexes(){
+  await LESSON_SET.indexes();
+  if(!TEACHER.index) TEACHER.ready=audioIndex(TEACHER,"teacher");
+  if(!LEARNER.index) LEARNER.ready=audioIndex(LEARNER,"learner");
+  await LESSON_SET.indexes();
+  return !!(TEACHER.index && LEARNER.index);
+}
+const signedCache="ff-v2-audio:"+new URL("./", location.href).pathname;
+let voiceCache;
+function clipFile(url){
+  const m=/^(?:\.\.\/)?audio\/(teacher|learner)\/(.+)\.mp3$/.exec(url);
+  const who=m && (m[1]==="teacher"?TEACHER:LEARNER);
+  const entry=who && who.index && who.index[m[2]];
+  return entry ? url+"?s="+clipSig(entry) : url;
+}
+async function clipGet(url){
+  const file=clipFile(url), signed=file!==url;
+  let cache;
+  if(signed && window.caches) try{
+    cache=await (voiceCache ||= caches.open(signedCache));
+    const hit=await cache.match(file);
+    if(hit){ const bytes=await hit.arrayBuffer(); CLIPS.kept[url]=true; return bytes; }
+  }catch{ voiceCache=null; }
+  const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),15000);
+  try{
+    const r=await fetch(file,{signal:abort.signal});
+    if(r.status!==200) throw Error("clip "+r.status);
+    const bytes=await r.arrayBuffer();
+    if(!bytes.byteLength) throw Error("empty clip");
+    // Persist first-install downloads even before a service worker controls us.
+    if(cache) cache.put(file,new Response(bytes,{headers:{"Content-Type":"audio/mpeg"}})).catch(()=>{});
+    return bytes;
+  }finally{ clearTimeout(timer); }
+}
+function clipForget(url){
+  for(const map of [CLIPS.raw,CLIPS.here,CLIPS.none,CLIPS.lost,CLIPS.kept,CLIPS.late,clipBufs]) delete map[url];
+  const m=/^(?:\.\.\/)?audio\/teacher\/(.+)\.mp3$/.exec(url);
+  if(m){ delete TEACHER.raw[m[1]]; delete TEACHER.buf[m[1]]; }
+}
 function clipRaw(url, ahead){
   if(!(url in CLIPS.raw)){ if(!ahead && CLIPS.on) trace("FAULT clip fetched during the lesson: "+clipName(url));
     CLIPS.raw[url]=clipGet(url).catch(()=>{ CLIPS.lost[url]=true; return null; }).then(b=>{ CLIPS.here[url]=true; if(!b) CLIPS.none[url]=true; return b; });
@@ -2697,7 +2658,7 @@ function teacherKey(text, slow){ let k=clipKey(text);
   if(/\?\s*$/.test(text) && TEACHER.index && TEACHER.index[k+"_q"]) k+="_q";
   if(slow && TEACHER.index && TEACHER.index[k+"_slow"]) k+="_slow";
   return k; }
-TEACHER.ready = Promise.all([fetch("../audio/teacher/index.json").then(r=>r.ok?r.json():{}).catch(()=>({})), fetch("audio/teacher/index.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([b,v2])=>{ TEACHER.v2=new Set(Object.keys(v2||{})); TEACHER.index=Object.assign({},b,v2); }).catch(()=>{});
+TEACHER.ready=audioIndex(TEACHER,"teacher");
 const NARRATOR = {index:{}, noFile:{}};      // (16 Nov) no narrator any more: its explanations are cards (explain); nothing of audio/narrator is asked for
 NARRATOR.ready = Promise.resolve();
 /* (speed, stage 2; the owner, 16 Nov 14:00: "When the user just wants to repeat a specific exercise, the app should load only that
@@ -2725,21 +2686,50 @@ NARRATOR.ready = Promise.resolve();
    - The plan of the place (what a tap on Start would present) is read in on Home, quietly, after the first screen and after a lesson
      ends (the next lesson's bytes): a tap on Start then has nothing left to wait for. */
 const exById = id => { for(const L of LESSONS){ const e=L.exercises.find(x=>x.id===id); if(e) return e; } return null; };
-function runPlan(){ const out=[], seen=new Set(), push=e=>{ if(e && !seen.has(e.id)){ seen.add(e.id); out.push(e); } }, fin=S.finished||{}, del=S.delayed||[];
-  const lesson=li=>{ let L=LESSONS[li]; if(!L) return; let all=false;
-    if(L.exercises.every(e=>fin[e.id])){ all=true; if(li+1<LESSONS.length) L=LESSONS[++li]; }      // a finished lesson: the start goes on to the next (or the last again)
-    const left=L.exercises.filter(e=>all || !fin[e.id]);
-    if(all || !fin[L.exercises[0].id]){      // a lesson's start: R4c (as r4cFor decides it, without its record), then the delayed tests due there
-      const P=li>0 ? LESSONS[li-1] : null;
-      if(isFirmCheck(P)){ const R=S.r4c && S.r4c[P.id];
+function runPlan(){
+  const out=new Map(), fin=S.finished||{}, del=S.delayed||[];
+  const replay=window.SHELL?.G?.replay;
+  const push=ex=>{ if(ex) out.set(ex.id, replay?.run ? selectedExercise(ex,replay) : ex); };
+  function due(lesson,match){
+    if(replay) return;
+    for(const d of del.filter(match)){
+      const ex=exById(d.ex);
+      if(!ex || out.has(ex.id)) continue;
+      const records=del.filter(x=>x.ex===d.ex &&
+        (x.dueLessonStart===lesson.id || lesson.exercises.some(e=>e.id===x.dueAfterEx)));
+      const subset=selectedDelayed(ex,records,lesson.id);
+      if(subset.parts.length) out.set(ex.id,subset);
+    }
+  }
+  function lesson(li){
+    let L=LESSONS[li];
+    if(!L) return;
+    const all=L.exercises.every(e=>fin[e.id]);
+    if(all && li+1<LESSONS.length) L=LESSONS[++li];
+    if(all || !fin[L.exercises[0].id]){
+      const P=LESSONS[li-1];
+      if(isFirmCheck(P)){
+        const R=S.r4c?.[P.id];
         if(R){ if(R.to===L.id) (R.left||[]).forEach(id=>push(exById(id))); }
-        else if(!L.exercises.some(e=>e.id in (S.exHadError||{}))){ const pend=new Set(del.map(d=>d.ex)); P.exercises.filter(e=>(S.exHadError||{})[e.id]===true || pend.has(e.id)).forEach(push); } }
-      del.filter(d=>d.dueLessonStart===L.id).forEach(d=>push(exById(d.ex))); }
-    push(left[0]); del.forEach(d=>push(exById(d.ex))); left.forEach(push); };
-  if(S.detour){ const d=S.detour; for(const leg of [{lesson:d.lesson, ids:d.ids}].concat(d.more||[])) (leg.ids||[]).forEach(id=>{ if(!fin[id]) push(exById(id)); });
-    if(d.back) lesson(Math.min(d.back.lesson, LESSONS.length-1)); }
-  else lesson(S.lesson);
-  return out; }
+        else if(!L.exercises.some(e=>e.id in (S.exHadError||{}))){
+          const pend=new Set(del.map(d=>d.ex));
+          P.exercises.filter(e=>S.exHadError?.[e.id] || pend.has(e.id)).forEach(push);
+        }
+      }
+      due(L,d=>d.dueLessonStart===L.id);
+    }
+    for(const ex of L.exercises){
+      if(all || !fin[ex.id]) push(ex);
+      due(L,d=>d.dueAfterEx===ex.id);
+    }
+  }
+  if(S.detour){
+    const d=S.detour;
+    for(const leg of [d,...(d.more||[])]) for(const id of leg.ids||[]) if(!fin[id]) push(exById(id));
+    if(d.back) lesson(Math.min(d.back.lesson,LESSONS.length-1));
+  }else lesson(S.lesson);
+  return [...out.values()];
+}
 /* the clips of one exercise (or of any value: the strings in it) */
 function clipsOf(v, slow){ const tix=TEACHER.index, lix=LEARNER.index, urls=new Set(), read=new Set(); if(!tix) return urls;
   const learner=t=>{ if(!lix) return; for(const pre of ["", "julie ", "man ", "woman "]){ const u=LEARNER_CLIP(pre+t), k=u.replace(/^.*audio\/learner\//,"").replace(/\.mp3$/,""); if(lix[k]) urls.add(u); } };
@@ -2750,7 +2740,9 @@ function clipsOf(v, slow){ const tix=TEACHER.index, lix=LEARNER.index, urls=new 
   const walk=v=>{ if(typeof v==="string") text(v); else if(Array.isArray(v)){ v.forEach(walk); if(v.length>1 && v.every(x=>typeof x==="string")) text(v.join(" ")); } else if(v && typeof v==="object") for(const x in v) walk(v[x]); };
   try{ walk(v); }catch(e){}
   return urls; }
-function unitClips(ex){ let slow=true; try{ slow=/"slow":true/.test(JSON.stringify(ex.parts)); }catch(e){} const urls=clipsOf(ex.parts, slow);
+function unitClips(ex){
+  const items=ex.parts.flatMap(p=>p.items);
+  const urls=clipsOf(items.flatMap(t=>[t.teacherUnits,t.questionUnits,t.answerUnits,t.expect,t.corr,t.confirm]),items.some(t=>t.slow));
   try{ const say=voiceLine; ex.parts.forEach(p=>p.items.forEach(it=>{      // learnerLines, for this exercise
     if(it.type==="model" && it.voice && it.voice!=="teacher") urls.add(LEARNER_CLIP(say(it.voice, it.answerUnits)));
     if(it.cueVoice && it.questionUnits.length){ if(it.questionUnits.points) for(const u of it.questionUnits) urls.add(LEARNER_CLIP(say(it.cueVoice, [u])));      // (.90) a cue with cue points: each unit its own clip (cueAs)
@@ -2766,18 +2758,27 @@ function unitClips(ex){ let slow=true; try{ slow=/"slow":true/.test(JSON.stringi
     const rj="Répète : "+a.charAt(0).toLowerCase()+a.slice(1);
     const use = (TEACHER.index && TEACHER.index[teacherKey(rj)]) ? [rj] : ["Répète :", a];
     clipsOf(use, false).forEach(u=>urls.add(u)); })); }catch(e){}
-  return [...urls]; }
+  return [...urls].filter(url=>{
+    const key=url.split("/").pop().replace(/\.mp3$/,"");
+    return !!(url.includes("/learner/") ? LEARNER.index[key] : TEACHER.index[key]);
+  }); }
 function commonClips(){ const urls=clipsOf(["Vas-y.", "Non.", "Oui.", "Touche.", "À toi.", "Lis.", "Compte.", "Écoute.", "Avec moi.", "Répète :", "Je m'appelle "+VOCAB.claire.name+"."]);
   try{ ["paul","julie"].forEach(w=>urls.add(LEARNER_CLIP(voiceLine(w, ["Je m'appelle "+VOCAB[w].name+"."])))); }catch(e){}
   return [...urls]; }
 /* the plan now, with its clips (made again only when the place has changed) */
 const PLAN = {now:null, key:"", pos:-1, gen:0};
-function planNow(){ const units=runPlan(), key=units.map(e=>e.id).join(" ");
+function planNow(){ const units=runPlan(), key=units.map(e=>e.id+":"+e.parts.flatMap(p=>p.items.map(t=>t.id)).join(",")).join(" ");
   if(PLAN.now && PLAN.key===key) return PLAN.now;
   const common=commonClips(), seen=new Set(common), parts=units.map(e=>{ const full=unitClips(e); return {id:e.id, full, urls:full.filter(u=>!seen.has(u) && seen.add(u))}; });
   PLAN.key=key; PLAN.pos=-1; PLAN.now={units:parts, common, all:common.concat(...parts.map(p=>p.urls)), lessons:[...new Set(units.map(e=>e.id.replace(/E\d+$/,"").replace(/^L/,"")))]};
+  if(!CLIPS.on){
+    // Cache Storage holds reusable files. Keep only the active lesson's
+    // compressed bytes and decoded audio in memory across lessons.
+    for(const url of Object.keys(CLIPS.raw)) if(CLIPS.here[url] && !seen.has(url)) clipForget(url);
+    for(const key of Object.keys(TEACHER.buf)) if(!seen.has(teacherUrl(key))) delete TEACHER.buf[key];
+  }
   return PLAN.now; }
-const firstPart = P => { const out=P.common.slice(); for(let i=0;i<P.units.length && (i<1 || out.length<P.common.length+40) && i<2;i++) out.push(...P.units[i].full); return out; };      // the first exercise (and the second when the first has few clips)
+const firstPart = P => { const out=P.common.slice(); for(let i=0;i<P.units.length && (i<1 || out.length<P.common.length+40) && i<2;i++) out.push(...P.units[i].urls); return out; };      // the first exercise (and the second when the first has few clips)
 const clipHere = u => !!CLIPS.here[u] && !CLIPS.lost[u];
 function lessonClips(){ return planNow().all; }
 const LESSON_SET = { ready:null, wide:()=>LESSON_AT_ONCE };
@@ -2786,10 +2787,10 @@ LESSON_SET.indexes = () => Promise.all([TEACHER.ready, LEARNER.ready]);
    and not while a line is about to be said or is being said unless the exercise after the one being taught is not all there yet */
 function runAhead(P){ const gen=++PLAN.gen, list=P.all.filter(u=>!(u in CLIPS.raw)); let i=0;
   const leadOk=()=>{ const n=P.units[PLAN.pos+1]; return !CLIPS.on || !n || n.full.every(clipHere); };
-  const lane=async n=>{ while(i<list.length && gen===PLAN.gen){ if(BG.hold && leadOk()){ await bgFree(); continue; } if(CLIPS.on && n>=4){ await sleep(500); continue; } await clipRaw(list[i++], true); } };
+  const lane=async n=>{ while(i<list.length && gen===PLAN.gen){ if(BG.hold && leadOk()){ await bgFree(); continue; } if(CLIPS.on && n>=4) return; await clipRaw(list[i++], true); } };
   return Promise.all(Array.from({length:CLIPS_AT_ONCE}, (_, n)=>lane(n))).then(()=>P.all); }
 /* ask for the plan's clips now (on Home: quietly, after the first screen; again at the tap): resolves when the plan is all here */
-function lessonAhead(){ return LESSON_SET.indexes().then(()=>runAhead(planNow())); }
+function lessonAhead(){ return LESSON_SET.indexes().then(()=>TEACHER.index && LEARNER.index ? runAhead(planNow()) : []); }
 const lessonHere = () => !!(TEACHER.index && LEARNER.index) && firstPart(planNow()).every(clipHere);
 /* waiting for clips under the loading screen (the start's first part; an exercise whose clips are not all there at its start): the bar
    counts them; no connection and some not kept: "This lesson needs a connection the first time. Trying again…" and asked for again (at once
@@ -2810,14 +2811,13 @@ async function waitClips(get, LABEL){
         if((await Promise.race([waitRetry, cancelProm]))==="cancelled") break;
         lost.forEach(clipForget); last=performance.now(); }
       else if(round++>=4) break;      // again if the place has changed meanwhile (the shell's choice of lesson)
-      const all=clipsAhead(get(), LESSON_SET.wide, (d,t,u)=>{ last=performance.now(); off=off && !!CLIPS.lost[u]; show(d, t, off ? NEEDS : null); });
+      const all=clipsAhead(get(), LESSON_SET.wide, (d,t,u)=>{ if(cancelled || stuck) return; last=performance.now(); off=off && !!CLIPS.lost[u]; show(d, t, off ? NEEDS : null); });
       const dog=new Promise(r=>{ const w=setInterval(()=>{ if(performance.now()-last>25000){ clearInterval(w); r("stuck"); } }, 1000); all.then(()=>clearInterval(w)); cancelProm.then(()=>clearInterval(w)); });
       const res=await Promise.race([all, dog, cancelProm]);
       if(res==="cancelled") break;
       if(res==="stuck"){ stuck=true; get().filter(u=>!clipHere(u)).forEach(u=>{ CLIPS.late[u]=true; }); break; } }
   } finally { try{ window.SPLASH && SPLASH.cancel && SPLASH.cancel(null); }catch(e){} }
   return {ms:Math.round(performance.now()-t0), told, stuck, cancelled}; }
-const CACHE_V="ff-v2-shell-22";      // the service worker's copy of the voices (sw.js: CACHE), read by the page itself (clipGet)
 const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phone's copy, "+urls.filter(u=>CLIPS.here[u] && !CLIPS.kept[u] && !CLIPS.none[u]).length+" from the site";
 /* THE TAP ON START WAITS HERE, under the loading screen, until the first part of the run's plan is on the phone (the start button's
    handler calls it after the faces and the microphone); the rest follows behind. LOADING.soon is set at the tap itself so that the
@@ -2826,9 +2826,14 @@ const keptOf = urls => urls.filter(u=>CLIPS.kept[u]).length+" read from the phon
    (warmPictures): where the clips are already on the phone (the usual start from Home; until now nothing was shown there, and Home
    stood still for as long as the drawing took), and where they are still coming in: there the pictures are drawn while the clips
    load, not after them. A line names the path and the time the screen was up. */
+const LOAD_CANCEL=Symbol("load cancelled");
 const LOADING = {on:false, soon:false};
 async function lessonLoad(){
-  try{ await LESSON_SET.indexes(); }catch(e){}
+  if(!await requireIndexes()){
+    LOADING.soon=false; SPLASH.done();
+    alert("The recordings could not be loaded. Check your connection and try again. Your place is saved.");
+    return {cancelled:true};
+  }
   const P=planNow(), first=()=>firstPart(planNow());
   trace("lesson content: "+P.all.length+" clips for this run: "+P.units.length+" exercise(s) of Lesson"+(P.lessons.length>1?"s ":" ")+P.lessons.join(", ")+" ("+P.units.slice(0,4).map(u=>u.id).join(", ")+(P.units.length>4?" …":"")+"); its first part: "+first().length+" clips ("+first().filter(clipHere).length+" already here)");
   PLAN.gen++;      // what was being read in on Home stops: the first part has the link to itself
@@ -2890,11 +2895,6 @@ async function warmPictures(quiet){      // quiet: the loading screen's bar and 
         if(withP){ bw="both"; ba=sc.learnerDoing || sc.teacherDoing; bo={pair:[sc.learnerDoing ? "you" : "marie", withP], withP}; }
         else bo=Object.assign({}, b[2], {left:true}); }
       if(b && b[0]==="pair"){ fig("marie", b[1]); fig("you", b[2].you); } else if(b && b[0]!=="handed") fig(bw, ba, bo);
-      // (.93; truth93 PICTURE FIRST BUILT, the naming of an action word on "Dis.": L4E13's models, L5E11-a1 ...) litPlay draws the card a spoken
-      // model or test points at once more, as the lit card (spec.moving): that picture is drawn ahead too
-      if((it.kind==="model" || it.kind==="test") && !it.tap){ const m=/^s(\d+)$/.exec(it.at||""), x=m && row[+m[1]];
-        if(x && typeof x==="object" && x.is==="picture card" && x.doing && ACT_NAME[x.doing] && !/^(not )?smiling$/.test(x.doing)){
-          const y=Object.assign({}, x, {moving:true}); add("row|"+JSON.stringify(y), ()=>picture(y)); } }
       const acts = it.kind==="show" || it.kind==="do" || it.kind==="figure";
       if(acts && it.act && it.act!=="tap"){      // presentAct: Marie does it (show), the learner's figure does it, or Pierre's / Sylvie's (a figure item on their place)
         const m=/^s(\d+)$/.exec(it.at||""), x=m && row[+m[1]], by=x && typeof x==="object" && (x.person==="paul" || x.person==="julie") ? x.person : null;
@@ -2943,6 +2943,7 @@ async function unitReady(ex){ if(!ex) return; let P=PLAN.now; if(!P) return; let
   PLAN.pos=i; const urls=P.units[i].full.filter(u=>!CLIPS.late[u]); if(urls.every(clipHere)) return;      // (a clip the 25 s watchdog has already let the start through without is not waited for again)
   trace("loading: "+urls.filter(u=>!clipHere(u)).length+" clip(s) of "+ex.id+" not on the phone yet at its start: a short loading screen");
   const w=await waitClips(()=>urls, "Loading…"); try{ SPLASH.done(); }catch(e){}
+  if(w.cancelled) throw LOAD_CANCEL;
   trace("loading: "+ex.id+"'s clips "+(urls.every(clipHere) ? "are on the phone" : "are not all there (let through)")+" ("+w.ms+" ms)"); }
 async function teacherBuf(k){
   if(!(k in TEACHER.buf)) TEACHER.buf[k]=(async()=>{
@@ -2963,7 +2964,9 @@ async function teacherBuf(k){
     }
     const raw=await teacherRaw(k); if(!raw||!actx) return null; return await actx.decodeAudioData(raw.slice(0));
   })().catch(()=>null);
-  return TEACHER.buf[k];
+  const result=await TEACHER.buf[k];
+  if(!result) delete TEACHER.buf[k];
+  return result;
 }
 /* Lip-sync self-check (Jon 9 Nov: "how can you figure this out yourself?"). For every clip the app measures how far
    the speaker runs behind the audio clock, how late the start timer fired, and the longest gap between animation frames,
@@ -3098,7 +3101,9 @@ const clipBufs={};
 async function learnerClip(text){
   const url=LEARNER_CLIP(text);
   if(!(url in clipBufs)) clipBufs[url]=(async()=>{ audioUnlock(); const raw=await clipRaw(url); if(!raw) throw new Error("no clip "+url); return await actx.decodeAudioData(raw.slice(0)); })().catch(e=>{ trace(String(e.message||e)); return null; });      // (speed) the bytes are on the phone since the start (lessonClips): decoded here
-  return clipBufs[url];
+  const result=await clipBufs[url];
+  if(!result) delete clipBufs[url];
+  return result;
 }
 /* Fetch ahead the model learners' clips the course uses (what Pierre and Sylvie say in a model, the cues they say
    themselves, and their own-name answers), so each starts on time. Only clips that exist are asked for: asking for one per word of the vocabulary gave
@@ -3120,7 +3125,7 @@ function learnerLines(lessons){
 }
 function preloadLearner(){}
 const LEARNER = {index:null};       // .24: audio/learner/index.json {key: {text, dur, w: the onset of each written word}} for the moving outline and the touches
-LEARNER.ready = Promise.all([fetch("../audio/learner/index.json").then(r=>r.ok?r.json():{}).catch(()=>({})), fetch("audio/learner/index.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([b,v2])=>{ LEARNER.v2=new Set(Object.keys(v2||{})); LEARNER.index=Object.assign({},b,v2); }).catch(()=>{});
+LEARNER.ready=audioIndex(LEARNER,"learner");
 async function playLearner(text, delay=0){       // resolves when the clip has finished (false if there is no clip)
   const buf=await learnerClip(text); if(!buf || !actx) return false;
   await audioFresh(text);
@@ -3301,13 +3306,13 @@ const NOUN_FORMS = [...new Set(Object.values(VOCAB).filter(v=>v.kind==="object")
 const ON_FORMS = [...new Set(Object.values(VOCAB).filter(v=>v.verb && v.on==="only").flatMap(v=>[v.name, v.tu, v.il, v.alone].filter(Boolean)))].map(reEsc).join("|");
 const ELLE_FORMS = [...new Set(Object.entries(VOCAB).filter(([k,v])=>v.verb && !v.on && !k.endsWith("_pp")).flatMap(([,v])=>[v.name, v.tu, v.il, v.alone].filter(Boolean)))].map(reEsc).concat(["sappelle"]).join("|");
 const INF_FORMS = Object.values(VOCAB).filter(v=>v.inf).map(v=>reEsc(v.name)).join("|");
-const RE_ELLE_VERB = new RegExp("(^| )(?:un|a en|a) (?=(?:"+ELLE_FORMS+")(?: |$))","g"), RE_IL_VERB = new RegExp("(^| )(?:y en|y|en) (?=(?:"+VERB_FORMS+")(?: |$))","g");
+const RE_ELLE_VERB = new RegExp("(^| )(?:un|a en|a) (?!fait(?: |$))(?=(?:"+ELLE_FORMS+")(?: |$))","g"), RE_IL_VERB = new RegExp("(^| )(?:y en|y|en) (?=(?:"+VERB_FORMS+")(?: |$))","g");
 const RE_ON_VERB = new RegExp("(^| )un (?=(?:"+ON_FORMS+")(?: |$))","g"), RE_ETON_VERB = new RegExp("(^| )(?:et on|un et) (?=(?:"+VERB_FORMS+")(?: |$))","g");
 const RE_ELLE_VA = new RegExp("(^| )(?:un|à) (?=va (?:pas )?(?:"+INF_FORMS+")(?: |$))","g");
 const RE_JE_VAIS = new RegExp("(^| )(?:chat|chien|ça) (?:va|vais|vas) (?=(?:pas )?(?:"+INF_FORMS+")(?: |$))","g");
 const RE_DES_NOUN = new RegExp("(^| )table (?=(?:"+NOUN_FORMS+")(?: |$))","g"), RE_CETAIT_NOUN = new RegExp("(^| )c'était (?=(?:"+NOUN_FORMS+")(?: |$))","g");
 const RE_SYLVIE = new RegExp("(^| )souris (?=(?:"+VERB_FORMS+"|et)(?: |$))","g");
-const RE_IL_NOUN = new RegExp("(^| )(?:il|elle) (?=(?:"+NOUN_FORMS+")(?: |$))","g");
+const RE_IL_NOUN = new RegExp("(^| )(?:il|elle) (?!(?:porte|montre)(?: |$))(?=(?:"+NOUN_FORMS+")(?: |$))","g");
 const MULTI = Object.values(VOCAB).flatMap(v=>v.accept.filter(a=>a.includes(" ")).map(a=>[new RegExp("(^| )"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?= |$)","g"), "$1"+v.name.toLowerCase()]));
 function tokensOf(text){
   // (.126, F-33/F-06) strip fillers and collapse immediate repeats before fused-unit joins and the mid-phrase "ça" strike rule
@@ -3425,8 +3430,7 @@ function stripEcho(toks, echoes){
    Terry, Chloe (the same last sound); "pierre" for Peter, Claire, Karen; "sylvie" for Sophie, Sidney, Cilla.
    A learner whose own name could be heard as that course name is therefore never marked wrong for it. ownMaybe: the same
    name, the same first sound, nearly the same spelling, the same last sound, or (for Pierre) an "air" sound in it. With
-   these the same 496 gave no false error. And whatever the typed name, a learner heard to say the same course name three
-   times running is believed (presentTest), the name is remembered (S.ownAlias) and the run file says so. */
+   these the same 496 gave no false error. */
 const EE = /(ie|i|y|ee|ey|ye|is|it|ix|oe|eigh|phoebe|daphne|penelope|hermione|persephone|calliope|ariadne|niamh)$/;
 const NAME_ENDS = [[EE, EE], [/(r|re)$/, /(r|re|rs|res|rd|rt)$|[ae]i?r+[aeiouy]/]];     // [the course name, the typed name]
 function firstSound(f){
@@ -3440,7 +3444,7 @@ function firstSound(f){
 }
 function ownMaybe(key){
   if(!S.learnerName) return true;                                   // no name typed: nothing to check against
-  if((S.ownAlias||[]).includes(key)) return true;
+
   const c=fold(VOCAB[key].name.toLowerCase());
   return normalise(S.learnerName).split(/[ -]/).filter(Boolean).some(w=>{ const f=fold(w);
     return f===c || VOCAB[key].accept.includes(w) || firstSound(f)===firstSound(c) || lev(f,c)<=2 || NAME_ENDS.some(([rc,rf])=>rc.test(c) && rf.test(f)); });
@@ -3474,6 +3478,7 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   const fil = normalise(text).split(" ").filter(w=>FILLERS.includes(w)), hesNote = w => "a hesitation before the answer: accepted (the listener wrote \""+w+"\")";
   const accept = (want, tt, nr, note) => {
     if(want[want.length-1]==="REST"){      // the learner's own name comes next: a course person's name there is someone else's
+      if(tt.length<want.length && !/\S+\s+\[unk\]\s*$/.test(heard.raw||"")) return {ok:false,reason:"missing name"};
       const r=nameOf(tt[want.length-1]||"");
       if(r && !r.near && VOCAB[r.n].kind==="person" && !ownMaybe(r.n)) return {ok:false, reason:"said "+VOCAB[r.n].name+"'s name, not their own", otherName:r.n};
     }
@@ -3607,6 +3612,8 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
       if(want.length>=2 && want[want.length-1]!=="REST" && t.length>want.length && t.length<=want.length+3){
         const lead = t.slice(0, t.length - want.length), tail = t.slice(-want.length);
         const nr = fits(want, tail);
+        // "elle y a" is not a restart of "il y a".
+        if(/^ily/.test(tail[0]) && /^(il|elle)$/.test(lead.at(-1)) && !/\bil y /.test(normalise(text))) continue;
         if(nr && !nr.length && lead.every(w => _SC_OK.has(w) || tail.includes(w))){
           return {...accept(want, tail, nr, "self-corrected mid-utterance"), selfCorrected:true};
         }
@@ -3638,53 +3645,6 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   if(whole.length>=2 && t.length===whole.length){
     const fitsAt = (e,w)=> SLOT[e] ? SLOT[e].includes(w) : (VOCAB[e] && VOCAB[e].accept.includes(w)) || (nameOf(w)||{}).n===e;
     const bad = whole.map((e,i)=>[e,t[i]]).filter(([e,w])=>!fitsAt(e,w));
-    /* je / tu: the listener cannot yet be trusted to tell them apart. Synthetic voices, 10 Nov 2026: "je marche" came out as
-       "tu marches" for 9 of 16 English voices and "tu souris" as "je souris" for 6 of 16 French ones. Refusing a right
-       answer on the very contrast being taught would teach the opposite, so when the verb is right and the only mismatch
-       is je for tu or tu for je, the answer is accepted and the run file says so (FAULT PERSON UNSURE): the recording is
-       kept, and the run doctor's re-listening decides what was said. To be removed when real recordings show the
-       listener can be trusted here. */
-    /* .20: but not when what was heard there is another subject the course teaches (il, elle, on, a person's name). Until
-       Lesson 4 no answer had one of those before the verbs of je / tu; from Lesson 5 "Il danse.", "On saute.", "Pierre marche."
-       are answers, and this rule would have passed 36 such pairs as "unsure" ("Il danse." for "Tu danses."). The listener does
-       not write them for je / tu: of 416 synthetic clips of the je / tu answers of Lessons 5-10 (208 English, 208 French),
-       none began with il, elle, on or a name (English "je": je 22, tu 24, other words 82 of 128: chat, chien, ça, pas…). */
-    /* Rulings of 11 Nov 2026 (the learner wrongly corrected for a right answer is the worse fault; the recording is kept):
-       - "tu vas X" for "je vais X" and the reverse: the je / tu pair again, with its verb form (English "je vais danser"
-         came out as "tu vas danser" for 5 of 16): accepted, not judged on the person.
-       - "un" + verb where "on" or "elle" is expected (un danse: on 6, elle 3 of 16; un saute: on 3, elle 7; un marche: on 3,
-         elle 4): accepted as unsure.
-       - "elle" + verb for "on" + verb and the reverse (3-4 of 16 for marche): unsure, unless the part being run asks for
-         both (judgePart: then the part is there to tell them apart, and the answer is judged as heard). */
-    /* (.59; the reader of Lessons 1-6: in "Je fais quoi ?" -> "Tu danses." the learner's likeliest error is "Je danse.", the person of
-       the question said back, and the rule above passed it as unsure every time: it was never corrected) Where the question itself is
-       about je or tu ("Je fais quoi ?", "Tu fais quoi ?", "Tu vas faire quoi ?": the cue begins with the person) and what was heard is
-       that SAME person, the answer is judged: it is the question's person said back. Only that direction: "je" heard for "tu" after
-       "Répète : tu danses." or after "Tu fais quoi ?" stays unsure as before. Measured 15 Nov 2026 (the app's listener, the word list of
-       L6E17 / L5E19): the course's three voices, 21 clips of je / tu + verb, the person heard right 21 of 21; Jon's and two other testers'
-       own recordings of "Je m'appelle …" and "Tu t'appelles …" (dev/real_audio), heard against the same phrases with the
-       other person: the "je" of 240 recordings heard as je 240 times (Jon 131, two others 56, 53 unnamed), the "tu" of 86 (all
-       Jon's) heard as tu 85 times (once the whole line was heard as "je m'appelle Marie"). So a right "Tu danses." taken for "Je danse."
-       is rare (about one in a hundred on the one voice measured), and then corrected once, while the error itself was never corrected. */
-    const echoed = (e, w) => { const q=String(curCue||"").trim();
-      if(/^dis\s*:\s*tu\b/i.test(q) && e==="TU" && SLOT.JE.includes(w)) return true;
-      // (.137; Richard L9 #171/#172 audit) Check trailing "Et toi ?" / "Et moi ?" BEFORE leading "Je dessine." so "Je dessine. Et toi ?" -> cp="TU", catching "tu danses" for "je danse"!
-      const cp = /\?\s*$/.test(q) ? (/\bet\s+toi\b/i.test(q) ? "TU" : /\bet\s+moi\b/i.test(q) ? "JE" : /^(je|j')\s/i.test(q) ? "JE" : /^(?:tu\s|dis\s*:\s*tu\s)/i.test(q) ? "TU" : null) : null;
-      return !!cp && cp!==e && SLOT[cp].includes(w); };
-    { const e0=whole[0], e1=whole[1], w0=t[0], w1=t[1], rest=bad.every(([e])=>e===e0 || e===e1);
-      if(bad.length===2 && rest && ((e0==="JE" && e1==="VAIS" && SLOT.VA.includes(w1)) || (e0==="TU" && e1==="VA" && SLOT.VAIS.includes(w1))) && echoed(e0, w0))
-        return {ok:false, reason:"said \""+w0+" "+w1+"\" for \""+SLOT_WORD[e0]+" "+(e0==="TU"?"vas":"vais")+"\": the person of the question said back", person:true};
-      if(bad.length===2 && rest && ((e0==="JE" && e1==="VAIS" && SLOT.TU.includes(w0) && SLOT.VA.includes(w1)) || (e0==="TU" && e1==="VA" && SLOT.JE.includes(w0) && SLOT.VAIS.includes(w1))))
-        return {ok:true, reason:"FAULT PERSON UNSURE: heard \""+w0+" "+w1+"\" where \""+SLOT_WORD[e0]+" "+(e0==="TU"?"vas":"vais")+"\" was expected; accepted, not judged on the person", unsure:"person"};
-      if(bad.length===1 && bad[0][0]===e0 && (e0==="ON" || e0==="ELLE")){
-        const both = !judgePart || (judgePart.on && judgePart.elle);
-        if(w0==="un" || (!both && (e0==="ON" ? SLOT.ELLE : SLOT.ON).includes(w0)))
-          return {ok:true, reason:"FAULT PERSON UNSURE: heard \""+w0+"\" where \""+SLOT_WORD[e0]+"\" was expected; accepted, not judged on the person", unsure:"person"}; } }
-    const otherSubject = w => SLOT.IL.includes(w) || SLOT.ELLE.includes(w) || SLOT.ON.includes(w) || ["moi","toi","nous","vous","mon","ma","ton","ta"].includes(w) || (VOCAB.moi && VOCAB.moi.accept.includes(w)) || (VOCAB.toi && VOCAB.toi.accept.includes(w)) || ((nameOf(w)||{}).n && VOCAB[nameOf(w).n].kind==="person" && !nameOf(w).near);
-    if(bad.length===1 && (bad[0][0]==="JE" || bad[0][0]==="TU") && echoed(bad[0][0], bad[0][1]))
-      return {ok:false, reason:"said \""+bad[0][1]+"\" for \""+SLOT_WORD[bad[0][0]]+"\": the person of the question said back", person:true};
-    if(bad.length===1 && (bad[0][0]==="JE" || bad[0][0]==="TU") && !otherSubject(bad[0][1]))      // whatever short word was heard in its place ("un danses", "pomme danses": 4 of 16 English voices)
-      return {ok:true, reason:"FAULT PERSON UNSURE: heard \""+bad[0][1]+"\" where \""+SLOT_WORD[bad[0][0]]+"\" was expected; accepted, not judged on the person", unsure:"person"};
     /* (.89; the run doctor, run of 19 Nov 2026 21:38, Lesson 4) A sound-alike that makes no French answer in its place (SOUND_ALIKE).
        The owner's "Toi, c'est Pierre." / "Toi, c'est Sylvie." came out as "trois c'est pierre / sylvie" four times in one run
        (L4E2-a7, L4E2-a8, L4E6-b2, L4E6-b4, first tries) and were corrected; every retest was heard right. On those four recordings
@@ -3802,7 +3762,7 @@ const normSaid = t => (t||"").toLowerCase().replace(/[’`]/g,"'").replace(/[^a-
    "Bois." The listener's word list is built from these, and its own spelling of what it heard is compared with them. */
 function phraseOf(want){ const ws=want.filter(x=>x!=="REST");
   const w=ws.map((x,i)=>{ const prev=ws[i-1]; if(x==="VA" && prev==="TU") return "vas"; if(SLOT_WORD[x]) return SLOT_WORD[x]; const v=VOCAB[x]; if(!v) return x;
-    if(v.kind==="object" && (prev==="DES" || prev==="LES" || /^n(?:[2-9]|10)$/.test(prev||""))) return v.pl || v.name+"s";
+    if(v.kind==="object" && (prev==="DES" || prev==="LES" || /^n(?:[2-9]|1[0-9]|20)$/.test(prev||""))) return v.pl || v.name+(/[sxz]$/.test(v.name)?"":v.name.endsWith("eau")?"x":"s");
     if(v.tu && prev==="TU") return v.tu;
     if(v.il && (prev==="IL" || prev==="ELLE" || prev==="ON" || (VOCAB[prev] && VOCAB[prev].kind==="person"))) return v.il;
     if(v.alone && i===0) return v.alone;
@@ -3814,7 +3774,7 @@ let KEEP_THIS=false;
 async function keepClip(audio){
   if(!S.settings.keepAudio && !KEEP_THIS) return null;       // KEEP_THIS (.24): an answer of a sound-pair task is always kept, so that it can be ruled on from the recording
   const id=USERS.current+"_c"+Date.now().toString(36)+(clipSeq++);      // the user's id first: whose recording it is
-  try{ await clipStore("put", id, LISTENER.wav(audio)); SESSION.clips.push(id); if(SESSION.clips.length%10===0 || clipSeq>=CLIP_CAP) pruneClips(USERS.current, CLIP_CAP); return id; }catch(e){ return null; }
+  try{ await clipStore("put", id, LISTENER.wav(audio)); SESSION.clips.push(id); if(SESSION.clips.length%10===0) pruneClips(USERS.current, CLIP_CAP); return id; }catch(e){ return null; }
 }
 /* Every answer is recorded, whichever recogniser judges it (Jon 9 Nov: "the real audio of what happened is the ground truth").
    While Chrome's recogniser listens, the app records the same microphone in parallel. Some phones may not allow two
@@ -4057,7 +4017,7 @@ function vowelLeLaRescue(text, expect, allW, audio){
 function _fftPow(audio, s0, L, N){
   const re = new Float64Array(N), im = new Float64Array(N);
   const M = Math.min(L, N);
-  for(let i=0; i<M; i++){ const win = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (M - 1)); re[i] = audio[s0 + i] * win; }
+  for(let i=0; i<M; i++){ const win = M===400 ? endWindow[i] : 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (M - 1)); re[i] = audio[s0 + i] * win; }
   for(let i=1, j=0; i<N; i++){
     let bit = N >> 1;
     for(; j & bit; bit >>= 1) j ^= bit;
@@ -4242,63 +4202,59 @@ function vowelIE(text, expect, allW, audio){
   if(!said) return null;
   return {text: want.join(" "), wrote: got.slice(i, i+(et?2:1)).join(" "), ratio:+ratio.toFixed(2), said};
 }
-/* (.113; Jon 30 Nov L11E14-a3: "Elle aime sauter." heard by Vosk as "elle aime saute" despite clear 130 ms voiced /e/ tail)
-   When an -er infinitive is expected after a carrier verb and Vosk writes its consonant-final stem (e.g. saute for sauter), check the
-   last 220 ms of active speech for a clear voiced front-vowel /e/ (F2 band 1650-2750 Hz dominating 750-1500 Hz mid band, voiced >= 40 ms).
-   Genuine finite stems ("saute", "danse", "marche") score 0 ms / <= 0.17 ratio and stay rejected. */
-const INF_CARRIERS = new Set(["aime","aimes","adore","adores","va","vas","vais","veut","veux","peut","peux","pas"]);
-const INF_STEMS = {sauter:"saute", danser:"danse", manger:"mange", voyager:"voyage", dessiner:"dessine", marcher:"marche", parler:"parle", regarder:"regarde", toucher:"touche", ecouter:"ecoute", arriver:"arrive", donner:"donne", aimer:"aime", adorer:"adore", chanter:"chante"};
-function infinitiveER(text, expect, audio){
-  if(!text || !audio || audio.length < 1600) return null;
-  const want = listenerWords(phraseOf(expect).toLowerCase().replace(/[.!?,]/g," ").replace(/\s+/g," ").trim()).split(" ");
-  const got = text.split(" ");
-  if(want.length < 2 || got.length !== want.length) return null;
-  const lastW = want[want.length - 1], stem = INF_STEMS[lastW], prevW = want[want.length - 2];
-  if(!stem || !INF_CARRIERS.has(prevW)) return null;
-  if(got[got.length - 1] !== stem || got.slice(0, -1).join(" ") !== want.slice(0, -1).join(" ")) return null;
-  const SR = 16000, N = 400, H = 160;
-  const frames = [];
-  for(let k = 0; k + N <= audio.length; k += H){
-    let en = 0; for(let i = 0; i < N; i++) en += audio[k+i]*audio[k+i];
-    frames.push([Math.sqrt(en / N + 1e-12), k]);
-  }
-  if(!frames.length) return null;
-  const peak = Math.max(...frames.map(f => f[0]));
-  let endI = -1; for(let i = frames.length - 1; i >= 0; i--) if(frames[i][0] > 0.14 * peak){ endI = i; break; }
-  if(endI < 0) return null;
-  const i0 = Math.max(0, endI - 21);
-  let eFrames = 0, maxRatio = 0;
-  const bandE = (k, freqs) => {
-    let tot = 0;
-    for(const f of freqs){
-      const w = 2 * Math.PI * f / SR, c = 2 * Math.cos(w);
-      let s1 = 0, s2 = 0;
-      for(let i = 0; i < N; i++){ const win = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)); const s0 = audio[k+i] * win + c * s1 - s2; s2 = s1; s1 = s0; }
-      tot += s1*s1 + s2*s2 - c*s1*s2;
+// A short stop followed by a distinct voiced final vowel is additional
+// rejection evidence. Never turn a rejected infinitive into an acceptance.
+// 16 kHz, 25 ms Hann windows every 10 ms. Compare the front vowel band
+// with the middle band, low harmonics and high-frequency frication.
+function releaseVowel(audio,frames,peak,stem){
+  let i=frames.length-1;
+  while(i>=0 && frames[i][0]<=peak*.09) i--;
+  if(i<4) return null;
+  // Frication followed by a separate voiced vowel. Exclude /n/ and /l/
+  // endings where the finite form itself has a voiced release.
+  const sibilant=/^(danse|marche|mange|touche|voyage)$/.test(stem);
+  let noise=0,tail=0,last=-1,tailRatio=0,stop=null,count=0,maxRatio=0;
+  for(let j=Math.max(0,i-(sibilant?17:10));j<=i;j++){
+    const [level,k]=frames[j];
+    if(level<peak*.06) continue;
+    const pw=_fftPow(audio,k,400,512);
+    const band=(from,to)=>{let v=1e-13;for(let b=from;b<to;b++) v+=pw[b];return v;};
+    const lo=band(4,23),mid=band(23,51),hi=band(51,92),hiss=band(92,249);
+    const ratio=hi/mid,relative=hi/lo,balance=lo/(mid+hi+hiss);
+    if(sibilant && balance<.09){ noise++; tail=0; tailRatio=0; }
+    const afterNoise=noise>=2 && j>i-8 && level>peak*.08 && ratio>3 && balance>.5;
+    const afterStop=j>=i-10 && level>=peak*.085 && ratio>1.6 && relative>.005 && relative<3 && hi/hiss>.6;
+    if(!afterNoise && !afterStop) continue;
+    let voiced=0;
+    for(let lag=42;lag<220;lag++){
+      let ac=0;
+      for(let x=0;x<400-lag;x++) ac+=audio[k+x]*audio[k+x+lag];
+      voiced=Math.max(voiced,ac/(level*level*400));
+      if(voiced>.30 || (!afterNoise && voiced>.24)) break;
     }
-    return tot;
-  };
-  const F_MID = [800, 950, 1100, 1250, 1400], F_F2 = [1750, 1950, 2150, 2350, 2550], F_HI = [4200, 5000, 5800, 6600];
-  for(let idx = i0; idx <= endI; idx++){
-    const [rms, k] = frames[idx];
-    if(rms <= 0.12 * peak) continue;
-    let r0 = 0; for(let i = 0; i < N; i++) r0 += audio[k+i]*audio[k+i];
-    if(!(r0 > 1e-10)) continue;
-    let maxAc = 0;
-    for(let lag = 45; lag <= 220; lag += 2){
-      let acc = 0; for(let i = 0; i + lag < N; i++) acc += audio[k+i]*audio[k+i+lag];
-      if(acc > maxAc) maxAc = acc;
-    }
-    const voic = maxAc / r0;
-    if(voic <= 0.45) continue;
-    const eMid = bandE(k, F_MID), eF2 = bandE(k, F_F2), eHi = bandE(k, F_HI);
-    const ratio = eF2 / (eMid + 1e-12);
-    if(ratio > maxRatio) maxRatio = ratio;
-    if(ratio > 0.8 && eF2 / (eHi + 1e-12) > 1.2) eFrames++;
+    if(afterNoise && voiced>.30){ last=j;tail++;tailRatio=Math.max(tailRatio,ratio); }
+    if(!afterStop || voiced<=.24) continue;
+    if(stop===null) stop=j>=2 && frames.slice(Math.max(0,j-7),j).some(f=>f[0]<peak*.05);
+    maxRatio=Math.max(maxRatio,ratio);
+    count++;
   }
-  const eMs = eFrames * 10;
-  if(eMs >= 50 && maxRatio >= 3.0) return {text: want.join(" "), wrote: stem, wantWord: lastW, eMs, ratio: +maxRatio.toFixed(2)};
-  return null;
+  if(tail>=3 && last>=i-2) return {eMs:tail*10,ratio:+tailRatio.toFixed(2)};
+  return stop && count>=4 ? {eMs:count*10,ratio:+maxRatio.toFixed(2)} : null;
+}
+const endWindow=Float64Array.from({length:400},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/399));
+const erWords=new Set(Object.values(VOCAB).filter(v=>v.inf && /er$/i.test(v.name)).map(v=>v.name.toLowerCase()));
+function reachedInfinitive(){
+  if(!VOSK.from) return false;
+  if(VOSK.firstInfSource!==VOSK.from){
+    VOSK.firstInfSource=VOSK.from;
+    VOSK.firstInf=[Infinity,Infinity];
+    for(const [phrase,pos] of VOSK.from){
+      const [l,e]=VOSK.firstInf;
+      if(pos && (pos[0]<l || (pos[0]===l && pos[1]<e)) && erWords.has(phrase.split(" ").at(-1))) VOSK.firstInf=pos;
+    }
+  }
+  const [l,e]=VOSK.firstInf;
+  return S.lesson>l || (S.lesson===l && S.ex>=e);
 }
 const FINITE_STEMS_ER = new Set(["saute","danse","marche","parle","mange","chante","dessine","voyage","touche","regarde","ecoute","donne"]);
 function finiteNotInfER(text, expect, audio){
@@ -4308,17 +4264,7 @@ function finiteNotInfER(text, expect, audio){
   if(!want.length) return null;
   const lastW = want[want.length - 1];
   if(!FINITE_STEMS_ER.has(lastW)) return null;
-  if(typeof VOSK !== "undefined" && VOSK.from && typeof S !== "undefined"){
-    const nowL = S.lesson || 0, nowE = S.ex || 0;
-    const infSet = new Set(Object.keys(VOCAB).filter(k => VOCAB[k] && VOCAB[k].inf && /er$/i.test(VOCAB[k].name || "")).map(k => VOCAB[k].name.toLowerCase()));
-    let infReached = false;
-    for(const [p, pos] of VOSK.from.entries()){
-      if(!pos || pos[0] > nowL || (pos[0] === nowL && pos[1] > nowE)) continue;
-      const pw = p.split(" ");
-      if(infSet.has(pw[pw.length - 1])){ infReached = true; break; }
-    }
-    if(!infReached) return null;
-  }
+  if(!reachedInfinitive()) return null;
   const SR = 16000, N = 400, H = 160, frames = [];
   for(let k = 0; k + N <= audio.length; k += H){
     let en = 0; for(let i = 0; i < N; i++) en += audio[k+i]*audio[k+i];
@@ -4326,42 +4272,8 @@ function finiteNotInfER(text, expect, audio){
   }
   if(!frames.length) return null;
   const peak = Math.max(...frames.map(f => f[0]));
-  let endI = -1; for(let i = frames.length - 1; i >= 0; i--) if(frames[i][0] > 0.14 * peak){ endI = i; break; }
-  if(endI < 0) return null;
-  const i0 = Math.max(0, endI - 21);
-  let eFrames = 0, maxRatio = 0;
-  const bandE = (k, freqs) => {
-    let tot = 0;
-    for(const f of freqs){
-      const w = 2 * Math.PI * f / SR, c = 2 * Math.cos(w);
-      let s1 = 0, s2 = 0;
-      for(let i = 0; i < N; i++){ const win = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)); const s0 = audio[k+i] * win + c * s1 - s2; s2 = s1; s1 = s0; }
-      tot += s1*s1 + s2*s2 - c*s1*s2;
-    }
-    return tot;
-  };
-  const F_F1 = [220, 320, 420, 520, 640], F_MID = [800, 950, 1100, 1250, 1400], F_F2 = [1750, 1950, 2150, 2350, 2550], F_HI = [4200, 5000, 5800, 6600];
-  for(let idx = i0; idx <= endI; idx++){
-    const [rms, k] = frames[idx];
-    if(rms <= 0.12 * peak) continue;
-    let r0 = 0; for(let i = 0; i < N; i++) r0 += audio[k+i]*audio[k+i];
-    if(!(r0 > 1e-10)) continue;
-    let maxAc = 0;
-    for(let lag = 45; lag <= 220; lag += 2){
-      let acc = 0; for(let i = 0; i + lag < N; i++) acc += audio[k+i]*audio[k+i+lag];
-      if(acc > maxAc) maxAc = acc;
-    }
-    if(maxAc / r0 <= 0.45) continue;
-    const eF1 = bandE(k, F_F1), eMid = bandE(k, F_MID), eF2 = bandE(k, F_F2), eHi = bandE(k, F_HI);
-    const ratio = eF2 / (eMid + 1e-12);
-    if(ratio > 0.8 && eF2 / (eHi + 1e-12) > 1.2 && eF2 / (eF1 + 1e-12) >= 0.02){
-      if(ratio > maxRatio) maxRatio = ratio;
-      eFrames++;
-    }
-  }
-  const eMs = eFrames * 10;
-  if(eMs >= 60 && maxRatio >= 5.0) return {wantWord: lastW, eMs, ratio: +maxRatio.toFixed(2)};
-  return null;
+  const extra=releaseVowel(audio,frames,peak,lastW);
+  return extra?{wantWord:lastW,...extra}:null;
 }
 function splitWordStart(text, words, expect, alsoOk=[]){
   const tw=(text||"").split(" ").filter(Boolean); if(tw.length<2 || expect.includes("REST")) return null;
@@ -4465,11 +4377,11 @@ function droppedWordAlt(text, expect, alsoOk, allW, sound){ const c=[...alsoOk];
 async function listenVosk(expect, alsoOk=[]){
   stopRec();
   const cue=curCue, either=/(^| )ou( |$)/.test(normalise(cue||""));
-  let gram=courseGrammar(expect);
+  let gram=recognitionGrammar(expect,alsoOk);
   if(either){ try{ const g=JSON.parse(gram), q=normalise(cue); if(g.includes("[unk]") && !g.includes(q)){ g.unshift(q); gram=JSON.stringify(g); } }catch(e){} }
   const rec=new VOSK.model.KaldiRecognizer(16000, gram);    // made in the worker while the cue finishes
   await synthIdle(); const cueEnd=lastSpeechEnd;
-  try{ await LISTENER.micOn(); }catch(e){ trace("microphone unavailable: "+e.message); recogBroken=true; signal("listen"); return listenManual(expect); }
+  try{ await LISTENER.micOn(); }catch(e){ try{rec.remove();}catch{} trace("microphone unavailable: "+e.message); recogBroken=true; signal("listen"); return listenManual(expect,alsoOk); }
   trace("mic open"); traceLit("mic open");
   const sigT=setTimeout(()=>{ signal("listen"); trace("signal: green border "+(Date.now()-cueEnd)+" ms after the cue ended"); }, Math.max(0, SIGNAL_DELAY-(Date.now()-cueEnd)));
   /* The end of the teacher's own question can reach the microphone from the speaker (echo cancellation is off: it puts
@@ -4704,9 +4616,6 @@ async function listenVosk(expect, alsoOk=[]){
   if(!v.ok){ const vw=vowelIE(text, expect, allW, cap.all); if(vw){ const r=judge(vw.text, expect, [], alsoOk, {raw:vw.text}); if(r.ok){      // (.90) IL / ELLE BY THE VOWEL (vowelIE)
     trace("IL / ELLE BY THE VOWEL: the listener wrote \""+vw.wrote+"\"; the vowel's F2/F1 is "+vw.ratio+" ("+(vw.said==="il"?"[i]":"[ɛ]")+"): heard as \""+vw.text+"\"");
     v={...r, reason:"the vowel decided: the listener wrote \""+text+"\"", vowel:vw.ratio}; } } }
-  if(!v.ok){ const inf=infinitiveER(text, expect, cap.all); if(inf){ const r=judge(inf.text, expect, [], alsoOk, {raw:inf.text}); if(r.ok){
-    trace("INFINITIVE -ER BY VOWEL: the listener wrote \""+inf.wrote+"\" for \""+inf.wantWord+"\"; final /e/ voiced "+inf.eMs+" ms (F2/mid "+inf.ratio+"): heard as \""+inf.text+"\"");
-    v={...r, reason:"the vowel decided (-er): the listener wrote \""+text+"\"", infVowel:inf.ratio}; } } }
   if(!v.ok && cap.all && allW.length){ const vcc=vowelChatChienRescue(text, expect, allW, cap.all); if(vcc){ const r=judge(vcc.text, expect, [], alsoOk, {raw:vcc.text}); if(r.ok){
     trace("CHAT NOT CHIEN BY FORMANTS: the listener wrote \""+text+"\"; F1min="+vcc.f1Min+" Hz, F2med="+vcc.f2Med+" Hz, F2p75="+vcc.f2P75+" Hz, F2/F1="+vcc.ratio+": heard as \""+vcc.text+"\"");
     v={...r, reason:"the vowel decided (chat): the listener wrote \""+text+"\"", vowelChat:vcc.ratio}; } } }
@@ -5411,7 +5320,10 @@ function genPicture0(e){
   pos.slice(0,n).forEach(([dx,dy])=>{ const c=document.createElementNS(svgNS,"g"); c.setAttribute("transform",`translate(${80+dx-80*k} ${100+dy-100*k}) scale(${k})`); c.appendChild(onePicture(e)); g.appendChild(c); });
   return g;
 }
-function picture(spec){ if(typeof spec==="object") return genPicture(spec);
+window.FIG_CARDS_MOVE=true;
+function picture(spec){
+  if(spec?.is==="picture card" && spec.doing && !/^(not )?smiling$/.test(spec.doing)) return genPicture({...spec,moving:true});
+  if(typeof spec==="object") return genPicture(spec);
   const [id,inst]=spec.split(":"); const k=VOCAB[id].kind;
   return k==="person" ? portrait(id) : k==="number" ? numberCard(id) : objectPicture(id, +inst||1); }
 // a numeral card (DISE Lesson 1, Exercise 4 shows the numerals 1–4); numerals, unlike French words, do not mislead pronunciation
@@ -5430,7 +5342,10 @@ const frameRow=document.getElementById("frameRow"), fL=document.getElementById("
 function buildRow(items, area={y:24, h:190}, prevCard=null, prevPair=null, pastFocus=false, negCard=null){
   // one row up to five pictures; six to ten (Lesson 10: ten numerals) in two rows, read left to right, top row first
   // area (.24): the row stands lower and smaller when a line of things to count is above it (counting silently, then the numerals)
-  frameRow.replaceChildren(); LIT.slot=null; LIT.g=null;
+  frameRow.replaceChildren();
+  for(const key of Object.keys(BOUNDS)) if(/^s\d+$/.test(key) || key==="prev" || key==="present"){
+    delete TARGET[key]; delete BOUNDS[key];
+  }
   if(prevPair && prevPair.length===2 && items.length===2){
     // (.133; Jon 5 Dec L17-L18 audit) 2-object past-tense transformation:
     // earlier pair moved UP and GREYED OUT (dashed past outline + gold focus frame when asking about the past)
@@ -5441,6 +5356,8 @@ function buildRow(items, area={y:24, h:190}, prevCard=null, prevPair=null, pastF
     const pBand=document.createElementNS(svgNS,"g");
     pBand.innerHTML=`<rect x="${ux0-8}" y="${uy-6}" width="${(ux1+uw)-(ux0)+16}" height="${uh+12}" rx="16" fill="#f3f0fa" fill-opacity="0.72" stroke="${pastFocus?"#d4a017":"#b8aed8"}" stroke-width="${pastFocus?3.2:1.6}" stroke-dasharray="${pastFocus?"":"6 4"}"/>`;
     frameRow.appendChild(pBand);
+    BOUNDS.prev={x:ux0-6,y:uy-4,w:ux1+uw-ux0+12,h:uh+8,r:12};
+    TARGET.prev={x:200,y:uy+uh/2};
     prevPair.forEach((pItem, pi)=>{
       const px = pi===0 ? ux0 : ux1;
       const pg=document.createElementNS(svgNS,"g");
@@ -5450,6 +5367,11 @@ function buildRow(items, area={y:24, h:190}, prevCard=null, prevPair=null, pastF
       const pIn=document.createElementNS(svgNS,"g"); pIn.setAttribute("transform",`scale(${uk.toFixed(4)})`);
       pIn.setAttribute("clip-path","url(#cardClip)"); pIn.appendChild(picture(pItem)); pg.firstChild.appendChild(pIn);
       frameRow.appendChild(pg);
+      if(PAST_SHIFT && pg.animate){
+        const origin=pi===0?28:212;
+        pg.animate([{transform:"translate("+origin+"px,24px) scale("+(160/uw)+")",opacity:1},
+          {transform:"translate("+px+"px,"+uy+"px) scale(1)",opacity:.58}],{duration:520,easing:"ease-out"});
+      }
     });
     // Compact backward past-tense badge nestled right between the two greyed-out upper cards
     const sw=document.createElementNS(svgNS,"g");
@@ -5468,8 +5390,13 @@ function buildRow(items, area={y:24, h:190}, prevCard=null, prevPair=null, pastF
       const inner=document.createElementNS(svgNS,"g"); inner.setAttribute("transform",`scale(${lk.toFixed(4)})`);
       inner.setAttribute("clip-path","url(#cardClip)"); inner.appendChild(picture(it)); g.firstChild.appendChild(inner);
       frameRow.appendChild(g);
-      BOUNDS["s"+i]={x, y:ly, w:lw, h:lh};
+      BOUNDS["s"+i]={x, y:ly, w:lw, h:lh, r:9};
+      TARGET["s"+i]={x:x+lw/2,y:ly+lh*.62};
+      if(PAST_SHIFT && g.animate) g.animate([{opacity:0},{opacity:1}],{duration:480});
+
     });
+    BOUNDS.present={x:lx0,y:ly,w:lx1+lw-lx0,h:lh,r:9};
+    TARGET.present={x:200,y:ly+lh/2};
     return;
   }
   if(negCard && items.length===1 && items[0]!=null){
@@ -5501,6 +5428,8 @@ function buildRow(items, area={y:24, h:190}, prevCard=null, prevPair=null, pastF
     const pw=w*0.68, ph=h*0.68, pk=pw/160, px=Math.max(18, Math.round(xCur - pw - 26)), py=y0+(h-ph)/2;
     const pg=document.createElementNS(svgNS,"g"); pg.setAttribute("transform",`translate(${px.toFixed(1)},${py.toFixed(1)})`);
     pg.setAttribute("opacity","0.44"); pg.style.filter="saturate(0.35)"; pg.dataset.slot="prev";
+    BOUNDS.prev={x:px,y:py,w:pw,h:ph,r:Math.max(8,16*pk)};
+    TARGET.prev={x:px+pw/2,y:py+ph*.62};
     pg.innerHTML=`<g class="cardIn">${CARD(pw, ph, Math.max(8, 16*pk))}</g>`;
     const pInner=document.createElementNS(svgNS,"g"); pInner.setAttribute("transform",`scale(${pk.toFixed(4)})`); pInner.setAttribute("clip-path","url(#cardClip)"); pInner.appendChild(picture(prevCard)); pg.firstChild.appendChild(pInner);
     frameRow.appendChild(pg);
@@ -5583,7 +5512,7 @@ function boxOf(sc){ return !sc ? null : sc.handed ? ["handed", sc.handed, {}] : 
   : sc.teacherDoing ? ["marie", sc.teacherDoing, {}] : sc.learnerDoing ? ["you", sc.learnerDoing, {}]
   : sc.teacherWill ? ["marie", sc.teacherWill, {will:true}] : sc.learnerWill ? ["you", sc.learnerWill, {will:true}]      // going to do it: standing, holding the picture card of the action
   : sc.teacherDid ? ["marie", sc.teacherDid, {stopped:true}] : sc.learnerDid ? ["you", sc.learnerDid, {stopped:true}] : sc.learnerFace ? ["you", "face", {face:sc.learnerFace}] : null; }
-const sceneKey = sc => (sc.row ? "row:"+JSON.stringify(sc.row)+JSON.stringify(sc.side||{}) : sc.L+"|"+sc.R)+(sc.strip?"|strip:"+JSON.stringify(sc.strip):"")+(sc.claireTag===false?"|notag":"")+BOX_KEYS.map(k=>sc[k]?"|"+k+":"+sc[k]:"").join("")+(sc.bothPair?"|bp:"+sc.bothPair.join(","):"")+(sc.handed?"|handed:"+JSON.stringify(sc.handed):"")+(sc.prevCard?"|prev:"+JSON.stringify(sc.prevCard):"")+(sc.negCard?"|neg:"+JSON.stringify(sc.negCard):"")+(sc.peerBack?"|pb:"+sc.peerBack:"")+(sc.hideTutor?"|ht:1":"");
+const sceneKey = sc => (sc.row ? "row:"+JSON.stringify(sc.row)+JSON.stringify(sc.side||{}) : sc.L+"|"+sc.R)+(sc.strip?"|strip:"+JSON.stringify(sc.strip):"")+(sc.claireTag===false?"|notag":"")+BOX_KEYS.map(k=>sc[k]?"|"+k+":"+sc[k]:"").join("")+(sc.bothPair?"|bp:"+sc.bothPair.join(","):"")+(sc.handed?"|handed:"+JSON.stringify(sc.handed):"")+(sc.prevCard?"|prev:"+JSON.stringify(sc.prevCard):"")+(sc.prevPair?"|pair:"+JSON.stringify(sc.prevPair):"")+(sc.pastFocus?"|past":"")+(sc.negCard?"|neg:"+JSON.stringify(sc.negCard):"")+(sc.peerBack?"|pb:"+sc.peerBack:"")+(sc.hideTutor?"|ht:1":"");
 /* (speed, 16 Nov; QA 7b.3) The stage's first scene was drawn at the start, 330 ms of a slow phone's start for a stage that lies hidden
    under the start screen. It is drawn once the first screen is shown (stageFirst, while the phone is idle), at the latest at the tap on
    Start, and always before any other scene: what the stage holds when a lesson begins is what it held before. */
@@ -5635,6 +5564,11 @@ async function setPortraits(sc){
   if(sc.row){ buildRow(sc.row, sc.strip ? {y:118, h:96} : (sc.hideTutor && sc.row.length===1) ? {y:145, h:340} : (BOARD_TALL && sc.row.length<=2) ? {y:24, h:166} : undefined, sc.prevCard||null, sc.prevPair||null, !!sc.pastFocus, sc.negCard||null); buildStrip(sc.strip, sc.row.length>0); fL.style.opacity=0; fR.style.opacity=0; frameRow.style.opacity=1; if(sc.negCard && BOUNDS.s0) goldOn('s0'); }
   else { slotL.replaceChildren(picture(sc.L)); slotR.replaceChildren(picture(sc.R)); fL.style.opacity=1; fR.style.opacity=1; frameRow.style.opacity=0;
     slotL.style.opacity=1; slotR.style.opacity=1; }
+  if(sc.timeline && !sc.prevPair && sc.row?.length===2 && BOUNDS.s0 && BOUNDS.s1){
+    const a=BOUNDS.s0,b=BOUNDS.s1;
+    BOUNDS.present={...a,w:b.x+b.w-a.x};
+    TARGET.present={x:200,y:a.y+a.h/2};
+  }
   setSideBadges(sc.side||{});
   { const tag=document.getElementById("claireTag"); if(tag) tag.style.opacity = sc.claireTag===false ? 0 : 1; }
   { const rm=document.getElementById("room"), inCorr=!!(rm && rm.classList.contains("corrMode")); const tut=document.getElementById("tutor"), ps=document.getElementById("peerStage"); if(!inCorr){ const hideT=!!(sc.hideTutor || sc.peerBack); if(tut) tut.style.opacity = hideT ? 0 : 1; if(ps){ ps.classList.remove("asking"); if(sc.peerBack && window.PICS && PICS.peerBack){ ps.replaceChildren(PICS.peerBack(sc.peerBack, VOCAB[sc.peerBack]?VOCAB[sc.peerBack].name:"")); ps.setAttribute("opacity","1"); ps.style.opacity="1"; } else { ps.setAttribute("opacity","0"); ps.style.opacity="0"; ps.replaceChildren(); } } } }
@@ -5679,6 +5613,21 @@ async function slideOff(){
 }
 async function thingGoes(it){
   const nextSc=sceneOf(it && it.scene);
+  if(nextSc?.timeline && (nextSc.prevPair || nextSc.prevCard)){
+    const old=nextSc.prevPair||[nextSc.prevCard];
+    const prior=curScene?.prevPair || (curScene?.prevCard && [curScene.prevCard]);
+    const same=curSceneKey && prior && JSON.stringify(prior)===JSON.stringify(old) &&
+      JSON.stringify(curScene.row)===JSON.stringify(nextSc.row);
+    if(!same){
+      // A targeted replay needs the original stimulus, not extra scored prompts.
+      if(!curSceneKey || prior || JSON.stringify(curScene?.row)!==JSON.stringify(old)){
+        await setPortraits({row:old,side:{}});
+        await sleep(750);
+      }
+      PAST_SHIFT=true;
+    }
+    return;
+  }
   if(nextSc && nextSc.prevCard){
     if(curScene && !curScene.prevCard && oneThingKey(curScene)===JSON.stringify(nextSc.prevCard)){
       trace("the previous card shifts left and fades as the new card enters"); PAST_SHIFT=true;
@@ -5821,7 +5770,7 @@ function thumb(){}
 let lastPoint=null; const armsGo=ARMS.go; ARMS.go=(p,ms)=>{ lastPoint=null; if(!PAIR.on){ goldOff(); selfTag(false); } return armsGo(p,ms); };      // (.85, S-1) a pair stays lit while her hands move (the ear of a correction), until the next thing is pointed at      // (figures 14) her own tag's ring goes when her hands do anything else
 // Jon 9 Nov 10:27: no pointing at the pictures; the gold border alone shows what the teacher means. Her hand still goes
 // to her chest for herself and opens to the learner ("your turn"), which a border cannot show.
-const ON_SCREEN = s => s==="L"||s==="R"||s==="pL"||s==="pR"||s==="strip"||s==="actMarie"||s==="actYou"||s==="actBox"||/^s\d+$/.test(s);
+const ON_SCREEN = s => s==="prev"||s==="present"||s==="L"||s==="R"||s==="pL"||s==="pR"||s==="strip"||s==="actMarie"||s==="actYou"||s==="actBox"||/^s\d+$/.test(s);
 // (.84) the person (or thing) at a place of the screen, by name: Marie for her own tag, the learner for "you"
 function goldWho(side){
   if(side==="self"||side==="actMarie"||side==="actBox") return VOCAB.claire.name; if(side==="you"||side==="actYou") return "you";
@@ -5922,9 +5871,9 @@ const sideOf = t => { if(t && typeof t==="object") t = t.at || t.target;
   if(curScene && curScene.alias && curScene.alias[t]) return curScene.alias[t];      // a picture shown as a small badge (see setPortraits)
   if(t==="you"){ const s=slotOfPerson("you"); if(s) return s; const bx=curScene?boxOf(curScene):null; if(bx && bx[0]==="pair" && BOUNDS.actYou) return "actYou"; }
   if(t==="self"||t==="claire"||t==="jmclaire") return "self";
-  if(t==="L"||t==="R"||t==="you"||t==="none"||t==="pL"||t==="pR"||t==="strip"||t==="actMarie"||t==="actYou"||t==="actBox"||/^s\d+$/.test(t||"")) return t;
+  if(t==="prev"||t==="present"||t==="L"||t==="R"||t==="you"||t==="none"||t==="pL"||t==="pR"||t==="strip"||t==="actMarie"||t==="actYou"||t==="actBox"||/^s\d+$/.test(t||"")) return t;
   if(!curScene || !t) return "R";
-  if(curScene.row){ const i=curScene.row.findIndex(x=>x.split(":")[0]===t); return "s"+Math.max(0,i); }
+  if(curScene.row){ const i=curScene.row.findIndex(x=>(typeof x==="string"?x.split(":")[0]:x?.person||x?.is)===t); return "s"+Math.max(0,i); }
   return curScene.L.split(":")[0]===t ? "L" : "R"; };
 const otherArm = side => armFor(side)==="L" ? "R" : "L";
 function palmUp(arm){ return {x: arm==="L"?176:224, y:528, shape:"palmup", rot:0, scale:1.38, fs:0.32}; }
@@ -6028,7 +5977,7 @@ async function askAndListen(task, expect, think=0, alsoOk=[], cued=false){
     await cueAs(task.cueVoice, task.questionUnits, task.cueAt, task);
     return listenT(task, expect, alsoOk);
   }
-  if(task.questionUnits && task.questionUnits.points) cueMark(task.questionUnits.points[0]); else pointAt(task); litPlay(task);           // focus: the gold border comes on as she speaks (.59: a lit action card moves from here); (.90) a cue with cue points: its first place
+  if(task.questionUnits && task.questionUnits.points) cueMark(task.questionUnits.points[0]); else pointAt(task);           // focus: the gold border comes on as she speaks (.59: a lit action card moves from here); (.90) a cue with cue points: its first place
   if(think) await sleep(think);
   await say(task.w1 ? w1Units(task) : task.questionUnits, "tutor", undefined, 0);          // cue: the learner's turn follows at once
   return listenT(task, expect, alsoOk);          // signal at 0.5 s, then the learner responds
@@ -6565,12 +6514,12 @@ async function presentTap(t, {retest=false, firstSeen=null, cued=false}={}){
   const r = await tapWait(t.targets, TAP_WINDOW); tapSignal(null); signal(false);
   const ok = !!r && t.correct.includes(r.slot);
   const isFirst = firstSeen && !retest && !t.leadHand && !firstSeen.has(t.id);
-  if(isFirst){ firstSeen.add(t.id); const f=(S.ftc[ctx.exKey]=S.ftc[ctx.exKey]||{new:{c:0,n:0}, review:{c:0,n:0}}); f[t.tag].n++; if(ok) f[t.tag].c++; }
+  if(isFirst){ firstSeen.add(t.id); recordFirst(t,ok); }
   ctx.firm=ctx.firm||{}; ctx.slow=ctx.slow||{};
   if(ok && !retest) ctx.firm[t.target]=(ctx.firm[t.target]||0)+1; if(!ok){ ctx.firm[t.target]=0; }
   logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, cue:"tap", said:t.questionUnits.join(" "), expected:t.correct.map(s=>slotName(t.scene, s)).join(" or "), heard:[],
             tapped: r ? slotName(t.scene, r.slot) : null, tappedSlot: r ? r.slot : null, expectedSlot: t.correct.join(" or "), shown: slotsShown(t), latencyMs: r ? r.ms : null, ...(r && r.early ? {duringCue:true, tapAtMs:r.at} : {}),
-            result: ok ? "correct" : "ERROR", reason: ok ? "" : r ? "tapped the wrong picture" : "no tap in "+(TAP_WINDOW/1000)+" s", first:!!isFirst, retest, delayed:!!ctx.delayedRec,
+            result: ok ? "correct" : "ERROR", reason: ok ? "" : r ? "tapped the wrong picture" : "no tap in "+(TAP_WINDOW/1000)+" s", first:!!isFirst, retest, role:reviewRole(t), delayed:!!ctx.delayedRec,
             ...(t.ear ? {ear:true} : {}), ...(t.tapInfo ? {discriminates:t.tapInfo.discriminates, heardOnly:t.tapInfo.heardOnly, chance:t.tapInfo.chance} : {})});
   save();
   LAST_TEST={id:t.id, ok, retest};
@@ -7200,7 +7149,7 @@ async function presentGenModel(m){
   // the script's "Écoute." is not said (Jon 9 Nov 14:21: adults who chose the app know to listen; it costs time)
   const listenFirst = m.teacherUnits.length && /^écoute\.?$/i.test(m.teacherUnits[0].trim());
   if(m.voice==="teacher") gestureEar();                     // the listening hand: this is not the learner's turn
-  if(m.at==="you"){ offering=true; await pointAt("you"); } else if(m.teacherUnits && m.teacherUnits.points && !listenFirst){ cueMark(m.teacherUnits.points[0]); litPlay(m); } else { await pointAt(m); litPlay(m); }      // (.59) a lit action card moves from the cue; (.90) a cue with cue points: its first place first
+  if(m.at==="you"){ offering=true; await pointAt("you"); } else if(m.teacherUnits && m.teacherUnits.points && !listenFirst){ cueMark(m.teacherUnits.points[0]); } else { await pointAt(m); }      // (.59) a lit action card moves from the cue; (.90) a cue with cue points: its first place first
   
   const rest_ = listenFirst ? m.teacherUnits.slice(1) : m.teacherUnits;
   if(rest_.length){ if(m.cueVoice) await cueAs(m.cueVoice, rest_, m.cueAt, m); else await say(rest_); await sleep((m.voice==="teacher"?300:500)+pace()); }
@@ -7313,41 +7262,6 @@ function actLoopMs(root){
 }
 const wholeLoop = (ms, root) => Math.max(ms, Math.round(actLoopMs(root||document.getElementById("actBox")))+80);      // +80 ms: the first frame is painted a frame or two after the picture is added
 new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) animFromStart(n); }).observe(document.documentElement, {childList:true, subtree:true});
-/* (.59; Jon's naming stage of an action word: Marie says "Dis." with one action card lit among the known action cards, the learner says
-   the word alone, "Danse.", and then the learner's own figure does it; Pierre and Sylvie model it first) The lit card shows its action
-   going on: from the cue until the answer the card the item points at plays its loop, the other cards stay still. Until .58 every
-   picture card was drawn still: a still smiling card beside the face not smiling reads, a still card of walking or talking reads less
-   well. Only a spoken model or test (never a tap) whose point is a picture card of an action. The card is drawn again moving (people.js
-   card, spec.moving): its loop begins at its first frame (animFromStart, as every animation), and it goes still again only when one
-   whole loop has been seen (litStill: the wait, if the answer came sooner, as wholeLoop does for a figure). Its correction lights the
-   same card, so it moves there too. Not the smile: its loop begins and ends on the face not smiling, the very card that stands beside it
-   (.53, Jon's run of 14 Nov 18:09: "Souris." answered by the face not smiling; a smile among pictures to choose from is the still
-   close-up smile), so the lit smiling card stays the still smile; seen on the first screens of .59, the moving one was a level mouth when
-   the turn opened. */
-const LIT={slot:null, g:null, spec:null, t0:0, ms:0};
-function litSlotOf(it){
-  if(!it || it.tapTask || !(it.type==="model" || (it.type==="task" && it.kind==="test"))) return null;
-  const side=sideOf(it); if(!/^s\d+$/.test(side||"")) return null;
-  const x=curScene && curScene.row && curScene.row[+side.slice(1)];
-  return x && typeof x==="object" && x.is==="picture card" && x.doing && ACT_NAME[x.doing] && !/^(not )?smiling$/.test(x.doing) ? side : null;
-}
-function litPlay(it){
-  const slot=litSlotOf(it); if(!slot || (LIT.slot===slot && LIT.g && LIT.g.isConnected)) return;
-  const holder=frameRow.querySelector(`[data-slot="${slot}"] .pic`); if(!holder) return;
-  if(LIT.g && LIT.g!==holder && LIT.g.isConnected && LIT.spec) LIT.g.replaceChildren(picture(LIT.spec));      // another card was moving: still at once
-  const spec=curScene.row[+slot.slice(1)];
-  holder.replaceChildren(picture(Object.assign({}, spec, {moving:true})));
-  Object.assign(LIT, {slot, g:holder, spec, t0:performance.now(), ms:actLoopMs(holder)});
-  trace(LIT.ms ? "the lit card plays its action: "+spec.doing+" ("+slot+", one loop "+Math.round(LIT.ms)+" ms)" : "the lit card has no loop to play: "+spec.doing+" (the picture library draws this action still: reading)");
-}
-async function litStill(){
-  if(!LIT.slot) return; const g=LIT.g, spec=LIT.spec;
-  const w=Math.round(LIT.ms+80-(performance.now()-LIT.t0));
-  if(w>0 && g && g.isConnected){ await sleep(w); trace("the lit card's loop seen whole: "+w+" ms more"); }
-  if(LIT.g!==g) return;      // drawn again meanwhile (a new scene, or another card lit)
-  LIT.slot=null; LIT.g=null; LIT.spec=null;
-  if(g && g.isConnected) g.replaceChildren(picture(spec));
-}
 function actBox(who, act, opt){
   const g=document.getElementById("actBox"); if(!g) return;
   if(!who){ g.setAttribute("opacity",0); g.replaceChildren(); ACTBOX.key=null; delete BOUNDS.actMarie; delete BOUNDS.actYou; delete BOUNDS.actBox; return; }
@@ -7512,7 +7426,6 @@ async function presentModel(m){
   if(m.gen){ if(goldThingOf(m)) await goldClear(m.at);
     if(m.qIntro && !S.qIntroSeen) await presentQIntro(m);
     await presentGenModel(m);
-    await litStill();      // (.59) the lit card goes still after the answer, once a whole loop has been seen
     const end=performance.now(), gap=m.pauseAfterMs>0 ? m.pauseAfterMs : COUNT_GAP;
     if(gap>COUNT_GAP){ await sleep(gap-GOLD_BLINK); trace("pause after the model: "+gap+" ms"); }      // the border stays on its card
     if(holdEar) goldOff(); else rest(); MODEL_END.t=end; MODEL_END.gap=gap; MODEL_END.thing=goldThingOf(m); return; }
@@ -7650,13 +7563,13 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   }
   /* (.116; Jon 1 Dec 14:10-14:15 L12E14-a10, L12E18-a2, L12E18-a5: after answering "Oui."/"Non." on step 1,
      "La phrase entière." rejected "Il danse." / "Il va danser." / "On danse pas." as left out "oui"/"non".) */
-  if(/(?:^| )(?:La phrase entière|Fais une phrase|Dis la phrase|Dis toute la phrase)\.?$/.test((curCue||t.teacher||"").trim())){
+  if(/(?:^| )(?:La phrase entière|Fais une phrase|Dis la phrase|Dis toute la phrase)\.?(?: Commence par : .+)?$/.test((curCue||t.teacher||"").trim())){
     if(expect.length>=3 && (expect[0]==="OUI" || expect[0]==="NON")) alsoOk.push(expect.slice(1));
     else if(expect.length>=2 && expect[0]!=="OUI" && expect[0]!=="NON" && ctx && ctx.lastYesNo) alsoOk.push([ctx.lastYesNo, ...expect]);
   }
   if(expect.length>=3 && ["sur","sous","dans","devant","derriere"].includes(expect[0])){
     const _lp = /^\s*elle\b/i.test(curCue||"") ? "ELLE" : /^\s*il\b/i.test(curCue||"") ? "IL" : null;
-    if(_lp) alsoOk.push([_lp,"EST",...expect]); else alsoOk.push(["IL","EST",...expect], ["ELLE","EST",...expect]);
+    if(_lp) alsoOk.push([_lp,"EST",...expect]);
     alsoOk.push(["CEST",...expect]);
   }
   if(/^\s*(il|elle)\s+a\s+quoi\s*\?$/i.test((curCue||"").trim()) && expect.length>=2 && ["UN","UNE","DU","DE","LA","LE","DES"].includes(expect[0])){
@@ -7676,7 +7589,11 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
     const _ent = _si ? _row[+_si[1]] : _row[0];
     if(_ent && _FEM_IS.has(_ent.is)) alsoOk.push([expect[0]==="blanc" ? "blanche" : "verte"]);
   }
-  const _fullAlts = (fullExpect && expect.length===1 && (expect[0]==="OUI" || expect[0]==="NON") && fullExpect.length>=3 && fullExpect[0]===expect[0]) ? [fullExpect.slice(1)] : [];
+  const _fullAlts=[];
+  if(fullExpect && expect.length===1 && ["OUI","NON"].includes(expect[0])){
+    if(fullExpect[0]===expect[0]) _fullAlts.push(fullExpect.slice(1));
+    else if(!["OUI","NON"].includes(fullExpect[0])) _fullAlts.push([expect[0],...fullExpect]);
+  }
   if(fullExpect) alsoOk.push(fullExpect, ..._fullAlts);
   if(ctx) ctx.lastYesNo = (expect.length===1 && (expect[0]==="OUI" || expect[0]==="NON")) ? expect[0] : null;
   await waitVisible();
@@ -7697,7 +7614,6 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
       return presentTest(t, {retest, firstSeen, atoi, think, quiet, afterAtoi, fullExpect, _fullAlts});
     }
   } else { _silentStreak=0; }
-  await litStill();      // (.59) the answer has come: the lit card goes still (once a whole loop has been seen)
   rest();
   // whichever recogniser listened: the question said back is that error by name, never a right answer
   // (with Chrome's recogniser the question said back looks like the app's own words picked up by the microphone: "echo".
@@ -7733,28 +7649,18 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
         const how = other && judge(heardText, swapped, [], []).ok ? "the OTHER form was heard" : (without.length ? judge(heardText, without, [], []).ok : !!heardText.trim()) ? "the pair word was not heard" : null;
         if(how){ trace("FAULT SOUND UNSURE: "+how+" (heard \""+heardText+"\", expected \""+t.answerUnits.join(" ")+"\", pair "+t.soundPair.join(" / ")+"); accepted, not judged on the form; the recording is kept");
           r={...r, ok:true, unsure:true, soundJudged:how+"; accepted, not judged on the form", reason:"sound pair: "+how}; } } } }
-  if(fullExpect && r && r.status==="heard" && !r.repeatedCue){ const _ht=(r.heard||[])[0]||""; const _fr=judge(_ht, fullExpect, [], _fullAlts, {strictFull:true});
+  if(fullExpect && r && r.ok && !r.unsure && r.status==="heard" && !r.repeatedCue){ const _ht=(r.heard||[])[0]||""; const _fr=judge(_ht, fullExpect, [], _fullAlts, {strictFull:true});
     if(_fr.ok){ trace("full sentence given straight away on chain head (heard \""+_ht+"\"): accepted; skipping redundant La phrase entière.");
       r={...r, ok:true, fullChainDone:true, reason:"full sentence given straight away"}; } }
   if(W1_LENIENT && r && r.status==="heard" && !r.ok && !r.repeatedCue && t.w1 && (t.expect||[]).length===1 && !(VOCAB[t.expect[0]] && ["person","number","object","frag"].includes(VOCAB[t.expect[0]].kind))){
     trace("FAULT PART UNSURE: heard \""+((r.heard||[])[0]||"")+"\" where the part \""+t.answerUnits.join(" ")+"\" was said after the teacher; accepted, not judged on the word");
     r={...r, ok:true, unsure:true, reason:"a part said after the teacher: something was said; not judged on the word"}; }
-  /* Own name: the same course name heard three times running, from a learner whose typed name is nothing like it. The app
-     stops trusting its ears: the third is counted right, that name is never again an error for this learner, and the run
-     file carries a fault line (either the listener hears this learner's name as that word, or the learner really does
-     keep giving that name: the recordings say which). */
-  if(t.cue==="you" && r.status==="heard"){
-    if(!r.otherName) ownHeard=null;
-    else { ownHeard = ownHeard && ownHeard.n===r.otherName ? {n:r.otherName, c:ownHeard.c+1} : {n:r.otherName, c:1};
-      if(ownHeard.c>=3){ S.ownAlias=[...(S.ownAlias||[]), r.otherName]; ownHeard=null;
-        trace("FAULT OWN NAME UNSURE: \""+VOCAB[r.otherName].name+"\" heard as the learner's own name three times running (typed name \""+S.learnerName+"\"): counted right, and no longer checked for this learner");
-        r={...r, ok:true, reason:"own name heard as "+VOCAB[r.otherName].name+" three times running: believed"}; delete r.otherName; } } }
   /* The learner spoke (the recording has speech) but the recogniser returned nothing, twice: a listening fault, not the
      learner's error (Jon 9 Nov: "un" said exactly as the teacher said it, rejected every time). Not scored, not corrected:
      the teacher says the answer and the lesson goes on; the recording is kept so the listener can be trained on it. */
   if(r.swamped && !ctx.swampSaid){ ctx.swampSaid=true; await explain(["swamped"]); }      // "Put your phone on a flat surface. The microphone is picking up a loud noise."
   if(r.status==="silence" && r.speech){
-    logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, cue:t.cue, expected:t.answerUnits.join(" "), heard:[], ...lx(r),
+    logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, cue:t.cue, said:curCue, expected:t.answerUnits.join(" "), heard:[], ...lx(r),
               result:"LISTENING FAULT (speech recorded, the recogniser heard nothing; unscored)", delayed:!!ctx.delayedRec});
     // (.84; the second reader, B-new-3) the answer is modelled as every correction models it (corrModel): the border on whom the answer is
     // about, "C'est Marie." said by a model learner (never Marie of herself), a "Répète :" test's cue again ("Répète : un.", never her lone "Un.")
@@ -7775,16 +7681,17 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   ctx.lastVerdict = r;
   LAST_ERR_VERDICT = (!r.ok) ? {taskId: t.id, heard: (r.heard && r.heard[0]) || "", reason: r.reason || "", expect: (expect||[]).slice()} : null;
   const isFirst = firstSeen && !retest && !firstSeen.has(t.id);
-  if(isFirst){ firstSeen.add(t.id);
-    const f = (S.ftc[ctx.exKey] = S.ftc[ctx.exKey] || {new:{c:0,n:0}, review:{c:0,n:0}});
-    f[t.tag].n++; if(r.ok && !r.selfCorrected) f[t.tag].c++; }
+  if(isFirst){
+    firstSeen.add(t.id); recordFirst(t,r.ok && !r.selfCorrected);
+    if(r.selfCorrected) (ctx.repairs ||= new Set()).add(t.id);
+  }
   ctx.firm = ctx.firm || {};
   ctx.slow = ctx.slow || {};
   if(r.ok && !retest) ctx.firm[t.target]=(ctx.firm[t.target]||0)+1;
   if(!r.ok){ ctx.firm[t.target]=0; ctx.slow[t.target]=true; }      // a mistake: the pause comes in (Zig)
   if(isFirm(t.target)) delete ctx.slow[t.target];                  // the learner has it again: the pause goes
-  logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, cue:t.cue, expected:t.answerUnits.join(" "), heard:r.heard.slice(0,6), ...lx(r),
-            result:r.ok?"correct":"ERROR", reason:r.reason, first:!!isFirst, retest, delayed:!!ctx.delayedRec, ...(r.selfCorrected?{selfCorrected:true}:{}),
+  logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, cue:t.cue, said:curCue, expected:t.answerUnits.join(" "), heard:r.heard.slice(0,6), ...lx(r),
+            result:r.ok?"correct":"ERROR", reason:r.reason, first:!!isFirst, retest, role:reviewRole(t), delayed:!!ctx.delayedRec, ...(r.selfCorrected?{selfCorrected:true}:{}),
             ...(t.soundPair?{soundPair:t.soundPair, soundJudged:r.soundJudged||"as any answer"}:{}), ...(r.unsure?{unsure:true}:{})});
   save();
   if(r.ok && t.text && t.text.reveal==="after"){ textReveal(t); }
@@ -7795,8 +7702,8 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   return r.ok;
 }
 let LAST_TEST={id:null, ok:false, retest:false};      // (.25) the confirmation line ("Oui, trois.") follows only a test answered right first time
-const W1_LENIENT = true;
-const SOUND_PAIR_UNSURE = true;
+const W1_LENIENT = false;
+const SOUND_PAIR_UNSURE = false;
 const NO_LEADS = true;
 let NO_TAP_MODELS = true;                  // (.134; Jon 6 Dec L19 audit) Skip receptive "Touche ..." tap models and hovering tap lead hands      // Jon, 11 Nov 2026 (evening): no lead steps; a lead task of a course is not presented
 /* Own-name corrections (.24). Until .23 an own-name error was corrected by "Et toi ?", a model learner's "Je m'appelle Pierre."
@@ -7935,7 +7842,7 @@ async function corrModel(task, o={}){
     return; }
   // (.84; the reader, B3 and S4) the border on whom the answer is about; "C'est Marie." is never said by Marie of herself: Pierre says it
   // (the plan's model, Lesson 1 row 5), his green ring on, the border on Marie
-  await pointAt(task.mark===false ? Object.assign({}, task, {mark:true}) : task); if(!task.cueVoice) litPlay(task);
+  await pointAt(task.mark===false ? Object.assign({}, task, {mark:true}) : task);
   // (.91; the coordinator's ruling, 20 Nov 2026: nobody says a "Je ..." sentence that is untrue of them on the screen shown) the answer of
   // "Je danse. Et toi ?" is the learner's own action ("Je saute.", the learner's figure jumping): Marie's plain "Je saute." (her own figure
   // dancing) is never played. With a turn after (the correction): her "Répète : je saute." (true: the learner's line), the learner's turn
@@ -8296,7 +8203,7 @@ async function correction(task, nth, how="", chain=null){
   /* (.133/.134) Immediate Marie feedback on normal screen: "Non." + model of missed target (with DISTAR vocal+visual stress),
      optional constituent isolation drill when 2-word sub-phrase clip exists, THEN 3-tier peer model in Pierre/Sylvie's OWN voice. */
   const missedA=(task.answerUnits||[]).join(" ").trim();
-  const saidNon = corrWordOk("non");
+  const saidNon = true;
   try{ flashCardBorder("err", task.at); }catch(e){}
   if(saidNon) await say(["Non."]);
   if(peerMode){
@@ -8341,7 +8248,6 @@ async function correction(task, nth, how="", chain=null){
         await peerCorrRespond(peerWho, task, stressW);
         await fadeCorrStage(false);
         await clipGap("after the model");
-        await litStill();
       } finally {
         SAY_STRESS = null;
         if(document.getElementById("room") && document.getElementById("room").classList.contains("corrMode")) setCorrStage(false);
@@ -8371,14 +8277,13 @@ async function correction(task, nth, how="", chain=null){
       }
       await fadeCorrStage(false);
       await clipGap("after the model");
-      await litStill();
     } finally {
       SAY_STRESS = null;
       if(document.getElementById("room") && document.getElementById("room").classList.contains("corrMode")) setCorrStage(false);
     }
     rest(); return;
   }
-  if(oralCorr(task)){ await clipGap("before the model"); SAY_STRESS = stressW; try{ await corrModel(task); } finally { SAY_STRESS = null; } await clipGap("after the model"); await litStill(); rest(); return; }
+  if(oralCorr(task)){ await clipGap("before the model"); SAY_STRESS = stressW; try{ await corrModel(task); } finally { SAY_STRESS = null; } await clipGap("after the model"); rest(); return; }
   await clipGap("before the model"); await corrModel(task);
   await clipGap("after the model");
   // "Vas-y.": the open palm, the border on what is asked about; the learner's turn opens when it has ended
@@ -8427,8 +8332,78 @@ const isFigureAfterNaming = (it, prev) => it && it.type==="act" && it.kind==="fi
    (a figure doing an action nobody had asked for); with a figure after every "Dis." test that would have come before every one. */
 // (.109) Atomic multi-response task chains (e.g. "C'est qui ?"/"C'est un train ?" + "La phrase entière.", or touch-count + "Combien ?"):
 // a linked system of responses is ONE indivisible task unit across Steps 2, 3, 5, and 7.
-const isChainFollow = (it, prev) => !!it && !!prev && it.type==="task" && it.kind==="test" && prev.type==="task" && prev.kind==="test" &&
-  (/^(?:La phrase entière|Dis la phrase|Dis toute la phrase)\.?$/.test((it.questionUnits||[]).join(" ").trim()) || (prev.touch && !prev.touch.silent && /\bcombien\b/i.test((it.questionUnits||[]).join(" "))));
+// A count, its quantity and its full-sentence follow-up can form one task.
+const isChainFollow = (it, prev) => !!(it && prev && it.follows && it.follows===prev.id);
+const fullFollow = (it, prev) => isChainFollow(it, prev) && it.link==="full" && it.expect?.length>=2;
+function linkedTask(items,i){
+  let start=i,end=i;
+  while(start>0 && isChainFollow(items[start],items[start-1])) start--;
+  while(isChainFollow(items[end+1],items[end])) end++;
+  return {start,end,steps:items.slice(start,end+1)};
+}
+function reviewRole(t){
+  return ctx.delayedRec || window.SHELL?.G?.replay || window.SHELL?.G?.again ? "review" : t.tag;
+}
+function recordFirst(t,ok){
+  const score=S.ftc[ctx.exKey] ||= {new:{c:0,n:0},review:{c:0,n:0}};
+  const bucket=score[reviewRole(t)];
+  bucket.n++;
+  if(ok) bucket.c++;
+}
+function targetIds(ex,replay){
+  const valid=new Set(ex.parts.flatMap(p=>p.items.filter(x=>x.type==="task").map(x=>x.id)));
+  const recorded=S.exErrors?.[ex.id];
+  const fromBookmarks=(replay.snap?.delayed||[]).filter(d=>d.ex===ex.id).flatMap(d=>d.tasks||[]);
+  const sources=[recorded,fromBookmarks];
+  for(const source of sources){
+    if(!Array.isArray(source)) continue;
+    const kept=source.filter(id=>valid.has(id));
+    if(kept.length) return new Set(kept);
+  }
+  // Older profiles may have an exercise error with no per-task index.
+  const recent=new Set();
+  for(let i=S.log.length-1;i>=0;i--){
+    const e=S.log[i];
+    if(e.ex!==ex.id || e.delayed) continue;
+    if(e.result==="ERROR" && valid.has(e.task)) recent.add(e.task);
+    if(e.first && e.task===valid.values().next().value) break;
+  }
+  return recent;
+}
+function selectedExercise(ex,replay){
+  if(!replay?.run) return ex;
+  const only=targetIds(ex,replay);
+  return {...ex,parts:ex.parts.map(p=>({...p,items:itemsFor(p,{only})})).filter(p=>p.items.length)};
+}
+function selectedDelayed(ex,records,lessonId){
+  const parts=[];
+  for(const p of ex.parts){
+    const tasks=records.filter(d=>d.part===p.id).flatMap(d=>d.dueLessonStart===lessonId ? d.tasks||[] : d.afterTasks??d.tasks??[]);
+    if(tasks.length) parts.push({...p,items:itemsFor(p,{only:new Set(tasks)})});
+  }
+  return {...ex,parts};
+}
+// Keep the original step IDs (including saved bookmarks). The book may
+// bracket several of those steps together for Step 3.
+function firmingParts(parts,run){
+  if(run!=="first") return parts;
+  const groups=[];
+  for(const p of parts){
+    const last=groups.at(-1);
+    if(p.group!=null && last && last.group===p.group) last.items.push(...p.items);
+    else groups.push({...p,items:p.items.slice()});
+  }
+  return groups;
+}
+async function replayLinked(steps){
+  for(let j=0;j<steps.length;j++){
+    const item=steps[j],next=steps[j+1],full=fullFollow(next,item);
+    const ok=await presentTest(item,{...retestOpts(item),fullExpect:full?next.expect:null});
+    if(!ok) return item;
+    if(full && LAST_TEST.id===item.id && LAST_TEST.fullChainDone) j++;
+  }
+  return null;
+}
 const isCestFullChain = (head, follow) => !!head && !!follow && isChainFollow(follow, head) && /^(?:La phrase entière|Dis la phrase|Dis toute la phrase)\.?$/.test((follow.questionUnits||[]).join(" ").trim()) &&
   Array.isArray(follow.expect) && follow.expect[0]==="CEST" && Array.isArray(head.expect) && follow.expect.length===head.expect.length+1 && head.expect.every((e,k)=>follow.expect[k+1]===e);
 const goesBefore = (it, i, a) => isCountBefore(it, a[i+1]) || isNameModel(it, a[i+1]) || isActBefore(it, a[i+1]) || isStop(it) || isChainFollow(a[i+1], it);
@@ -8467,7 +8442,7 @@ async function trialLimit(it, part, anchor){
   else { if(corrWordOk("non")) await say(["Non."]); await clipGap("before the model (seven-trial limit)"); }      // (.45) the error is said here too, once "Non." has been heard (.84; the second reader, S-new-1: as correction()); then one model and on, with no "Vas-y."
   if(isOwnName(it)) await ownNameCorrection(it, {why:"seven-trial limit", framed:true});
   else await corrModel(it, {noTurn:true});      // the model in the form the task uses, as in every correction (a tap: her hand taps the right picture)
-  await litStill(); rest();
+  rest();
   logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:it.id, phase, result:"SEVEN-TRIAL LIMIT: modelled once, moved on"+(isOwnName(it)?" to the next part":"")+"; part comes back at the start of the next lesson", heard:[]});
   scheduleDelayed(part, {afterEx:null, lessonStart: anchor ? anchor.lessonStart : null}, it.id);
 }
@@ -8478,16 +8453,17 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
   // a part left at an own-name task's seven-trial limit is not run again in this exercise (.24; it comes back as a delayed test)
   const limitedParts = (errorsByTask.__limitedParts = errorsByTask.__limitedParts || new Set());
   const ask = list => list.filter(x=>!limited.has(x.id));
-  for(const part of parts){
+  const sources=new Map(parts.flatMap(p=>p.items.map(it=>[it,p])));
+  for(const part of firmingParts(parts,run)){
     if(limitedParts.has(part.id)){ trace("part "+part.id+" ("+run+"): left at an own-name task's seven-trial limit, not run again in this exercise"); continue; }
     let items=ask(itemsFor(part, run, shown));
     if(!items.length) continue;
     ctx.part=part.id; trace("part "+part.id+" ("+(run && run.only ? "only the tasks with an error: "+items.filter(x=>x.type==="task").map(x=>x.id).join(", ") : run)+"): "+part.label);
     judgePart = {on: part.items.some(x=>(x.expect||[])[0]==="ON"), elle: part.items.some(x=>(x.expect||[])[0]==="ELLE")};
-    let i=0, prevTest=false, prevTarget=null, prevItem=null, rewound=false;
+    let i=0, prevTest=false, prevTarget=null, prevItem=null;
     while(i<items.length){
-      const it=items[i];
-      if(rewound && it.type==="model" && shown.has(it)){ i++; continue; }      // (.37) going back two tasks: models already seen are not said again
+      const it=items[i], sourcePart=sources.get(it);
+      ctx.part=sourcePart.id;
       if(prevItem) await sleep(pace());                       // a moment between one direction and the next (early lessons)
       w1Run = !!(it.w1 && prevItem && prevItem.w1); holdHand = !!(items[i+1] && items[i+1].hand);
       if(it.type==="tapshow"){
@@ -8516,11 +8492,11 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
       if(NO_TAP_MODELS && it.tapTask && it.leadHand){ trace("tap lead not presented (no tap leads): "+it.id); shown.add(it); i++; continue; }
       const firstOfItem = !NO_LEADS && run==="first" && prevItem && prevItem.kind==="lead" && prevItem.target===it.target;
       const _nx=items[i+1];
-      const _fc=(_nx && _nx.type==="task" && _nx.kind==="test" && /^(?:La phrase entière|Dis la phrase|Dis toute la phrase)\.?$/.test((_nx.questionUnits||[]).join(" ").trim()) && Array.isArray(_nx.expect) && _nx.expect.length>=2) ? _nx : null;
+      const _fc=fullFollow(_nx,it) ? _nx : null;
       const ok=await presentTest(it,{firstSeen, atoi:!prevTest, think:thinkTime(it,{prevTarget, firstOfItem}), fullExpect:_fc?_fc.expect:null});
       prevTest=true; prevTarget=it.target; prevItem=it;
       if(ok){ if(_fc && LAST_TEST.id===it.id && LAST_TEST.fullChainDone){ if(firstSeen) firstSeen.add(_fc.id); try{ UI.progTick && UI.progTick(_fc.id); }catch(e){} i+=2; } else i++; continue; }
-      hadError=true; scheduleDelayed(part, anchor, it.id);
+      hadError=true; scheduleDelayed(sourcePart, anchor, it.id);
       /* The learner said the question back: that is not a wrong French answer but not knowing what is asked for. The
          narrator (English, as in the introduction) says so once, then the usual correction follows. */
       if(lastRepeatedCue){ lastRepeatedCue=false; await explain(["onlyanswer"], {it}); }      // (16 Nov: a card, "Just the answer"; .88, reader 88's S-3: its example is this item's answer, "Il." after "Il ou elle ?", not "Pierre.")
@@ -8539,60 +8515,44 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
         i++; prevTest=false; continue;
       }
 
-      // part-firming correction: give the answer, repeat the entire task (atomic multi-response chains repeat from their opening prompt)
-      const chainHead = isChainFollow(it, items[i-1]) ? items[i-1] : null;
-      const chainFollow = !chainHead && isChainFollow(items[i+1], it) ? items[i+1] : null;
-      const cH = chainHead || (chainFollow ? it : null), cF = chainFollow || (chainHead ? it : null);
-      const cFull = !!(cH && cF && /^(?:La phrase entière|Dis la phrase|Dis toute la phrase)\.?$/.test((cF.questionUnits||[]).join(" ").trim()) && Array.isArray(cF.expect) && cF.expect.length>=2);
-      let fixed=false, tries=0, missIt=it;
-      while(!fixed){
-        errorsByTask[it.id]=(errorsByTask[it.id]||0)+1; tries++;
-        // DISE: about seven trials on an item, then model it, move on, and bring it back at the next lesson. Counted over the
-        // whole exercise, not per correction (a test of 9 Nov 2026 with scattered errors corrected one task 82 times)
-        if(tries>=TRIAL_LIMIT || errorsByTask[it.id]>=TRIAL_LIMIT) break;
-        await correction(missIt, errorsByTask[it.id], "", (cH && cF) ? [cH, cF] : null);
-        if(cH && cF){
-          const hOk=await presentTest(cH, Object.assign(retestOpts(cH), cFull ? {fullExpect: cF.expect} : {}));
-          if(!hOk){ missIt=cH; fixed=false; }
-          else if(cFull && LAST_TEST.id===cH.id && LAST_TEST.fullChainDone){ fixed=true; }
-          else { const fOk=await presentTest(cF, retestOpts(cF)); if(fOk) fixed=true; else { missIt=cF; fixed=false; } }
-        } else {
-          fixed=await presentTest(it, retestOpts(it));
-        }
-        // (until .23 a right retest was followed by two more, "immediate repeat 1, 2": gone (Jon, 11 Nov 2026); the part's
-        // repeat below and its delayed tests are the firming check)
+      // One correction budget per linked task, including three-response counts.
+      const chain=linkedTask(items,i), steps=chain.steps;
+      const key=steps[0].id, attempts=errorsByTask.__attempts ||= {};
+      errorsByTask[it.id]=(errorsByTask[it.id]||0)+1;
+      let missIt=it;
+      while(missIt){
+        attempts[key]=(attempts[key]||0)+1;
+        if(attempts[key]>=TRIAL_LIMIT) break;
+        await correction(missIt, attempts[key], "", steps);
+        missIt=await replayLinked(steps);
       }
-      if(!fixed){ await trialLimit(missIt, part, anchor); limited.add(it.id); if(chainFollow) limited.add(chainFollow.id);
-        if(isOwnName(it)){ limitedParts.add(part.id); trace("part "+part.id+": own-name seven-trial limit, on to the next part (no further model learner's own-name model in it)"); break; }
-        i+=(chainFollow?2:1); prevTest=false; continue; }
-      // DISE correction step 6: before leaving a corrected statement, the learner hears it said correctly once more
+      if(missIt){
+        await trialLimit(missIt, sourcePart, anchor);
+        for(const step of steps) limited.add(step.id);
+        if(isOwnName(it)){ limitedParts.add(part.id); break; }
+        i=chain.end+1; prevTest=false; continue;
+      }
       ph("final confirmation"); rest();
-      if(isModelReply(items[i+1]) && isReply(items[i+1], it)) await presentSay(items[i+1]);      // (.60) the model learner's reply, once the question is right
-      // NIFDI step 3: go back and repeat the part (its tasks, not its models); it is firm when it runs with no errors.
-      // At most PART_REPEATS times: a learner whose errors are scattered across the part would otherwise never leave it;
-      // the part is then left for its delayed tests (end of the next exercise, start of the next lesson)
-      partRepeats[part.id]=(partRepeats[part.id]||0)+1;
-      if(partRepeats[part.id]>PART_REPEATS){
-        logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:it.id, phase, result:"PART NOT FIRM after "+PART_REPEATS+" repeats: moved on; it comes back as a delayed test", heard:[]});
-        trace("part "+part.id+" not firm after "+PART_REPEATS+" repeats: moved on"); break; }
-      /* (.45; Jon, 13 Nov 2026: a tester took the circular arrow and the bookmark for praise. "There shouldn't be any indication that
-         the learner is in error correction. It should just seem like the lesson is continuing normally.") no icon here, none at
-         step 5, none before a delayed test: the next task simply follows */
-      /* (.37, Jon 12 Nov 21:00: "for step 3 it should go back two 'things': two problems, sounds, pictures, etc. Where it is closer to the
-         start of the part it should go back to the start of the part. This is a time saving device.") back two tasks from the one with
-         the error, with what goes with the first of them; within the first two tasks of the part, back to its start */
-      // (.134; Jon 6 Dec L19 audit) On a delayed test, never escalate to untouched items and never rewind over items already answered right:
-      // the missed item has already been corrected, retested to firm, and re-bookmarked for afterEx + next lessonStart!
-      if(ctx && ctx.delayedRec && run && run.only){
-        i += (chainFollow ? 2 : 1);
-        prevTest=false; prevTarget=null; prevItem=null;
-        continue;
+      const reply=items[chain.end+1];
+      if(isModelReply(reply) && isReply(reply,steps.at(-1))) await presentSay(reply);
+      // Targeted checks already retested the whole missed task. Continue
+      // directly to the next bookmark, even when there were many errors.
+      if(run && run.only){
+        i=chain.end+1;
+        if(isModelReply(reply) && isReply(reply,steps.at(-1))) i++;
+      }else{
+        partRepeats[part.id]=(partRepeats[part.id]||0)+1;
+        if(partRepeats[part.id]>PART_REPEATS){
+          logEntry({lesson:ctx.lesson,ex:ctx.ex,part:ctx.part,task:it.id,phase,result:"PART NOT FIRM after "+PART_REPEATS+" repeats",heard:[]});
+          // Do not silently drop unpresented items in a long bracket.
+          i=chain.end+1;
+        }else{
+          await showRestartArrow();
+          items=ask(itemsFor(part,"repeat",shown));
+          i=0;
+          trace("step 3: repeat the current bracket "+part.label);
+        }
       }
-      // (.132; Jon 5 Dec Helen L9 audit) Show backwards starting-over arrow so learner knows they succeeded and the part is starting over
-      await showRestartArrow();
-      { let j=chainHead?i-1:i, back=0; while(j>0 && back<2){ j--; if(items[j].type==="task" && !isChainFollow(items[j], items[j-1])) back++; }
-        if(back<2){ items = ask(itemsFor(part, run==="first" ? "repeat" : run, shown)); i=0; trace("step 3: back to the start of the part"); }
-        else { while(j>0 && goesBefore(items[j-1], j-1, items)) j--; i=j; rewound=true; trace("step 3: back two tasks, to "+(items[j].id||items[j].type)); } }
       prevTest=false; prevTarget=null; prevItem=null;
     }
   }
@@ -8609,19 +8569,14 @@ async function runExercise(li, ei){
   S.lesson=li; S.ex=ei; save();
   curSceneKey=null;
   const errOut = {};
-  const isPerfRun = !!(window.SHELL && SHELL.G && SHELL.G.replay && SHELL.G.replay.run);
-  let onlySet = null;
-  if(isPerfRun){
-    const validIds = new Set(ex.parts.flatMap(p=>p.items.filter(it=>it.type==="task").map(it=>it.id)));
-    const rawErrs = (S.exErrors && S.exErrors[ex.id] && S.exErrors[ex.id].length) ? S.exErrors[ex.id]
-      : ((SHELL.G.replay.snap && SHELL.G.replay.snap.delayed) || []).filter(d=>d.ex===ex.id).flatMap(d=>d.tasks||[]);
-    const kept = rawErrs.filter(id=>validIds.has(id));
-    if(kept.length) onlySet = new Set(kept);
-  }
+  const replay=window.SHELL?.G?.replay;
+  const onlySet=replay?.run ? targetIds(ex,replay) : null;
+  if(onlySet && !onlySet.size) throw LOAD_CANCEL;
   const hadError = await exerciseRuns(ex, {afterEx: nextExId(ex.id), lessonStart: lessonAfterId(lesson.id)}, onlySet, errOut);
   S.exErrors = S.exErrors || {};
-  if(!hadError) delete S.exErrors[ex.id];
-  else { const missed = Object.keys(errOut).filter(k=>!k.startsWith("__")); if(missed.length) S.exErrors[ex.id] = missed; }
+  const missed=new Set([...Object.keys(errOut).filter(k=>!k.startsWith("__")),...(ctx.repairs||[])]);
+  if(missed.size) S.exErrors[ex.id]=[...missed];
+  else delete S.exErrors[ex.id];
   S.exHadError[ex.id]=hadError; S.finished[ex.id]=true; (S.finishedH=S.finishedH||{})[ex.id]=ex.h||""; save(); try{ UI.exerciseDone(); }catch(e){}
 }
 // an exercise's own run (every part, with its corrections) and, after an error, step 5; true when it had an error (runExercise; runCarried, R4c)
@@ -8695,14 +8650,20 @@ async function runR4c(lesson){
 async function runDelayed(d, anchor, mode="afterEx"){
   const lesson=LESSONS.find(l=>l.id===d.lesson); const ex=lesson && lesson.exercises.find(e=>e.id===d.ex);
   const part=ex && ex.parts.find(p=>p.id===d.part); if(!part){ S.delayed=S.delayed.filter(x=>x!==d); save(); return; }
-  await unitReady(ex);      // (speed, stage 2)
   /* (.43) only the tasks that are still what they were when the error was made (see load): a task whose id now names another
      task, or no task, is taken out; a delayed test with none left is dropped, with nothing shown */
   if(d.tasks && d.sig){ const gone=d.tasks.filter(id=>d.sig[id] && !part.items.some(x=>x.id===id && x.type==="task" && taskSig(x)===d.sig[id]));
     if(gone.length){ d.tasks=d.tasks.filter(id=>!gone.includes(id)); if(d.afterTasks) d.afterTasks=d.afterTasks.filter(id=>!gone.includes(id)); gone.forEach(id=>{ delete d.sig[id]; });
       trace("delayed test "+d.key+": "+gone.join(", ")+" taken out (the lesson has changed since the error was made)");
       if(!d.tasks.length){ S.delayed=S.delayed.filter(x=>x!==d); save(); return; } } }
-  const askList = (mode==="afterEx" && Array.isArray(d.afterTasks) && d.afterTasks.length) ? d.afterTasks.slice() : (d.tasks && d.tasks.length ? d.tasks.slice() : []);
+  const saved=mode==="afterEx" && Array.isArray(d.afterTasks) ? d.afterTasks : d.tasks;
+  const askList=Array.isArray(saved) ? saved.filter(id=>part.items.some(it=>it.id===id && it.type==="task")) : [];
+  if(!askList.length){
+    if(mode==="afterEx" && d.tasks?.length) d.dueAfterEx=null;
+    else S.delayed=S.delayed.filter(x=>x!==d);
+    save(); return;
+  }
+  await unitReady({...ex,parts:[{...part,items:itemsFor(part,{only:new Set(askList)})}]});
   ctx={lesson:d.lesson, ex:d.ex, exKey:d.ex+" (delayed)", delayedRec:d, part:part.id};
   /* (.28; Jon, 12 Nov 11:50: "un / une" stayed on the screen when the next exercise began) a delayed test of an earlier exercise,
      run at the start of another, shows no board: the board on the screen always belongs to the exercise being taught */
@@ -8711,7 +8672,7 @@ async function runDelayed(d, anchor, mode="afterEx"){
   trace("delayed test "+d.key+" ("+mode+", tasks=["+askList.join(",")+"], passed so far "+(d.passed||0)+")");
   await checkShow(d.lesson, d.ex, d.part);      // (16 Nov) the label "From Lesson 4" over the stage (the first time, its card)
   const firstSeen=new Set(), errorsByTask={};
-  const hadError = await runParts([part], {run: askList.length ? {only:new Set(askList)} : "test", firstSeen, errorsByTask, anchor});
+  const hadError = await runParts([part], {run:{only:new Set(askList)}, firstSeen, errorsByTask, anchor});
   /* (.134; Jon 6 Dec L18/L19 audit) Per-item targeted bookmark removal:
      - At lessonStart (the firmness criterion): every item answered RIGHT first time is PERMANENTLY removed from bookmarks;
        ONLY item(s) missed stay bookmarked for afterEx (after Ex 1) AND next lessonStart.
@@ -8860,54 +8821,77 @@ function afterDemoScreen(){ rest(); showPlay(true, true); return new Promise(r=>
      - the index of the teacher's recordings (without it Marie would speak with the phone's own voice);
      - and, at the tap, the lesson's own clips (lessonLoad).
    The loading screen, its bar and the 25 s watchdog are as they were (.67); the bar now follows the download of Vosk's model. */
-const HEAR={sign:()=>{}, settled:null, settle:null, over:null, giveUp:null};
-HEAR.settled=new Promise(r=>{ HEAR.settle=r; });                                           // Vosk is there, or has failed
-HEAR.over=new Promise(r=>{ HEAR.giveUp=r; }); HEAR.settled.then(()=>HEAR.giveUp());        // the same, or the watchdog has stopped waiting for it
-try{ caches.keys().then(ks=>ks.forEach(k=>{ if(k.startsWith("faultless-listener-")) caches.delete(k); })).catch(()=>{}); }catch(e){}      // the 46 MB the in-app model kept on the phone
-let listenerLoad=null;
+// Start the local recognizer only for profiles that use it. Switching back
+// to the app listener joins the same load rather than creating a second worker.
+const HEAR={sign:()=>{},settle:()=>{}};
+const usesModel=()=>!S.settings.manual && S.settings.engine!=="google";
+let listenerLoad=null, listenerThrough=null, listenerAsked=false;
 function startListenerLoad(){
-  const btn=document.getElementById("playBtn");
+  const btn=$("playBtn");
+  if(!usesModel()){
+    btn.classList.remove("loading");
+    if(listenerThrough) listenerThrough();
+    return;
+  }
+  if(VOSK.model || VOSK.failed) return;
+  if(!listenerLoad){
+    listenerLoad=new Promise(resolve=>{ HEAR.settle=resolve; });
+    startVosk().catch(e=>{ VOSK.failed=true; trace("listener unavailable: "+e.message); HEAR.settle(); });
+  }
+  if(listenerThrough) return;
   btn.classList.add("loading");
-  /* (owner's report, 16 Nov: "this greyed out getting ready button now for ages and can't start") the start button must never stay dead: when the
-     model has neither arrived nor failed 25 s after its last sign of life, the start is let through (the phrase listener answers by itself) and a
-     FAULT line says so. If the model does arrive later it is used from then on. */
-  /* (owner, 16 Nov: "you can always tap Start Lesson, and then, when you enter the lesson, you hit a loading screen where it loads") a tap on the
-     start while the listener is still loading puts the loading screen up (the app's own: SPLASH, with how far the download is); the lesson starts
-     by itself the moment the listener is there (or has failed, or has given no sign of life for 25 s). */
-  /* (.88; the coordinator's ruling of 19 Nov 2026 on the first-draw test's finding) NO FIRST CLIP BEFORE THE LISTENER IS READY, whatever
-     the learner's settings. The listener is loaded for everyone (startVosk); the start was held for it only where the settings use it
-     (the app's own recogniser, the default), so with Chrome's recogniser or in manual mode it arrived in the middle of the lesson's first
-     clip and cost a long frame there (132 to 186 ms measured). Now a tap on Start waits under the loading screen for every setting:
-       - where the settings use the listener: until it is there or has failed; the fallback as before: no sign of life for 25 s, the
-         start is let through with a FAULT line;
-       - where they do not: the same, but never longer than LISTENER_CAP (15 s) after the tap: then the lesson starts and a line says so
-         (the listener may then still arrive during the lesson). */
-  const LISTENER_CAP=15000;
-  let lastSign=performance.now(), settled=false, startAsked=false, frac=null, capped=false;
-  const LABEL="Getting ready to hear you";
-  const through=why=>{ btn.classList.remove("loading"); if(!startAsked) return; startAsked=false; trace((why || "the listener is there")+": the lesson asked for starts");      // (.88) the line says what happened: there, failed, capped, or let through by the watchdog
-    try{ btn.click(); }catch(e){} setTimeout(()=>{ try{ if(!LOADING.on && !LOADING.soon) window.SPLASH && SPLASH.done(); }catch(e){} }, 120); };      // (speed) not while the lesson's content is still to come under the same screen (lessonLoad takes it down)
-  let label=LABEL;
-  HEAR.sign=(got,total)=>{ lastSign=performance.now(); if(total){ frac=Math.min(1, got/total); label = frac<1 ? LABEL+" · "+Math.round(got/1e6)+" of "+Math.round(total/1e6)+" MB" : LABEL;
-    if(startAsked){ try{ SPLASH.progress(frac<1 ? frac*0.9 : null, label); }catch(e){} } } };
-  const needsVosk=()=>!S.settings.manual && S.settings.engine!=="google";      // read when the index has arrived: the learner's settings are loaded by then
-  listenerLoad = TEACHER.ready.then(()=>HEAR.settled)      // (.88) for every setting (it was: only where the settings use the listener)
-    .then(()=>{ settled=true; through(VOSK.model ? "the listener is there" : "the listener is not there (it failed, or was given up)"); })
-    .catch(()=>{ settled=true; through("the listener's loading failed"); });
-  const watch=setInterval(()=>{ if(settled || capped){ clearInterval(watch); return; }
-    if(performance.now()-lastSign>25000){ clearInterval(watch); const late=[!TEACHER.index && "the index of the teacher's recordings", !VOSK.model && !VOSK.failed && "the listener (Vosk)"].filter(Boolean).join(" and ");
-      trace("FAULT "+late+" neither ready nor failed 25 s after its last sign of life: the start is let through"); HEAR.giveUp(); through("no sign of life from the listener's loading for 25 s (the fallback)"); } }, 1000);
-  // before the shell's own handler (this one is registered first): the tap is kept, the loading screen shown, the sound let out by this touch
-  document.addEventListener("click", e=>{ const b=e.target && e.target.closest && e.target.closest("#playBtn"); if(!b || running || !b.classList.contains("loading")) return;
-    e.stopImmediatePropagation(); e.preventDefault(); if(startAsked) return; startAsked=true; try{ audioUnlock(); }catch(_){} try{ UI.haptic("tick"); }catch(_){} try{ window.UISOUND && UISOUND("go"); }catch(_){}
-    trace("start asked while the listener is loading: the loading screen");
-    // (.88) the cap where the settings do not use the listener: armed at every tap, and the settings read when it fires (they are loaded
-    // with the teacher's index, which may not be there yet at the tap; without the index 15 s on, the watchdog above is the way out)
-    setTimeout(()=>{ if(settled || capped || !TEACHER.index || needsVosk()) return; capped=true;
-      HEAR.giveUp(); through("the listener, which this learner's settings do not use, is still loading "+Math.round(LISTENER_CAP/1000)+" s after the tap on Start (the cap)"); }, LISTENER_CAP);
-    try{ SPLASH.show(); SPLASH.progress(frac!=null && frac<1 ? frac*0.9 : null, label); }catch(_){} }, true);
+  let lastSign=performance.now(), fraction=null, label="Getting ready to hear you";
+  const progress=()=>{ try{ SPLASH.show(); SPLASH.progress(fraction,label); }catch{} };
+  const through=()=>{
+    if(listenerThrough!==through) return;
+    listenerThrough=null;
+    clearInterval(watch);
+    HEAR.sign=()=>{};
+    btn.classList.remove("loading");
+    if(!listenerAsked) return;
+    listenerAsked=false;
+    btn.click();
+    if(!LOADING.on && !LOADING.soon) SPLASH.done();
+  };
+  listenerThrough=through;
+  HEAR.sign=(got,total)=>{
+    lastSign=performance.now();
+    if(!total) return;
+    fraction=got<total ? 0.9*got/total : null;
+    label="Getting ready to hear you"+(fraction ? " · "+Math.round(got/1e6)+" of "+Math.round(total/1e6)+" MB" : "");
+    if(listenerAsked) progress();
+  };
+  const watch=setInterval(()=>{
+    if(performance.now()-lastSign<=25000) return;
+    trace("FAULT listener stalled for 25 seconds, using fallback"); through();
+  },1000);
+  listenerLoad.then(through);
+  HEAR.progress=progress;
 }
-startListenerLoad();
+document.addEventListener("click",e=>{
+  const b=e.target.closest?.("#playBtn");
+  if(!b || running || !b.classList.contains("loading")) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if(listenerAsked) return;
+  listenerAsked=true;
+  try{ audioUnlock(); UI.haptic("tick"); }catch{}
+  HEAR.progress();
+},true);
+
+// The first request often precedes service-worker activation. Keep this
+// optional library separate from the shell so manual profiles never fetch it.
+async function fetchRecognizerScript(){
+  const url="../listener/vosk/vosk.js";
+  let cache;
+  if(window.caches) try{
+    cache=await caches.open("ff-v2-listener:"+new URL("./",location.href).pathname);
+    const hit=await cache.match(url);
+    if(hit) return hit;
+  }catch{}
+  const result=await fetch(url);
+  if(cache && result.status===200) cache.put(url,result.clone()).catch(()=>{});
+  return result;
+}
 /* The main listener (9 Nov): Vosk (Kaldi, French small model) running in the page, restricted to the phrases the course
    uses plus "[unk]" (anything else). On Jon's 17 recorded answers of 9 Nov (un, deux, trois) and his 9 Paul/Julie
    recordings it was right every time; Chrome's recogniser heard none of the 17. The app holds the microphone itself,
@@ -8921,7 +8905,26 @@ const VOSK = {model:null, grammar:null, failed:false};
    list is given a word the model has that sounds the same, here "dansait"; the judge takes either spelling (VOCAB accept). */
 const LISTENER_SPELLING = {"dansais":"dansait","sautais":"sautait","marchais":"marchait","mangeais":"mangeait","dormais":"dormait"};
 const listenerWords = t => t.split(" ").map(w=>LISTENER_SPELLING[w]||w).join(" ");
+function recognitionGrammar(expect,alternatives){
+  const original=courseGrammar(expect);
+  if(!alternatives?.length) return original;
+  const phrases=new Set(JSON.parse(original));
+  for(const seq of alternatives){
+    if(!Array.isArray(seq) || !seq.length || seq.includes("REST")) continue;
+    const phrase=listenerWords(phraseOf(seq).toLowerCase().replace(/[’]/g,"'").replace(/[^a-zà-ÿœæ' -]/g," ").replace(/\s+/g," ").trim());
+    if(phrase) phrases.add(phrase);
+  }
+  return JSON.stringify([...phrases]);
+}
+const grammarCache=new Map();
 function courseGrammar(expect){
+  const place=S.lesson+"/"+S.ex;
+  if(VOSK.grammarPlace!==place || !VOSK.base){ grammarCache.clear(); VOSK.grammarPlace=place; }
+  const key=JSON.stringify(expect);
+  if(!grammarCache.has(key)) grammarCache.set(key,buildGrammar(expect));
+  return grammarCache.get(key);
+}
+function buildGrammar(expect){
   const norm=t=>listenerWords(t.toLowerCase().replace(/[’]/g,"'").replace(/…/g," ").replace(/[^a-zà-ÿœæ' -]/g," ").replace(/\s+/g," ").trim());
   const frag_=u=>Object.keys(VOCAB).some(k=>VOCAB[k].kind==="frag" && norm(VOCAB[k].say[0])===u);
   if(!VOSK.base){
@@ -9153,6 +9156,10 @@ function courseGrammar(expect){
     for(let i=2;i<nw.length;i++) base.push(nw.slice(0,i).join(" "));
     if(expect.length===2) base.push("un", "une", "un deux", "une deux"); }
   const own = (expect||[]).length ? norm(phraseOf(expect)) : "";
+  // Let the recognizer report the missing ending or a tonic pronoun.
+  if(own && erWords.has(own.split(" ").at(-1))) base=base.concat(own.slice(0,-1));
+  if(own && FINITE_STEMS_ER.has(own.split(" ").at(-1)) && erWords.has(own.split(" ").at(-1)+"r") && reachedInfinitive()) base=base.concat(own+"r");
+  if(/^(je|tu) /.test(own)) base=base.concat(["moi","toi","je","tu"].map(w=>own.replace(/^\S+/,w)));
   if(own && !frag_(own)) { base=base.concat([own]); const w=own.split(" "); if(w.length<=2 && !isCount) base=base.concat(w.filter(x=>x!=="je" && x!=="m'appelle")); }
   /* (.90) "Tu" heard against "toi". The owner's run of 20 Nov 2026 10:47 (Lesson 5 on the live .89): his "too c'est Pierre" at L5E5-b2 (an
      English "too", [tu], where "toi" [twa] was asked) was written "toi c'est pierre" and accepted; "tu" was not in the list there, so the
@@ -9198,9 +9205,9 @@ function voskModel(url, hooked){
    it alone took more than the watchdog's 25 s, and the start was let through before the listener's download had even begun), then run
    from the bytes that came. If that cannot be done, it is loaded as any script. */
 async function voskScript(){
-  try{ const r=await fetch("../listener/vosk/vosk.js"); if(!r.ok || !r.body) throw new Error("not fetched"); const rd=r.body.getReader(), parts=[]; let at=0;
+  try{ const r=await fetchRecognizerScript(); if(!r.ok || !r.body) throw new Error("not fetched"); const rd=r.body.getReader(), parts=[]; let at=0;
     for(;;){ const {done, value}=await rd.read(); if(done) break; parts.push(value); const now=Date.now(); if(now-at>500){ at=now; HEAR.sign(0,0); } }
-    const u=URL.createObjectURL(new Blob(parts, {type:"text/javascript"})); await loadScript(u); try{ URL.revokeObjectURL(u); }catch(e){} }catch(e){}
+    const u=URL.createObjectURL(new Blob(parts, {type:"text/javascript"})); try{ await loadScript(u); }finally{ URL.revokeObjectURL(u); } }catch(e){}
   if(!window.Vosk) await loadScript("../listener/vosk/vosk.js");
 }
 function voskWords(){ if(!VOSK.model || VOSK.grammar) return;      // the word list, made from every lesson: while the phone is idle, at the latest at the tap on Start
@@ -9215,20 +9222,6 @@ async function startVosk(){
     VOSK.ms=Date.now()-t0; HEAR.settle(); whenIdle(voskWords); }
   catch(e){ VOSK.failed=true; trace("Vosk failed to load: "+(e&&e.message||e)+" — using Chrome's recogniser"); HEAR.settle(); }
 }
-startVosk();
-/* the rest of the teacher's clips, and the service worker's own copy of every voice, once the listener is there (or has failed, or is
-   no longer waited for: the watchdog) and the lesson's own clips are in: on a first start they no longer share the link with either */
-HEAR.over.then(()=>FIRST_SCREEN).then(()=>LESSON_SET.indexes()).then(()=>LESSON_SET.ready||lessonAhead()).then(()=>{      // (speed, stage 2) the other lessons' clips are no longer read into the page (teacherRest): the worker keeps them, a run reads what it needs
-  try{ navigator.serviceWorker && navigator.serviceWorker.ready.then(reg=>{
-    if(!reg.active) return;
-    const tKeys=new Set(), lKeys=new Set();
-    const lo=Math.max(0, (S.lesson||0)-1), hi=Math.min(LESSONS.length-1, (S.lesson||0)+2);
-    for(let li=lo; li<=hi; li++) for(const u of clipsOf(LESSONS[li], true)){
-      if(u.includes("audio/teacher/")) tKeys.add(u.replace(/^.*audio\/teacher\//,"").replace(/\.mp3$/,""));
-      else if(u.includes("audio/learner/")) lKeys.add(u.replace(/^.*audio\/learner\//,"").replace(/\.mp3$/,""));
-    }
-    reg.active.postMessage({type:"voices", teacher:[...tKeys], learner:[...lKeys]});
-  }).catch(()=>{}); }catch(e){} });
 // ask the browser to keep saved answers (audio) even when the phone is short of space
 try{ navigator.storage && navigator.storage.persist && navigator.storage.persist().then(ok=>trace("storage kept: "+ok)); }catch(e){}
 document.getElementById("playBtn").onclick=async ()=>{
@@ -9244,7 +9237,7 @@ document.getElementById("playBtn").onclick=async ()=>{
   if(window.LISTENER && !S.settings.manual && (S.settings.engine!=="google" || S.settings.keepAudio)){
     try{ await LISTENER.openMic(); }catch(e){ trace("microphone permission: "+e.message); }
   }
-  const _lr=await lessonLoad(); if(_lr && _lr.cancelled){ running=false; try{ window.SHELL && SHELL.home && SHELL.home(); }catch(e){} return; }
+  const _lr=await lessonLoad(); if(_lr && _lr.cancelled){ running=false; SHELL.cancelStart(); return; }
   showPlay(false);
   if(synth){ try{ synth.cancel(); synth.speak(new SpeechSynthesisUtterance("")); }catch(e){} }  // unlock audio on mobile
   audioUnlock();
@@ -9257,7 +9250,7 @@ document.getElementById("playBtn").onclick=async ()=>{
   }
   lessonTag(); UI.progStart(lesson);
   CLIPS.on=true;      // (speed) from here on a clip asked of the site is a fault in the trace
-  try{ await main(); } finally { running=false; CLIPS.on=false; whenIdle(()=>{ LESSON_SET.ready=lessonAhead(); }); }      // (speed, stage 2) the next run's plan, read in on Home
+  try{ await main(); } catch(e){ if(e!==LOAD_CANCEL) throw e; running=false; SHELL.cancelStart(); } finally { running=false; CLIPS.on=false; whenIdle(()=>{ LESSON_SET.ready=lessonAhead(); }); }      // (speed, stage 2) the next run's plan, read in on Home
 };
 
 /* ============================================================
@@ -9276,7 +9269,7 @@ function renderUsers(){
     $("btnUserRemove").disabled = USERS.list.length<2; }catch(e){}
 }
 function renderPanel(){
-  renderUsers();
+  renderUsers(); if($("panel").hidden) return;
   try{ $("optJump").value=S.lesson+":"+S.ex; }catch(e){}
   if(!READY) return;
   if(!$("status")) return;
@@ -9312,8 +9305,8 @@ $("optName").onchange=e=>{ const v=cleanName(e.target.value); if(!v){ e.target.v
   if(v!==S.learnerName){ S.learnerName=v; delete S.ownAlias; ownHeard=null; trace("learner's first name changed in the tester panel");
     if(!USERS.list.some(x=>x.id!==USERS.current && x.name.toLowerCase()===v.toLowerCase())){ currentUser().name=v; saveUsers(); } } save(); };
 $("optCaption").onchange=e=>{ S.settings.caption=e.target.checked; save(); };
-$("optManual").onchange=e=>{ S.settings.manual=e.target.checked; save(); };
-$("optEngine").onchange=e=>{ S.settings.engine=e.target.value; save(); };
+$("optManual").onchange=e=>{ S.settings.manual=e.target.checked; startListenerLoad(); save(); };
+$("optEngine").onchange=e=>{ S.settings.engine=e.target.value; startListenerLoad(); save(); };
 $("optKeepAudio").onchange=e=>{ S.settings.keepAudio=e.target.checked; save(); };
 $("optVoice").onchange=e=>{ S.settings.voice=e.target.value; save(); };
 $("optPause").oninput=e=>{ S.settings.pause=+e.target.value; save(); };
@@ -9412,7 +9405,7 @@ if($("btnImportRun") && $("inpImportRun")){
         exHadError:_isObj(st.exHadError) ? Object.assign({}, st.exHadError) : {},
         exErrors:_isObj(st.exErrors) ? Object.assign({}, st.exErrors) : {},
         ftc:_isObj(st.ftc) ? Object.assign({}, st.ftc) : {},
-        delayed:Array.isArray(st.delayed) ? st.delayed.slice(0,20) : [],
+        delayed:Array.isArray(st.delayed) ? st.delayed.slice() : [],
         settings:Object.assign(defaults().settings, _isObj(st.settings) ? st.settings : {}),
         courseRev:rev
       }));
@@ -9478,7 +9471,7 @@ document.addEventListener("pointerup", e=>{ const b=e.target && e.target.closest
       note("tutor: the figure of the picture library is on the stage");
     } else note("FAULT tutor mount: no figure from the picture library: no teacher is drawn");
   }catch(e){ note("FAULT tutor mount: "+e.message+": no teacher is drawn"); } }
-READY=true; function showCourseIncomplete(){
+READY=true; function showCourseIncomplete(){ try{ SPLASH.done(); }catch{}
   if(document.getElementById("courseMissingOverlay")) return;
   const ov=document.createElement("div"); ov.id="courseMissingOverlay"; ov.setAttribute("role","alertdialog"); ov.setAttribute("aria-modal","true");
   ov.style.cssText="position:fixed;inset:0;z-index:9999;background:#f7f4ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#1b2433;font:500 16px/1.45 system-ui,sans-serif";
@@ -9487,7 +9480,9 @@ READY=true; function showCourseIncomplete(){
   document.getElementById("courseRetryBtn").onclick=()=>location.reload();
 }
 if(window.__COURSE_INCOMPLETE){ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", showCourseIncomplete); else showCourseIncomplete(); }
-load(); renderVoiceSelect(); renderPanel(); rest(); lessonHead(false); UI.layout(); UI.fonts();
+if(!window.__COURSE_INCOMPLETE){
+load(); startListenerLoad(); renderVoiceSelect(); renderPanel(); rest(); lessonHead(false); UI.layout(); UI.fonts();
+}
 // asked once, at the very start of the course; changeable in the tester panel. First name (typed), then gender (pictures).
 function cleanName(v){ return String(v||"").replace(/[^\p{L}\p{M}' \-]/gu," ").replace(/\s+/g," ").trim().slice(0,30); }
 function askWho(){
@@ -9497,14 +9492,16 @@ function askWho(){
 $("whoName").oninput=e=>{ $("whoOk").disabled=!cleanName(e.target.value); };
 $("whoForm").onsubmit=e=>{ e.preventDefault(); const v=cleanName($("whoName").value); if(!v) return; try{ window.UISOUND && UISOUND("go"); }catch(_){}
   S.learnerName=v; delete S.ownAlias; trace("learner's first name typed"); if(/^User \d+$/.test(currentUser().name) || USERS.list.length===1){ currentUser().name=v; saveUsers(); } save(); try{ $("whoName").blur(); }catch(e){} $("who").hidden=true; };
+if(!window.__COURSE_INCOMPLETE){
 askWho();
 $("gM").onclick=()=>{ S.learnerGender="m"; save(); $("gender").hidden=true; };
 $("gF").onclick=()=>{ S.learnerGender="f"; save(); $("gender").hidden=true; };
 FIRST_SCENE=LESSONS[S.lesson].exercises[Math.min(S.ex, LESSONS[S.lesson].exercises.length-1)].parts[0].items[0].scene;      // (speed) drawn after the first screen: see stageFirst
 FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_SET.ready=lessonAhead(); }); });
+}
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
-<script src="words.js"></script>
-<script src="shell.js"></script>
+
+<script src="shell.js?v=2026-12-12.v2.21"></script>
 </body>
 </html>
