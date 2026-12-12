@@ -621,6 +621,7 @@ function head(J, B, cam, c, out, zb){
   if (WD && WD.earrings) F.push(...earringsOf(feat, big, WD.earrings));      // (figures 17: earrings, at the lobes)
   else if (c.glasses){ const gw = big ? 0.036 : 0.06, ring = `<circle r=".2" fill="#ffffff" fill-opacity=".2" stroke="${c.glasses}" stroke-width="${gw}"/>`;
     F.push(feat("glL", [0.34, -0.02, 0.76], 24, ring), feat("glR", [-0.34, -0.02, 0.76], -24, ring), feat("glB", [0, -0.02, 0.84], 0, `<path d="M-.15 0Q0 -.06 .15 0" stroke="${c.glasses}" stroke-width="${gw}" fill="none"/>`, 0.5)); }
+  if(c.command) for(const v of F) if(/^(mouth|eye)/.test(v.id)) v.dyn=true;
   F.forEach((x, i) => { x.z = z + 0.004 + i * 1e-4; parts.push(x); });
   if (WD && WD.hat) for (const p of hatParts(WD.hat, { o, Bh, hh, cam, px, z, L, L0, c, vl, crC, crR, big, skullD })) parts.push(p);      // (the wardrobe: a hat on the hair)
   for (const p of parts) out.push(p);
@@ -974,6 +975,58 @@ function demonstrate(verb, c, o){
     dur:carry?1.22:touch?1.7:2.5,ox:carry?-16:0,yaw:carry?-19:0,y:177,pitch:5,
     curl:carry&&!idle?.89:.18,bare:true,smile:idle?.22:0});
 }
+// Same camera, clothing and target for all the command discriminations.
+// The arm solver works in body units. Place the panel in projected coordinates.
+function commandFigure(c,legs,code,phase){
+  const B=bodyOf(c,{}), clip=clipOf("stand"), neutral=keyAt(clip,0);
+  const J=skeleton(neutral,B), floor=floorOf(clip,B);
+  const scale=32/B.hh, x=65-J.head[0]*scale, y=47+(J.head[1]-floor)*scale;
+  const clamp=t=>Math.max(0,Math.min(1,t)), ease=t=>t*t*(3-2*t);
+  const turn=t=>ease(clamp((t-.08)/.22))*ease(clamp((.94-t)/.24));
+  const clap=code==="C", touch=code==="T", look=code==="R", smile=code==="S";
+  const options={legs,k:scale/B.H,ox:x-80,y,pitch:0,yaw:0,bare:true,noShadow:true,
+    smile:0,still:phase!=null || code==="N",phase:phase??0,dur:clap?1.82:smile?3.8:2.55};
+  if(touch){
+    const point={f:[[.04,0],[1.17,1.32],[1.22,1.31],[1.24,1.3]],sp:.04,th:[.53,.47,.22]};
+    options.hands={L:handFlat(point).concat([1]),R:handFlat(HAND_CLAP).concat([1])};
+  }
+  // Drive every pose from the same resting skeleton so there are no jumps
+  // in camera or hand position when the neutral model follows the smile.
+  options.pose=(_,b,u)=>{
+    const k=Float32Array.from(neutral);
+    if(clap) return clapFix(clip,b,k,(u+.162)%1);
+    if(look){
+      const a=turn(u);
+      const yaw=1.08*a, pitch=.27*a;
+      k.set([Math.cos(yaw),0,-Math.sin(yaw),Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),
+             Math.cos(yaw)*Math.sin(pitch)],27);
+    }
+    if(touch){
+      const a=turn(u);
+      const hd=nrm([.6+.37*a,.74-.6*a,.09]);
+      const tip=[(102+34*a-x)/scale,floor+(y-132+26*a)/scale,J.chest[2]+.205];
+      armTo(k,b,"L",sub(tip,mul(hd,b.hand*.97)),hd,[0,-1,.1],[.9,-1,-.3]);
+    }
+    return k;
+  };
+  options.expression=(w,u)=>{
+    const s=smile?(.25+.75*turn((u+.14)%1)):0;
+    const q=Math.round(s*24)/24;
+    w.command=true;
+    w.eyeMode={squint:.43*q,lid:.012*q,pup:look?.075*turn(u):0};
+    w.featK=1.09;
+    const width=.23+.115*q, corner=-.025-.13*q, bend=.005+.195*q;
+    w.mouthInner=()=>'<path d="M-'+width+' '+corner+' Q0 '+bend+' '+width+' '+corner+
+      ' Q0 '+(bend+.143)+' -'+width+' '+corner+'Z" fill="'+mixc(w.lipC,"#552332",.63)+'"/>';
+  };
+  const root=mk('<g data-panel="true"><path d="M137 45L152 38V153L137 160Z" fill="#aac6d5"/><rect x="134" y="43" width="13" height="117" rx="5" fill="#346c90"/><path d="M137 53V149" stroke="#5788aa" stroke-width="3" stroke-linecap="round"/></g>');
+  root.dataset.command=code;
+  // Use the normal clap hands, joint limits and palm contact marks. Do not
+  // flatten the returned group to a string, which loses its animation state.
+  const body=act(clap?"clap":touch?"touch":"stand",c,options);
+  root.append(body);
+  return root;
+}
 
 function figure(c, o){
   c = lookWear(c);
@@ -983,12 +1036,12 @@ function figure(c, o){
   const once = C.once, prog = ph => once ? Math.max(0, Math.min(1, (ph - once[0]) / (once[1] - once[0]))) : ph;      // a movement made once: held at its start, made, held at its end
   const lowAll = J => Math.min(lowest(J), J.wrL[1] - B.palm * 1.2, J.wrR[1] - B.palm * 1.2, J.chest[1] - B.chest[2] * 1.05, J.root[1] - B.hem[2] * 1.05);      // (a fall: whatever is lowest lies on the ground: the feet, then the hands, then the body)
   const flAt = (k, q) => C.stand && !o.still ? standFloor(C, B, q) : o.clip === "swim" ? swimLevel(C, B) : C.ground ? lowest(skeleton(k, B)) : C.lie ? lowAll(skeleton(k, B)) : o.still && !C.once && o.clip !== "jump" && o.clip !== "swim" ? lowest(skeleton(k, B)) : floor;      // (a dance: the lowest foot on the ground in every frame)
-  const fixK = (k, ph) => { if(o.pose) return o.pose(k,B,ph); if (W.wd && W.wd.keyFix) k = W.wd.keyFix(k, B); return C.drift ? climbFix(C, B, k, ph) : o.clip === "draw" ? drawFix(C, B, k) : o.clip === "clap" ? clapFix(C, B, k, ph) : o.clip === "travel" ? travelFix(C, B, k, ph, W) : o.clip === "touch" ? touchFix(C, B, k, ph) : o.clip === "look" ? lookFix(C, B, k, ph) : k; };      // (the wardrobe: an arm that holds something; act83: the climber's hands on the rails)
+  const fixK = (k, ph) => { if(o.expression) o.expression(W,ph); if(o.pose) return o.pose(k,B,ph); if (W.wd && W.wd.keyFix) k = W.wd.keyFix(k, B); return C.drift ? climbFix(C, B, k, ph) : o.clip === "draw" ? drawFix(C, B, k) : o.clip === "clap" ? clapFix(C, B, k, ph) : o.clip === "travel" ? travelFix(C, B, k, ph, W) : o.clip === "touch" ? touchFix(C, B, k, ph) : o.clip === "look" ? lookFix(C, B, k, ph) : k; };      // (the wardrobe: an arm that holds something; act83: the climber's hands on the rails)
   const listAt = ph => { const q = prog(ph), k = fixK(keyAt(C, q), q); W.ph = q; return frame(k, B, cam, W, flAt(k, q), o); };
   const g = mk(""), ph0 = o.phase != null ? o.phase : (C.still || 0), html = L => L.map(n => nodeHTML(n, u)).join("");
   const first = o.still ? (W.ph = ph0, (k => frame(k, B, cam, W, flAt(k), o))(fixK(keyAt(C, ph0), ph0))) : listAt(0);
   if (o.still || (C.n < 2 && !o.pose)){ g.innerHTML = `<defs>${W.defs}</defs>` + html(first); return g; }
-  const dur = o.dur || C.dur, NF = Math.max(8, Math.round(dur * 60)), kept = new Array(NF);
+  const dur = o.dur || C.dur, NF = Math.max(8, Math.round(dur * (o.expression?30:60))), kept = new Array(NF);
   g.innerHTML = `<defs>${W.defs}</defs><g class="fig">` + html(first) + `</g><g opacity="1"><animate attributeName="opacity" values="1;1" dur="${f2(dur)}s" repeatCount="indefinite"/></g>`;
   const mark = g.lastChild.firstChild;
   let order = first.map(n => n.id).join(" "), byId = null;
@@ -1314,7 +1367,7 @@ function act(name, c, o){
   if (name === "travel") c = withWd(c, w => { w.parts.push(suitPart); w.curlR = SUIT.curl; });      // (act86) the suitcase in the right hand, the fingers round its handle
   if (name === "clap"){ c = withWd(c, w => { w.parts.push(clapMarks); }); o = Object.assign({ smile: CLAP.smile }, o, { hands: { L: handFlat(HAND_CLAP).concat([1]), R: handFlat(HAND_CLAP).concat([1]) } }); }      // (act83) the sound of the clap; the flat hands with their fingers; pleased
   if (name === "listen") c = withWd(c, w => { if (!w.hat){ w.hat = { kind: "cans", M: material("#DB4D3A", "#AB3529") }; w.tall = Math.max(w.tall || 0, 0.3); } });
-  if (name === "touch") c = withWd(c, w => { w.parts.push(touchPart); });
+  if (name === "touch" && !o.expression) c = withWd(c, w => { w.parts.push(touchPart); });
   if (name === "look") c = withWd(c, w => { w.parts.push(lookPart); });
   if (o.card) c = withWd(c, w => { addFix(w, keyArm("L", () => ({ wr: [0.37, -0.01, 0.08], hd: [1, 0.35, 0.1], pn: [0, -0.2, 1], pole: [0.3, -1, -0.3] }))); w.curlL = 0.7; });
   const C = clipOf(name), B = bodyOf(c, o), still = !!o.still, g = mk(""), u = "fg" + (seq++) + "_"; let x = 80 + (o.ox || 0), k = o.k || 1;
@@ -3699,7 +3752,7 @@ function tutor(c, o){
     gaze, nod, blink, still(on){ held = !!on; }, _: { B, S, cam, quiet } };
   return { node: g, rig };
 }
-return { figure, act, demonstrate, highFive, putOn, part: partPic, worn: lookWear, avatar: avatarW, wardrobeThumb, WARD, dressUp, bgOf, person, tutor, close: closeUp, handOver, HO, bust: bustOf, specString, specParse, AV, CLIPS, clipOf, STAT };
+return { figure, act, demonstrate, commandFigure, highFive, putOn, part: partPic, worn: lookWear, avatar: avatarW, wardrobeThumb, WARD, dressUp, bgOf, person, tutor, close: closeUp, handOver, HO, bust: bustOf, specString, specParse, AV, CLIPS, clipOf, STAT };
 })();
 /* the figure >>> */
 /* ---------- PICS.action(act, who, opts): every action is the ONE figure (FIG), for everybody, with whatever they wear ----------
@@ -4259,7 +4312,13 @@ function peerBackPic(who, name){
   g.appendChild(q);
   return g;
 }
-window.PICS = { greet: greetPic, peerBack: peerBackPic, hold: (on, keep) => globalThis.__FIGHOLD.hold(on, keep), moving: () => globalThis.__FIGHOLD.moving(), _fig: FIG, _thingsHook: true, _thingsDogKey: true, tutor: tutorFig, portrait: portraitPic, learnerCard: learnerCardPic, setLearner, learner: () => LEARNER, avatar: FIG.avatar, wardrobeThumb: FIG.wardrobeThumb, wardrobe: FIG.WARD, avatarString: FIG.specString, avatarParse: FIG.specParse, avatarOptions: FIG.AV, person, key: kindPic("key"), group, fingers, dog: kindPic("dog"), car: kindPic("car"), action, thing, together, place: placePic, going: goingPic, at: atPic, hand: handCard, handOver: handOverPic, highFive: highFivePic, putOn: putOnPic, setWear, wearing: () => WEAR.slice(),
+window.PICS = { command(actor,code,phase){
+    const people={Pierre:{person:"paul"},Sylvie:{person:"julie"},Marie:{person:"marie"},
+      "Guest 1":{is:"man",looks:["dark skin","short hair","green"]},
+      "Guest 2":{is:"woman",looks:["black hair","purple"]}};
+    const f=figOf(people[actor]);
+    return FIG.commandFigure(f.c,f.legs,code,phase);
+  }, greet: greetPic, peerBack: peerBackPic, hold: (on, keep) => globalThis.__FIGHOLD.hold(on, keep), moving: () => globalThis.__FIGHOLD.moving(), _fig: FIG, _thingsHook: true, _thingsDogKey: true, tutor: tutorFig, portrait: portraitPic, learnerCard: learnerCardPic, setLearner, learner: () => LEARNER, avatar: FIG.avatar, wardrobeThumb: FIG.wardrobeThumb, wardrobe: FIG.WARD, avatarString: FIG.specString, avatarParse: FIG.specParse, avatarOptions: FIG.AV, person, key: kindPic("key"), group, fingers, dog: kindPic("dog"), car: kindPic("car"), action, thing, together, place: placePic, going: goingPic, at: atPic, hand: handCard, handOver: handOverPic, highFive: highFivePic, putOn: putOnPic, setWear, wearing: () => WEAR.slice(),
   things: ["cake", "pizza", "coffee", "glass", "banana", "plate", "bus", "table", "chair", "bag", "box", "house", "door", "window", "cat", "tree", "bicycle", "horse", "face", "french flag", "picture card", "newspaper", "letter", "weather",
     "ball", "hat", "phone", "bread", "flower", "lamp", "shirt", "trousers", "dress", "fish", "cheese", "tomato", "plane", "motorbike", "baby", "heart", "foot", "hand", "head", "town", "street", "restaurant", "photo", "metro", "sea", "mountain", "leaf", "arm",
     "train", "park", "beach", "garden", "shop", "station", "kitchen"] };
