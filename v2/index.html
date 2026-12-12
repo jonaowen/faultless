@@ -265,10 +265,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.23">
-<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.23">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.24">
+<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.24">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.23">
+<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.24">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -431,15 +431,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-12.v2.23"></script>
-<script src="people.js?v=2026-12-12.v2.23"></script>
+<script src="course/all.js?v=2026-12-12.v2.24"></script>
+<script src="people.js?v=2026-12-12.v2.24"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-12.v2.23";      // must equal version.json
+const APP_VERSION="2026-12-12.v2.24";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -1327,6 +1327,7 @@ const LESSONS_HANDBUILT = [{
    sharing the same vivid card) so the previous card stays faintly visible on the left — removing memory
    load and keeping isolated retests, delayed tests, Go for Perfect, and mixed reviews 100% self-contained. */
 const LESSONS = GEN.length ? GEN : LESSONS_HANDBUILT;
+const STUDY_LESSONS=LESSONS.filter(l=>l.id!=="L25");
 const ORDER = LESSONS.flatMap(l=>l.exercises.map(e=>({lesson:l.id, ex:e.id})));   // every exercise, in course order
 const nextExId = exId => { const i=ORDER.findIndex(o=>o.ex===exId); return i>=0 && i+1<ORDER.length ? ORDER[i+1].ex : null; };
 const nextLessonId = lid => { const i=LESSONS.findIndex(l=>l.id===lid); return i>=0 && i+1<LESSONS.length ? LESSONS[i+1].id : null; };
@@ -2355,7 +2356,7 @@ const UI = (()=>{
     PROG.base=L.exercises.filter(e=>S.finished[e.id]).reduce((n,e)=>n+testsOf(e),0); progDraw(); }
   function progDraw(){ const bar=document.getElementById("bar"); if(!bar) return; const p=Math.max(0.02, Math.min(1, (PROG.base+PROG.done.size)/PROG.total));
     bar.style.setProperty("--p", p.toFixed(4)); bar.style.setProperty("--bw", bar.clientWidth+"px"); bar.setAttribute("aria-valuenow", Math.round(p*100)); }
-  function onLog(o){ if(!o || o.result!=="correct" || !o.task) return;
+  function onLog(o){ if(!o || o.phase==="assessment" || o.result!=="correct" || !o.task) return;
     try{ if(!/^lead/.test(o.phase||"") && typeof flashCardBorder==="function") flashCardBorder("ok", o.tappedSlot || o.at || null); }catch(e){}
     if(o.lesson!==PROG.lesson) return;
     if(!o.delayed) PROG.done.add(o.task); progDraw();
@@ -2405,7 +2406,7 @@ let captionTimer=null;
 // (.82, R-158 8) a caption is French on the screen: a narrow no-break space before ? ! ;, a no-break space before : (the course's
 // strings keep plain spaces: they are what the clips are found by)
 const frTypo = t => String(t).replace(/[ \u00a0\u202f]*([?!;])/g, "\u202f$1").replace(/[ \u00a0\u202f]*:(?!\d)/g, "\u00a0:");
-function caption(text){ const c=document.getElementById("caption"); if(!S.settings.caption){c.hidden=true;return;} c.textContent=frTypo(text); c.hidden=false; clearTimeout(captionTimer); captionTimer=setTimeout(()=>c.hidden=true, 2600); }
+function caption(text){ const c=document.getElementById("caption"); if(window.SHELL?.checkpoint?.playing || !S.settings.caption){c.hidden=true;return;} c.textContent=frTypo(text); c.hidden=false; clearTimeout(captionTimer); captionTimer=setTimeout(()=>c.hidden=true, 2600); }
 /* ============================================================
    MOUTH — the teacher's mouth, driven sound by sound (ruling P16)
    Each unit the teacher says has an IPA transcription. Each French sound has a mouth shape (viseme):
@@ -2687,6 +2688,7 @@ NARRATOR.ready = Promise.resolve();
      ends (the next lesson's bytes): a tap on Start then has nothing left to wait for. */
 const exById = id => { for(const L of LESSONS){ const e=L.exercises.find(x=>x.id===id); if(e) return e; } return null; };
 function runPlan(){
+  if(window.SHELL?.checkpoint?.planned) return LESSONS[24].exercises;
   const out=new Map(), fin=S.finished||{}, del=S.delayed||[];
   const replay=window.SHELL?.G?.replay;
   const push=ex=>{ if(ex) out.set(ex.id, replay?.run ? selectedExercise(ex,replay) : ex); };
@@ -2705,7 +2707,7 @@ function runPlan(){
     let L=LESSONS[li];
     if(!L) return;
     const all=L.exercises.every(e=>fin[e.id]);
-    if(all && li+1<LESSONS.length) L=LESSONS[++li];
+    if(all && li+1<STUDY_LESSONS.length) L=LESSONS[++li];
     if(all || !fin[L.exercises[0].id]){
       const P=LESSONS[li-1];
       if(isFirmCheck(P)){
@@ -2726,7 +2728,7 @@ function runPlan(){
   if(S.detour){
     const d=S.detour;
     for(const leg of [d,...(d.more||[])]) for(const id of leg.ids||[]) if(!fin[id]) push(exById(id));
-    if(d.back) lesson(Math.min(d.back.lesson,LESSONS.length-1));
+    if(d.back) lesson(Math.min(d.back.lesson,STUDY_LESSONS.length-1));
   }else lesson(S.lesson);
   return [...out.values()];
 }
@@ -2741,6 +2743,10 @@ function clipsOf(v, slow){ const tix=TEACHER.index, lix=LEARNER.index, urls=new 
   try{ walk(v); }catch(e){}
   return urls; }
 function unitClips(ex){
+  if(/^L25E/.test(ex.id)){
+    const lines=["D'accord.",...ex.parts.flatMap(p=>p.items.flatMap(t=>t.questionUnits))];
+    return [...new Set(lines.flatMap(line=>teacherUrls(teacherKey(line,false))))];
+  }
   const items=ex.parts.flatMap(p=>p.items);
   const urls=clipsOf(items.flatMap(t=>[t.teacherUnits,t.questionUnits,t.answerUnits,t.expect,t.corr,t.confirm]),items.some(t=>t.slow));
   if(ex.id==="L10E6") for(const model of ACTION_MODELS) for(const line of model.slice(2))
@@ -4380,6 +4386,17 @@ async function listenVosk(expect, alsoOk=[]){
   stopRec();
   const cue=curCue, either=/(^| )ou( |$)/.test(normalise(cue||""));
   let gram=recognitionGrammar(expect,alsoOk);
+  if(window.SHELL?.checkpoint?.playing){
+    const seq=assessmentItems().find(g=>g.steps.some(t=>t.id===curTask));
+    if(seq){
+      const phrases=new Set(JSON.parse(gram));
+      for(const step of seq.steps){
+        const answer=step.answerUnits.join(" ").toLowerCase().replace(/[’]/g,"'").replace(/[^a-zà-ÿœæ' -]/g," ").trim();
+        phrases.add(listenerWords(answer));
+      }
+      gram=JSON.stringify([...phrases]);
+    }
+  }
   if(either){ try{ const g=JSON.parse(gram), q=normalise(cue); if(g.includes("[unk]") && !g.includes(q)){ g.unshift(q); gram=JSON.stringify(g); } }catch(e){} }
   const rec=new VOSK.model.KaldiRecognizer(16000, gram);    // made in the worker while the cue finishes
   await synthIdle(); const cueEnd=lastSpeechEnd;
@@ -5218,7 +5235,58 @@ function hiddenCard(){
 }
 function genPicture(e){ if(e && e.is==="face"){ const g=document.createElementNS(svgNS,"g"); try{ g.appendChild(genPicture0(e)); const h=handSign(e.looks||[]); if(h) g.appendChild(h); }catch(err){ if(window.__strict) throw err; trace("FAULT picture face: "+err.message); } return g; }
   try{ return genPicture0(e); }catch(err){ if(window.__strict) throw err; trace("FAULT picture "+(e.person||e.is)+": "+err.message); return placeholder(e.person||e.is); } }
+function compositePicture(layout){
+  const g=document.createElementNS(svgNS,"g");
+  const add=(node,x,y,k)=>{
+    const slot=document.createElementNS(svgNS,"g");
+    slot.setAttribute("transform","translate("+x+" "+y+") scale("+k+")");
+    slot.appendChild(node);g.appendChild(slot);
+  };
+  const draw=(is,x,y,k,...looks)=>add(picture({is,looks,count:1}),x,y,k);
+  const person=(who,x,y,k)=>add(PICS.action("stop",who,{still:true,sex:S.learnerGender,
+    spec:who==="woman"?{is:"woman"}:undefined,looks:who==="woman"?["long hair"]:[]}),x,y,k);
+  function art(svg){const node=document.createElementNS(svgNS,"g"); node.innerHTML=svg;g.appendChild(node);}
+  switch(layout){
+    case "key in bag":
+      art('<path d="M49 97V76Q80 42 111 76V97" fill="none" stroke="#693925" stroke-width="7"/><ellipse cx="80" cy="97" rx="60" ry="12" fill="#633520"/><g stroke="#a3690b" stroke-width="13" transform="rotate(25 90 86)"><path d="M90 60V112M90 80H111M90 91H105"/><circle cx="90" cy="43" r="21" fill="none" stroke-width="11"/></g><g stroke="#ffce45" stroke-width="8.5" transform="rotate(25 90 86)"><path d="M90 60V111M90 80H111M90 91H105"/><circle cx="90" cy="43" r="21" fill="none" stroke-width="7"/></g><path d="M20 97Q80 120 140 97L146 169H14Z" fill="#ab582b" stroke="#723d26" stroke-width="3"/><path d="M30 112L35 144H125L130 112" fill="#db9053"/><rect x="75" y="126" width="10" height="13" rx="2" fill="#ffdc76"/>');
+      break;
+    case "meat":
+      draw("plate",0,0,1,"white");
+      art('<path d="M34 122Q22 105 44 86T87 75Q112 75 130 98T106 134L60 138Q41 138 34 122" fill="#9f4736" stroke="#633027" stroke-width="3"/><path d="M35 114Q30 98 48 87Q79 62 120 94Q126 110 108 121Q46 143 35 114" fill="#c66c51"/><path d="M49 103L72 87M55 115L93 88M78 115L107 95M96 115L114 104" stroke="#7c3522" stroke-width="4" stroke-linecap="round"/>');
+      break;
+    case "iced water":
+      draw("glass",0,0,1,"water");
+      art('<g fill="#e7fbff" stroke="#4497bc" stroke-width="1.6"><rect x="53" y="72" width="23" height="23" rx="5" transform="rotate(-16 65 83)"/><rect x="81" y="77" width="24" height="24" rx="5" transform="rotate(15 93 89)"/><rect x="69" y="97" width="21" height="21" rx="5" transform="rotate(-23 80 109)"/></g>');break;
+    case "cup and book on table":
+      draw("table",0,-16,1,"wooden");draw("cup",22,20,.39,"red");draw("book",71,30,.4,"blue");break;
+    case "Pierre inside house":
+      draw("house",0,0,1,"red roof");
+      art('<rect x="51" y="101" width="36" height="46" fill="#5a3a2b" stroke="#fffdfa" stroke-width="3"/>');
+      add(picture({person:"paul"}),51,103,.22);break;
+    case "dog under bus":
+      draw("dog",39,104,.34);draw("bus",0,-23,1,"red");break;
+    case "woman behind table":
+      person("woman",19,1,.77);draw("table",0,13,1,"wooden");break;
+    case "woman behind station":
+      person("woman",65,36,.62);draw("station",0,25,.85,"with a clock");break;
+    case "Marie behind bus":
+      person("marie",10,-3,.74);draw("bus",0,27,1,"red");break;
+    case "together in front of station":
+    case "together in front of hotel":
+    case "learner in front of station":
+      if(layout.endsWith("hotel")) {
+        draw("house",5,-18,.94,"brick","tall");
+        art('<rect x="56" y="66" width="48" height="14" rx="2" fill="#3c4c62"/><g fill="#ffd44c"><path d="M61 69h6v7h-6zm10 0h6v7h-6zm10 0h6v7h-6zm10 0h6v7h-6z"/></g>');
+      }else draw("station",5,-17,.94,"with a clock");
+      if(layout.startsWith("together")) person("marie",15,81,.56);
+      person("you",layout.startsWith("together")?59:35,81,.56);break;
+    default: throw Error("Unknown picture "+layout);
+  }
+  return g;
+}
+
 function genPicture0(e){
+  if(e.layout) return compositePicture(e.layout);
   if(e.doing==="searching" || e.doing==="carrying" || e.doing==="tableTouch"){
     const act=e.doing==="searching"?"search":e.doing==="carrying"?"carry":"tableTouch";
     return PICS.action(act,e.person==="claire"?"marie":e.person||"you",{
@@ -8763,6 +8831,202 @@ async function runDelayed(d, anchor, mode="afterEx"){
   save();
 }
 
+// Keep the same display across related items. Move only the focus.
+function focusCheck(x,y,w,h){
+  BOUNDS.focusCheck={x,y,w,h,r:8};
+  goldOn("focusCheck");
+}
+async function checkDisplay(name,tiles,extra=""){
+  if(frameRow.dataset.display===name && curSceneKey==="checkpoint:"+name) return;
+  await setPortraits({row:[],side:{}});
+  frameRow.replaceChildren();
+  frameRow.dataset.display=name;
+  frameRow.style.opacity=1;
+  const backdrop=document.createElementNS(svgNS,"g");
+  backdrop.innerHTML='<rect x="14" y="20" width="372" height="190" rx="17" fill="#fffdf7"/>'+extra;
+  frameRow.appendChild(backdrop);
+  for(const [obj,x,y,k] of tiles){
+    const card=document.createElementNS(svgNS,"g");
+    card.setAttribute("transform","translate("+x+" "+y+") scale("+k+")");
+    card.appendChild(picture(obj));
+    frameRow.appendChild(card);
+  }
+  curSceneKey="checkpoint:"+name;
+  SCREEN.built=performance.now();
+}
+async function assessmentScene(n){
+  const thing=(is,colour,count=1)=>({is,looks:colour?[colour]:[],count});
+  const row=(...items)=>setPortraits({row:items,side:{}});
+  if(n<=9){
+    await row({is:"dog",doing:"eating"},{person:"julie",doing:"working"});
+    if(n<9) goldOn(n<6?"s0":"s1");
+    else focusCheck(BOUNDS.s0.x,BOUNDS.s0.y,BOUNDS.s1.x+BOUNDS.s1.w-BOUNDS.s0.x,BOUNDS.s0.h);
+  }else if(n<=18){
+    await checkDisplay("play",[[{is:"boy",doing:"playing"},18,43,.56],[{is:"girl",doing:"playing"},111,43,.56],
+      [thing("cup","red",2),203,54,.56],[thing("book","blue",2),289,54,.56]]);
+    focusCheck(...(n===12?[293,61,85,102]:n===14?[17,26,366,174]:n===18?[204,48,174,121]:
+      n>=15?[20,42,179,120]:[205,48,81,121]));
+  }else if(n<=24){
+    const table='<ellipse cx="195" cy="193" rx="152" ry="10" fill="#ede9df"/><path d="M96 89H110V180H96ZM288 89H302V180H288Z" fill="#804528"/><path d="M69 76H329V93H69Z" fill="#ad6037"/><rect x="69" y="68" width="260" height="14" rx="5" fill="#df995b"/>';
+    const bag='<path d="M130 128V111Q153 87 177 111V128" fill="none" stroke="#793f28" stroke-width="5"/><ellipse cx="154" cy="128" rx="42" ry="8" fill="#643c29"/><g stroke="#b37907" stroke-width="9" transform="rotate(24 159 128)"><path d="M159 115V142M159 137H171"/><circle cx="159" cy="112" r="10" fill="none" stroke-width="6"/></g><path d="M112 128Q154 139 196 128L201 173H106Z" fill="#b76938" stroke="#7e4123" stroke-width="2"/><path d="M120 138L123 159H184L187 138" fill="#df9454"/><rect x="151" y="148" width="8" height="8" rx="2" fill="#ffe6a6"/>';
+    await checkDisplay("cafe",[[thing("cup","red"),120,18,.33],[thing("chair","wooden"),207,74,.73]],table+bag);
+    focusCheck(...({20:[143,98,39,36],21:[104,103,98,73],22:[211,84,105,116],23:[72,66,253,23]}[n]||[123,24,47,45]));
+  }else if(n<=27){
+    await row({person:n===27?"claire":"you",holding:thing(["book","shoe","pen"][n-25])});
+    goldOn("s0");
+  }else if(n<=36){
+    await checkDisplay("street",[[thing("bus","red"),17,60,.47],[thing("train","blue"),93,60,.47],
+      [thing("car","yellow"),169,60,.47],[thing("house","red roof"),250,35,.83]]);
+    const vehicle=([28,35].includes(n)?0:[30,34].includes(n)?1:n===36?2:-1);
+    focusCheck(...(vehicle>=0?[20+76*vehicle,70,70,79]:n===32?[293,129,71,34]:n===31?[256,52,118,73]:[254,42,125,139]));
+  }else if(n===37) await row({person:"you",doing:"walking"});
+  else if(n===38) await row({person:"claire",doing:"jumping"});
+  else if(n===39) await row({person:"claire",doing:"walking"},{person:"you",doing:"walking"});
+  else if(n===40 || n===41){
+    await row({person:"claire",doing:"tableTouch"});
+    await sleep(1650);
+    await row({person:"claire",doing:"tableTouch",idle:true});
+  }else if(n===42 || n===43){
+    const sc={timeline:true,prevPair:[thing("cat"),thing("cup","red",2)],row:[thing("dog"),thing("glass",null,2)],side:{}};
+    await thingGoes({scene:sc}); await setPortraits(sc);
+  }else await row();
+}
+async function assessmentCue(n,i,units){
+  if(n===37){
+    await say(units.slice(0,1)); await sleep(1000);
+    await setPortraits({row:[],side:{},learnerDid:"walk"});
+    await say(units.slice(1));
+  }else if(n===42 || n===43){
+    const left=n===42;
+    if(!i){
+      goldOn(left?"s0":"s1"); await say(units.slice(0,1));
+    }
+    const b=BOUNDS.prev;
+    focusCheck(left?b.x+6:b.x+b.w-75,b.y+4,69,82);
+    await say(i?units:units.slice(1));
+  }else await say(units);
+}
+// Preserve the source IDs for logs and resumptions. One point per numbered row.
+let numberedAssessment;
+function assessmentItems(){
+  if(numberedAssessment) return numberedAssessment;
+  const groups=[];
+  for(const ex of LESSONS[24].exercises){
+    for(const part of ex.parts) for(const task of part.items){
+      if(!task.follows) groups.push({number:groups.length+1,ex,part,steps:[]});
+      const group=groups.at(-1);
+      if(group.number!==32 || !group.steps.length) group.steps.push(task);
+    }
+  }
+  if(groups.length!==45) throw Error("Incomplete assessment bank");
+  numberedAssessment=groups;
+  return groups;
+}
+function responseEdits(expected,heard){
+  const a=tokensOf(expected), b=tokensOf(heard);
+  const costs=Array.from({length:a.length+1},(_,i)=>[i]);
+  for(let j=0;j<=b.length;j++) costs[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++)
+    costs[i][j]=Math.min(costs[i-1][j]+1,costs[i][j-1]+1,costs[i-1][j-1]+Number(a[i-1]!==b[j-1]));
+  const edits=[];
+  for(let i=a.length,j=b.length;i||j;){
+    if(i&&j&&a[i-1]===b[j-1]){i--; j--; continue;}
+    if(i&&j&&costs[i][j]===costs[i-1][j-1]+1) edits.push({substituted:a[--i],heard:b[--j]});
+    else if(i&&costs[i][j]===costs[i-1][j]+1) edits.push({missing:a[--i]});
+    else edits.push({inserted:b[--j]});
+  }
+  return edits.reverse();
+}
+function assessmentTargets(group,i){
+  const t=group.steps[i], first=group.steps[0].expect;
+  const polarity=["OUI","NON"].includes(first[0])?first[0]:null;
+  const variants=seq=>polarity && seq.length>1?[seq,[polarity,...seq]]:[seq];
+  // The named subject transformations and the number after eleven need
+  // their own second response. A complete sentence can supply both otherwise.
+  const full=i===0 && group.steps.length===2 && ![3,15,45].includes(group.number)
+    ?variants(group.steps[1].expect):[];
+  return {full,fullText:group.steps.at(-1).answerUnits.join(" "),alternatives:[...variants(t.expect).slice(1),...full]};
+}
+function assessmentVerdict(r,t,targets){
+  const transcript=r.heard?.[0]||"";
+  if(r.status!=="heard" || r.unsure || r.swamped || r.fault || !transcript.trim() ||
+      (!S.settings.manual && S.settings.keepAudio && !r.clip)) return null;
+  const manual=S.settings.manual && /^\(marked (correct|wrong)\)$/.test(transcript);
+  const match=seq=>judge(transcript,seq,[],[],{strictFull:true,raw:r.raw});
+  const complete=targets.full.some(seq=>match(seq).ok);
+  const v=judge(transcript,t.expect,[],targets.alternatives,{strictFull:true,raw:r.raw});
+  const ok=!!r.ok && !r.repeatedCue && !r.selfCorrected && (manual || v.ok);
+  const expected=complete?targets.fullText:t.answerUnits.join(" ");
+  return {ok,complete:ok&&complete,expected,pronunciationReview:!!(r.near||v.near),
+    edits:ok||manual?[]:responseEdits(expected,transcript)};
+}
+async function assessGroup(group){
+  const {ex,number,steps,part}=group, m=S.mastery15;
+  ctx={lesson:"G15",ex:ex.id,exKey:ex.id,part:part.id,delayedRec:null};
+  const partial=m.partial?.number===number?m.partial:{number,index:0,ok:true};
+  document.getElementById("lessonTag").textContent=number+" / 45";
+  await assessmentScene(number);
+  for(let i=partial.index;i<steps.length;i++){
+    const t=steps[i], targets=assessmentTargets(group,i);
+    curTask=t.id; curCue=t.questionUnits.join(" "); ph("assessment");
+    await assessmentCue(number,i,t.questionUnits);
+    recentSaid=[];
+    const r=await listen(t.expect,targets.alternatives);
+    signal(false);
+    const v=assessmentVerdict(r,t,targets);
+    const record={lesson:"G15",ex:ex.id,part:part.id,item:number,task:t.id,phase:"assessment",
+      role:"review",cue:t.cue,said:curCue,heard:r.heard||[],clip:r.clip,raw:r.raw,engine:r.engine};
+    if(!v){
+      logEntry({...record,result:"INCOMPLETE",reason:r.reason||r.status});
+      save(); return false;
+    }
+    logEntry({...record,first:true,result:v.ok?"correct":"ERROR",expected:v.expected,
+      reason:r.reason||"",edits:v.edits,pronunciationReview:v.pronunciationReview});
+    partial.ok=partial.ok && v.ok;
+    if(v.complete || i+1===steps.length) break;
+    m.partial={...partial,index:i+1};
+    save();
+  }
+  m.answers.push(partial.ok); delete m.partial;
+  save();
+  UI.PROG.base=m.answers.length; UI.progDraw();
+  await say(["D'accord."]);
+  return true;
+}
+async function runAssessment(){
+  const gate=SHELL.checkpoint, m=S.mastery15;
+  let result;
+  try{
+    hideNewWordChip(); textHide(); checkHide(); goldOff(); rest();
+    curSceneKey=null; BOARD_TALL=false; BOARD_EX="G15"; CLIPS.on=true;
+    Object.assign(UI.PROG,{lesson:"G15",base:m.answers.length,total:45,done:new Set()}); UI.progDraw();
+    let section;
+    for(const group of assessmentItems().slice(m.answers.length)){
+      if(section!==group.ex){
+        section=group.ex;
+        await unitReady(section);
+        if(PLAN.now && !unitClips(section).every(clipHere)) throw Error("Missing checkpoint prompts");
+      }
+      if(!await assessGroup(group)){
+        result={title:"Checkpoint paused",message:"I couldn’t confirm a recording. Check your microphone in a quiet place, then continue from question "+group.number+". No point was lost."};
+        return;
+      }
+    }
+    result=gate.finish();
+  }catch(e){
+    if(e!==LOAD_CANCEL){
+      trace("FAULT checkpoint: "+e.message);
+      result={title:"Checkpoint paused",message:"Your answers are saved. Check your connection and try again."};
+    }
+  }finally{
+    CLIPS.on=false; running=false; recentSaid=[]; signal(false); stopRec();
+    try{ LISTENER.micOff(); }catch{}
+    goldOff(); rest(); curSceneKey=null; ctx=null; curTask=curCue=""; ph("");
+    gate.stop(result);
+    whenIdle(()=>{ LESSON_SET.ready=lessonAhead(); });
+  }
+}
+
 async function main(){
   /* (.62) a detour (migrate62): the exercises it names are done first, from the lesson it names; then the learner goes back to the place
      they were at. It is kept in the saved state until it is over, so that a lesson stopped half way through it comes back to it. */
@@ -8770,9 +9034,9 @@ async function main(){
     trace("detour: "+legs.map(l=>l.ids.join(", ")).join("; ")+", then back to Lesson "+(d.back.lesson+1)+", exercise "+(d.back.ex+1));
     for(const leg of legs){ const DL=LESSONS[leg.lesson];
       for(const id of leg.ids){ const ei=DL ? DL.exercises.findIndex(e=>e.id===id) : -1; if(ei>=0 && !S.finished[id]){ S.lesson=leg.lesson; S.ex=ei; save(); lessonTag(); await runExercise(leg.lesson, ei); } } }
-    S.detour=null; S.lesson=Math.min(d.back.lesson, LESSONS.length-1); S.ex=d.back.ex;
+    S.detour=null; S.lesson=Math.min(d.back.lesson, STUDY_LESSONS.length-1); S.ex=d.back.ex;
     const B=LESSONS[S.lesson];
-    if(B.exercises.every(e=>S.finished[e.id]) && S.lesson+1<LESSONS.length){ S.lesson++; S.ex=0; LESSONS[S.lesson].exercises.forEach(e=>delete S.finished[e.id]); }      // they had finished that lesson: on to the next
+    if(B.exercises.every(e=>S.finished[e.id]) && S.lesson+1<STUDY_LESSONS.length){ S.lesson++; S.ex=0; LESSONS[S.lesson].exercises.forEach(e=>delete S.finished[e.id]); }      // they had finished that lesson: on to the next
     logEntry({result:"DETOUR OVER: back to Lesson "+(S.lesson+1)+", exercise "+goesOnAt(S.lesson, S.ex), heard:[]}); save(); lessonTag(); }
   const lesson=LESSONS[S.lesson];
   // start of a lesson: delayed tests due at the start of this lesson
@@ -8829,7 +9093,7 @@ function showPlay(on, afterDemo=false){ const el=document.getElementById("play")
 const dayKey=()=>{ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
 function lessonHead(afterDemo){
   const h=document.getElementById("lessonHead"), nx=document.getElementById("playNext"), el=document.getElementById("play");
-  const L=LESSONS[S.lesson], n=S.lesson+1, done=L.exercises.every(e=>S.finished[e.id]), more=n<LESSONS.length;
+  const L=LESSONS[S.lesson], n=S.lesson+1, done=L.exercises.every(e=>S.finished[e.id]), more=n<STUDY_LESSONS.length;
   const today=done && S.doneDay===dayKey();
   el.classList.toggle("dayDone", today && !afterDemo); nx.textContent="";
   if(afterDemo || !done){ const started=!afterDemo && (S.ex>0 || !!S.finished[L.exercises[0].id]);
@@ -9279,9 +9543,10 @@ document.getElementById("playBtn").onclick=async ()=>{
   showPlay(false);
   if(synth){ try{ synth.cancel(); synth.speak(new SpeechSynthesisUtterance("")); }catch(e){} }  // unlock audio on mobile
   audioUnlock();
+  if(SHELL.checkpoint.playing) return runAssessment();
   let lesson=LESSONS[S.lesson];
   if(lesson.exercises.every(e=>S.finished[e.id])){
-    if(S.lesson+1<LESSONS.length){ S.lesson++; S.ex=0; lesson=LESSONS[S.lesson];   // a finished lesson: on to the next one
+    if(S.lesson+1<STUDY_LESSONS.length){ S.lesson++; S.ex=0; lesson=LESSONS[S.lesson];   // a finished lesson: on to the next one
       lesson.exercises.forEach(e=>delete S.finished[e.id]); logEntry({result:`NEXT LESSON: Lesson ${S.lesson+1}`, heard:[]}); }
     else { lesson.exercises.forEach(e=>delete S.finished[e.id]); S.ex=0; }        // the last lesson there is: replay it
     save();
@@ -9350,7 +9615,7 @@ $("optVoice").onchange=e=>{ S.settings.voice=e.target.value; save(); };
 $("optPause").oninput=e=>{ S.settings.pause=+e.target.value; save(); };
 $("optRate").oninput=e=>{ S.settings.rate=+e.target.value; save(); };
 // developer: jump to any lesson and exercise (the page reloads there, ready to start)
-(function(){ const sel=$("optJump"); LESSONS.forEach((L,li)=>L.exercises.forEach((E,ei)=>{ const o=document.createElement("option"); o.value=li+":"+ei; o.textContent=`Lesson ${li+1}, Exercise ${ei+1} (${E.title})`; sel.appendChild(o); })); })();
+(function(){ const sel=$("optJump"); STUDY_LESSONS.forEach((L,li)=>L.exercises.forEach((E,ei)=>{ const o=document.createElement("option"); o.value=li+":"+ei; o.textContent=`Lesson ${li+1}, Exercise ${ei+1} (${E.title})`; sel.appendChild(o); })); })();
 $("btnJump").onclick=()=>{ const [li,ei]=$("optJump").value.split(":").map(Number);
   S.lesson=li; S.ex=ei; LESSONS[li].exercises.forEach((E,k)=>{ if(k>=ei) delete S.finished[E.id]; else if(!S.finished[E.id]){ S.finished[E.id]=true; S.exHadError[E.id]=false; } });      // a jump is the tester's decision to skip what comes before: counted as done, so the lesson can end
   logEntry({result:`JUMP to Lesson ${li+1}, Exercise ${ei+1} (tester)`, heard:[]}); save(); location.reload(); };
@@ -9442,6 +9707,7 @@ if($("btnImportRun") && $("inpImportRun")){
         finishedH:_isObj(st.finishedH) ? Object.assign({}, st.finishedH) : {},
         exHadError:_isObj(st.exHadError) ? Object.assign({}, st.exHadError) : {},
         exErrors:_isObj(st.exErrors) ? Object.assign({}, st.exErrors) : {},
+        mastery15:_isObj(st.mastery15)?st.mastery15:null,
         ftc:_isObj(st.ftc) ? Object.assign({}, st.ftc) : {},
         delayed:Array.isArray(st.delayed) ? st.delayed.slice() : [],
         settings:Object.assign(defaults().settings, _isObj(st.settings) ? st.settings : {}),
@@ -9540,6 +9806,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-12.v2.23"></script>
+<script src="shell.js?v=2026-12-12.v2.24"></script>
 </body>
 </html>

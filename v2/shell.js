@@ -6,6 +6,7 @@
    except, when a lesson is to be done again, the same fields the page itself resets when its last lesson is replayed. */
 "use strict";
 const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
+  const LESSONS=STUDY_LESSONS;
   /* ---- the rules, in one place. (owner) ruled by the owner; (work) a working value until he rules ---- */
   const RULES = {
     MASTERY: true,                    // (owner, 16 Nov ~20:15: "the next lesson should be locked if any exercise isn't perfect, not the current 90% criterion")
@@ -71,6 +72,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
   const tick = kind=>{ try{ UI.haptic("tick"); }catch(e){} if(kind==="go") uiSound("go"); };      // tick("go"): a press that is a step toward learning (the brighter sound); every other press gets the quiet one by itself (uiTaps)
   const allDone = i=>LESSONS[i].exercises.every(e=>S.finished[e.id]);
   const last = LESSONS.length-1;
+  if(S.lesson>last){ S.lesson=last; S.ex=0; }
   const dayOf = (d=new Date())=>{ const x=new Date(d.getTime()-RULES.DAY_STARTS_HOUR*3600e3); return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); };
   const daysBetween = (a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
   const lessMotion = ()=>UI.pref.motion==="less" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -183,6 +185,115 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
   function syncNext(){ if(G.next==null || G.next>last || (!allDone(S.lesson) && !(G.why==="warm" && G.next<S.lesson))) G.next=natural();
     G.furthest=Math.max(G.furthest||0, ...Object.keys(G.lessons).filter(k=>(G.lessons[k]||[]).some(r=>r.passed)).map(k=>LESSONS.findIndex(l=>l.id===k)+1).filter(n=>n>0 && n<=last+1));
     G.furthest=Math.max(G.furthest, Math.min(G.next, last)); }
+  // A required checkpoint on new paths. Existing access to lesson 20 is permanent.
+  const checkpoint=(()=>{
+    let requested=false, playing=false;
+    const state=()=>S.mastery15;
+    function init(){
+      let changed=false;
+      if(!state() || !Array.isArray(state().answers) || !Array.isArray(state().scores)){
+        const optional=S.lesson>=19 || G.furthest>=19 || G.next>=19 ||
+          (G.lessons.L19||[]).some(r=>r.passed) || (allDone(18) && G.why!=="perfect" && S.lesson===18);
+        S.mastery15={optional,answers:[],scores:[]}; changed=true;
+      }
+      if(S.lesson>last){ S.lesson=last; S.ex=0; changed=true; }
+      if(G.next>last){ G.next=last; G.why=""; }
+      G.furthest=Math.min(G.furthest||0,last+1);
+      // Legacy practice records stay in the log. They are never test scores.
+      if(S.delayed?.some(d=>/^L25E/.test(d.ex))){
+        S.delayed=S.delayed.filter(d=>!/^L25E/.test(d.ex)); changed=true;
+      }
+      if(changed) save();
+    }
+    const due=()=>!!state() && !state().optional && !state().passed &&
+      !S.detour && !G.replay && !G.again && G.next>=19;
+    function decorate(h,slot,lab){
+      const m=state();
+      if(!m || pendingAgain!=null || pendingEx || !lab) return;
+      const review=m.review!=null;
+      const label=review?"Review lesson "+(m.review+1):m.answers.length?"Continue checkpoint":"Start checkpoint";
+      if(due()){
+        const hero=h.querySelector(".hero");
+        hero.querySelector("h1").textContent=review?"Lesson "+(m.review+1):"Checkpoint";
+        hero.querySelector(".eyebrow").textContent=review?"Review through Lesson 19":"After Lesson 19";
+        hero.querySelectorAll(".minis,.meta,.exdots,.hsoon").forEach(e=>e.remove());
+        const desc=document.createElement("div");
+        desc.className="meta";
+        desc.textContent=review?"Then take the checkpoint again.":m.answers.length?
+          m.answers.length+" of 45 complete":"45 questions · 40 to pass · about 5 min";
+        slot.before(desc);
+        lab.textContent=label;
+      }else if(m.optional && !m.passed){
+        const b=el('<button type="button" class="btn quiet" id="optionalCheck"></button>');
+        b.textContent="Optional · "+label;
+        b.onclick=()=>{ requested=true; $("playBtn").click(); };
+        slot.append(b);
+      }
+    }
+    function row(){
+      const m=state(), status=m.passed?"Passed":due()?"Next":m.optional?"Optional":"After Lesson 19";
+      const active=due() || m.optional && !m.passed;
+      return '<div class="step '+(m.passed?'done':active?'now':'later')+'"><div class="node">'+ic(m.passed?"check":active?"star":"lock")+'</div><button class="lrow card lcard" '+
+        (active?'data-home="1"':'disabled')+'><span class="t">Checkpoint</span><span class="st">'+status+'</span></button></div>';
+    }
+    function prepare(){
+      const m=state(), optional=requested && m.optional;
+      requested=false;
+      if(pendingAgain!=null || pendingEx || !(due() || optional)) return false;
+      if(m.review==null){ playing=true; return true; }
+      // Keep review work separate from both the learner's place and their bookmarks.
+      const li=m.review, snap={};
+      for(const k of PLACE_KEYS) if(k in S) snap[k]=JSON.parse(JSON.stringify(S[k]));
+      G.again={li,snap,review:true};
+      G.cur={lesson:LESSONS[li].id,t0:new Date().toISOString(),kind:"review"};
+      store();
+      S.lesson=li; S.ex=0; S.delayed=[];
+      for(const e of LESSONS[li].exercises) delete S.finished[e.id];
+      if(m.practice) Object.assign(S,m.practice);
+      save(); look();
+      return true;
+    }
+    function pause(){
+      if(!G.again?.review) return;
+      const m=state();
+      if(m && S.lesson===m.review && !allDone(S.lesson)){
+        m.practice={};
+        for(const k of PLACE_KEYS) if(k in S) m.practice[k]=S[k];
+      }else if(m && S.lesson===m.review) advance();
+    }
+    function advance(){
+      const m=state();
+      delete m.practice;
+      m.review=m.review===18?null:m.review+1;
+    }
+    function reviewDone(){
+      advance(); restoreAgain(); G.cur=null; RUN.ex=[]; store(); look();
+    }
+    function finish(){
+      const m=state();
+      if(m.answers.length!==45) throw Error("Incomplete checkpoint");
+      const score=m.answers.filter(Boolean).length;
+      m.scores.push(score);
+      m.answers=[]; delete m.partial;
+      m.passed=score>=40;
+      m.review=m.passed?null:score<32?14:16;
+      logEntry({lesson:"G15",phase:"assessment",result:"CHECKPOINT",score,heard:[]});
+      save();
+      return {title:score+" out of 45",message:m.passed?
+        (m.optional?"You passed. Your place is saved.":"You passed. Lesson 20 is open."):
+        "Review Lessons "+(m.review+1)+"–19, then try all 45 questions again."+
+        (m.optional?" You can also continue your course.":"")};
+    }
+    function stop(result){
+      requested=playing=false;
+      showPlay(true);
+      if(result) info(result.title,"<p>"+esc(result.message)+"</p>");
+    }
+    return {init,due,decorate,row,prepare,pause,reviewDone,finish,stop,
+      get playing(){return playing;},
+      get planned(){return playing || (due() && state().review==null && pendingAgain==null && !pendingEx);}};
+  })();
+
   let pendingAgain=null;      // a done lesson the learner asked to do again (index)
   let pendingEx=null;         // an exercise of a done lesson the learner asked to do again {li, ei}
   // the place as the shell last saw it: if the page's own place has been changed since by something else (the tester's jump, a scripted run),
@@ -200,6 +311,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     try{ for(const id of ["lessonsL","you","lessonV","ward","maker"]){ const o=$(id); if(o) o.hidden=true; }
       if(tabNow!=="today"){ tabNow="today"; for(const [v,id] of NAVT){ const bb=$(id); if(bb){ bb.classList.toggle("on", v==="today"); if(v==="today") bb.setAttribute("aria-current","page"); else bb.removeAttribute("aria-current"); } } try{ MV.tabbed("today"); }catch(e2){} } }catch(e){}
     beadCtx(); try{ const hm=$("home"); if(hm && !hm.closest("[hidden]")) MV.openCard(hm.querySelector(".hero")); }catch(e){}
+    if(checkpoint.prepare()) return;
     if(!pendingEx && pendingAgain==null && G.why==="perfect" && G.next!=null && mark()===seen && toPerfect(G.next).length) pendingEx={li:G.next, ei:toPerfect(G.next)};      // (MASTERY) Home's start is "Go for perfect"
     if(pendingEx){ const {li, ei}=pendingEx; pendingEx=null;
       if(Array.isArray(ei)){
@@ -238,7 +350,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     return {perfect:errs===0 && es.some(e=>e.first && e.result==="correct"),errs,n:es.length}; }
   const lessonPerfect = L=>L.exercises.every(x=>G.ex[x.id] && G.ex[x.id].g);
   const RUN={ex:[]};      // what this run of a lesson (or this replay) has earned, exercise by exercise
-  { const ed0=UI.exerciseDone; UI.exerciseDone=function(){ const r=ed0.apply(this, arguments);
+  { const ed0=UI.exerciseDone; UI.exerciseDone=function(){ const r=ed0.apply(this, arguments); if(G.again?.review) return r;
       try{ const L=LESSONS[S.lesson], X=L.exercises[S.ex], t0=[exT0, G.cur&&G.cur.t0||""].sort().pop(), res=exResult(X.id, t0), rec=G.ex[X.id]; let p=0;
         if(!rec){ p = res.perfect ? RULES.POINTS_PERFECT_FIRST : 0; G.ex[X.id]={g:res.perfect, f:res.perfect?"p":"e", n:1, d:dayOf()}; }
         else { rec.n++; if(!rec.g && res.perfect){ p=RULES.POINTS_PERFECT_REPAIR; rec.g=true; rec.r=dayOf(); } }
@@ -625,6 +737,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
 
   /* ---- the end of a lesson: the record, the rules, the screen ---- */
   function lessonDone(){ const li=S.lesson, L=LESSONS[li], cur=G.cur && G.cur.lesson===L.id ? G.cur : {lesson:L.id, t0:"", kind:""};
+    if(G.again?.review) return checkpoint.reviewDone();
     const R0=ringsNow(), p0 = cur.p0!=null ? cur.p0 : null;
     const sc=score(L.id, cur.t0), passed = !RULES.GATE_ON || (RULES.MASTERY ? lessonPerfect(L) : sc.y>=RULES.PASS_MARK), now=new Date(), today=dayOf(now), firstPass = passed && li>=G.furthest;
     let why="";
@@ -1293,7 +1406,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     const o=$("done"), name=esc(S.learnerName||""), all=!left;
     const level = lv && lv.Lv ? `<div class="card prog"><div class="row"><b>Your French</b><span class="lvl">${esc(lv.Lv.id)}</span></div>
         <p><b>${lv.pct}%</b> to ${esc(lv.Lv.id)}</p></div>` : "";
-    o.innerHTML = (unlock ? `<div class="okmark star">${ic("star")}</div><div class="perfect-tag">${ic("star")} Lesson ${R0.li+1}: all green</div>${R0.li+1<LESSONS.length ? `<h1>Lesson ${G.next+1} is open${name?", "+name:""}!</h1>` : `<h1>Lesson ${R0.li+1} is perfect${name?", "+name:""}!</h1><div class="sub">Lesson ${R0.li+2} is coming.</div>`}`      // (.84) the last lesson served: the next is coming, not open
+    o.innerHTML = (unlock ? `<div class="okmark star">${ic("star")}</div><div class="perfect-tag">${ic("star")} Lesson ${R0.li+1}: all green</div>${R0.li+1<LESSONS.length ? `<h1>${checkpoint.due()?"The checkpoint":"Lesson "+(G.next+1)} is open${name?", "+name:""}!</h1>` : `<h1>Lesson ${R0.li+1} is perfect${name?", "+name:""}!</h1><div class="sub">Lesson ${R0.li+2} is coming.</div>`}`      // (.84) the last lesson served: the next is coming, not open
           : all ? `<div class="okmark star">${ic("star")}</div><h1>Lesson ${R0.li+1} is perfect${name?", "+name:""}!</h1>`
           : made ? `<div class="okmark star">${ic("star")}</div><h1>${made} more perfect${name?", "+name:""}!</h1><div class="sub">Lesson ${R0.li+1}: ${made} of the ${eis.length} exercise${eis.length>1?"s":""} you went for ${made>1?"are":"is"} perfect now.</div>`
           : `<div class="sunmark">${ic("sun")}</div><h1>Well done${name?", "+name:""}.</h1><div class="sub">Lesson ${R0.li+1}: ${eis.length} exercise${eis.length>1?"s":""} practised.</div>`)
@@ -1672,6 +1785,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     { const ni=$("hNameIn"); if(ni) ni.onkeydown=ev=>{ if(ev.key!=="Enter") return; ev.preventDefault(); const v=cleanName(ni.value); if(v && nameSet(v)){ tick(); ni.blur(); home(); } }; }
     const slot=$("heroSlot"), how=$("howtoBox"), btn=$("playBtn"); slot.appendChild(how); slot.appendChild(btn); slot.style.display="grid"; slot.style.gap="11px";
     const lab=btn.querySelector(".ready"); if(lab && !play.classList.contains("afterDemo")) lab.textContent = A!=null ? "Start lesson "+n+" again" : G.why==="perfect" && !started && toPerfect(HI).length ? "Go for perfect: "+toPerfect(HI).length : (started?"Carry on with lesson ":"Start lesson ")+n;
+    checkpoint.decorate(h,slot,lab);
     const sm=$("setMoments"); if(sm) sm.onclick=()=>{ tick(); anchors(false); };
     $("hRank").onclick=()=>{ tick(); tab("you"); wardrobe(()=>you()); };      // the tokens are spent where the wardrobe lives: You
     $("hWords").onclick=()=>tab("lessons");
@@ -1705,7 +1819,15 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
   function comingSheet(n){ info(`Lesson ${n}`, `<p class="wsub"><b>Coming.</b> Lesson ${n} is being finished. It opens in a coming version of the app, by itself: nothing to do.</p><p class="wsub">Meanwhile, Lesson ${LESSONS.length} is there to do again, on Home.</p>`); }
   // (.84) every lesson served passed: the last is a done row (its view: its exercises and its words), Home has it again (no dead end)
   function pathRows(T, from, upto){ let out="";
-    for(let i=from;i<upto;i++){ if(COMING(i)){ out+=`<div class="step later locked coming"><div class="node">${ic("lock")}</div><button class="lrow" data-coming="${i+1}" aria-label="Lesson ${i+1}: coming"><span class="t">Lesson ${i+1}</span><span class="lkw">Coming</span></button></div>`; continue; }
+    for(let i=from;i<upto;i++){
+      if(i===19){
+        out+=checkpoint.row();
+        if(checkpoint.due()){
+          out+='<div class="step later locked"><div class="node">'+ic("lock")+'</div><div class="lrow"><span class="t">Lesson 20</span><span class="lkw">Pass the checkpoint first</span></div></div>';
+          continue;
+        }
+      }
+      if(COMING(i)){ out+=`<div class="step later locked coming"><div class="node">${ic("lock")}</div><button class="lrow" data-coming="${i+1}" aria-label="Lesson ${i+1}: coming"><span class="t">Lesson ${i+1}</span><span class="lkw">Coming</span></button></div>`; continue; }
       const allServed=(G.furthest||0)>=LESSONS.length, Lk=LESSONS[i], pass=i<G.furthest, now=i===T && Lk && !allServed, open=pass && (i!==T || allServed) && Lk, cls = now ? (G.why ? "once" : "now") : pass ? "done" : "later";
       const locked = RULES.MASTERY && G.why==="perfect" && T!=null && i===T+1;      // (MASTERY) the lesson after one that waits on its yellows: locked, and why
       if(!now && !open){ out+=`<div class="step later${locked?" locked":""}"><div class="node">${locked ? ic("lock") : i+1}</div><div class="lrow"><span class="t">Lesson ${i+1}</span>${locked ? `<span class="lkw">After Lesson ${T+1} is all green</span>` : ""}</div></div>`; continue; }
@@ -1963,7 +2085,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
         if(to<from){ G.warmTo=from; G.next=to; G.why="warm"; try{ trace("welcome back after "+days+" days away: a warm-up from Lesson "+(to+1)+" back to Lesson "+(from+1)); }catch(e){} } else to=null; } }
     store(); const o=$("back"), name=esc(S.learnerName||"");
     o.innerHTML=`<div class="wb-art" aria-hidden="true">${avOut("portrait", "av")}</div><h1>Welcome back${name?", "+name:""}.</h1><div class="sub">${to!=null ? "Let's warm up." : "It is good to see you."}</div>
-      <div class="card nextc warm"><div class="orb">${ic("sun")}</div><div>${to!=null ? `<b>Starting with Lesson ${to+1}</b><p>You know it already. Then on to Lesson ${G.warmTo+1}.</p>` : `<b>Lesson ${G.next+1} is ready</b>`}</div></div>
+      <div class="card nextc warm"><div class="orb">${ic("sun")}</div><div>${to!=null ? `<b>Starting with Lesson ${to+1}</b><p>You know it already. Then on to Lesson ${G.warmTo+1}.</p>` : `<b>${checkpoint.due()?"Your checkpoint":"Lesson "+(G.next+1)} is ready</b>`}</div></div>
       <div class="spacer"></div><button class="btn" id="wbGo">Let's start</button>`;
     longName(o); o.hidden=false; $("wbGo").onclick=()=>{ tick(); o.hidden=true; home(); }; return true; }
 
@@ -2154,7 +2276,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
   function nameSet(v){ const wn=$("whoName"), wf=$("whoForm"); if(wn && wf && wf.requestSubmit){ wn.value=v; wf.requestSubmit(); } else { S.learnerName=v; save(); }
     const w=$("who"); if(w) w.hidden=true; return !!S.learnerName; }
   function init(){ try{ window.SPLASH && SPLASH.progress(0.85, null); }catch(e){} textSize(); MV.watch(); uiTaps(); if(G.replay){ try{ trace("an exercise done again was left before its end: the place is put back"); }catch(e){} restorePlace(); }
-    if(G.again){ try{ trace("a lesson done again by choice was left before its end: the place is put back"); }catch(e){} restoreAgain(); } untrap(); mastery0(); seed(); ranksNow(); rankSync(); if(!G.tally) G.tally={base:G.points||0, items:[]}; syncNext(); store(); home(); MIC.init();
+    if(G.again){ checkpoint.pause(); try{ trace("a lesson done again by choice was left before its end: the place is put back"); }catch(e){} restoreAgain(); } checkpoint.init(); untrap(); mastery0(); seed(); ranksNow(); rankSync(); if(!G.tally) G.tally={base:G.points||0, items:[]}; syncNext(); store(); home(); MIC.init();
     // (the owner, 16 Nov 17:50: "the first time the user uses the app ... it shouldn't go straight to the customization screen. It should take the user
     // straight into the main app, and then they can customise if they want to. The learner should be gender-neutral if the person chooses to do this.")
     // A new learner goes straight to Home: no name screen, no pictograms, no maker, no moments first. The figure starts neutral (changed in the
@@ -2170,13 +2292,14 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     const first=()=>{ const go=()=>{ try{ dispatchEvent(new Event("ff-first-screen")); }catch(e){} }; try{ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(go, 0))); }catch(e){ go(); } };
     try{ UI.fonts().then(()=>{ try{ window.SPLASH && SPLASH.done(); }finally{ first(); } }); }catch(e){ try{ SPLASH.done(); }catch(x){} first(); } }
   function cancelStart(){
+    checkpoint.pause();
     if(G.replay) restorePlace();
     if(G.again) restoreAgain();
     G.cur=null; RUN.ex=[]; store();
     try{ LISTENER.micOff(); }catch{}
-    showPlay(true);
+    checkpoint.stop();
   }
-  return {cancelStart,RULES, coach:COACH, rankEmblem, rankEn, matName, matHtml, MATERIALS, MAT_OF, TITLES, get G(){ return G; }, rankOf, rankName, ringsNow, weekGoal, wardrobe, WARDROBE, TIERS, home, lessonDone, who, maker, you, lessons, tab, anchors, score, init, AV, MIC, welcome, offerUpdate};
+  return {checkpoint,cancelStart,RULES, coach:COACH, rankEmblem, rankEn, matName, matHtml, MATERIALS, MAT_OF, TITLES, get G(){ return G; }, rankOf, rankName, ringsNow, weekGoal, wardrobe, WARDROBE, TIERS, home, lessonDone, who, maker, you, lessons, tab, anchors, score, init, AV, MIC, welcome, offerUpdate};
 })();
 window.SHELL = SHELL;      // the page's hooks look for it there
 if(SHELL) SHELL.init();
