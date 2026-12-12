@@ -4355,7 +4355,7 @@ function peerBackPic(who, name){
   g.appendChild(q);
   return g;
 }
-window.PICS = { pupil, command(actor,code,phase){
+window.PICS = { pupil, learnerBust:sex=>bustPic({person:"you",sex},"You"), command(actor,code,phase){
     const people={You:{person:"you"},Pierre:{person:"paul"},Sylvie:{person:"julie"},Marie:{person:"marie"},
       "Guest 1":{is:"man",looks:["dark skin","short hair","green"]},
       "Guest 2":{is:"woman",looks:["black hair","purple"]}};
