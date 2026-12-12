@@ -924,6 +924,57 @@ globalThis.__FIGHOLD = { hold: holdFigures, moving: movingFigures };      // (.9
 /* FIG.figure(c, o): the <g> of a whole figure. c: the person (traits); o.clip: the action; o.still: one frame (o.phase, 0..1, default the
    clip's own); o.x, o.y: where the middle of the feet stands in the picture box; o.k: its size; o.yaw: the camera (degrees; 0 = the figure
    faces the viewer, 90 = it faces right). A loop is drawn at sixty phases a second of its length; each is worked out once and kept. */
+// Additional actions share the character rig, joint projection and frame cache.
+function demonstrate(verb, c, o){
+  const bag='<path d="M-9 15Q-9 -3 0 0Q9 -3 9 15" fill="none" stroke="#593829" stroke-width="3.4"/><path d="M-19 11L18 11L22 37Q22 41 18 41H-18Q-23 40 -22 36Z" fill="#a4562b" stroke="#603725" stroke-width="2"/><path d="M-17 13H17L15 25L0 29L-15 25Z" fill="#db8c47"/><rect x="-3" y="24" width="6" height="7" rx="1.5" fill="#ffe698" stroke="#713d20"/>';
+  const prop=(id,inner,x,y,z,scale=1,angle=0)=>{
+    const a=scale*Math.cos(angle),b=scale*Math.sin(angle);
+    return {id,tag:"object",mat:id,z,inner,m:[a,b,-b,a,x,y]};
+  };
+  const carry=verb==="carry", touch=verb==="tableTouch";
+  const k=145/bodyOf(c,o).H, still=!!o.still, idle=o.idle;
+  const desk='<path d="M15 102V172H23V102M137 102V172H145V102" fill="#915237"/><path d="M6 92L20 79H140L154 92V102H6Z" fill="#bd7950" stroke="#774332" stroke-width="1.6"/><path d="M7 92L20 79H140L153 92Z" fill="#f2bd85"/>';
+  const key='<g fill="none" stroke="#8a5217" stroke-width="6"><circle cx="33" cy="88" r="6"/><path d="M38 88H61M57 87V93M50 87V92"/></g><g fill="none" stroke="#ffde42" stroke-width="3.4"><circle cx="33" cy="88" r="6"/><path d="M38 88H61M57 87V93M50 87V92"/></g>';
+  const cloth='<path d="M0 0Q19 -5 41 1L47 17Q38 23 31 19T15 21T-5 20Z" fill="#50b5c1" stroke="#236773" stroke-width="1.6"/><path d="M10 4L7 16M25 3L28 14M35 5L40 16" stroke="#9cdae0" stroke-width="2.5"/>';
+  let phase=0;
+  function pose(input,B,u){
+    const f=phase=u*2*Math.PI, a=Math.cos(f), h=Math.sin(f);
+    const r=Float32Array.from(input), J=skeleton(r,B);
+    if(carry){
+      if(!idle) armTo(r,B,"L",add(J.chest,[.228,-.17,.09+.04*h]),[.08,-1,.2],[0,0,1],[1,-1,-.4]);
+      return r;
+    }
+    if(idle) return r;
+    const yaw=.75*a, tilt=.52+.14*Math.abs(a);
+    r.set([Math.cos(yaw),0,-Math.sin(yaw),Math.sin(tilt)*Math.sin(yaw),Math.cos(tilt),Math.sin(tilt)*Math.cos(yaw)],27);
+    if(touch){
+      const reach=Math.max(0,Math.min(1,(.85-a)*1.5));
+      armTo(r,B,"L",add(J.chest,[.18+.06*reach,-.21+.16*reach,.25*reach]),[.4,-.68,.55],[0,0,1],[1,-1,-.2]);
+    }else{
+      const lift=Math.max(0,-a);
+      armTo(r,B,"R",add(J.chest,[-.18,-.065+.129*lift,.21]),[0,-.7,.7],[0,1,1],[-1,-1,-.2]);
+      armTo(r,B,"L",add(J.chest,[.145+.084*a,-.073+.04*h,.19]),[.6,-.65,.35],[0,0,1],[1,-1,-.1]);
+    }
+    return r;
+  }
+  function props(J,P,S){
+    if(carry){
+      const p=P(add(J.wrL,mul(J.hdL,.043)));
+      return [idle?prop("bag",bag,124,135,1):prop("bag",bag,p[0],p[1],1,1,.09*Math.sin(phase))];
+    }
+    const set=[prop("table",desk,0,0,.105)];
+    if(!touch){
+      const lift=idle?0:Math.max(0,-Math.cos(phase));
+      set.push(prop("key",key,0,0,.11),prop("cloth",cloth,46,82-19*lift,.14,1,.4*lift),
+        prop("bag",bag,119,50,.4,.92));
+    }
+    return set;
+  }
+  return act(carry?"walk":"stand",c,{...o,pose,extra:props,k,still,
+    dur:carry?1.22:touch?1.7:2.5,ox:carry?-16:0,yaw:carry?-19:0,y:177,pitch:5,
+    curl:carry&&!idle?.89:.18,bare:true,smile:idle?.22:0});
+}
+
 function figure(c, o){
   c = lookWear(c);
   const C = clipOf(o.clip), B = bodyOf(c, o), u = "f" + (seq++) + "_", W = wearer(c, o, u), yaw = (o.yaw != null ? o.yaw : C.yaw) * Math.PI / 180, pitch = (o.pitch != null ? o.pitch : C.pitch || 7) * Math.PI / 180;
@@ -932,11 +983,11 @@ function figure(c, o){
   const once = C.once, prog = ph => once ? Math.max(0, Math.min(1, (ph - once[0]) / (once[1] - once[0]))) : ph;      // a movement made once: held at its start, made, held at its end
   const lowAll = J => Math.min(lowest(J), J.wrL[1] - B.palm * 1.2, J.wrR[1] - B.palm * 1.2, J.chest[1] - B.chest[2] * 1.05, J.root[1] - B.hem[2] * 1.05);      // (a fall: whatever is lowest lies on the ground: the feet, then the hands, then the body)
   const flAt = (k, q) => C.stand && !o.still ? standFloor(C, B, q) : o.clip === "swim" ? swimLevel(C, B) : C.ground ? lowest(skeleton(k, B)) : C.lie ? lowAll(skeleton(k, B)) : o.still && !C.once && o.clip !== "jump" && o.clip !== "swim" ? lowest(skeleton(k, B)) : floor;      // (a dance: the lowest foot on the ground in every frame)
-  const fixK = (k, ph) => { if (W.wd && W.wd.keyFix) k = W.wd.keyFix(k, B); return C.drift ? climbFix(C, B, k, ph) : o.clip === "draw" ? drawFix(C, B, k) : o.clip === "clap" ? clapFix(C, B, k, ph) : o.clip === "travel" ? travelFix(C, B, k, ph, W) : o.clip === "touch" ? touchFix(C, B, k, ph) : o.clip === "look" ? lookFix(C, B, k, ph) : k; };      // (the wardrobe: an arm that holds something; act83: the climber's hands on the rails)
+  const fixK = (k, ph) => { if(o.pose) return o.pose(k,B,ph); if (W.wd && W.wd.keyFix) k = W.wd.keyFix(k, B); return C.drift ? climbFix(C, B, k, ph) : o.clip === "draw" ? drawFix(C, B, k) : o.clip === "clap" ? clapFix(C, B, k, ph) : o.clip === "travel" ? travelFix(C, B, k, ph, W) : o.clip === "touch" ? touchFix(C, B, k, ph) : o.clip === "look" ? lookFix(C, B, k, ph) : k; };      // (the wardrobe: an arm that holds something; act83: the climber's hands on the rails)
   const listAt = ph => { const q = prog(ph), k = fixK(keyAt(C, q), q); W.ph = q; return frame(k, B, cam, W, flAt(k, q), o); };
   const g = mk(""), ph0 = o.phase != null ? o.phase : (C.still || 0), html = L => L.map(n => nodeHTML(n, u)).join("");
   const first = o.still ? (W.ph = ph0, (k => frame(k, B, cam, W, flAt(k), o))(fixK(keyAt(C, ph0), ph0))) : listAt(0);
-  if (o.still || C.n < 2){ g.innerHTML = `<defs>${W.defs}</defs>` + html(first); return g; }
+  if (o.still || (C.n < 2 && !o.pose)){ g.innerHTML = `<defs>${W.defs}</defs>` + html(first); return g; }
   const dur = o.dur || C.dur, NF = Math.max(8, Math.round(dur * 60)), kept = new Array(NF);
   g.innerHTML = `<defs>${W.defs}</defs><g class="fig">` + html(first) + `</g><g opacity="1"><animate attributeName="opacity" values="1;1" dur="${f2(dur)}s" repeatCount="indefinite"/></g>`;
   const mark = g.lastChild.firstChild;
@@ -3648,7 +3699,7 @@ function tutor(c, o){
     gaze, nod, blink, still(on){ held = !!on; }, _: { B, S, cam, quiet } };
   return { node: g, rig };
 }
-return { figure, act, highFive, putOn, part: partPic, worn: lookWear, avatar: avatarW, wardrobeThumb, WARD, dressUp, bgOf, person, tutor, close: closeUp, handOver, HO, bust: bustOf, specString, specParse, AV, CLIPS, clipOf, STAT };
+return { figure, act, demonstrate, highFive, putOn, part: partPic, worn: lookWear, avatar: avatarW, wardrobeThumb, WARD, dressUp, bgOf, person, tutor, close: closeUp, handOver, HO, bust: bustOf, specString, specParse, AV, CLIPS, clipOf, STAT };
 })();
 /* the figure >>> */
 /* ---------- PICS.action(act, who, opts): every action is the ONE figure (FIG), for everybody, with whatever they wear ----------
@@ -3687,7 +3738,7 @@ function action(act, who, opts){
 function action0(act, who, opts){
   opts = opts || {};
   const word = x => firstWord(String(x || "").trim());
-  { const _a0 = act; act = ACT_OF[word(act)] || ACT2[word(act)] || ""; if (!act) { if (window.__strict) throw new Error("STRICT unknown act: " + _a0); act = "smile"; } }
+  { const _a0 = act; act = ["search","carry","tableTouch"].includes(act) ? act : ACT_OF[word(act)] || ACT2[word(act)] || ""; if (!act) { if (window.__strict) throw new Error("STRICT unknown act: " + _a0); act = "smile"; } }
   who = who === "marie" || who === "paul" || who === "julie" ? who : "you";
   const still = !!opts.still, spec = opts.spec && !opts.spec.person && opts.spec.is ? { is: opts.spec.is } : { person: who }, tag = spec.is ? "" : (opts.name || (who === "you" ? "" : WHO_NAME[who])) || "";
   if (opts.looks && opts.looks.length) spec.looks = opts.looks;
@@ -3696,6 +3747,7 @@ function action0(act, who, opts){
   if (opts.card)                                            // about to do it: standing still, the picture card of the action held up
     return FIG.act("stand", F.c, { still: true, legs: F.legs, tag, smile: 0.5, card: cardArt({ doing: opts.card, sex: spec.sex, who: spec.person || "you", holderSpec: spec.person ? null : spec, holderLooks: opts.looks }).innerHTML });
   if (opts.size) return FIG.act("stand", F.c, { still: true, legs: F.legs, tag, smile: 0.5, post: opts.size === "short" ? "short" : "tall" });
+  if (["search","carry","tableTouch"].includes(act)) return FIG.demonstrate(act,F.c,{...opts,legs:F.legs,tag});
   if (CLOSEFIG[act]) return FIG.close(CLOSEFIG[act], F.c, { still: act === "not smiling" || still, tag, phase: opts.phase, reading: opts.reading, box: opts.box });
   const buddy = opts.buddy && act === "swim" ? (() => { const b2 = opts.buddy === "you" || opts.buddy === "marie" || opts.buddy === "paul" || opts.buddy === "julie" ? opts.buddy : "marie", F2 = figOf({ person: b2 }); return { c: F2.c, legs: F2.legs, tag: b2 === "you" ? "" : WHO_NAME[b2] || "" }; })() : null;      // (figures 15) a second swimmer in the far lane (PICS.together)
   return FIG.act(opts.clip || FIGCLIP[act], F.c, Object.assign({ still: act === "stop" || still, legs: F.legs, heads: opts.heads, buddy, y: opts.y, tag, yaw: opts.yaw, phase: opts.phase, bare: !!opts.bare || opts.k > 1.6, ox: opts.ox || 0, arrow: !!opts.arrow }, FIGOPT[act], opts.k ? { k: opts.k } : null));

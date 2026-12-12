@@ -265,10 +265,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.22">
-<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.22">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.23">
+<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.23">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.22">
+<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.23">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -431,15 +431,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-12.v2.22"></script>
-<script src="people.js?v=2026-12-12.v2.22"></script>
+<script src="course/all.js?v=2026-12-12.v2.23"></script>
+<script src="people.js?v=2026-12-12.v2.23"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-12.v2.22";      // must equal version.json
+const APP_VERSION="2026-12-12.v2.23";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -2743,6 +2743,8 @@ function clipsOf(v, slow){ const tix=TEACHER.index, lix=LEARNER.index, urls=new 
 function unitClips(ex){
   const items=ex.parts.flatMap(p=>p.items);
   const urls=clipsOf(items.flatMap(t=>[t.teacherUnits,t.questionUnits,t.answerUnits,t.expect,t.corr,t.confirm]),items.some(t=>t.slow));
+  if(ex.id==="L10E6") for(const model of ACTION_MODELS) for(const line of model.slice(2))
+    teacherUrls(teacherKey(line,false)).forEach(url=>urls.add(url));
   try{ const say=voiceLine; ex.parts.forEach(p=>p.items.forEach(it=>{      // learnerLines, for this exercise
     if(it.type==="model" && it.voice && it.voice!=="teacher") urls.add(LEARNER_CLIP(say(it.voice, it.answerUnits)));
     if(it.cueVoice && it.questionUnits.length){ if(it.questionUnits.points) for(const u of it.questionUnits) urls.add(LEARNER_CLIP(say(it.cueVoice, [u])));      // (.90) a cue with cue points: each unit its own clip (cueAs)
@@ -3773,7 +3775,7 @@ const lx = r => r.clip ? {clip:r.clip, lp:r.lp, expectPhrase:r.expectPhrase, eng
 let KEEP_THIS=false;
 async function keepClip(audio){
   if(!S.settings.keepAudio && !KEEP_THIS) return null;       // KEEP_THIS (.24): an answer of a sound-pair task is always kept, so that it can be ruled on from the recording
-  const id=USERS.current+"_c"+Date.now().toString(36)+(clipSeq++);      // the user's id first: whose recording it is
+  const id=USERS.current+"_c"+Date.now().toString(36)+"-"+(clipSeq++);      // the user's id first: whose recording it is
   try{ await clipStore("put", id, LISTENER.wav(audio)); SESSION.clips.push(id); if(SESSION.clips.length%10===0) pruneClips(USERS.current, CLIP_CAP); return id; }catch(e){ return null; }
 }
 /* Every answer is recorded, whichever recogniser judges it (Jon 9 Nov: "the real audio of what happened is the ground truth").
@@ -3828,7 +3830,7 @@ async function pruneClips(uid=USERS.current, cap=CLIP_CAP){
     if(mine.length<=cap) return 0;
     const protect=new Set();
     try{ (S.ownClips||[]).forEach(x=>x && x.id && protect.add(x.id)); (S.jeClips||[]).forEach(x=>x && x.id && protect.add(x.id)); }catch(e){}
-    const tsOf=k=>{ const m=/_c([0-9a-z]+)/.exec(k); return m ? parseInt(m[1], 36) : 0; };
+    const tsOf=k=>parseInt(k.slice(pref.length).split("-")[0].slice(0,8),36)||0;
     const droppable=mine.filter(k=>!protect.has(k)).sort((a,b)=>tsOf(a)-tsOf(b) || (a<b?-1:a>b?1:0));
     const over=droppable.length - cap;
     if(over<=0) return 0;
@@ -5217,6 +5219,12 @@ function hiddenCard(){
 function genPicture(e){ if(e && e.is==="face"){ const g=document.createElementNS(svgNS,"g"); try{ g.appendChild(genPicture0(e)); const h=handSign(e.looks||[]); if(h) g.appendChild(h); }catch(err){ if(window.__strict) throw err; trace("FAULT picture face: "+err.message); } return g; }
   try{ return genPicture0(e); }catch(err){ if(window.__strict) throw err; trace("FAULT picture "+(e.person||e.is)+": "+err.message); return placeholder(e.person||e.is); } }
 function genPicture0(e){
+  if(e.doing==="searching" || e.doing==="carrying" || e.doing==="tableTouch"){
+    const act=e.doing==="searching"?"search":e.doing==="carrying"?"carry":"tableTouch";
+    return PICS.action(act,e.person==="claire"?"marie":e.person||"you",{
+      idle:!!e.idle, spec:e, looks:e.looks||[], still:!!e.still, sex:S.learnerGender, name:e.person==="you"?learnerTagName():undefined
+    });
+  }
   const blank=()=>document.createElementNS(svgNS,"g");
   const _whoArg = x => x.person==="you" ? "you" : x.person==="claire" ? "marie" : x.person ? x.person : {is:x.is, looks:x.looks||[]};
   const _sex = S.learnerGender==="f"?"f":"m";
@@ -6736,6 +6744,10 @@ const xRowOf = it => { if (!it) return {row: [{person: "paul"}, {person: "julie"
   return m && r[+m[1]] ? {row: r, lit: +m[1]} : {}; };
 const XROW3 = () => [{person: "paul"}, {person: "julie"}, {person: "you"}];
 const XCARDS = {      // (Jon, 16 Nov 14:26, on interface text: no sentence that is clutter) the words kept to the minimum; the pictures do the work
+  searchCarry:{t:"Looking for something or carrying it?",parts:[
+    {h:"<p><b>Il cherche.</b><br>He’s looking for something.</p><p><b>Elle porte un sac.</b><br>She’s carrying a bag.</p><p>Watch what changes when Marie says <b>pas</b>.</p>"}
+  ]},
+
   intro: {t: "How a lesson works", ok: "Start", parts: [
     {pic: () => XPIC.pair({turn: "listen", pose: POSE.ear, label: "Listen"}, {turn: "speak", pose: {R: palmUp("R")}, label: "Grey: speak"}),
      h: `<p>Only speak when the <b>grey frame</b> and microphone appear. A quick <b style="color:#16a34a">green border</b> on the card means right; a <b style="color:#dc2626">red border</b> means try again.</p>`},
@@ -7202,6 +7214,7 @@ const ACT_SHOWN=4, ACT_TIME={"stand up":3600, "sit down":3600, walk:3600, jump:3
 const ACTBOX={key:null};
 let LASTMODEL=null;
 function actPicture(who, act, opt){
+  if(act==="search" || act==="carry") return PICS.action(act,who,{...opt,sex:S.learnerGender});
   /* (.60; Lesson 7, "Ça va bien." against "Ça va.": the learner's own face decides) the learner's OWN head and shoulders, the same person as
      their figure (the green top, the hair, man or woman as chosen), drawn as Pierre and Sylvie are beside it in the same exercise:
      "feeling good" a broad smile and the thumb up, "plain" the everyday face (a closed, gentle mouth: not the level mouth of the card
@@ -8558,6 +8571,30 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
   }
   return hadError;
 }
+const ACTION_MODELS=[
+  ["paul","searching","Il cherche.","Il cherche pas."],
+  ["julie","carrying","Elle porte un sac.","Elle porte pas de sac."]
+];
+async function introduceActions(){
+  S.conv ||= {};
+  if(!S.conv.searchCarry){
+    await explain(["searchCarry"]);
+    S.conv.searchCarry=true;
+    save();
+  }
+  try{
+    for(const [person,doing,yes,no] of ACTION_MODELS){
+      for(const idle of [false,true,false]){
+        const line=idle?no:yes;
+        await setPortraits({row:[{person,doing,idle}],side:{}});
+        showNewWordChip(line);
+        await say([line]);
+        await sleep(420);
+      }
+    }
+  }finally{ hideNewWordChip(); }
+}
+
 async function runExercise(li, ei){
   const lesson=LESSONS[li], ex=lesson.exercises[ei];
   await unitReady(ex);      // (speed, stage 2) its clips are on the phone (a short loading screen if they are not)
@@ -8572,6 +8609,7 @@ async function runExercise(li, ei){
   const replay=window.SHELL?.G?.replay;
   const onlySet=replay?.run ? targetIds(ex,replay) : null;
   if(onlySet && !onlySet.size) throw LOAD_CANCEL;
+  if(ex.id==="L10E6" && !onlySet) await introduceActions();
   const hadError = await exerciseRuns(ex, {afterEx: nextExId(ex.id), lessonStart: lessonAfterId(lesson.id)}, onlySet, errOut);
   S.exErrors = S.exErrors || {};
   const missed=new Set([...Object.keys(errOut).filter(k=>!k.startsWith("__")),...(ctx.repairs||[])]);
@@ -9343,7 +9381,7 @@ async function saveRun(){
   const clipIds = [];
   for(const e of outLog){ if(e.clip) clipIds.push(e.clip); if(e.modelClip) clipIds.push(e.modelClip); }
   for(const id of SESSION.clips) clipIds.push(id);
-  const wantClips = new Set(clipIds.slice(-250));
+  const wantClips = new Set([...new Set(clipIds)].slice(-CLIP_CAP));
   let clips={}; try{ const all=await clipStore("getMany", [...wantClips]); for(const [k,v] of Object.entries(all)){ if(!wantClips.has(k)) continue; let b=""; const u=new Uint8Array(v); for(let i=0;i<u.length;i+=0x8000) b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); clips[k]="data:audio/wav;base64,"+btoa(b); } }catch(e){}
   let shell = null; try{ const raw = localStorage.getItem("frDIv2.g."+USERS.current); if(raw) shell = JSON.parse(raw); }catch(e){}
   const meta={app:APP_VERSION, user:{id:USERS.current, name:currentUser().name}, savedAt:new Date().toISOString(), listener: null, engine:S.settings.engine, ua:navigator.userAgent};
@@ -9502,6 +9540,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-12.v2.22"></script>
+<script src="shell.js?v=2026-12-12.v2.23"></script>
 </body>
 </html>
