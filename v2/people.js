@@ -609,7 +609,7 @@ function head(J, B, cam, c, out, zb){
   const blush = big && c.cheekG ? `<ellipse rx=".27" ry=".16" fill="${c.cheekG}"/>` : `<ellipse rx=".23" ry=".13" fill="url(#${c.u}bl)"/>`;
   const shine = `<path d="M-.24 .04Q0 -.09 .24 .02Q0 -.03 -.24 .04Z" fill="${hr.hi}" opacity=".3"/>`;
   const F = [{ id: "shine", tag: "g", m: (() => { const f = feat("x", [-0.25 * (vl[0] > 0 ? -1 : 1), 0.86 + L.top * 0.6, 0.32], vl[0] > 0 ? 30 : -30, "", -9); return f.m; })(), inner: shine, hide: L.v < 0.04 || !!L.cloth },
-    feat("chkL", [0.42, -0.38, 0.6], 38, blush, 0.5), feat("chkR", [-0.42, -0.38, 0.6], -38, blush, 0.5),
+    feat("chkL", [0.42, -0.38+(c.cheekLift||0), 0.6], 38, blush, 0.5), feat("chkR", [-0.42, -0.38+(c.cheekLift||0), 0.6], -38, blush, 0.5),
     feat("eyeL", [0.34, -0.015, 0.73], 24, eyeArt(1)), feat("eyeR", [-0.34, -0.015, 0.73], -24, eyeArt(-1)), feat("browL", [0.34, 0.25, 0.74], 24, browArt(1)), feat("browR", [-0.34, 0.25, 0.74], -24, browArt(-1)),
     feat("mouth", [0, -0.64, 0.74], 0, mouthArt, 0.2)];
   if (big) F.push(feat("noseL", [0, -0.24, 0.82], 0, noseArt, 0.72));
@@ -621,7 +621,7 @@ function head(J, B, cam, c, out, zb){
   if (WD && WD.earrings) F.push(...earringsOf(feat, big, WD.earrings));      // (figures 17: earrings, at the lobes)
   else if (c.glasses){ const gw = big ? 0.036 : 0.06, ring = `<circle r=".2" fill="#ffffff" fill-opacity=".2" stroke="${c.glasses}" stroke-width="${gw}"/>`;
     F.push(feat("glL", [0.34, -0.02, 0.76], 24, ring), feat("glR", [-0.34, -0.02, 0.76], -24, ring), feat("glB", [0, -0.02, 0.84], 0, `<path d="M-.15 0Q0 -.06 .15 0" stroke="${c.glasses}" stroke-width="${gw}" fill="none"/>`, 0.5)); }
-  if(c.command) for(const v of F) if(/^(mouth|eye)/.test(v.id)) v.dyn=true;
+  if(c.command) for(const v of F) if(/^(mouth|eye|chk)/.test(v.id)) v.dyn=true;
   F.forEach((x, i) => { x.z = z + 0.004 + i * 1e-4; parts.push(x); });
   if (WD && WD.hat) for (const p of hatParts(WD.hat, { o, Bh, hh, cam, px, z, L, L0, c, vl, crC, crR, big, skullD })) parts.push(p);      // (the wardrobe: a hat on the hair)
   for (const p of parts) out.push(p);
@@ -1010,14 +1010,20 @@ function commandFigure(c,legs,code,phase){
     return k;
   };
   options.expression=(w,u)=>{
-    const s=smile?(.25+.75*turn((u+.14)%1)):0;
+    const s=smile?(.60+.40*turn((u+.23)%1)):0;
     const q=Math.round(s*24)/24;
     w.command=true;
-    w.eyeMode={squint:.43*q,lid:.012*q,pup:look?.075*turn(u):0};
+    w.cheekLift=.123*q;
+    w.eyeMode={squint:.76*q,lid:.008*q,pup:look?.075*turn(u):0};
     w.featK=1.09;
-    const width=.23+.115*q, corner=-.025-.13*q, bend=.005+.195*q;
-    w.mouthInner=()=>'<path d="M-'+width+' '+corner+' Q0 '+bend+' '+width+' '+corner+
-      ' Q0 '+(bend+.143)+' -'+width+' '+corner+'Z" fill="'+mixc(w.lipC,"#552332",.63)+'"/>';
+    const width=.218+.106*q, corner=-.015-.089*q, bend=-.012+.114*q;
+    const arc=(r,h,depth)=>"M-"+r+" "+h+" Q0 "+depth+" "+r+" "+h;
+    const stroke=w.beard?mixc(w.lipC,"#ca816b",.44):mixc(w.lipC,"#522132",.7);
+    w.mouthInner=()=>'<path d="'+arc(width,corner,bend)+
+      ' Q0 '+(bend+.12+.184*q)+' -'+width+' '+corner+'Z" fill="'+stroke+
+      '" stroke="'+stroke+'" stroke-width=".016" stroke-linejoin="round"/>'+
+      (q>0?'<path data-smile="true" d="'+arc(width*.81,corner+.055*q,bend-.033*q)+
+        ' Q0 '+(bend+.149*q)+' -'+(width*.81)+' '+(corner+.055*q)+'Z" fill="#fff5e4"/>':"");
   };
   const root=mk('<g data-panel="true"><path d="M137 45L152 38V153L137 160Z" fill="#aac6d5"/><rect x="134" y="43" width="13" height="117" rx="5" fill="#346c90"/><path d="M137 53V149" stroke="#5788aa" stroke-width="3" stroke-linecap="round"/></g>');
   root.dataset.command=code;
