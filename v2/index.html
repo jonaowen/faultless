@@ -265,10 +265,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.24">
-<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.24">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.25">
+<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.25">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.24">
+<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.25">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -317,7 +317,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
     <rect id="feedbackRing" x="0" y="0" width="10" height="10" rx="14" fill="none" stroke="#16a34a" stroke-width="6.5" opacity="0" style="opacity:0;pointer-events:none"/>
   </g>
   <!-- the teacher: the figure of the picture library (people.js: PICS.tutor()) is put here when the page starts (see "the teacher on the figures' rig") -->
+  <g id="entrance" visibility="hidden">
+    <rect x="52" y="94" width="296" height="531" rx="8" fill="#ad7d57"/>
+    <rect x="68" y="109" width="264" height="516" fill="#d4e8ee"/>
+    <path d="M68 344Q185 231 332 304V625H68Z" fill="#90b587"/>
+    <path d="M68 451Q228 340 332 426V625H68Z" fill="#769b70"/>
+    <path d="M66 542H333V640H66Z" fill="#ebd0a3"/>
+  </g>
   <g id="tutor" style="transition:opacity .22s"></g>
+  <circle id="endSound" cx="200" cy="408" r="5" fill="#efab36" opacity="0"/>
   <g id="peerStage" opacity="0" style="transition:opacity .22s;pointer-events:none"></g>
   </g><!-- /room -->
   </g>
@@ -431,15 +439,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-12.v2.24"></script>
-<script src="people.js?v=2026-12-12.v2.24"></script>
+<script src="course/all.js?v=2026-12-12.v2.25"></script>
+<script src="people.js?v=2026-12-12.v2.25"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-12.v2.24";      // must equal version.json
+const APP_VERSION="2026-12-12.v2.25";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -1097,6 +1105,7 @@ function markOwn(o){
   if(!own) return o;
   o.ownName=true; if(o.type==="model"){ if(o.voice==="teacher") o.ownHeld=true; else o.ownModel=true; }
   const sc=o.scene;
+  if(sc?.unit1) return o;
   if(sc && Array.isArray(sc.row) && !sc.row.some(x=>x && x.person==="you") && !Object.keys(sc).some(k=>/(Doing|Did|Will|Face)$/.test(k)))
     o.scene=Object.assign({}, sc, {row: sc.row.concat([{person:"you"}])});
   return o;
@@ -1192,7 +1201,7 @@ const GEN_L1 = GEN[0] || null;
     if(!done && it.type==="model" && it.voice==="teacher" && it.questionUnits.length && /\?\s*$/.test(it.questionUnits[it.questionUnits.length-1])){ it.qIntro=true; done=true; } } } if(done) break; } if(done) break; } }      // (speed) stops at the exercise where it is found: nothing after it was ever changed, and the exercises after it need not be made for it
 // the narrated introduction (first use only) comes before the first item of the course
 // (9 Nov 2026: Lesson 1 says no whole noun (gender track), so the introduction demonstrates on the teacher's name)
-if(GEN_L1) GEN_L1.exercises[0].parts[0].items.unshift(Model("claire",PJ,{intro:true, introOnly:true}));
+
 
 const LESSONS_HANDBUILT = [{
   id:"L1",
@@ -1271,6 +1280,7 @@ const LESSONS_HANDBUILT = [{
 (function annotateCourseGreetings(){
   if(!window.COURSE) return;
   for(const L of Object.values(window.COURSE)) for(const ex of (L.exercises||[])) for(const pt of (ex.parts||[])) for(const it of (pt.items||[])){
+    if(it.scene?.unit1) continue;
     const txt=((it.teacher||"")+" "+(it.answer||"")).trim();
     const isOut=/\bau revoir\b/i.test(txt), isIn=!isOut && /\b(bonjour|salut)\b/i.test(txt);
     if(!isIn && !isOut) continue;
@@ -1487,7 +1497,7 @@ function backupUsersIDB(){ try{
 const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
-const defaults = () => ({stateVer:12, courseRev:200, servedN:25, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
+const defaults = () => ({stateVer:12, courseRev:200, firstUnit:25, servedN:25, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
@@ -1508,7 +1518,7 @@ function _sanitizeState(st){
   const ei=Number(st.ex); st.ex=(st.ex!==null && st.ex!=="" && Number.isFinite(ei) && ei>=0) ? Math.floor(ei) : 0;
   return st;
 }
-function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON.parse(raw); if(!_isObj(s)) return; S=_sanitizeState(Object.assign(defaults(), s));
+function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON.parse(raw); if(!_isObj(s)) return; S=_sanitizeState(Object.assign(defaults(), s)); S.firstUnit=s.firstUnit;
   // version 2 of the saved state: scores from before 2026-11-07.5 came from listening faults, so progress restarts; the log is kept
   // version 8 (DISE formats: model, lead, Répète; pointing; then the question): progress and the introduction start again
   if(!s.stateVer || s.stateVer<12){    /* 11: the lessons were re-sequenced at DISE's rate (.18). 12: Lessons 1-4 rebuilt exercise for exercise, with actions (.19). A place saved in the old lessons means nothing in the new */  Object.assign(S,{lesson:0, ex:0, finished:{}, exHadError:{}, delayed:[], ftc:{}, introSeen:false, qIntroSeen:false, doneDay:null, stateVer:12});
@@ -1519,6 +1529,7 @@ function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON
      expects (taskSig, scheduleDelayed), and runDelayed drops a task that is no longer the same. A delayed test saved before .43
      has no such record: those of the exercises that .43 changed are dropped here. The place in the course needs nothing: it is
      an exercise, never a task, so a learner saved inside a changed exercise starts that exercise again. */
+  updateFirstUnit(S);
   const old43=(S.delayed||[]).filter(d=>!d.sig && CHANGED_43.includes(d.ex));
   if(old43.length){ S.delayed=S.delayed.filter(d=>!old43.includes(d));
     S.log.push({t:new Date().toISOString(), result:"DELAYED TEST DROPPED for version "+APP_VERSION+": "+old43.map(d=>d.key).join(", ")+" (the exercise has changed since the error was made)", heard:[]}); }
@@ -2751,6 +2762,22 @@ function unitClips(ex){
   const urls=clipsOf(items.flatMap(t=>[t.teacherUnits,t.questionUnits,t.answerUnits,t.expect,t.corr,t.confirm]),items.some(t=>t.slow));
   if(ex.id==="L10E6") for(const model of ACTION_MODELS) for(const line of model.slice(2))
     teacherUrls(teacherKey(line,false)).forEach(url=>urls.add(url));
+
+  if(items[0]?.scene?.unit1){
+    for(const t of items){
+      if(t.tapTask){
+        for(const pic of t.scene.row){
+          const name=firstLabel(pic);
+          if(name) urls.add(teacherUrl(teacherKey(name,false)));
+        }
+      }else if(t.type==="task"){
+        for(const v of ["paul","julie"]){
+          const line=t.ownName?["Je m'appelle "+VOCAB[v].name+"."]:t.answerUnits;
+          if(hasLearnerAudio(v,line)) urls.add(LEARNER_CLIP(voiceLine(v,line)));
+        }
+      }
+    }
+  }
   try{ const say=voiceLine; ex.parts.forEach(p=>p.items.forEach(it=>{      // learnerLines, for this exercise
     if(it.type==="model" && it.voice && it.voice!=="teacher") urls.add(LEARNER_CLIP(say(it.voice, it.answerUnits)));
     if(it.cueVoice && it.questionUnits.length){ if(it.questionUnits.points) for(const u of it.questionUnits) urls.add(LEARNER_CLIP(say(it.cueVoice, [u])));      // (.90) a cue with cue points: each unit its own clip (cueAs)
@@ -5285,7 +5312,275 @@ function compositePicture(layout){
   return g;
 }
 
+// Pictures are specified by the script. Never infer a count, action or object from
+// the recogniser target (a distractor and a correct choice use the same renderer).
+function firstPicture(e){
+  const g=document.createElementNS(svgNS,"g");
+  const who={Pierre:"paul",Sylvie:"julie",Marie:"marie"};
+  const place=(x,y,k,body)=>`<g transform="translate(${x} ${y}) scale(${k}) translate(-80 -95)">${body}</g>`;
+  if(e.unit1==="action") g.innerHTML=firstAction(e.actor,e.code);
+  if(e.unit1==="object") g.innerHTML=firstObject(e.obj);
+  if(e.unit1==="meeting"){
+    const door=PICS.greet(who[e.actor],"in",{name:""});
+    // Arrive once, then stay with the learner for both turns.
+    for(const a of door.querySelectorAll('[dur="2.5s"]')){
+      a.setAttribute("repeatCount","1"); a.setAttribute("fill","freeze");
+    }
+    if(e.place==="shop") door.insertAdjacentHTML("beforeend",'<path fill="#f9e8bf" d="M2 2H158V24H2Z"/><path stroke="#bc5042" stroke-width="14" stroke-linecap="round" d="M9 6V23M37 6V23M65 6V23M93 6V23M121 6V23M149 6V23"/>');
+    if(e.place==="gate" || e.place==="yard"){
+      for(const x of [0,126]){
+        const green=e.place==="gate";
+        door.insertAdjacentHTML("beforeend",`<g transform="translate(${x} 0)">
+          <rect width="34" height="145" fill="${green?"#c0e0ed":"#efc497"}"/>
+          <path d="M0 144V92Q6 43 19 64T34 87V144" fill="#548461"/>
+          <path d="M3 145L0 110H32L28 145" fill="#bb6441"/>
+          ${green?'<path d="M0 97H34M0 130H34M8 150V86M25 150V86" stroke="#f6ecdb" stroke-width="7"/>':""}</g>`);
+      }
+    }
+    return door;
+  }
+  if(e.unit1==="dialogue"){
+    const other=e.actor==="Pierre"?"julie":"paul";
+    const back=PICS.peerBack(other,"").firstElementChild;
+    back.setAttribute("transform","translate(43 181) scale(1.47) translate(-80 -89)");
+    g.innerHTML=`<rect x="2" y="2" width="156" height="186" fill="#f5eada"/>
+      ${place(100,81,.73,PICS.portrait(who[e.actor],e.actor).outerHTML)}
+      ${back.outerHTML}`;
+  }
+  if(e.unit1==="set"){
+    const {n,obj,guest,arrangement:a}=e;
+    const coords={
+      square:[[46,55],[114,55],[46,135],[114,135]],
+      triangle:[[80,47],[41,130],[119,130]],
+      vertical:[[80,50],[80,140]], diagonal:[[39,41],[80,95],[121,149]],
+      scattered:n===3?[[37,58],[122,77],[64,143]]:[[34,54],[99,38],[54,141],[121,110]]
+    }[a];
+    const gap=a==="add"?35:a==="close"?30:a==="wide"?104/(n-1):Math.min(43,110/Math.max(n-1,1));
+    const step=n===1 ? .8 : coords ? (n===2 ? .48 : n===3 ? .37 : .36) : Math.min(.48,gap/151);
+    const r=a==="large"?32:a==="small"?9:a==="close"?11:Math.min(17,gap*.39);
+    let body=a==="shelf" && n>1?'<rect x="3" y="106" width="154" height="8" rx="2" fill="#a87956"/>':"";
+    if(a==="photo") body='<rect x="17" y="18" width="126" height="154" rx="5" fill="#e4f0ef" stroke="#82684f" stroke-width="6"/>';
+    for(let i=0;i<n;i++){
+      const [x,y]=coords?coords[i]:[a==="add"?27.5+gap*i:80+(i-(n-1)/2)*gap,95];
+      const item=obj==="dot"?`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#286db8"/><circle r="${r+3}" stroke="#ec9a20" stroke-width="4" fill="none" opacity="0" data-counter="${i}"/></g>`:
+        place(x,y,step,firstObject(a==="photo" && i===1?"boy-green":obj));
+      body+=item;
+    }
+    if(guest){
+      const top=place(80,51,.59,PICS.portrait(who[guest]," ").outerHTML);
+      g.innerHTML=`<rect width="160" height="190" fill="#f0e3cc"/>${top}<path fill="#b78a61" d="M0 94H160V190H0Z"/>
+        <rect x="5" y="84" width="150" height="100" rx="8" fill="#fffcf6"/>${place(80,134,coords ? .6 : a==="photo" ? .59 : .94,body)}`;
+    }else g.innerHTML=body;
+  }
+  return g;
+}
+
+function firstObject(obj){
+  const [what,color,style]=obj.split("-");
+  const p={blue:"#326eb2",white:"#fffefa",red:"#ce4938",green:"#27855f",brown:"#98552e",black:"#343745",yellow:"#ffc345",orange:"#e47a27"}[color];
+  const line=color==="white"?"#9cabb4":"#383847";
+  const tilt=style==="tilted"?"rotate(-22 80 95) translate(20 24) scale(.75)":style==="left"?"translate(160 0) scale(-1 1)":style==="above"?"translate(18 21) scale(.78)":style==="large"?"translate(-7 -9) scale(1.09)":"";
+  let drawing;
+  if(what==="book"){
+    drawing=style==="open"?`<path fill="${p}" d="M7 53H153V145H7Z"/>
+      <path fill="#fff9eb" d="M80 60Q50 41 12 48V135Q50 127 80 141Q110 127 148 135V48Q110 41 80 60Z"/>
+      <path stroke="#bda67e" d="M80 60V141"/>
+      <path fill="#f7ecd2" d="M80 60Q111 33 148 48L148 135Q113 120 80 141Z"><animate attributeName="d" dur="2.5s" repeatCount="indefinite" values="M80 60Q111 33 148 48L148 135Q113 120 80 141Z;M80 60Q111 33 148 48L148 135Q113 120 80 141Z;M80 60Q82 24 84 32L84 112Q83 108 80 141Z;M80 60Q49 33 12 48L12 135Q47 120 80 141Z;M80 60Q49 33 12 48L12 135Q47 120 80 141Z"/></path>`:
+      `<path fill="${p}" d="M27 48L109 30L135 135L47 156Q33 158 30 147Z"/>
+       <path fill="#fdf2d4" d="M37 133L128 114L130 130L41 150Q31 151 37 133Z"/>
+       <path fill="${p}" d="M25 51Q24 43 34 40L109 24L130 117L42 137Q32 140 31 147Z"/>
+       <path stroke="#26344c" stroke-opacity=".24" stroke-width="6" d="M34 44L43 136"/>
+       <path stroke="#f1c458" stroke-width="5" d="M52 66L100 56M66 75L94 69"/>
+       <path fill="#c14141" stroke="none" d="M100 132L104 150L109 144L115 146L111 129Z"/>`;
+  }else if(what==="cup"){
+    const high=style==="above", cy=high?91:64, ry=high?43:13;
+    drawing=`<path fill="none" stroke="${line}" stroke-width="15" d="M108 79C153 54 156 120 106 119"/>
+      <path fill="none" stroke="${p}" stroke-width="10" d="M108 79C153 54 156 120 106 119"/>
+      <path fill="${p}" d="M18 ${cy}Q20 141 65 141Q112 141 115 ${cy}Z"/>
+      <ellipse cx="66.5" cy="${cy}" rx="48.5" ry="${ry}" fill="${p}"/>
+      <ellipse cx="66.5" cy="${cy}" rx="43" ry="${ry-4}" fill="#4b5367" fill-opacity=".32" stroke="none"/>
+      <path d="M32 92Q35 112 44 119" opacity=".48" stroke="white" stroke-width="6" fill="none"/>`;
+  }else if(what==="shoe"){
+    const sporty=style==="trainer";
+    drawing=`<path fill="${p}" d="M13 120L19 ${sporty?64:79}Q23 76 42 83Q57 86 64 71L74 64Q95 91 125 97Q150 100 146 123L19 130Z"/>
+      <path fill="${sporty?"white":"#513933"}" d="M13 118Q96 126 146 114V126Q122 136 67 132L49 128V135H14Z"/>
+      <path fill="none" stroke="#f9ebce" stroke-width="4" d="M61 84L76 73M71 91L86 80M81 98L96 87"/>
+      ${sporty?'<path fill="none" stroke="#e2e7ed" stroke-width="6" d="M30 108L55 96M48 112L66 102M67 114L80 107"/>':'<path fill="none" d="M104 93L99 120M34 85L30 117"/>'}`;
+  }else if(what==="boy"){
+    const seat=style==="seat", side=style==="side", skin=seat||color==="green"?"#aa6846":"#f0b28b";
+    drawing=`${seat?'<path d="M36 73V160M118 114V160M36 113H118" fill="none" stroke="#985e40" stroke-width="8"/>':""}
+      <g transform="${side?"translate(9 30) scale(.83)":seat?"translate(0 10)":"translate(0 0)"}">
+      <path stroke="#37517b" stroke-width="18" fill="none" d="${seat?"M68 99L90 112L88 146M86 99L115 109L114 146":side?"M83 102L79 150":"M69 100L65 151M91 100L95 151"}"/>
+      <path stroke="#262f44" stroke-width="13" d="${seat?"M88 149h10M114 149h10":side?"M79 157h14":"M65 157h-10M95 157h10"}"/>
+      <path stroke="${skin}" stroke-width="12" fill="none" d="${side?"M78 76L97 107":"M60 75L48 107M100 75L112 107"}"/>
+      <path fill="${p}" d="M71 58L58 63L47 82L58 88L61 83V106H99V83L102 88L113 82L102 63L89 58Z"/>
+      <circle cx="80" cy="41" r="24" fill="${skin}" stroke="none"/>
+      ${side?`<path fill="${skin}" d="M99 39L108 47L99 49" stroke="none"/><circle cx="96" cy="40" r="2.4"/>`:'<circle cx="71" cy="43" r="2"/><circle cx="89" cy="43" r="2"/>'}
+      <path stroke="#703f31" fill="none" d="${side?"M94 53Q98 56 101 52":"M73 52Q80 58 87 52"}"/>
+      <path fill="${color==="blue"?"#b57234":color==="yellow"?"#714432":"#322929"}" stroke="none" d="M56 45Q42 12 73 16Q95 3 107 29L95 27L99 35Q77 25 67 36L63 31Z"/></g>`;
+  }else throw Error("Unknown Unit 1 object "+obj);
+  return `<g transform="${tilt}" stroke="${line}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${drawing}</g>`;
+}
+
+function firstAction(actor,code){
+  const [skin,hair,shirt,long]={
+    Pierre:["#efb48b","#744838","#337763",false],
+    Marie:["#e7ad8e","#4d332a","#436388",true],
+    Sylvie:["#f3c19d","#714432","#b1455a",true],
+    "Guest 1":["#aa6545","#302528","#7a559b",false],
+    "Guest 2":["#e4a676","#343044","#b55f25",true]
+  }[actor];
+  const clap=code==="C", touch=code==="T", look=code==="R", smile=code==="S";
+  const move=(attr,rest,active)=>`<animate attributeName="${attr}" dur="1.9s" repeatCount="indefinite" values="${active};${active};${rest};${active};${active}" keyTimes="0;.32;.59;.87;1"/>`;
+  const arm=(far)=>{
+    const x=far?82:34, y=119;
+    const sleeve=far?"#303d55":shirt;
+    const bent=clap || touch&&!far;
+    const idle=`M${x} ${y}Q${x+(far?12:-8)} 144 ${x+(far?9:-4)} 165`;
+    const active=touch?`M${x} ${y}Q66 126 111 110`:`M${x} ${y}Q${far?106:18} 168 ${far?84:66} 133`;
+    const start=clap?`M${x} ${y}Q${far?115:2} 158 ${far?111:36} 129`:idle;
+    const end=bent?active:idle;
+    const hand=touch&&!far?'<rect x="0" y="-9" width="26" height="6" rx="3"/><rect x="-7" y="-7" width="20" height="16" rx="6"/>':clap?
+      `<rect x="${far?-8:-6}" y="-24" width="14" height="31" rx="7" transform="rotate(${far?-6:6})"/>`:'<rect x="-6" y="-4" width="12" height="19" rx="6"/>';
+    const dest=clap?(far?"84 133":"66 133"):touch&&!far?"111 110":(x+(far?9:-4))+" 165";
+    const home=clap?(far?"111 129":"36 129"):"30 165";
+    return `<path fill="none" stroke="${sleeve}" stroke-linecap="round" stroke-width="19" d="${end}">${bent?move("d",start,end):""}</path>
+     <g fill="${skin}" transform="translate(${dest})">${bent?`<animateTransform attributeName="transform" type="translate" dur="1.9s" repeatCount="indefinite" values="${dest};${dest};${home};${dest};${dest}" keyTimes="0;.32;.59;.87;1"/>`:""}${hand}</g>`;
+  };
+  const lips="M46 80Q58 79 70 80Q58 81 46 80Z", grin="M40 75Q58 82 76 75Q58 101 40 75Z";
+  return `<rect x="137" y="23" width="16" height="145" rx="5" fill="#477b98"/>
+    <path d="M137 26L127 35V161L137 168" fill="#85bdd5"/>
+    ${long?`<rect x="18" y="20" width="80" height="123" rx="39" fill="${hair}"/>`:""}${arm(true)}
+    <path d="M23 190V137Q20 103 57 104Q96 104 95 137V190" fill="${shirt}"/>
+    <rect x="46" y="81" width="23" height="32" rx="10" fill="${skin}"/>
+    <ellipse cx="58" cy="57" rx="36" ry="43" fill="${skin}"/>
+    <path d="M22 57Q9 17 47 15Q87 0 98 39Q79 34 63 27Q41 44 30 38Z" fill="${hair}"/>
+    <g>${look?'<animateTransform attributeName="transform" type="translate" dur="1.9s" values="11 5;11 5;0 0;11 5;11 5" keyTimes="0;.32;.59;.87;1" repeatCount="indefinite"/>':""}
+      ${[43,73].map(x=>`<ellipse cx="${x}" cy="54" rx="9" ry="7" fill="white"/>
+        <circle cx="${x}" cy="54" r="4.7" fill="#292231">${look?move("cx",x,x+5)+move("cy",54,57):""}</circle>
+        <path d="M${x-9} 44q8 -5 17 0" stroke="${hair}" stroke-width="3" fill="none"/>`).join("")}
+      <path d="M55 59L61 67L54 68" stroke="#9b5438" fill="none" stroke-width="2"/>
+      <path d="${smile?grin:lips}" stroke="#783039" fill="white" stroke-width="3">${smile?move("d",lips,grin):""}</path>
+    </g>
+    ${look?'<path d="M104 66L126 88" stroke="#226390" stroke-width="3" stroke-dasharray="4 4"><animate attributeName="opacity" values="1;1;0;1;1" dur="1.9s" repeatCount="indefinite"/></path>':""}
+    ${arm(false)}`;
+}
+
+// The player reports the real audio start after any decoding/buffering delay.
+function firstPulses(it,meta,lag){
+  const sc=it?.scene;
+  if(!sc?.unit1 || document.getElementById("room").classList.contains("corrMode")) return;
+  const flash=(circle,delay)=>{
+    if(!circle) return;
+    circle.animate([{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.65},{opacity:0}],
+      {duration:295,delay:Math.max(0,delay)});
+  };
+  if(sc.closeUp && it.type==="model"){
+    flash(document.getElementById("endSound"),lag+Math.max(0,meta.dur-365));
+  }
+  if(sc.row[0]?.arrangement!=="pulse") return;
+  const nodes=frameRow.querySelectorAll("[data-counter]");
+  nodes.forEach((dot,i)=>{
+    const offset=it.type==="model" ? (meta.w?.[i]??i*meta.dur/nodes.length) : meta.dur+175+i*610;
+    flash(dot,lag+offset);
+  });
+}
+
+
+let firstMiss;
+function firstLabel(card){
+  if(!card) return "";
+  if(card.code) return ({T:"Touche.",R:"Regarde.",C:"Applaudis.",S:"Souris."})[card.code]||"";
+  return ({shoe:"Une chaussure.",boy:"Un garçon.",book:"Un livre.",cup:"Une tasse."})[card.obj?.split("-")[0]]||"";
+}
+async function firstContrast(t){
+  const slot=t.correct[0], card=s=>t.scene.row[Number(s.slice(1))];
+  const foil=firstMiss && firstMiss!==slot ? firstMiss : t.targets.find(s=>s!==slot);
+  try{
+    for(const s of [slot,foil,slot]){
+      const pic=card(s), word=firstLabel(pic);
+      await setPortraits({unit1:true,row:[pic],side:{}});
+      if(word){ showNewWordChip(word); await say([word]); hideNewWordChip(); }
+      else await sleep(850);
+      await sleep(220);
+    }
+  }finally{
+    hideNewWordChip();
+    await setPortraits(t.scene);
+    rest();
+  }
+}
+async function firstNameModel(steps,task){
+  const peer=task.cueVoice==="paul"?"julie":"paul";
+  if(task.ownName) await ownNameCorrection(task,{framed:true});
+  else await say(task.answerUnits);
+  await fadeCorrStage(true,peer);
+  try{
+    for(const step of steps){
+      if(step.cueVoice) await cueAs(step.cueVoice,step.questionUnits,step.cueAt,null);
+      else await say(step.questionUnits);
+      await sleep(200);
+      await sayAs(peer,step.ownName?["Je m'appelle "+VOCAB[peer].name+"."]:step.answerUnits);
+    }
+  }finally{
+    await fadeCorrStage(false);
+    rest();
+  }
+}
+
+// Bookmarks and perfect runs refer to tasks by ID. Preserve their meaning even
+// when one old bracket now spans several exercises. Never reset a later day.
+function updateFirstUnit(state){
+  if(state.firstUnit===25) return;
+  const keys={"E1-a2":"E1-a103","E2-a2":"E2-b102","E2-a5":"E2-b101","E2-a8":"E2-c105","E2-a11":"E7-a106","E2-b1":"E2-d101","E2-b3":"E2-c106","E2-b5":"E7-b102","E2-b7":"E2-c107","E2-b9":"E2-d103","E3-a3":"E3-a102","E3-a6":"E3-a104","E3-b1":"E3-b101","E3-b2":"E3-b102","E3-b3":"E3-b102","E3-b4":"E3-c101","E3-b5":"E3-c102","E4-a2":"E4-a103","E4-a6":"E4-a104","E4-b1":"E4-c101","E4-b2":"E4-c102","E5-a2":"E5-c104","E5-a4":"E5-c102","E5-b1":"E8-a107","E5-b2":"E8-a108","E5-c1":"E8-a105","E5-c2":"E8-a106","E6-a3":"E6-a102","E6-a6":"E6-a104","E6-b1":"E6-b102","E6-b2":"E6-b101","E6-b3":"E6-c102","E6-b4":"E6-c101","E7-a1":"E7-a106","E7-a3":"E7-b101","E7-a5":"E7-b103","E7-a7":"E7-c102","E7-a9":"E7-c101","E8-a1":"E6-b101","E8-a2":"E3-b102","E8-a3":"E6-b102","E8-a4":"E3-b101","E8-b1":"E3-d101","E8-b2":"E6-d102","E8-b3":"E3-d102","E8-b4":"E6-d103","E9-a1":"E8-a105","E9-a2":"E8-a106","E9-b1":"E8-b101","E9-b2":"E8-b102","E10-a1":"E9-c101","E10-a2":"E9-c102","E10-b1":"E9-a101","E10-b2":"E9-a102"};
+  const old=k=>/^L[12]E\d+$/.test(k);
+  const rename=id=>typeof id==="string" && keys[id.slice(2)] ? id.slice(0,2)+keys[id.slice(2)] : null;
+  const next=id=>typeof id!=="string"?id:id.replace(/^L([12])E(8|9|10)$/,(_,day,e)=>"L"+day+"E"+(e==="10"?9:8));
+  const delayed=new Map(), keep=[];
+  for(const d of state.delayed||[]){
+    if(!old(d.ex)){ keep.push({...d,dueAfterEx:next(d.dueAfterEx)}); continue; }
+    for(const task of Array.isArray(d.tasks)?d.tasks:[]){
+      const id=rename(task);
+      if(!id) continue;
+      const [ex,local]=id.split("-"), part=local[0], key=ex+"/"+part;
+      const it=exById(ex).parts.find(p=>p.id===part).items.find(t=>t.id===id);
+      if(!delayed.has(key)) delayed.set(key,{...d,key,ex,part,dueAfterEx:next(d.dueAfterEx),tasks:[],afterTasks:[],sig:{}});
+      const out=delayed.get(key);
+      if(!out.tasks.includes(id)) out.tasks.push(id);
+      if((d.afterTasks??d.tasks).includes(task) && !out.afterTasks.includes(id)) out.afterTasks.push(id);
+      out.sig[id]=taskSig(it);
+    }
+  }
+  state.delayed=keep.concat([...delayed.values()]);
+  const errors={};
+  for(const [ex,ids] of Object.entries(state.exErrors||{})){
+    if(!old(ex)){ errors[ex]=ids; continue; }
+    for(const task of Array.isArray(ids)?ids:[]){
+      const id=rename(task);
+      if(!id) continue;
+      const dest=errors[id.split("-")[0]] ||= [];
+      if(!dest.includes(id)) dest.push(id);
+    }
+  }
+  state.exErrors=errors;
+  for(const k of ["finished","finishedH","exHadError","ftc","ratings"]){
+    const dict=state[k];
+    if(!dict) continue;
+    for(const day of ["L1","L2"]){
+      for(const [src,dst] of [[9,8],[10,9]]){
+        const to=day+"E"+dst, from=day+"E"+src;
+        if(dict[from]!=null) dict[to]=dict[from]; else delete dict[to];
+      }
+      delete dict[day+"E10"];
+    }
+  }
+  for(const ex of Object.keys(errors)) if(old(ex) && state.exHadError) state.exHadError[ex]=true;
+  if(state.lesson<2 && state.ex>=7) state.ex=state.ex===9?8:7;
+  state.firstUnit=25;
+}
+
 function genPicture0(e){
+  if(e.unit1) return firstPicture(e);
   if(e.layout) return compositePicture(e.layout);
   if(e.doing==="searching" || e.doing==="carrying" || e.doing==="tableTouch"){
     const act=e.doing==="searching"?"search":e.doing==="carrying"?"carry":"tableTouch";
@@ -5523,7 +5818,7 @@ function buildRow(items, area={y:24, h:190}, prevCard=null, prevPair=null, pastF
     }
     return;
   }
-  const N=items.length, rows=N>5?2:1, n=Math.ceil(N/rows)||1, gap=n>2?10:24, vg=8, w=Math.min(160,(344-gap*(n-1))/n, ((area.h-(rows-1)*vg)/rows)*160/190), h=w*190/160, y0=area.y+(area.h-(rows*h+(rows-1)*vg))/2, k=w/160;
+  const N=items.length, rows=N>5?2:1, n=Math.ceil(N/rows)||1, gap=n>2?10:24, vg=8, w=Math.min(items[0]?.guest || ["meeting","dialogue"].includes(items[0]?.unit1)?280:160,(344-gap*(n-1))/n, ((area.h-(rows-1)*vg)/rows)*160/190), h=w*190/160, y0=area.y+(area.h-(rows*h+(rows-1)*vg))/2, k=w/160;
   items.forEach((spec,i)=>{ const r=Math.floor(i/n), inRow=Math.min(n, N-r*n), x0=200-(inRow*w+(inRow-1)*gap)/2, x=x0+(i-r*n)*(w+gap), y=y0+r*(h+vg);
     if(spec===null){ delete TARGET["s"+i]; delete BOUNDS["s"+i]; return; }       // .24: the place of a card that has not come yet (cards brought in one at a time keep their places)
     const g=document.createElementNS(svgNS,"g"); g.setAttribute("transform",`translate(${x.toFixed(1)},${y.toFixed(1)})`);
@@ -5588,7 +5883,7 @@ function boxOf(sc){ return !sc ? null : sc.handed ? ["handed", sc.handed, {}] : 
   : sc.teacherDoing ? ["marie", sc.teacherDoing, {}] : sc.learnerDoing ? ["you", sc.learnerDoing, {}]
   : sc.teacherWill ? ["marie", sc.teacherWill, {will:true}] : sc.learnerWill ? ["you", sc.learnerWill, {will:true}]      // going to do it: standing, holding the picture card of the action
   : sc.teacherDid ? ["marie", sc.teacherDid, {stopped:true}] : sc.learnerDid ? ["you", sc.learnerDid, {stopped:true}] : sc.learnerFace ? ["you", "face", {face:sc.learnerFace}] : null; }
-const sceneKey = sc => (sc.row ? "row:"+JSON.stringify(sc.row)+JSON.stringify(sc.side||{}) : sc.L+"|"+sc.R)+(sc.strip?"|strip:"+JSON.stringify(sc.strip):"")+(sc.claireTag===false?"|notag":"")+BOX_KEYS.map(k=>sc[k]?"|"+k+":"+sc[k]:"").join("")+(sc.bothPair?"|bp:"+sc.bothPair.join(","):"")+(sc.handed?"|handed:"+JSON.stringify(sc.handed):"")+(sc.prevCard?"|prev:"+JSON.stringify(sc.prevCard):"")+(sc.prevPair?"|pair:"+JSON.stringify(sc.prevPair):"")+(sc.pastFocus?"|past":"")+(sc.negCard?"|neg:"+JSON.stringify(sc.negCard):"")+(sc.peerBack?"|pb:"+sc.peerBack:"")+(sc.hideTutor?"|ht:1":"");
+const sceneKey = sc => (sc.closeUp?"close":sc.entrance?"entrance":"")+(sc.row ? "row:"+JSON.stringify(sc.row)+JSON.stringify(sc.side||{}) : sc.L+"|"+sc.R)+(sc.strip?"|strip:"+JSON.stringify(sc.strip):"")+(sc.claireTag===false?"|notag":"")+BOX_KEYS.map(k=>sc[k]?"|"+k+":"+sc[k]:"").join("")+(sc.bothPair?"|bp:"+sc.bothPair.join(","):"")+(sc.handed?"|handed:"+JSON.stringify(sc.handed):"")+(sc.prevCard?"|prev:"+JSON.stringify(sc.prevCard):"")+(sc.prevPair?"|pair:"+JSON.stringify(sc.prevPair):"")+(sc.pastFocus?"|past":"")+(sc.negCard?"|neg:"+JSON.stringify(sc.negCard):"")+(sc.peerBack?"|pb:"+sc.peerBack:"")+(sc.hideTutor?"|ht:1":"");
 /* (speed, 16 Nov; QA 7b.3) The stage's first scene was drawn at the start, 330 ms of a slow phone's start for a stage that lies hidden
    under the start screen. It is drawn once the first screen is shown (stageFirst, while the phone is idle), at the latest at the tap on
    Start, and always before any other scene: what the stage holds when a lesson begins is what it held before. */
@@ -5604,6 +5899,9 @@ async function paintedFrame(what){ if(!SCREEN.built) return; SCREEN.built=0; con
 async function setPortraits(sc){
   if(FIRST_SCENE) stageFirst();
   sc=sceneOf(sc); if(!sc) return; const key=sceneKey(sc);
+
+  document.getElementById("entrance").setAttribute("visibility",sc.entrance?"visible":"hidden");
+  if(sc.closeUp || curScene?.closeUp) faceZoom(!!sc.closeUp);
   if(key===curSceneKey) return;
   SCREEN.built=performance.now();
   /* The action box stands where the pictures are. Model learners who are only looking on (nothing to do, no special look)
@@ -6215,6 +6513,7 @@ const wordsIn = s => (s.match(/[^\s:?!.,;…«»]+/g)||[]).length;
 /* A unit starts to be said (meta: its clip's {dur, w: the onset in ms of each written word}; lag: ms until the sound is out). */
 function textUnit(unit, meta, lag){
   countUnit(unit, meta, lag);
+  firstPulses(_lastChipItem,meta,lag);
   if(TXT.onUnit) try{ TXT.onUnit(unit, meta, lag); }catch(e){}      // (.85, S-1) a pair of people: each card rises as its name is said
   const c=TXT.ctx; if(!c) return; if(c.board) return boardUnit(unit, meta, lag); const w=c.w; let str=null, parts=null, r=null;
   if(w.reveal==="after" && !c.revealed) return;       // a test of hearing (text.reveal "after"): nothing is written while it is said and answered
@@ -6514,6 +6813,7 @@ document.addEventListener("pointerdown", e=>{ if(e.target && e.target.closest &&
    any other field the scene gives it. A tap's log entry also lists every picture on the screen by place (shown) and the place expected. */
 const slotName = (sc, slot) => { if(slot==="self") return VOCAB.claire.name; const m=/^s(\d+)$/.exec(slot), x=m && sc && sc.row && sc.row[+m[1]];
   if(!x) return slot;
+  if(x.unit1) return firstLabel(x) || (x.actor||"")+" neutral";
   let n = x.person ? (VOCAB[x.person] ? VOCAB[x.person].name : x.person==="you" ? "the learner's own card" : String(x.person)) : (x.count>1 ? x.count+" × " : "")+x.is+((x.looks||[]).length ? " ("+x.looks.join(", ")+")" : "");
   for(const k of Object.keys(x)){ if(["person","is","looks","count"].includes(k)) continue; const v=x[k]; if(v==null || v==="" || v===false || (Array.isArray(v) && !v.length)) continue;
     n += " ["+(k==="doing" ? "" : k+": ")+(typeof v==="object" ? JSON.stringify(v) : v)+"]"; }
@@ -6589,6 +6889,7 @@ async function presentTap(t, {retest=false, firstSeen=null, cued=false}={}){
   window.__tapTask = t;                     // for the automatic test harness (an oracle learner taps what is asked for)
   const r = await tapWait(t.targets, TAP_WINDOW); tapSignal(null); signal(false);
   const ok = !!r && t.correct.includes(r.slot);
+  if(t.scene?.unit1) firstMiss=r?.slot;
   const isFirst = firstSeen && !retest && !t.leadHand && !firstSeen.has(t.id);
   if(isFirst){ firstSeen.add(t.id); recordFirst(t,ok); }
   ctx.firm=ctx.firm||{}; ctx.slow=ctx.slow||{};
@@ -7061,6 +7362,7 @@ XCARDS.check = {t: "A quick look back", parts: [
 XCARDS_ALL.push("check");
 const partsHave = (w, k) => ["t","a","p"].some(x=>(w[x]||[]).some(q=>(q[k]||[]).length));
 function taskTag(it){ const el=document.getElementById("lessonTag"); if(el && it && it.id) el.textContent=it.id; tenseMark(tenseOf(it)); }
+Object.assign(XCARDS,{"u1e1":{"t":"Hear the end of the phrase","parts":[{"h":"<p>Let the end of each group land clearly. Keep your lips round for the u in une. Let air through your nose in bon.</p>"}]},"u1e2":{"t":"Which action did Marie ask for?","parts":[{"h":"<p>Touche means touch. Regarde means look. Tap the action you hear.</p>"}]},"u1clap":{"t":"One more action","parts":[{"h":"<p>Applaudis means clap.</p>"}]},"u1e3":{"t":"A book and a cup","parts":[{"h":"<p>Un and une both mean a. Learn the little word with the name. Touche un livre means touch a book. C&#x27;est quoi ? means what is it? Give the whole name, including un or une.</p>"}]},"u1e4":{"t":"Greet someone and give your own name","parts":[{"h":"<p>Bonjour means hello. Je m&#x27;appelle means my name is. Et toi ? means and you? Give your own name, starting Je m&#x27;appelle.</p>"}]},"u1e5":{"t":"Count once for each object","parts":[{"h":"<p>Compte means count out loud, starting at one. Say one number for each thing. Stop at the end.</p>"}]},"u1e6":{"t":"A shoe and a boy","parts":[{"h":"<p>Une chaussure means a shoe. Un garçon means a boy. C&#x27;est qui ? means who is it? For a person without a name tag give the kind of person you see. Keep the little word.</p>"}]},"u1e7":{"t":"Add a smile to the action choices","parts":[{"h":"<p>Souris means smile.</p>"}]},"u1e8":{"t":"Give the total","parts":[{"h":"<p>Combien ? means how many? Give just the total. Compte asks for the whole count.</p>"}]},"u1start":{"t":"How a lesson works","parts":[{"h":"<p>Watch and listen first. Dis means say it. Speak when you see the <b>🎙️ microphone</b> in the grey frame. When the <b>👆 hand appears</b>, tap the matching picture. <b>🟢 Green</b> and a ding mean correct. <b>🔴 Red</b> means watch Marie and a friend show you, then try again. The <b>↺ curved arrow</b> means practise that short part again.</p>"}]}});
 async function convIntro(it){ taskTag(it);
   if(!it || S.settings.manual && S.settings.noConv) return;
   XQ.on=true; XQ.keys=[];
@@ -7068,6 +7370,16 @@ async function convIntro(it){ taskTag(it);
   if(XQ.keys.length){ const k=XQ.keys; XQ.keys=[]; await explain(k, {it}); }      // one card for all of them, before the item
 }
 async function convIntro0(it){
+  if(it.scene?.unit1){
+    const key=it.scene.card;
+    if(key==="u1e1" && !S.conv?.u1start){
+      XQ.on=false;
+      try { await convOnce("u1start"); } finally { XQ.on=true; }
+      S.introSeen=true;
+    }
+    if(key) await convOnce(key);
+    return;
+  }
   const w=it.text, said=[];
   if(boardOn(it)){ const P=it.board.parts||[], has=k=>P.some(q=>(q[k]||[]).length);      // (.26) the board's conventions, the first time a board is shown (.43: shown on the screen, boardOn)
     if(await convOnce("words")) said.push("words"); if(has(2)) await convOnce("blue"); if(has(3)) await convOnce("underline"); if(has(4)) await convOnce("wavy"); }
@@ -7130,7 +7442,7 @@ const isDisCava = it => !!it && /^dis\s*:\s*ça va\s*\?$/i.test((it.questionUnit
 const _ansStr = it => String((it && it.answerUnits || []).join(" ")).trim();
 const _queStr = it => String((it && it.questionUnits || []).join(" ")).trim();
 const isPronPreprog = it => !!it && typeof it.id==="string" && /^L1E1-/.test(it.id);
-const isSoundWarmup = it => !!it && !!it.noPrint;
+const isSoundWarmup = it => !!it?.noPrint && (!it.scene?.unit1 || !!it.scene.closeUp);
 const isDisCue = it => !!it && /^dis\s*:/i.test(_queStr(it)) && !isDisCava(it);
 const isOuiNonAnchor = it => !!it && /^(?:Oui|Non)\.?$/i.test(_ansStr(it));
 const isUnUneAnchor = it => !!it && !it.tapTask && /^(?:Un|Une)(?:\.|\s+(?:train|livre|maison|voiture)\.?)$/i.test(_ansStr(it));
@@ -7506,6 +7818,7 @@ async function presentModel(m){
   await thingGoes(m); await setPortraits(m.scene); itemStart(m); await convIntro(m);
   if(m.gen){ if(goldThingOf(m)) await goldClear(m.at);
     if(m.qIntro && !S.qIntroSeen) await presentQIntro(m);
+    if(m.scene?.unit1 && !m.answerUnits.join("")){ rest(); await sleep(950); return; }
     await presentGenModel(m);
     const end=performance.now(), gap=m.pauseAfterMs>0 ? m.pauseAfterMs : COUNT_GAP;
     if(gap>COUNT_GAP){ await sleep(gap-GOLD_BLINK); trace("pause after the model: "+gap+" ms"); }      // the border stays on its card
@@ -7625,6 +7938,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   if(!cued){ const g=goldThingOf(t); if(MODEL_END.gap>COUNT_GAP || (g && MODEL_END.thing && g!==MODEL_END.thing)) await listPace("test"); }      // (.46) straight after a model about another thing, or after a model's pause (not a retest cued by "Vas-y.")
   curTask=t.id; await thingGoes(t); await setPortraits(t.scene); itemStart(t); await convIntro(t);
   if(t.tapTask) return presentTap(t, {retest, firstSeen, cued});
+  if(t.scene?.entrance && t.ownName) await gesturePalm(t);
   if(cued){ offering=true; }
   else if(t.gen){ if(t.cue==="repeat") await gesturePalm(t);       // the field-tested script says when "Vas-y" is said
     else if(t.vasy && !afterAtoi){ await announce(t); think = t.cue==="point" ? Math.max(think, 300) : AFTER_ATOI; }
@@ -7804,7 +8118,7 @@ let judgePart = null;      // which of "on" and "elle" the part being run has as
 /* An own-name task is one whose answer goes on with the learner's own name. Until .19 every task with the teacher's palm to
    the learner (cue "you") was corrected as one: after a wrong answer to "Tu fais quoi ?" a model learner said "Je m'appelle
    Pierre." The other "you" tasks ("Tu fais quoi ?", "Tu faisais quoi ?", "Ça va ?") are corrected with their own answer. */
-const isOwnName = t => t.cue==="you" && (!t.gen || (t.expect||[]).includes("REST"));
+const isOwnName = t => (t.cue==="you" || t.scene?.unit1) && (!t.gen || (t.expect||[]).includes("REST"));
 const OWN_LISTEN = ["Écoute."];          // said before the learner's own recording; [] leaves it out
 // "je m'appelle" + a course person's name, then "je m'appelle" again with no course name after it (or one that could be their own)
 function selfCorrectedOwn(r){
@@ -8037,7 +8351,7 @@ const corrKind = t => isOwnName(t) ? "own name" : t.tapTask ? "tap" : t.corr ? "
    task asked again as it was asked (presentTest, not cued: "Répète : une." / "Un ou une ?" / the pointing). No "Non, écoute.", no "Vas-y.".
    A tap task keeps the .45 frame ("Non, écoute."  -  the cue and her hand's tap  -  "Vas-y."). */
 const oralCorr = t => !t.tapTask;
-const retestOpts = t => oralCorr(t) ? {retest:true, atoi:false, quiet:true} : {retest:true, atoi:false, afterAtoi:true, quiet:true, cued:true};
+const retestOpts = t => oralCorr(t) || t.scene?.unit1 ? {retest:true, atoi:false, quiet:true} : {retest:true, atoi:false, afterAtoi:true, quiet:true, cued:true};
 /* (.133; Jon 6 Dec Helen audit) Instant card-border feedback flash: GREEN on right answer, RED on wrong answer (auto-cleared on card swap) */
 /* (.133; Jon 6 Dec) Crisp high-pitched bell 'ding' played at the exact moment the card border turns green on a right answer */
 let _lastDingAt=0;
@@ -8276,7 +8590,7 @@ async function peerCorrRespond(peerWho, st, stressWord=null){
 async function correction(task, nth, how="", chain=null){
   const steps=(Array.isArray(chain) && chain.length>=2) ? chain : [task];
   const peerMode = oralCorr(task) && !isOwnName(task) && !task.corr && steps.every(st=>!jeOwn(st) && !jeRep(st) && !tuOwn(st) && !tuRep(st));
-  const diag = (steps.length===1 && task.cue!=="repeat") ? diagnoseError(task, LAST_ERR_VERDICT) : null;
+  const diag = (steps.length===1 && (task.cue!=="repeat" || task.scene?.unit1)) ? diagnoseError(task, LAST_ERR_VERDICT) : null;
   const stressW = diag ? diag.stressWord : null;
   ph("correction "+nth+(how?" ("+how+")":""));
   trace("correction frame: "+corrKind(task)+(peerMode ? " (Non. + peer full-task model, then the task again)" : oralCorr(task) ? " (Non. + target model, then the task again)" : "")+(diag ? " [DISTAR focus: "+diag.slotKind+" '"+diag.stressWord+"'"+(diag.isoPhrase?" -> isolate '"+diag.isoPhrase+"'":"")+"]" : ""));
@@ -8287,6 +8601,11 @@ async function correction(task, nth, how="", chain=null){
   const saidNon = true;
   try{ flashCardBorder("err", task.at); }catch(e){}
   if(saidNon) await say(["Non."]);
+  if(task.scene?.unit1){
+    if(task.tapTask) return firstContrast(task);
+    if(steps.some(isOwnName)) return firstNameModel(steps,task);
+    if(task.scene.closeUp) faceZoom(false);
+  }
   if(peerMode){
     const peerWho=pickCorrPeer(steps);
     const canIsolate = !!(diag && diag.isoPhrase && diag.isoExpect && teacherKey("Dis.", false) && teacherKey(diag.isoPhrase, false) && hasLearnerAudio(peerWho, [diag.isoPhrase]));
@@ -9806,6 +10125,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-12.v2.24"></script>
+<script src="shell.js?v=2026-12-12.v2.25"></script>
 </body>
 </html>

@@ -64,6 +64,15 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
   if(G.replay && !isObj(G.replay.snap)) G.replay=null;
   if(G.again && !isObj(G.again.snap)) G.again=null;
   const store = ()=>{ if(!USERS.list.some(x=>x.id===uid)) return; try{ localStorage.setItem(GK, JSON.stringify(G)); }catch(e){} };      // (.77) never once the learner is removed
+  if(G.firstUnit!==25){
+    updateFirstUnit({ratings:G.ex});
+    for(const entry of [G.again,G.replay]) if(entry?.snap) updateFirstUnit(entry.snap);
+    if(G.replay?.li<2){
+      const indexes=(G.replay.eis||[G.replay.ei]).map(i=>i>=7 ? i===9 ? 8 : 7 : i);
+      G.replay.eis=[...new Set(indexes)]; G.replay.ei=G.replay.eis[0];
+    }
+    G.firstUnit=25; store();
+  }
   const el = (html)=>{ const t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstChild; };
   const pl = (n, one, many)=>Number(n)===1 ? one : (many || one+"s");      // "1 point", "2 points": every count said with its noun goes through this
   const esc = t=>String(t).replace(/[<&"]/g,c=>({"<":"&lt;","&":"&amp;",'"':"&quot;"}[c]));
