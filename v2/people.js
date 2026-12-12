@@ -3976,6 +3976,27 @@ function partPic(part){ return spec => { const k = lookOf(spec), fem = k.has("wo
 /* a boy, a girl as things to be named (whole figures: the child's build of the figure); a colour look colours the jumper; other looks as on
    PICS.person (cap, backpack, glasses, short hair, scarf, ponytail ...). A baby: sitting on the floor in a romper (a colour look colours
    it; "hat": a bonnet) */
+// Early noun cards. Pair the same clothing colours, complexion and camera
+// across the two categories. Match the cast used in the later picture sets.
+function pupil(kind,colour,pose){
+  const [skin,hair,boy,girl,yaw]={
+    yellow:["light","dkbrown","kshort","kbob",-10],
+    red:["tan","dkbrown","kshort","klong",8],
+    blue:["fair","ltbrown","kshort","kpony",-24],
+    green:["brown","black","kcrew","kbob",19],
+    orange:["light","brown","kshort","kpony",68]
+  }[colour];
+  const {c}=figOf({is:kind,looks:[],_top:colour});
+  Object.assign(c,{skin:SKIN[skin],hair:HAIR[hair],style:kind==="girl"?girl:boy});
+  const seated=pose==="seat";
+  const figure=FIG.act(seated?"sitdown":"stand",c,{
+    still:true,legs:COL.navy,heads:3.5,smile:.42,kmax:1.65,noArrow:true,
+    yaw:seated?52:pose==="side"?68:yaw,...(seated?{phase:1}:{})
+  });
+  figure.dataset.pupil=kind;
+  return figure;
+}
+
 function kidPic(spec){
   const is = String(spec.is).toLowerCase() === "girl" ? "girl" : "boy", k = lookOf(spec), ps = { is, looks: (spec.looks || []).filter(x => !(TINT[String(x).toLowerCase().trim()] && (spec.looks || []).length < 3)) };
   if (k.cn && !k.has("jumper")) ps._top = k.cn;
@@ -4318,7 +4339,7 @@ function peerBackPic(who, name){
   g.appendChild(q);
   return g;
 }
-window.PICS = { command(actor,code,phase){
+window.PICS = { pupil, command(actor,code,phase){
     const people={You:{person:"you"},Pierre:{person:"paul"},Sylvie:{person:"julie"},Marie:{person:"marie"},
       "Guest 1":{is:"man",looks:["dark skin","short hair","green"]},
       "Guest 2":{is:"woman",looks:["black hair","purple"]}};

@@ -249,6 +249,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #xcardOk.wait{background:#d4d1c9!important;color:#4a4842!important;box-shadow:none!important;cursor:not-allowed;font-size:14px;line-height:1.25;padding:10px 16px;white-space:normal;text-align:center;min-height:52px}
 #tutor{transition:opacity .22s}
 /* (.133; Jon 6 Dec) Non-nauseating fade-in/out 3-tier correction layout: Card TOP, Marie MIDDLE, Pierre/Sylvie BOTTOM */
+#room.echoOnly:not(.corrMode) #tutor{transform:translate(200px,118px) scale(1.46) translate(-200px,-310px)}
 #room.corrMode #frames{transform:translate(200px,6px) scale(0.84) translate(-200px,-24px)}
 #room.corrMode #tutor{transform:translate(200px,242px) scale(0.54) translate(-200px,-310px);opacity:1!important}
 #room.corrMode #peerStage{transform:translate(200px,654px) scale(0.84) translate(-200px,-685px)}
@@ -265,10 +266,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.28">
-<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.28">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.29">
+<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.29">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.28">
+<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.29">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -439,15 +440,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-12.v2.28"></script>
-<script src="people.js?v=2026-12-12.v2.28"></script>
+<script src="course/all.js?v=2026-12-12.v2.29"></script>
+<script src="people.js?v=2026-12-12.v2.29"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-12.v2.28";      // must equal version.json
+const APP_VERSION="2026-12-12.v2.29";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -1088,6 +1089,12 @@ function genItem(it,role){
   if(it.kind==="lead") return Object.assign(o,{type:"task", kind:"lead"});
   const t0=tu[0]||"";
   const cue = it.at==="you" ? "you" : /^(?:répète\b|dis\s*:)/i.test(t0) ? "repeat" : o.questionUnits.length ? "question" : "point";
+
+  if(cue==="repeat" && !/\?\s*$/.test(it.answer)){
+    const {unit1,closeUp,card}=o.scene;
+    o.scene={row:[],side:{},unit1,closeUp,card,echoOnly:true};
+    o.at="none";
+  }
   return Object.assign(o,{type:"task", kind:"test", cue, vasy:/^vas-y/i.test(t0), tag:role, expect:it.expect, noEcho:!!it.noEcho});
 }
 /* The learner's own name tag (.24, after tester H's run of 11 Nov 21:12: twelve own-name answers gave the name a model learner
@@ -2850,10 +2857,6 @@ function unitClips(ex){
 
   if(items[0]?.scene?.unit1){
     for(const t of items){
-      if(t.scene?.choice){
-        const command=t.scene.choice.command;
-        for(const cue of [command,"Dis : "+command.toLowerCase()]) for(const url of teacherUrls(teacherKey(cue,false))) urls.add(url);
-      }
       if(t.tapTask){
         for(const pic of t.scene.row){
           const name=firstLabel(pic);
@@ -3394,8 +3397,7 @@ function tapBorderDraw(){ if(!TAPBORDER) return; TAPBORDER.innerHTML=""; return;
   TAPBORDER.innerHTML=h;
 }
 window.addEventListener("resize", ()=>{ if(TAPBORDER.classList.contains("on")) tapBorderDraw(); });
-function signal(state){
-  if(activeChoice) tapSignal(state==="listen"?activeChoice.targets:null); signalEl.classList.toggle("on", state===true || state==="listen" || state==="lead"); const tap = state==="tap";
+function signal(state){ signalEl.classList.toggle("on", state===true || state==="listen" || state==="lead"); const tap = state==="tap";
   signalEl.classList.toggle("tap", tap); if(tap) tapBorderDraw(); TAPBORDER.classList.toggle("on", tap); UI.turn(state); }
 
 function normalise(t){
@@ -3855,7 +3857,6 @@ async function listen(expect, alsoOk=[]){
       trace("mic closed: "+st); if(verdict.ok && verdict.hesitation) trace("judge: "+verdict.reason);
       resolveR({status: st, heard:c, ...verdict});
     };
-    armChoiceStop(()=>finish("tap"));
     R.onstart=()=>{ if(gen===recGen){ trace("mic open"); traceLit("mic open"); } };
     R.onresult=e=>{ if(gen!==recGen) return; heardAny=true; last=Date.now(); results=Array.from(e.results); };
     R.onerror=e=>{ if(gen!==recGen) return; trace("recogniser error: "+e.error);
@@ -4656,8 +4657,7 @@ async function listenVosk(expect, alsoOk=[]){
     const _earlyHold = (wants.some(w=>w.startsWith(t+" ")) || [expect, ...(alsoOk||[])].some(seq=>_tokPrefix(t, seq, true))) ? 700 : 450;
     if(still>=_earlyHold && open>=700 && judge(t, expect, [], alsoOk, {raw:rawAll()}).ok){ early=true; earlyWhy=`the whole answer heard, unchanged for ${(_earlyHold/1000).toFixed(2)} s`; earlyOkText=t; return stopNow(); }
     if(st && st.speechStart<0 && open>=1100 && still>=(partWay(t) || hesitating(t)?2450:600)){ if(longTail()) return; early=true; earlyWhy="words said in the first 0.45 s, nothing since"; stopNow(); } }, 50);
-  const cap = await LISTENER.capture({noSpeechMs:7000, endSilenceMs:450, extraSilenceMs:2000, longMs:LISTEN.longMs||0, ignoreMs:ECHO_MS, onAudio:feed, onStart:(s,snd)=>{ stopNow=s; sound=snd;
-      armChoiceStop(s); },
+  const cap = await LISTENER.capture({noSpeechMs:7000, endSilenceMs:450, extraSilenceMs:2000, longMs:LISTEN.longMs||0, ignoreMs:ECHO_MS, onAudio:feed, onStart:(s,snd)=>{ stopNow=s; sound=snd; },
     onSpeechEnd: async (audio, voice)=>{ await sleep(150); let t=textNow(); if(judge(t, expect, [], alsoOk, {raw:rawAll()}).ok && !expect.includes("REST")) return false;
       let rawNow=rawAll();
       // an unexpected first word and no word times yet: was it the end of the teacher's own cue? (see above)
@@ -4686,10 +4686,6 @@ async function listenVosk(expect, alsoOk=[]){
       }
       return !!t && (expect.includes("REST") ? rawNow===want : partWay(t) || hesitating(t)); } });
   clearInterval(watch); clearTimeout(sigT); signal(false); trace("mic closed: "+cap.status+(early?" ("+earlyWhy+")":""));
-  if(activeChoice?.tap){
-    try{ rec.remove(); }catch(_){}
-    return {status:"tap",heard:[]};
-  }
   if(cap.status==="fault"){ try{ rec.remove(); }catch(e){} const clip=await keepClip(cap.all);
     trace("LISTENING FAULT: audio stream stalled during capture; the turn is not scored");
     return {clip, engine:"vosk", expectPhrase:phraseOf(expect), raw:"", status:"silence", heard:[], ok:false, reason:"audio stalled", speech:true, fault:true}; }
@@ -5517,10 +5513,7 @@ function firstObject(obj){
       <path fill="none" stroke="#f9ebce" stroke-width="4" d="M61 84L76 73M71 91L86 80M81 98L96 87"/>
       ${sporty?'<path fill="none" stroke="#e2e7ed" stroke-width="6" d="M30 108L55 96M48 112L66 102M67 114L80 107"/>':'<path fill="none" d="M104 93L99 120M34 85L30 117"/>'}`;
   }else if(what==="chair"){
-    drawing=`<path fill="#634330" d="M32 70V151H42L46 75M80 90V152H90L94 93M61 101V171H72L74 98M117 94V161H127L129 86"/>
-    <path fill="${p}" d="M29 22L92 17V94L30 99Z"/><path fill="#fffcf5" d="M39 51L81 48V85H39Z"/>
-    <path fill="${p}" d="M30 91L92 84L130 102V114L62 121L30 104Z"/>
-    <path fill="white" fill-opacity=".24" d="M30 91L92 84L130 102L62 109Z"/>`;
+    return PICS.thing({is:"chair",looks:[color]}).outerHTML;
   }else if(what==="pen"){
     drawing=`<g transform="rotate(34 80 95)">
     <path fill="#a6acb7" d="M75 20V8H85V20M70 144L80 174L90 144Z"/>
@@ -5529,18 +5522,7 @@ function firstObject(obj){
     <path fill="#c8d2da" d="M69 27H61Q57 27 57 33V86H63V34H69ZM69 91H91V99H69Z"/>
     <path d="M80 174V177" stroke-width="4"/></g>`;
   }else if(what==="boy"||what==="girl"){
-    const seat=style==="seat", side=style==="side", skin=seat||color==="green"?"#aa6846":"#f0b28b";
-    drawing=`${seat?'<path d="M36 73V160M118 114V160M36 113H118" fill="none" stroke="#985e40" stroke-width="8"/>':""}
-      <g transform="${side?"translate(9 30) scale(.83)":seat?"translate(0 10)":"translate(0 0)"}">
-      ${what==="girl"?'<path fill="#483333" d="M55 41Q50 9 83 13Q111 10 106 56L114 77Q103 87 90 75H59L45 77Z"/>':""}
-      <path stroke="#37517b" stroke-width="18" fill="none" d="${seat?"M68 99L90 112L88 146M86 99L115 109L114 146":side?"M83 102L79 150":"M69 100L65 151M91 100L95 151"}"/>
-      <path stroke="#262f44" stroke-width="13" d="${seat?"M88 149h10M114 149h10":side?"M79 157h14":"M65 157h-10M95 157h10"}"/>
-      <path stroke="${skin}" stroke-width="12" fill="none" d="${side?"M78 76L97 107":"M60 75L48 107M100 75L112 107"}"/>
-      <path fill="${p}" d="M71 58L58 63L47 82L58 88L61 83V106H99V83L102 88L113 82L102 63L89 58Z"/>
-      <circle cx="80" cy="41" r="24" fill="${skin}" stroke="none"/>
-      ${side?`<path fill="${skin}" d="M99 39L108 47L99 49" stroke="none"/><circle cx="96" cy="40" r="2.4"/>`:'<circle cx="71" cy="43" r="2"/><circle cx="89" cy="43" r="2"/>'}
-      <path stroke="#703f31" fill="none" d="${side?"M94 53Q98 56 101 52":"M73 52Q80 58 87 52"}"/>
-      <path fill="${color==="blue"?"#b57234":color==="yellow"?"#714432":"#322929"}" stroke="none" d="${what==="girl"?"M55 47Q45 15 78 12Q111 12 106 51Q97 37 91 26Q81 38 55 47Z":"M56 45Q42 12 73 16Q95 3 107 29L95 27L99 35Q77 25 67 36L63 31Z"}"/></g>`;
+    return PICS.pupil(what,color,style).outerHTML;
   }else throw Error("Unknown Unit 1 object "+obj);
   return `<g transform="${tilt}" stroke="${line}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${drawing}</g>`;
 }
@@ -5983,6 +5965,7 @@ async function paintedFrame(what){ if(!SCREEN.built) return; SCREEN.built=0; con
 async function setPortraits(sc){
   if(FIRST_SCENE) stageFirst();
   sc=sceneOf(sc); if(!sc) return; const key=sceneKey(sc);
+  document.getElementById("room").classList.toggle("echoOnly", !!sc.echoOnly && !sc.closeUp);
 
   document.getElementById("entrance").setAttribute("visibility",sc.entrance?"visible":"hidden");
   if(sc.closeUp || curScene?.closeUp) faceZoom(!!sc.closeUp && !document.getElementById("room").classList.contains("corrMode"));
@@ -6415,7 +6398,6 @@ const LEAD_GAP = 500;
 // ends; nothing is recorded or heard until then
 function warmMic(){ if(!S.settings.manual && S.settings.engine!=="google" && VOSK.model && window.LISTENER && LISTENER.audioReady) LISTENER.micOn().catch(()=>{}); }
 async function askAndListen(task, expect, think=0, alsoOk=[], cued=false){
-  if(mixedCommand(task)) return chooseChannel(task);
   warmMic();
   recentSaid=[];                          // only the cue can be picked up by the microphone, so only it counts as an echo
   if(cued){ recentSaid=[PHR.atoi.join(" ")]; if(task.cue==="you" && task.ownName) tagLit(learnerSlot()); return listenT(task, expect, alsoOk); }      // (.45) after a correction: "Vas-y." was the cue, and the turn opens as it ends
@@ -6874,7 +6856,6 @@ function tapArm(targets){
     r.addEventListener("pointerdown", e=>{ e.preventDefault(); e.stopPropagation(); tapTouched(slot, e); }); TAPL.appendChild(r); }
 }
 function tapTouched(slot, e){
-  if(captureChoiceTap(slot,e)) return;
   if(tapResolver){ touchLog(e, slot, "accepted"); UI.press(cardGroupOf(sideOf(slot))); UI.haptic("tap"); tapResolver(slot); }
   else if(TAPARM.targets && !TAPARM.early && TAPARM.cut && performance.now()-TAPARM.t0<TAP_TOO_SOON) touchLog(e, slot, "ignored: "+Math.round(performance.now()-TAPARM.t0)+" ms after the cue began, before a word of it could be heard");
   else if(TAPARM.targets && !TAPARM.early){ TAPARM.early={slot, at:Math.round(performance.now()-TAPARM.t0)}; touchLog(e, slot, "kept: during the cue"); UI.press(cardGroupOf(sideOf(slot))); UI.haptic("tap"); if(TAPARM.cut) teacherCut(); }
@@ -6959,74 +6940,17 @@ async function presentTapShow(a){
   rest();
 }
 let holdHand=false;
-// The first response to a mixed command chooses the channel. Do not infer it
-// from the expected answer until after the learner has acted.
-let activeChoice=null;
-function mixedCommand(t){
-  return !!t.scene?.choice && !S.settings.manual &&
-    ((S.settings.engine!=="google" && VOSK.model && window.LISTENER?.audioReady) || (SR && !recogBroken));
-}
-function captureChoiceTap(slot,e){
-  const c=activeChoice;
-  if(!c || !c.targets.includes(slot)) return false;
-  if(!c.tap){
-    touchLog(e,slot,"mixed command");
-    UI.press(cardGroupOf(sideOf(slot)));UI.haptic("tap");
-    c.tap={slot,ms:Math.round(performance.now()-c.at)};
-    c.stop?.();
-  }
-  return true;
-}
-function armChoiceStop(stop){
-  const c=activeChoice;
-  if(!c) return;
-  c.stop=stop;
-  if(c.tap) queueMicrotask(()=>{ if(activeChoice===c) stop(); });
-}
-async function chooseChannel(t){
-  const spec=t.scene.choice, targets=t.scene.row.map((_,i)=>"s"+i);
-  warmMic(); rest(); recentSaid=[];
-  curCue=t.questionUnits.join(" ");
-  await say(t.questionUnits,"tutor",undefined,0);
-  const c=activeChoice={at:performance.now(),targets};
-  try{
-    tapArm(targets);
-    const r=await listenT(t,spec.expect,[]);
-    if(c.tap){
-      if(t.tapTask) return c.tap;
-      return {status:"heard",ok:false,heard:[],reason:"tapped instead of speaking",speech:false,tappedSlot:c.tap.slot};
-    }
-    if(t.tapTask) return {wrongChannel:!!(r.heard?.length||r.speech),voice:r,ms:Math.round(performance.now()-c.at)};
-    return r;
-  }finally{
-    activeChoice=null; TAPL.replaceChildren(); TAPARM.targets=null;
-    tapSignal(null);signal(false);rest();
-  }
-}
-async function contrastChannels(task){
-  // Let the two instructions, not a pointing model, explain the difference.
-  const command=task.scene.choice.command;
-  const spoken="Dis : "+command.toLowerCase();
-  const order=task.tapTask?[spoken,command]:[command,spoken];
-  try{
-    for(const line of order){
-      if(line===spoken) showNewWordChip(command);
-      else hideNewWordChip();
-      await say([line]);
-      if(line===spoken) await sayAs("paul",[command]);
-      else {
-        const card=task.scene.row.find(x=>firstLabel(x)===command);
-        await setPortraits({unit1:true,row:[card],side:{}});
-        await sleep(1150);
-        await setPortraits(task.scene);
-      }
-      await sleep(160);
-    }
-  }finally{hideNewWordChip();rest();}
-}
-
 function updateSecondUnit(state){
-  if(state.secondUnit===27) return;
+  if(state.secondUnit===27){
+    // These two .27/.28 content hashes changed only because the old
+    // dual-input grid was retired. Keep completions and item bookmarks.
+    for(const [id,hash] of [["L3E5","909c87db"],["L3E10","8776a916"]]){
+      if(state.finishedH?.[id]===hash && state.finished?.[id]){
+        state.finishedH[id]=LESSONS[2].exercises.find(e=>e.id===id).h;
+      }
+    }
+    return;
+  }
   const keys={"L3E1-a2":"L3E1-a206","L3E1-a4":"L3E1-a203","L3E1-b4":"L3E1-b203","L3E2-a1":"L3E2-b201","L3E2-a2":"L3E2-b202","L3E2-b1":"L3E2-a201","L3E2-b2":"L3E2-a202","L3E3-a3":"L3E4-a202","L3E3-a6":"L3E4-a204","L3E3-a8":"L3E4-a206","L3E3-b1":"L3E4-b201","L3E3-b2":"L3E4-b204","L3E3-b3":"L3E4-b203","L3E3-b4":"L3E4-c202","L3E3-b5":"L3E4-c203","L3E3-b6":"L3E4-c201","L3E4-a2":"L3E5-a205","L3E4-a5":"L3E10-b205","L3E4-b1":"L3E5-b201","L3E4-b2":"L3E5-b202","L3E4-b4":"L3E10-c201","L3E4-b5":"L3E10-c202","L3E5-a1":"L3E6-a203","L3E5-a2":"L3E6-a204","L3E5-b1":"L3E6-b201","L3E5-b2":"L3E6-b202","L3E6-a3":"L3E8-a202","L3E6-a6":"L3E8-a204","L3E6-b1":"L3E8-b205","L3E6-b2":"L3E8-b206","L3E6-b3":"L3E8-c201","L3E6-b4":"L3E8-c202","L3E6-b5":"L3E8-c203","L3E6-b6":"L3E8-c204","L3E6-b7":"L3E8-b203","L3E6-b8":"L3E8-b204","L3E7-a1":"L3E7-b203","L3E7-a3":"L3E10-a201","L3E7-a5":"L3E7-a203","L3E7-a7":"L3E10-d204","L3E7-a9":"L3E7-b201","L3E7-a11":"L3E7-c203","L3E8-a1":"L3E4-b201","L3E8-a2":"L3E4-b202","L3E8-a3":"L3E4-b203","L3E8-a4":"L3E4-b204","L3E8-b1":"L3E9-b201","L3E8-b2":"L3E9-a203","L3E8-b3":"L3E9-a204","L3E8-b4":"L3E8-b205","L3E9-a1":"L3E8-d203","L3E9-a2":"L3E8-d204","L3E9-a3":"L3E8-d201","L3E9-a4":"L3E8-d202","L3E9-a5":"L3E11-a203","L3E9-a6":"L3E11-a204","L3E9-a7":"L3E8-c203","L3E9-a8":"L3E8-c204","L3E10-a1":"L3E10-a201","L3E10-a3":"L3E10-c201","L3E10-a4":"L3E10-c202","L3E10-a6":"L3E10-c204","L3E10-a7":"L3E5-c201","L3E11-a1":"L3E11-a201","L3E11-a2":"L3E11-a202","L3E11-b1":"L3E8-d201","L3E11-b2":"L3E8-d202"};
   const inUnit=id=>/^L3E\d+$/.test(id);
   migrateScriptItems(state,inUnit,id=>keys[id],id=>id);
@@ -7043,13 +6967,15 @@ function updateSecondUnit(state){
   state.secondUnit=27;
 }
 
-async function presentTap(t, {retest=false, firstSeen=null, cued=false}={}){
+async function presentTap(t, options){
+  try{ return await runTap(t,options); }
+  finally{
+    TAPARM.cut=false; TAPARM.early=null; TAPARM.targets=null;
+    TAPL.replaceChildren(); tapSignal(null); signal(false);
+  }
+}
+async function runTap(t, {retest=false, firstSeen=null, cued=false}={}){
   ph(t.leadHand ? "lead (tap)" : retest ? "retest (tap)" : "test (tap)"); rest();
-  let r;
-  if(mixedCommand(t)){
-    r=await chooseChannel(t);
-    if(document.hidden){ await waitVisible(); r=await chooseChannel(t); }
-  }else{
   tapArm(t.targets);                     // (.27) a touch while the cue is said counts
   if(!cued && t.cueVoice){ CUT.on=false; await cueAs(t.cueVoice, t.questionUnits, t.cueAt, null);      // (.86) a model learner's tap cue ("Touche Marie."): his or her voice; a tap during it is taken when it ends
     if(t.touch && t.touch.silent) await silentTouches(t.touch.count); }
@@ -7062,17 +6988,16 @@ async function presentTap(t, {retest=false, firstSeen=null, cued=false}={}){
   if(!NO_TAP_MODELS && t.leadHand && !cutByTap){ const s0=t.correct[0], p=tipOf(s0); if(boundsOf(s0)){ handTo(p.x+26, p.y+46, t.leadHand); await sleep(220); handAt(t.leadHand, s0); trace("lead: "+(handName(t.leadHand)||"the hand")+" moves to "+slotName(t.scene, s0)); } }
   textAtResponse(t); signal("tap"); tapSignal(t.targets); trace("your turn to tap: "+t.targets.map(s=>slotName(t.scene, s)).join(" | ")+" (tap signal and the border of tapping hands; no microphone)");
   window.__tapTask = t;                     // for the automatic test harness (an oracle learner taps what is asked for)
-    r = await tapWait(t.targets, TAP_WINDOW); tapSignal(null); signal(false);
-  }
+  const r = await tapWait(t.targets, TAP_WINDOW); tapSignal(null); signal(false);
   const ok = !!r && t.correct.includes(r.slot);
   if(t.scene?.unit1) firstMiss=r?.slot;
   const isFirst = firstSeen && !retest && !t.leadHand && !firstSeen.has(t.id);
   if(isFirst){ firstSeen.add(t.id); recordFirst(t,ok); }
   ctx.firm=ctx.firm||{}; ctx.slow=ctx.slow||{};
   if(ok && !retest) ctx.firm[t.target]=(ctx.firm[t.target]||0)+1; if(!ok){ ctx.firm[t.target]=0; }
-  logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, cue:"tap", said:t.questionUnits.join(" "), expected:t.correct.map(s=>slotName(t.scene, s)).join(" or "), heard:r?.voice?.heard||[], ...(r?.voice?lx(r.voice):{}),
-            tapped: r?.slot ? slotName(t.scene, r.slot) : null, tappedSlot: r ? r.slot : null, expectedSlot: t.correct.join(" or "), shown: slotsShown(t), latencyMs: r ? r.ms : null, ...(r && r.early ? {duringCue:true, tapAtMs:r.at} : {}),
-            result: ok ? "correct" : "ERROR", reason: ok ? "" : r?.wrongChannel ? "spoke instead of tapping" : r?.slot ? "tapped the wrong picture" : "no tap in "+(TAP_WINDOW/1000)+" s", first:!!isFirst, retest, role:reviewRole(t), delayed:!!ctx.delayedRec,
+  logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, cue:"tap", said:t.questionUnits.join(" "), expected:t.correct.map(s=>slotName(t.scene, s)).join(" or "), heard:[],
+            tapped: r ? slotName(t.scene, r.slot) : null, tappedSlot: r ? r.slot : null, expectedSlot: t.correct.join(" or "), shown: slotsShown(t), latencyMs: r ? r.ms : null, ...(r && r.early ? {duringCue:true, tapAtMs:r.at} : {}),
+            result: ok ? "correct" : "ERROR", reason: ok ? "" : r ? "tapped the wrong picture" : "no tap in "+(TAP_WINDOW/1000)+" s", first:!!isFirst, retest, role:reviewRole(t), delayed:!!ctx.delayedRec,
             ...(t.ear ? {ear:true} : {}), ...(t.tapInfo ? {discriminates:t.tapInfo.discriminates, heardOnly:t.tapInfo.heardOnly, chance:t.tapInfo.chance} : {})});
   save();
   LAST_TEST={id:t.id, ok, retest};
@@ -7096,6 +7021,7 @@ async function touchListen(task, expect, alsoOk){
   try{ return await listen(expect, alsoOk); } finally{ LISTEN.onRaw=null; LISTEN.longMs=0; clearInterval(timer); handHide(); }
 }
 function listenT(task, expect, alsoOk){
+  if(task.scene?.echoOnly) hideNewWordChip();
   COUNT.on=false; textAtResponse(task);
   // (.25) a count the learner says at the touches: "À toi." (by "you"), and "Répète : un, deux." after Marie's count (by "both": no leads, so the learner says it after her)
   if(task.touch && !task.touch.silent && (task.touch.by==="you" || task.touch.by==="both")) return touchListen(task, expect, alsoOk);
@@ -7539,7 +7465,7 @@ XCARDS_ALL.push("check");
 const partsHave = (w, k) => ["t","a","p"].some(x=>(w[x]||[]).some(q=>(q[k]||[]).length));
 function taskTag(it){ const el=document.getElementById("lessonTag"); if(el && it && it.id) el.textContent=it.id; tenseMark(tenseOf(it)); }
 Object.assign(XCARDS,{"u1e1":{"t":"Hear the end of the phrase","parts":[{"h":"<p>Let the end of each group land clearly. Keep your lips round for the u in une. Let air through your nose in bon.</p>"}]},"u1e2":{"t":"Which action did Marie ask for?","parts":[{"h":"<p>Touche means touch. Regarde means look. Tap the action you hear.</p>"}]},"u1clap":{"t":"One more action","parts":[{"h":"<p>Applaudis means clap.</p>"}]},"u1e3":{"t":"A book and a cup","parts":[{"h":"<p>Un and une both mean a. Learn the little word with the name. Touche un livre means touch a book. C&#x27;est quoi ? means what is it? Give the whole name, including un or une.</p>"}]},"u1e4":{"t":"Greet someone and give your own name","parts":[{"h":"<p>Bonjour means hello. Je m&#x27;appelle means my name is. Et toi ? means and you? Give your own name, starting Je m&#x27;appelle.</p>"}]},"u1e5":{"t":"Count once for each object","parts":[{"h":"<p>Compte means count out loud, starting at one. Say one number for each thing. Stop at the end.</p>"}]},"u1e6":{"t":"A shoe and a boy","parts":[{"h":"<p>Une chaussure means a shoe. Un garçon means a boy. C&#x27;est qui ? means who is it? For a person without a name tag give the kind of person you see. Keep the little word.</p>"}]},"u1e7":{"t":"Add a smile to the action choices","parts":[{"h":"<p>Souris means smile.</p>"}]},"u1e8":{"t":"Give the total","parts":[{"h":"<p>Combien ? means how many? Give just the total. Compte asks for the whole count.</p>"}]},"u1start":{"t":"How a lesson works","parts":[{"h":"<p>Watch and listen first. Dis means say it. Speak when you see the <b>🎙️ microphone</b> in the grey frame. When the <b>👆 hand appears</b>, tap the matching picture. <b>🟢 Green</b> and a ding mean correct. <b>🔴 Red</b> means watch Marie and a friend show you, then try again. The <b>↺ curved arrow</b> means practise that short part again.</p>"}]}});
-Object.assign(XCARDS,{"u2e1":{"t":"Listen to the start and the end","parts":[{"h":"<p>Say ch like sh. Fille is one beat. Finish the ee with a quick y as in yes. No r or extra syllable. In c’est un and c’est une, join the words with a t sound. Let the last syllable carry the beat.</p>"}]},"u2e4":{"t":"A pen, a chair and a girl","parts":[{"h":"<p>Un stylo is a pen. Une chaise is a chair. Une fille is a girl. Keep un or une with the word. C’est qui asks about a person. C’est quoi asks about a thing.</p>"}]},"u2e5":{"t":"Say it or make your figure stand up","parts":[{"h":"<p>Lève-toi means stand up. Dis means say the words. When you see both symbols, listen for Dis. With Dis, speak. Without it, tap the movement for your figure.</p>"}]},"u2e8":{"t":"Say the whole sentence","parts":[{"h":"<p>C’est means it’s or this is. Marie asks C’est quoi ? You can say Un livre. La phrase entière means the whole sentence. Now say C’est un livre. You can also give the whole sentence straight away.</p>"}]},"u2e10":{"t":"Stand up or sit down","parts":[{"h":"<p>Assieds-toi means sit down. Watch where the movement ends. Dis still means say it. Otherwise tap the action.</p>"}]}});
+Object.assign(XCARDS,{"u2e1":{"t":"Listen to the start and the end","parts":[{"h":"<p>Say ch like sh. Fille is one beat. Finish the ee with a quick y as in yes. No r or extra syllable. In c’est un and c’est une, join the words with a t sound. Let the last syllable carry the beat.</p>"}]},"u2e4":{"t":"A pen, a chair and a girl","parts":[{"h":"<p>Un stylo is a pen. Une chaise is a chair. Une fille is a girl. Keep un or une with the word. C’est qui asks about a person. C’est quoi asks about a thing.</p>"}]},"u2e5":{"t":"Say it or make your figure stand up","parts":[{"h":"<p>Lève-toi means stand up. Say toi like twa, with no r. Dis means say the words. Repeat them to Marie. When the hand appears, tap the matching action.</p>"}]},"u2e8":{"t":"Say the whole sentence","parts":[{"h":"<p>C’est means it’s or this is. Marie asks C’est quoi ? You can say Un livre. La phrase entière means the whole sentence. Now say C’est un livre. You can also give the whole sentence straight away.</p>"}]},"u2e10":{"t":"Stand up or sit down","parts":[{"h":"<p>Assieds-toi means sit down. Keep the same twa ending, with no r. Watch where the movement ends. After Dis, repeat the words. When the hand appears, tap the matching action.</p>"}]}});
 async function convIntro(it){ taskTag(it);
   if(!it || S.settings.manual && S.settings.noConv) return;
   XQ.on=true; XQ.keys=[];
@@ -7693,7 +7619,7 @@ function showNewWordChip(text, stressWord=null){
 function itemStart(it){
   textCtx(it);
   _lastChipItem = it;
-  if(!it.scene?.choice && !it.noPrint && !it.board && !(it.scene && (it.scene.hideTutor || it.scene.peerBack)) && (it.type==="model" || it.cue==="repeat")){ showNewWordChip((it.answerUnits||[]).join(" ") || it.answer); } else { hideNewWordChip(); }
+  if(!it.noPrint && !it.board && !(it.scene && (it.scene.hideTutor || it.scene.peerBack)) && (it.type==="model" || it.cue==="repeat")){ showNewWordChip((it.answerUnits||[]).join(" ") || it.answer); } else { hideNewWordChip(); }
   const counting = it.touch && !it.touch.silent;
   // counting at the touches: the hand touches the next thing at the onset of each number word said (Marie's, Pierre's, Sylvie's;
   // and in Marie's "Répète : un, deux." before the learner's count)
@@ -8116,8 +8042,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   curTask=t.id; await thingGoes(t); await setPortraits(t.scene); itemStart(t); await convIntro(t);
   if(t.tapTask) return presentTap(t, {retest, firstSeen, cued});
   if(t.scene?.entrance && t.ownName) await gesturePalm(t);
-  if(mixedCommand(t)){ rest(); }
-  else if(cued){ offering=true; }
+  if(cued){ offering=true; }
   else if(t.gen){ if(t.cue==="repeat") await gesturePalm(t);       // the field-tested script says when "Vas-y" is said
     else if(t.vasy && !afterAtoi){ await announce(t); think = t.cue==="point" ? Math.max(think, 300) : AFTER_ATOI; }
     else if(t.cue!=="you") offering = t.cue!=="point" || offering; }
@@ -8800,7 +8725,6 @@ async function correction(task, nth, how="", chain=null){
   try{ flashCardBorder("err", task.at); }catch(e){}
   if(saidNon) await say(["Non."]);
   if(task.scene?.unit1){
-    if(task.scene.choice) return contrastChannels(task);
     if(task.tapTask) return firstContrast(task);
     if(steps.some(isOwnName)) return firstNameModel(steps,task);
     if(task.scene.closeUp) faceZoom(false);
@@ -10324,6 +10248,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-12.v2.28"></script>
+<script src="shell.js?v=2026-12-12.v2.29"></script>
 </body>
 </html>
