@@ -3982,8 +3982,8 @@ function pupil(kind,colour,pose){
   const [skin,hair,boy,girl,yaw]={
     yellow:["light","dkbrown","kshort","kbob",-10],
     red:["tan","dkbrown","kshort","klong",8],
-    blue:["fair","ltbrown","kshort","kpony",-24],
-    green:["brown","black","kcrew","kbob",19],
+    blue:["fair","ltbrown","kshort","klong",-16],
+    green:["brown","black","kcrew","klong",12],
     orange:["light","brown","kshort","kpony",68]
   }[colour];
   const {c}=figOf({is:kind,looks:[],_top:colour});
@@ -3993,6 +3993,22 @@ function pupil(kind,colour,pose){
     still:true,legs:COL.navy,heads:3.5,smile:.42,kmax:1.65,noArrow:true,
     yaw:seated?52:pose==="side"?68:yaw,...(seated?{phase:1}:{})
   });
+  if(kind==="girl"){
+    // The seated camera hides the hair behind the jumper. Two front locks
+    // carry the silhouette past the shoulders even in a small framed photo.
+    const [light,mid,dark]=c.hair;
+    const locks=mk("");
+    locks.dataset.longHair=colour;
+    for(const side of [-1,1]){
+      locks.insertAdjacentHTML("beforeend",`<g transform="translate(${80-Math.sign(yaw)} 0) scale(${side} 1)">
+        <path fill="${dark}" d="M19 31 Q24 36 23 48 C22 61 32 71 22 86 Q22 82 21 80 Q20 87 12 90 Q16 83 13 74 Q10 67 14 55 Q19 47 19 31Z"/>
+        <path fill="${mid}" d="M20 39 C20 58 30 70 20 81 Q22 72 18 65 Q17 74 16 82 Q12 72 15 61Z"/>
+        <path fill="none" stroke="${light}" stroke-opacity=".6" stroke-width="1.1" d="M19 53Q24 67 22 73"/>
+      </g>`);
+    }
+    const head=figure.querySelector('[data-p="skull0"]');
+    head.before(locks);
+  }
   figure.dataset.pupil=kind;
   return figure;
 }
