@@ -266,10 +266,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.33">
-<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.33">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.34">
+<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.34">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.33">
+<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.34">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -440,15 +440,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-12.v2.33"></script>
-<script src="people.js?v=2026-12-12.v2.33"></script>
+<script src="course/all.js?v=2026-12-12.v2.34"></script>
+<script src="people.js?v=2026-12-12.v2.34"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-12.v2.33";      // must equal version.json
+const APP_VERSION="2026-12-12.v2.34";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -4508,6 +4508,45 @@ function droppedWordFault(text, expect, allW, sound){
   return {side, ms, ratio:+ratio.toFixed(2), s0, e1, win0, win1};
 }
 function droppedWordAlt(text, expect, alsoOk, allW, sound){ const c=[...alsoOk]; if(expect.length===4 && expect[0]==="TU" && expect[1]==="touche" && (expect[2]==="UN"||expect[2]==="UNE")) c.push(["TU","touche",expect[2]==="UN"?"LE":"LA",expect[3]]); if(expect.length===3 && ["sur","sous","dans","devant","derriere"].includes(expect[0]) && ["LE","LA"].includes(expect[1])) c.push(["IL","EST",...expect], ["ELLE","EST",...expect]); for(const ex of c){ const d=droppedWordFault(text, ex, allW, sound); if(d) return d; } return null; }
+// Only reconsider a lost second number with recorded speech between
+// un and trois. A correctly timed second decode must supply every word.
+async function countRecheck(text,expect,words,pcm,gap,gram){
+  if(gap?.side!=="between" || gap.ms<90 || expect.length<4 || expect.length>8 ||
+     !expect.every((k,i)=>k==="n"+(i+1)) || !pcm?.length || !VOSK.model) return null;
+  const first=text.split(" ");
+  if(first.length!==expect.length-1 || first[0]!=="un" || first[1]!=="trois" ||
+     first.some((w,i)=>w!==numberWords[i?i+2:1]) || words.length!==first.length) return null;
+  const left=words[0].e,right=words[1].s;
+  if(right-left<140 || right-left>850) return null;
+  const rate=.85;
+  const slower=new Float32Array(Math.floor((pcm.length-1)/rate));
+  for(let i=0;i<slower.length;i++){
+    const j=i*rate,k=Math.floor(j);
+    slower[i]=pcm[k]+(pcm[k+1]-pcm[k])*(j-k);
+  }
+  let rec,timer;
+  try{
+    rec=new VOSK.model.KaldiRecognizer(16000,gram);
+    rec.setWords(true);
+    const result=await new Promise(resolve=>{
+      timer=setTimeout(()=>resolve(null),2500);
+      rec.on("result",m=>resolve(m.result));
+      rec.acceptWaveformFloat(slower,16000);
+      rec.retrieveFinalResult();
+    });
+    const second=result?.result?.[1];
+    if(!second || second.word!=="deux" || second.conf<.8 ||
+       second.end-second.start<.09 || result.result.length!==expect.length ||
+       result.text!=="un deux "+first.slice(1).join(" ")) return null;
+    const centre=(second.start+second.end)*500*rate;
+    if(!(centre>=left-35 && centre<=right+35)) return null;
+    return result.text;
+  }catch(e){
+    trace("Count recheck unavailable: "+e.message);
+    return null;
+  }finally{ clearTimeout(timer); try{rec?.remove();}catch{} }
+}
+
 async function listenVosk(expect, alsoOk=[]){
   stopRec();
   const cue=curCue, either=/(^| )ou( |$)/.test(normalise(cue||""));
@@ -4781,6 +4820,14 @@ async function listenVosk(expect, alsoOk=[]){
     v={ok:false, reason:"said infinitive \"-er\" for \""+fni.wantWord+"\"", finiteNotInf:fni.ratio}; } }
   if(either && (repeatedCue(raw, cue) || (v.ok && /\S\s+\[unk\]\s*$/.test(raw)))) v={ok:false, reason:"repeated the question", repeatedCue:true};     // "un [unk]" after "Un ou une ?": the rest of the question, not a cough
   if(!v.ok && !v.repeatedCue && sound){ const dw=droppedWordFault(text, expect, allW, sound); if(dw){
+    const replay=await countRecheck(text,expect,allW,cap.all,dw,gram);
+    if(replay){
+      const reviewed=judge(replay,expect,[],alsoOk,{raw:replay});
+      if(reviewed.ok){
+        trace("Count second pass: "+text+" -> "+replay);
+        return Object.assign(base,reviewed,{status:"heard", heard:[replay],reason:"count confirmed on second pass"});
+      }
+    }
     trace("FAULT DROPPED WORD: the listener wrote \""+text+"\" ("+dw.s0+"-"+dw.e1+" ms), missing word "+dw.side+" it, with "+dw.ms+" ms of speech ("+dw.ratio+"x peak) in "+dw.win0+"-"+dw.win1+" ms; the turn is not scored");
     return Object.assign(base,{status:"silence", heard:[text], ok:false, reason:"dropped word (speech heard in missing slot)", speech:true, droppedWord:dw}); } }
   if(!v.ok && !v.repeatedCue && sound){ const dw=droppedWordAlt(text, expect, alsoOk, allW, sound); if(dw){
@@ -5461,7 +5508,7 @@ function firstPicture(e){
   if(e.unit1==="set"){
     const {n,obj,guest,arrangement:a}=e;
     const coords={
-      stagger:Array.from({length:n},(_,i)=>{const a=Math.ceil(n/2),k=i<a?a:n-a;return [80+(n>6?38:50)*((i%a)-(k-1)/2),i<a?53:137];}),
+      stagger:n===5 && obj==="dot"?[[38,44],[122,44],[80,95],[38,146],[122,146]]:Array.from({length:n},(_,i)=>{const a=Math.ceil(n/2),k=i<a?a:n-a;return [80+(n>6?38:50)*((i%a)-(k-1)/2),i<a?53:137];}),
       square:[[46,55],[114,55],[46,135],[114,135]],
       triangle:[[80,47],[41,130],[119,130]],
       vertical:[[80,50],[80,140]], diagonal:[[39,41],[80,95],[121,149]],
@@ -10264,6 +10311,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-12.v2.33"></script>
+<script src="shell.js?v=2026-12-12.v2.34"></script>
 </body>
 </html>
