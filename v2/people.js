@@ -1453,7 +1453,7 @@ function act(name, c, o){
     const q = [P3(w, sy - 0.012, -dp), P3(w, sy - 0.012, dp), P3(-w, sy - 0.012, dp), P3(-w, sy - 0.012, -dp)];
     ch += `<path d="${poly(q)}" fill="${WD[0]}" stroke="${WD[0]}" stroke-width="${f1(0.03 * B.H * k)}" stroke-linejoin="round"/><path d="M${f1(q[1][0])} ${f1(q[1][1] + 0.016 * B.H * k)}L${f1(q[2][0])} ${f1(q[2][1] + 0.016 * B.H * k)}" stroke="${WD[1]}" stroke-width="${f1(0.016 * B.H * k)}" stroke-linecap="round"/>`;
     const g0 = P3(0, 0, 0); back += `<ellipse cx="${f1(g0[0])}" cy="${f1(g0[1])}" rx="${f1(0.2 * B.H * k)}" ry="${f1(0.035 * B.H * k)}" fill="#1d2233" opacity=".1"/>` + ch;
-    if (still || o.arrow){ const up = name === "standup", ax = 136, y0 = up ? 92 : 48, y1 = up ? 48 : 92, hd = up ? 1 : -1; front += `<path d="M${ax} ${y0} V${y1 + hd * 4}" stroke="#3fae5a" stroke-width="7" stroke-linecap="round"/><path d="M${ax - 11} ${y1 + hd * 12} L${ax} ${y1} L${ax + 11} ${y1 + hd * 12}" stroke="#3fae5a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; }
+    if (!o.noArrow && (still || o.arrow)){ const up = name === "standup", ax = 136, y0 = up ? 92 : 48, y1 = up ? 48 : 92, hd = up ? 1 : -1; front += `<path d="M${ax} ${y0} V${y1 + hd * 4}" stroke="#3fae5a" stroke-width="7" stroke-linecap="round"/><path d="M${ax - 11} ${y1 + hd * 12} L${ax} ${y1} L${ax + 11} ${y1 + hd * 12}" stroke="#3fae5a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; }
   }
   if (name === "talk" && !o.bare){                          // the speech bubble: its dots come one after the other, and go
     const dot = i => { const f = f2(0.08 + i * 0.12); return `<circle cx="${112 + i * 15}" cy="34" r="4.4" fill="#6a55b8">${fade("0;0;1;1;0", `0;${f};${f2(f + 0.14)};0.86;1`)}</circle>`; };
@@ -4313,10 +4313,11 @@ function peerBackPic(who, name){
   return g;
 }
 window.PICS = { command(actor,code,phase){
-    const people={Pierre:{person:"paul"},Sylvie:{person:"julie"},Marie:{person:"marie"},
+    const people={You:{person:"you"},Pierre:{person:"paul"},Sylvie:{person:"julie"},Marie:{person:"marie"},
       "Guest 1":{is:"man",looks:["dark skin","short hair","green"]},
       "Guest 2":{is:"woman",looks:["black hair","purple"]}};
     const f=figOf(people[actor]);
+    if(code==="Q") return FIG.act("standup",f.c,{legs:f.legs,still:true,phase:0,noArrow:true});
     return FIG.commandFigure(f.c,f.legs,code,phase);
   }, greet: greetPic, peerBack: peerBackPic, hold: (on, keep) => globalThis.__FIGHOLD.hold(on, keep), moving: () => globalThis.__FIGHOLD.moving(), _fig: FIG, _thingsHook: true, _thingsDogKey: true, tutor: tutorFig, portrait: portraitPic, learnerCard: learnerCardPic, setLearner, learner: () => LEARNER, avatar: FIG.avatar, wardrobeThumb: FIG.wardrobeThumb, wardrobe: FIG.WARD, avatarString: FIG.specString, avatarParse: FIG.specParse, avatarOptions: FIG.AV, person, key: kindPic("key"), group, fingers, dog: kindPic("dog"), car: kindPic("car"), action, thing, together, place: placePic, going: goingPic, at: atPic, hand: handCard, handOver: handOverPic, highFive: highFivePic, putOn: putOnPic, setWear, wearing: () => WEAR.slice(),
   things: ["cake", "pizza", "coffee", "glass", "banana", "plate", "bus", "table", "chair", "bag", "box", "house", "door", "window", "cat", "tree", "bicycle", "horse", "face", "french flag", "picture card", "newspaper", "letter", "weather",
