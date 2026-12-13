@@ -266,10 +266,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-12.v2.49">
-<link rel="preload" as="script" href="people.js?v=2026-12-12.v2.49">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-13.v2.50">
+<link rel="preload" as="script" href="people.js?v=2026-12-13.v2.50">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-12.v2.49">
+<link rel="preload" as="script" href="shell.js?v=2026-12-13.v2.50">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -440,15 +440,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-12.v2.49"></script>
-<script src="people.js?v=2026-12-12.v2.49"></script>
+<script src="course/all.js?v=2026-12-13.v2.50"></script>
+<script src="people.js?v=2026-12-13.v2.50"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-12.v2.49";      // must equal version.json
+const APP_VERSION="2026-12-13.v2.50";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -3305,6 +3305,7 @@ document.addEventListener("visibilitychange", ()=>{
   else if(_visWaiters.length){ const w=_visWaiters.splice(0); w.forEach(r=>r()); }
 });
 function waitVisible(){
+  if(leaveWait) return leaveWait.then(waitVisible);
   if(!document.hidden) return Promise.resolve();
   try{ stopRec(); window.LISTENER && LISTENER.micOff(); }catch(e){}
   trace("lesson paused: page hidden");
@@ -3818,6 +3819,12 @@ function stopRec(){ recGen++; if(activeR){ try{ activeR.onresult=activeR.onend=a
 async function synthIdle(){ const t=Date.now(); while(synth && (synth.speaking||synth.pending) && Date.now()-t<3000) await sleep(40); }
 async function listen(expect, alsoOk=[]){
   await waitVisible();
+  ensureAnswerActive();
+  const result=await listenOnce(expect,alsoOk);
+  ensureAnswerActive();
+  return result;
+}
+async function listenOnce(expect,alsoOk){
   window.__expect = expect;                 // for the automatic test harness (an oracle learner answers what is expected)
   // an echo that is, contains, or is made only of parts of the answer is never removed
   const partOf = w => expect.concat(...alsoOk).some(e=>SLOT[e] && SLOT[e].includes(w)) || (()=>{ const r=nameOf(w); return !!(r && expect.includes(r.n)); })();
@@ -3830,6 +3837,7 @@ async function listen(expect, alsoOk=[]){
     stopRec();
     await synthIdle(); const cueEnd=lastSpeechEnd;   // the cue (the last thing the teacher says) has finished
     // no wait: the green border and the listening start the instant the cue ends (Jon 9 Nov 10:15; SIGNAL LATE in the .8 run)
+    if(answerController?.signal.aborted) return resolve();
     const gen=++recGen;
     let rec=startParallelRecording();
     const resolveR = async v => { const extra = rec ? await rec.stop() : {}; if(extra.clip) trace("recording kept: "+extra.clip+" (peak "+extra.recPeak+")"); else if(extra.recNote) trace(extra.recNote);
@@ -3884,6 +3892,9 @@ async function listen(expect, alsoOk=[]){
       } else if(now-t0 > 7000) finish("silence");
       if(now-t0 > 12000) finish(heardAny?"heard":"silence");
     },120);
+    answerController?.signal.addEventListener("abort",()=>{
+      if(!finished){ finished=true; clearInterval(tick); stopRec(); rec?.stop(); resolve(); }
+    },{once:true});
     try{ R.start(); }catch(e){ finish("silence"); return; }
     setTimeout(()=>{ if(gen===recGen) open(); }, Math.max(0, SIGNAL_DELAY-(Date.now()-cueEnd)));   // the signal: 0.5 s after the cue
   });
@@ -4511,6 +4522,23 @@ function droppedWordFault(text, expect, allW, sound){
   return {side, ms, ratio:+ratio.toFixed(2), s0, e1, win0, win1};
 }
 function droppedWordAlt(text, expect, alsoOk, allW, sound){ const c=[...alsoOk]; if(expect.length===4 && expect[0]==="TU" && expect[1]==="touche" && (expect[2]==="UN"||expect[2]==="UNE")) c.push(["TU","touche",expect[2]==="UN"?"LE":"LA",expect[3]]); if(expect.length===3 && ["sur","sous","dans","devant","derriere"].includes(expect[0]) && ["LE","LA"].includes(expect[1])) c.push(["IL","EST",...expect], ["ELLE","EST",...expect]); for(const ex of c){ const d=droppedWordFault(text, ex, allW, sound); if(d) return d; } return null; }
+async function decodeAgain(pcm,gram){
+  let rec,timer;
+  try{
+    rec=new VOSK.model.KaldiRecognizer(16000,gram);
+    rec.setWords(true);
+    return await new Promise(resolve=>{
+      timer=setTimeout(()=>resolve(null),2500);
+      rec.on("result",m=>resolve(m.result));
+      rec.acceptWaveformFloat(pcm,16000);
+      rec.retrieveFinalResult();
+    });
+  }catch(e){
+    trace("Speech recheck unavailable: "+e.message);
+    return null;
+  }finally{ clearTimeout(timer); try{rec?.remove();}catch{} }
+}
+
 // Only reconsider a lost second number with recorded speech between
 // un and trois. A correctly timed second decode must supply every word.
 async function countRecheck(text,expect,words,pcm,gap,gram){
@@ -4527,27 +4555,44 @@ async function countRecheck(text,expect,words,pcm,gap,gram){
     const j=i*rate,k=Math.floor(j);
     slower[i]=pcm[k]+(pcm[k+1]-pcm[k])*(j-k);
   }
-  let rec,timer;
-  try{
-    rec=new VOSK.model.KaldiRecognizer(16000,gram);
-    rec.setWords(true);
-    const result=await new Promise(resolve=>{
-      timer=setTimeout(()=>resolve(null),2500);
-      rec.on("result",m=>resolve(m.result));
-      rec.acceptWaveformFloat(slower,16000);
-      rec.retrieveFinalResult();
-    });
-    const second=result?.result?.[1];
-    if(!second || second.word!=="deux" || second.conf<.8 ||
-       second.end-second.start<.09 || result.result.length!==expect.length ||
-       result.text!=="un deux "+first.slice(1).join(" ")) return null;
-    const centre=(second.start+second.end)*500*rate;
-    if(!(centre>=left-35 && centre<=right+35)) return null;
-    return result.text;
-  }catch(e){
-    trace("Count recheck unavailable: "+e.message);
-    return null;
-  }finally{ clearTimeout(timer); try{rec?.remove();}catch{} }
+  const result=await decodeAgain(slower,gram);
+  const second=result?.result?.[1];
+  if(!second || second.word!=="deux" || second.conf<.8 ||
+     second.end-second.start<.09 || result.result.length!==expect.length ||
+     result.text!=="un deux "+first.slice(1).join(" ")) return null;
+  const centre=(second.start+second.end)*500*rate;
+  if(!(centre>=left-35 && centre<=right+35)) return null;
+  return result.text;
+}
+
+// When /s/ is continuous across the boundary, the noun in the general
+// vocabulary can take the beginning of the verb. Re-decode the complete
+// recording in the action frame, retaining missing and competing subjects.
+// No spelling alias, no change to the judge or to noun recognition.
+async function recheckJeSaute(raw,expect,words,pcm,gram){
+  if(raw!=="chaise saute" || expect.length!==2 || expect[0]!=="JE" || expect[1]!=="saute" ||
+     words.length!==2 || !pcm?.length || !VOSK.model) return null;
+  const [noun,verb]=words;
+  if(noun.w!=="chaise" || verb.w!=="saute" || !(verb.c>=.85) ||
+     !(noun.e-noun.s>=120 && noun.e-noun.s<=500 && Math.abs(noun.e-verb.s)<=35)) return null;
+  const subjects=["je","tu","il","elle","on","moi","toi"];
+  const verbs=JSON.parse(gram).filter(p=>/^je [a-zà-ÿ]+$/.test(p)).map(p=>p.slice(3));
+  const choices=new Set([...subjects,"j'ai","nous","vous","ne","pas","le","la","ce","un","une","c'est","[unk]"]);
+  for(const verb of verbs){
+    choices.add(verb);
+    for(const who of subjects) choices.add(who+" "+verb);
+    choices.add("je "+verb+" pas");
+  }
+  choices.add("je sauter");
+  const second=await decodeAgain(pcm,JSON.stringify([...choices]));
+  if(second?.text!=="je saute" || second.result?.length!==2) return null;
+  const [j,v]=second.result;
+  const shift=verb.s-1000*v.start;
+  if(j.word!=="je" || v.word!=="saute" || !(j.conf>=.85 && v.conf>=.85 &&
+     j.end-j.start>=.10 && v.end-v.start>=.12 && Math.abs(j.end-v.start)<=.035 &&
+     Math.abs(1000*j.start-noun.s)<=65 && Math.abs(1000*v.end-verb.e)<=65 &&
+     shift>=15 && shift<=120)) return null;
+  return second.text;
 }
 
 async function listenVosk(expect, alsoOk=[]){
@@ -4568,7 +4613,10 @@ async function listenVosk(expect, alsoOk=[]){
   if(either){ try{ const g=JSON.parse(gram), q=normalise(cue); if(g.includes("[unk]") && !g.includes(q)){ g.unshift(q); gram=JSON.stringify(g); } }catch(e){} }
   const rec=new VOSK.model.KaldiRecognizer(16000, gram);    // made in the worker while the cue finishes
   await synthIdle(); const cueEnd=lastSpeechEnd;
-  try{ await LISTENER.micOn(); }catch(e){ try{rec.remove();}catch{} trace("microphone unavailable: "+e.message); recogBroken=true; signal("listen"); return listenManual(expect,alsoOk); }
+  const stop=answerController?.signal;
+  if(stop?.aborted){ rec.remove(); throw interruptedTurn; }
+  try{ await LISTENER.micOn(); }catch(e){ try{rec.remove();}catch{} ensureAnswerActive(); trace("microphone unavailable: "+e.message); recogBroken=true; signal("listen"); return listenManual(expect,alsoOk); }
+  if(stop?.aborted){ rec.remove(); throw interruptedTurn; }
   trace("mic open"); traceLit("mic open");
   const sigT=setTimeout(()=>{ signal("listen"); trace("signal: green border "+(Date.now()-cueEnd)+" ms after the cue ended"); }, Math.max(0, SIGNAL_DELAY-(Date.now()-cueEnd)));
   /* The end of the teacher's own question can reach the microphone from the speaker (echo cancellation is off: it puts
@@ -4700,7 +4748,7 @@ async function listenVosk(expect, alsoOk=[]){
     const _earlyHold = (wants.some(w=>w.startsWith(t+" ")) || [expect, ...(alsoOk||[])].some(seq=>_tokPrefix(t, seq, true))) ? 700 : 450;
     if(still>=_earlyHold && open>=700 && judge(t, expect, [], alsoOk, {raw:rawAll()}).ok){ early=true; earlyWhy=`the whole answer heard, unchanged for ${(_earlyHold/1000).toFixed(2)} s`; earlyOkText=t; return stopNow(); }
     if(st && st.speechStart<0 && open>=1100 && still>=(partWay(t) || hesitating(t)?2450:600)){ if(longTail()) return; early=true; earlyWhy="words said in the first 0.45 s, nothing since"; stopNow(); } }, 50);
-  const cap = await LISTENER.capture({noSpeechMs:7000, endSilenceMs:450, extraSilenceMs:2000, longMs:LISTEN.longMs||0, ignoreMs:ECHO_MS, onAudio:feed, onStart:(s,snd)=>{ stopNow=s; sound=snd; },
+  const cap = await LISTENER.capture({signal:stop,noSpeechMs:7000, endSilenceMs:450, extraSilenceMs:2000, longMs:LISTEN.longMs||0, ignoreMs:ECHO_MS, onAudio:feed, onStart:(s,snd)=>{ stopNow=s; sound=snd; },
     onSpeechEnd: async (audio, voice)=>{ await sleep(150); let t=textNow(); if(judge(t, expect, [], alsoOk, {raw:rawAll()}).ok && !expect.includes("REST")) return false;
       let rawNow=rawAll();
       // an unexpected first word and no word times yet: was it the end of the teacher's own cue? (see above)
@@ -4729,6 +4777,7 @@ async function listenVosk(expect, alsoOk=[]){
       }
       return !!t && (expect.includes("REST") ? rawNow===want : partWay(t) || hesitating(t)); } });
   clearInterval(watch); clearTimeout(sigT); signal(false); trace("mic closed: "+cap.status+(early?" ("+earlyWhy+")":""));
+  if(stop?.aborted){ rec.remove(); throw interruptedTurn; }
   if(cap.status==="fault"){ try{ rec.remove(); }catch(e){} const clip=await keepClip(cap.all);
     trace("LISTENING FAULT: audio stream stalled during capture; the turn is not scored");
     return {clip, engine:"vosk", expectPhrase:phraseOf(expect), raw:"", status:"silence", heard:[], ok:false, reason:"audio stalled", speech:true, fault:true}; }
@@ -4754,6 +4803,17 @@ async function listenVosk(expect, alsoOk=[]){
     return Object.assign(base,{status:"silence", heard:[], ok:false, reason:"no answer", speech:cap.status!=="silence"});
   }
   let v=judge(text, expect, [], alsoOk, {raw});
+  if(!v.ok && raw==="chaise saute"){
+    const replay=await recheckJeSaute(raw,expect,allW,cap.all,gram);
+    if(replay){
+      const reviewed=judge(replay,expect,[],alsoOk,{raw:replay});
+      if(reviewed.ok){
+        trace("Subject and verb confirmed on second pass: "+raw+" -> "+replay);
+        text=replay;
+        v={...reviewed,reason:"subject and verb confirmed on second pass"};
+      }
+    }
+  }
   /* (.116; Jon 1 Dec 14:13 L12E18-a4: on 2-step Yes/No step 1 ("On danse ?" -> "Non."), learner began saying
      "Non, on danse pas." directly and Vosk clipped "pas" -> "non on danse". Accept step 1 ("Non.") so step 2
      ("La phrase entière.") still runs and judges the full sentence strictly.) */
@@ -6738,6 +6798,9 @@ const LEAD_GAP = 500;
 // ends; nothing is recorded or heard until then
 function warmMic(){ if(!S.settings.manual && S.settings.engine!=="google" && VOSK.model && window.LISTENER && LISTENER.audioReady) LISTENER.micOn().catch(()=>{}); }
 async function askAndListen(task, expect, think=0, alsoOk=[], cued=false){
+  return withResume(replay=>askOnce(task,expect,think,alsoOk,cued && !replay));
+}
+async function askOnce(task,expect,think,alsoOk,cued){
   warmMic();
   recentSaid=[];                          // only the cue can be picked up by the microphone, so only it counts as an echo
   if(cued){ recentSaid=[PHR.atoi.join(" ")]; if(task.cue==="you" && task.ownName) tagLit(learnerSlot()); return listenT(task, expect, alsoOk); }      // (.45) after a correction: "Vas-y." was the cue, and the turn opens as it ends
@@ -7308,7 +7371,7 @@ function updateSecondUnit(state){
 }
 
 async function presentTap(t, options){
-  try{ return await runTap(t,options); }
+  try{ return await withResume(replay=>runTap(t,replay?{...options,cued:false}:options)); }
   finally{
     TAPARM.cut=false; TAPARM.early=null; TAPARM.targets=null;
     TAPL.replaceChildren(); tapSignal(null); signal(false);
@@ -7326,9 +7389,11 @@ async function runTap(t, {retest=false, firstSeen=null, cued=false}={}){
   /* (.56; Jon, 15 Nov: "Saying the word then model of tapping, lead of tapping, test of tapping.") A lead of a tap: Marie's hand moves to
      the right picture while the learner taps it. Not a test: it does not count as first-time correct. */
   if(!NO_TAP_MODELS && t.leadHand && !cutByTap){ const s0=t.correct[0], p=tipOf(s0); if(boundsOf(s0)){ handTo(p.x+26, p.y+46, t.leadHand); await sleep(220); handAt(t.leadHand, s0); trace("lead: "+(handName(t.leadHand)||"the hand")+" moves to "+slotName(t.scene, s0)); } }
+  ensureAnswerActive();
   textAtResponse(t); signal("tap"); tapSignal(t.targets); trace("your turn to tap: "+t.targets.map(s=>slotName(t.scene, s)).join(" | ")+" (tap signal and the border of tapping hands; no microphone)");
   window.__tapTask = t;                     // for the automatic test harness (an oracle learner taps what is asked for)
   const r = await tapWait(t.targets, TAP_WINDOW); tapSignal(null); signal(false);
+  ensureAnswerActive();
   const ok = !!r && t.correct.includes(r.slot);
   if(t.scene?.unit1) firstMiss=r?.slot;
   const isFirst = firstSeen && !retest && !t.leadHand && !firstSeen.has(t.id);
@@ -9091,11 +9156,13 @@ async function correction(task, nth, how="", chain=null){
         let _isoFullOk = false;
         const _isoAlts = (Array.isArray(task.expect) && task.expect.length) ? [task.expect] : [];
         for(let itry=0; itry<2; itry++){
-          showNewWordChip(diag.isoPhrase, stressW);
-          await say(["Dis."]);
-          SAY_STRESS = stressW;
-          try{ await say([diag.isoPhrase]); } finally { SAY_STRESS = null; }
-          const ir = await listen(diag.isoExpect, _isoAlts);
+          const ir=await withResume(async()=>{
+            showNewWordChip(diag.isoPhrase, stressW);
+            await say(["Dis."]);
+            SAY_STRESS = stressW;
+            try{ await say([diag.isoPhrase]); } finally { SAY_STRESS = null; }
+            return listen(diag.isoExpect, _isoAlts);
+          });
           if(ir && ir.ok){ try{ flashCardBorder("ok", task.at); }catch(e){} _isoFullOk = !!(ir.heard && ir.heard.length && _isoAlts.length && judge(ir.heard[0], task.expect, [], []).ok); break; }
           try{ flashCardBorder("err", task.at); }catch(e){}
           if(itry===0 && saidNon) await say(["Non."]);
@@ -9752,9 +9819,11 @@ async function assessGroup(group){
   for(let i=partial.index;i<steps.length;i++){
     const t=steps[i], targets=assessmentTargets(group,i);
     curTask=t.id; curCue=t.questionUnits.join(" "); ph("assessment");
-    await assessmentCue(number,i,t.questionUnits);
-    recentSaid=[];
-    const r=await listen(t.expect,targets.alternatives);
+    const r=await withResume(async()=>{
+      await assessmentCue(number,i,t.questionUnits);
+      recentSaid=[];
+      return listen(t.expect,targets.alternatives);
+    });
     signal(false);
     const v=assessmentVerdict(r,t,targets);
     const record={lesson:"G15",ex:ex.id,part:part.id,item:number,task:t.id,phase:"assessment",
@@ -10521,11 +10590,61 @@ $("btnIntro").onclick=()=>{ if(running) return alertish("Wait until the exercise
 $("save").onclick=async ()=>{ const b=$("save"); b.classList.add("busy"); const n=await saveRun(); b.classList.remove("busy"); b.classList.add("done"); setTimeout(()=>b.classList.remove("done"),1500); };
 function alertish(m){ setStatus(m); }
 
-{ let leaveT=0; const lv=$("leave");
-  lv.onclick=()=>{ UI.haptic("tick");
-    if(!lv.classList.contains("ask")){ trace("leave asked"); lv.classList.add("ask"); lv.setAttribute("aria-label","Leave the lesson: tap again to leave"); clearTimeout(leaveT); leaveT=setTimeout(()=>{ lv.classList.remove("ask"); lv.setAttribute("aria-label","Leave the lesson"); }, 3000); return; }
-    trace("left the lesson (the exercise starts again next time)"); try{ window.SPLASH && SPLASH.show(); }catch(e){}      // (.70) seen at once: the page's new start can take seconds on a slow link
-    try{ save(); }catch(e){} try{ stopRec(); }catch(e){} try{ synth&&synth.cancel(); }catch(e){} try{ window.LISTENER&&LISTENER.micOff(); }catch(e){} location.reload(); }; }
+// A first press suspends the *current* response. If the confirmation
+// expires, play its cue afresh. The interrupted attempt never reaches FTC,
+// correction, the checkpoint, or the queue of missed tasks.
+const interruptedTurn=Symbol("leave requested");
+let leaveWait=null, answerController=null;
+function ensureAnswerActive(){
+  if(answerController?.signal.aborted) throw interruptedTurn;
+}
+async function withResume(ask){
+  for(let replay=false;;replay=true){
+    while(leaveWait) await leaveWait;
+    answerController=new AbortController();
+    try{ return await ask(replay); }
+    catch(err){ if(err!==interruptedTurn) throw err; }
+    finally{ answerController=null; }
+  }
+}
+
+{
+  const lv=$("leave");
+  let timer;
+  lv.onclick=()=>{
+    UI.haptic("tick");
+    if(!leaveWait){
+      trace("leave asked");
+      lv.classList.add("ask");
+      lv.setAttribute("aria-label","Tap again to leave the lesson");
+      leaveWait=new Promise(resolve=>{
+        timer=setTimeout(()=>{
+          lv.classList.remove("ask");
+          lv.setAttribute("aria-label","Leave the lesson");
+          leaveWait=null;
+          trace("leave cancelled");
+          resolve();
+        },3000);
+      });
+      answerController?.abort();
+      manualResolver?.("silence");
+      tapResolver?.(null);
+      TAPL.replaceChildren();
+      tapSignal(null);
+      signal(false);
+      try{ window.LISTENER?.micOff(); }catch{}
+      return;
+    }
+    clearTimeout(timer);
+    trace("left the lesson (the exercise starts again next time)");
+    try{ window.SPLASH?.show(); }catch{}
+    try{ save(); }catch{}
+    try{ stopRec(); }catch{}
+    try{ synth?.cancel(); }catch{}
+    try{ window.LISTENER?.micOff(); }catch{}
+    location.reload();
+  };
+}
 /* THE TUTOR'S INTERFACE. Everything the script asks of the teacher's figure goes through these: MOUTH (plan, start, startTimeline, word,
    stop, smile, smiling: the mouth, sound by sound), ARMS (go(pose, ms), SH: the arms and hand shapes), gaze(where), nod(), faceZoom(on),
    tagLit(slot). The figure is the picture library's (people.js: PICS.tutor() returning {node, rig}): TUTOR.adopt(rig) gives the page its drawing
@@ -10589,6 +10708,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-12.v2.49"></script>
+<script src="shell.js?v=2026-12-13.v2.50"></script>
 </body>
 </html>
