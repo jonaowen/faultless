@@ -267,10 +267,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-13.v2.52">
-<link rel="preload" as="script" href="people.js?v=2026-12-13.v2.52">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-13.v2.53">
+<link rel="preload" as="script" href="people.js?v=2026-12-13.v2.53">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-13.v2.52">
+<link rel="preload" as="script" href="shell.js?v=2026-12-13.v2.53">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -441,15 +441,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-13.v2.52"></script>
-<script src="people.js?v=2026-12-13.v2.52"></script>
+<script src="course/all.js?v=2026-12-13.v2.53"></script>
+<script src="people.js?v=2026-12-13.v2.53"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-13.v2.52";      // must equal version.json
+const APP_VERSION="2026-12-13.v2.53";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -2794,6 +2794,15 @@ NARRATOR.ready = Promise.resolve();
    - The plan of the place (what a tap on Start would present) is read in on Home, quietly, after the first screen and after a lesson
      ends (the next lesson's bytes): a tap on Start then has nothing left to wait for. */
 const exById = id => { for(const L of LESSONS){ const e=L.exercises.find(x=>x.id===id); if(e) return e; } return null; };
+// Completed exercises can still have one final delayed check in flight.
+// Use the same boundary for playback, offline preparation and Home.
+function closingCheck(L){
+  const last=L.exercises.at(-1)?.id;
+  return !!last && (S.delayed||[]).some(d=>d.dueAfterEx===last);
+}
+function lessonFinished(L){
+  return L.exercises.every(e=>S.finished[e.id]) && !closingCheck(L);
+}
 function runPlan(){
   if(window.SHELL?.checkpoint?.planned) return LESSONS[24].exercises;
   const out=new Map(), fin=S.finished||{}, del=S.delayed||[];
@@ -2813,7 +2822,7 @@ function runPlan(){
   function lesson(li){
     let L=LESSONS[li];
     if(!L) return;
-    const all=L.exercises.every(e=>fin[e.id]);
+    const all=lessonFinished(L);
     if(all && li+1<STUDY_LESSONS.length) L=LESSONS[++li];
     if(all || !fin[L.exercises[0].id]){
       const P=LESSONS[li-1];
@@ -5994,13 +6003,15 @@ async function firstNameModel(steps,task){
 
 // Bookmarks and perfect runs refer to tasks by ID. Preserve their meaning even
 // when one old bracket now spans several exercises. Never reset a later day.
-// B1 now holds the same two pictures in place for the following
-// command. Keep the recorded completion and the same Regarde bookmark.
-function updateLookPosition(state){
-  for(const [id,old] of [["L1E2","aebb22d0"],["L2E2","3ba812f3"]]){
+// Earlier revisions only moved action choices or added an unscored
+// example. Preserve completion, including bookmarks from before V2.52.
+function updateFirstExamples(state){
+  for(const [id,...prior] of [["L1E2","aebb22d0","eaf79174"],["L2E2","3ba812f3","259a9b3d"],
+                             ["L1E8","749b3c26"],["L2E8","f5b6c5e9"]]){
     const ex=exById(id);
     if(!ex) continue;
-    if(state.finishedH?.[id]===old) state.finishedH[id]=ex.h;
+    if(prior.includes(state.finishedH?.[id])) state.finishedH[id]=ex.h;
+    if(!id.endsWith("E2")) continue;
     const key=id+"-b101";
     for(const d of state.delayed||[]){
       if(d.ex!==id || d.sig?.[key]!=="Regarde. | tap regarde s1 | ") continue;
@@ -6011,7 +6022,7 @@ function updateLookPosition(state){
   }
 }
 function updateFirstUnit(state){
-  if(state.firstUnit===25){ updateLookPosition(state); return; }
+  if(state.firstUnit===25){ updateFirstExamples(state); return; }
   const keys={"E1-a2":"E1-a103","E2-a2":"E2-b102","E2-a5":"E2-b101","E2-a8":"E2-c105","E2-a11":"E7-a106","E2-b1":"E2-d101","E2-b3":"E2-c106","E2-b5":"E7-b102","E2-b7":"E2-c107","E2-b9":"E2-d103","E3-a3":"E3-a102","E3-a6":"E3-a104","E3-b1":"E3-b101","E3-b2":"E3-b102","E3-b3":"E3-b102","E3-b4":"E3-c101","E3-b5":"E3-c102","E4-a2":"E4-a103","E4-a6":"E4-a104","E4-b1":"E4-c101","E4-b2":"E4-c102","E5-a2":"E5-c104","E5-a4":"E5-c102","E5-b1":"E8-a107","E5-b2":"E8-a108","E5-c1":"E8-a105","E5-c2":"E8-a106","E6-a3":"E6-a102","E6-a6":"E6-a104","E6-b1":"E6-b102","E6-b2":"E6-b101","E6-b3":"E6-c102","E6-b4":"E6-c101","E7-a1":"E7-a106","E7-a3":"E7-b101","E7-a5":"E7-b103","E7-a7":"E7-c102","E7-a9":"E7-c101","E8-a1":"E6-b101","E8-a2":"E3-b102","E8-a3":"E6-b102","E8-a4":"E3-b101","E8-b1":"E3-d101","E8-b2":"E6-d102","E8-b3":"E3-d102","E8-b4":"E6-d103","E9-a1":"E8-a105","E9-a2":"E8-a106","E9-b1":"E8-b101","E9-b2":"E8-b102","E10-a1":"E9-c101","E10-a2":"E9-c102","E10-b1":"E9-a101","E10-b2":"E9-a102"};
   const old=k=>/^L[12]E\d+$/.test(k);
   const rename=id=>typeof id==="string" && keys[id.slice(2)] ? id.slice(0,2)+keys[id.slice(2)] : null;
@@ -7424,7 +7435,7 @@ async function runTap(t, {retest=false, firstSeen=null, cued=false}={}){
   if(ok && !retest) ctx.firm[t.target]=(ctx.firm[t.target]||0)+1; if(!ok){ ctx.firm[t.target]=0; }
   logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, cue:"tap", said:t.questionUnits.join(" "), expected:t.correct.map(s=>slotName(t.scene, s)).join(" or "), heard:[],
             tapped: r ? slotName(t.scene, r.slot) : null, tappedSlot: r ? r.slot : null, expectedSlot: t.correct.join(" or "), shown: slotsShown(t), latencyMs: r ? r.ms : null, ...(r && r.early ? {duringCue:true, tapAtMs:r.at} : {}),
-            result: ok ? "correct" : "ERROR", reason: ok ? "" : r ? "tapped the wrong picture" : "no tap in "+(TAP_WINDOW/1000)+" s", first:!!isFirst, retest, role:reviewRole(t), delayed:!!ctx.delayedRec,
+            result: ok ? "correct" : "ERROR", reason: ok ? "" : r ? "tapped the wrong picture" : "no tap in "+(TAP_WINDOW/1000)+" s", first:!!isFirst, retest, role:reviewRole(t), perfectRun:!!window.SHELL?.G?.replay?.run, delayed:!!ctx.delayedRec,
             ...(t.ear ? {ear:true} : {}), ...(t.tapInfo ? {discriminates:t.tapInfo.discriminates, heardOnly:t.tapInfo.heardOnly, chance:t.tapInfo.chance} : {})});
   save();
   LAST_TEST={id:t.id, ok, retest};
@@ -7888,7 +7899,7 @@ function taskTag(it){
   }
   tenseMark(tenseOf(it));
 }
-Object.assign(XCARDS,{"u1e1":{"t":"Hear the end of the phrase","parts":[{"h":"<p>Let the end of each group land clearly. Keep your lips round for the u in une. Let air through your nose in bon.</p>"}]},"u1e2":{"t":"Which action did Marie ask for?","parts":[{"h":"<p>Touche means touch. Look for the finger touching the panel. Regarde means look. The head turns and the hands stay down. Tap the action you hear.</p>"}]},"u1clap":{"t":"One more action","parts":[{"h":"<p>Applaudis means clap.</p>"}]},"u1e3":{"t":"A book and a cup","parts":[{"h":"<p>Un and une both mean a. Learn the little word with the name. Touche un livre means touch a book. C&#x27;est quoi ? means what is it? Give the whole name, including un or une.</p>"}]},"u1e4":{"t":"Greet someone and give your own name","parts":[{"h":"<p>Bonjour means hello. Je m&#x27;appelle means my name is. À toi means your turn. Et toi ? means and you? When Marie starts Je m&#x27;appelle…, say the whole sentence, including your own name.</p>"}]},"u1e5":{"t":"Count once for each object","parts":[{"h":"<p>Compte means count out loud, starting at one. Say one number for each thing. In trois, listen for the French r between t and wa.</p>"}]},"u1e6":{"t":"A shoe and a boy","parts":[{"h":"<p>Une chaussure means a shoe. Un garçon means a boy. C&#x27;est qui ? means who is it? For a person without a name tag give the kind of person you see. Keep the little word.</p>"}]},"u1e7":{"t":"Add a smile to the action choices","parts":[{"h":"<p>Souris means smile.</p>"}]},"u1e8":{"t":"Give the total","parts":[{"h":"<p>Combien ? means how many? Give just the total. Compte asks for the whole count.</p>"}]},"u1start":{"t":"How a lesson works","parts":[{"h":"<p>Watch and listen first. Dis means say it. Speak when you see the <b>🎙️ microphone</b> in the grey frame. When the <b>👆 hand appears</b>, tap the matching picture. <b>🟢 Green</b> and a ding mean correct. <b>🔴 Red</b> means watch Marie and a friend show you, then try again. The <b>↺ curved arrow</b> means practise that short part again.</p>"}]}});
+Object.assign(XCARDS,{"u1e1":{"t":"Hear the end of the phrase","parts":[{"h":"<p>Let the end of each group land clearly. Keep your lips round for the u in une. Let air through your nose in bon.</p>"}]},"u1e2":{"t":"Which action did Marie ask for?","parts":[{"h":"<p>Touche means touch. Look for the finger touching the panel. Regarde means look. The head turns and the hands stay down. Tap the action you hear.</p>"}]},"u1clap":{"t":"One more action","parts":[{"h":"<p>Applaudis means clap.</p>"}]},"u1e3":{"t":"A book and a cup","parts":[{"h":"<p>Un and une both mean a. Learn the little word with the name. Touche un livre means touch a book. C&#x27;est quoi ? means what is it? Give the whole name, including un or une.</p>"}]},"u1e4":{"t":"Greet someone and give your own name","parts":[{"h":"<p>Bonjour means hello. Je m&#x27;appelle means my name is. À toi means your turn. Et toi ? means and you? When Marie starts Je m&#x27;appelle…, say the whole sentence, including your own name.</p>"}]},"u1e5":{"t":"Count once for each object","parts":[{"h":"<p>Compte means count out loud, starting at one. Say one number for each thing. In trois, listen for the French r between t and wa.</p>"}]},"u1e6":{"t":"A shoe and a boy","parts":[{"h":"<p>Une chaussure means a shoe. Un garçon means a boy. C&#x27;est qui ? means who is it? For a person without a name tag give the kind of person you see. Keep the little word. Listen for two different vowels in chaussure and the r in garçon.</p>"}]},"u1e7":{"t":"Add a smile to the action choices","parts":[{"h":"<p>Souris means smile.</p>"}]},"u1e8":{"t":"Give the total","parts":[{"h":"<p>Combien ? means how many? Give just the total. Compte asks for the whole count.</p>"}]},"u1start":{"t":"How a lesson works","parts":[{"h":"<p>Watch and listen first. Dis means say it. Speak when you see the <b>🎙️ microphone</b> in the grey frame. When the <b>👆 hand appears</b>, tap the matching picture. <b>🟢 Green</b> and a ding mean correct. <b>🔴 Red</b> means watch Marie and a friend show you, then try again. The <b>↺ curved arrow</b> means practise that short part again.</p>"}]}});
 XCARDS.u1e4.parts.push({h:()=>{
   const name=learnerTagName();
   return name ? "<p lang='fr'><strong>Je m'appelle "+escX(name)+".</strong></p>" : "<p><strong>Je m'appelle …</strong> Finish with your name.</p>";
@@ -8635,7 +8646,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   if(!r.ok){ ctx.firm[t.target]=0; ctx.slow[t.target]=true; }      // a mistake: the pause comes in (Zig)
   if(isFirm(t.target)) delete ctx.slow[t.target];                  // the learner has it again: the pause goes
   logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, cue:t.cue, said:curCue, expected:t.answerUnits.join(" "), heard:r.heard.slice(0,6), ...lx(r),
-            result:r.ok?"correct":r.soundRetry?"UNCLEAR":"ERROR", reason:r.reason, first:!!isFirst, retest, role:reviewRole(t), delayed:!!ctx.delayedRec, ...(r.selfCorrected?{selfCorrected:true}:{}),
+            result:r.ok?"correct":r.soundRetry?"UNCLEAR":"ERROR", reason:r.reason, first:!!isFirst, retest, role:reviewRole(t), perfectRun:!!window.SHELL?.G?.replay?.run, delayed:!!ctx.delayedRec, ...(r.selfCorrected?{selfCorrected:true}:{}),
             ...(t.soundPair?{soundPair:t.soundPair, soundJudged:r.soundJudged||"as any answer"}:{}), ...(r.unsure?{unsure:true}:{})});
   save();
   if(r.ok && t.text && t.text.reveal==="after"){ textReveal(t); }
@@ -9943,7 +9954,7 @@ async function main(){
       for(const id of leg.ids){ const ei=DL ? DL.exercises.findIndex(e=>e.id===id) : -1; if(ei>=0 && !S.finished[id]){ S.lesson=leg.lesson; S.ex=ei; save(); lessonTag(); await runExercise(leg.lesson, ei); } } }
     S.detour=null; S.lesson=Math.min(d.back.lesson, STUDY_LESSONS.length-1); S.ex=d.back.ex;
     const B=LESSONS[S.lesson];
-    if(B.exercises.every(e=>S.finished[e.id]) && S.lesson+1<STUDY_LESSONS.length){ S.lesson++; S.ex=0; LESSONS[S.lesson].exercises.forEach(e=>delete S.finished[e.id]); }      // they had finished that lesson: on to the next
+    if(lessonFinished(B) && S.lesson+1<STUDY_LESSONS.length){ S.lesson++; S.ex=0; LESSONS[S.lesson].exercises.forEach(e=>delete S.finished[e.id]); }      // they had finished that lesson: on to the next
     logEntry({result:"DETOUR OVER: back to Lesson "+(S.lesson+1)+", exercise "+goesOnAt(S.lesson, S.ex), heard:[]}); save(); lessonTag(); }
   const lesson=LESSONS[S.lesson];
   // start of a lesson: delayed tests due at the start of this lesson
@@ -9959,24 +9970,11 @@ async function main(){
     const exId=lesson.exercises[ei].id;
     if(!S.finished[exId]) await runExercise(S.lesson, ei);
     // end of an exercise: delayed tests due after it (also catches any left over if the app was closed here)
-    if(ei===lesson.exercises.length-1){ carryPastEnd(lesson, exId); continue; }
     if(!(window.SHELL && SHELL.G && SHELL.G.replay)) for(const d of S.delayed.filter(x=>x.dueAfterEx===exId)){ await runDelayed(d, {afterEx: nextExId(exId), lessonStart: lessonAfterId(lesson.id)}, "afterEx"); if(d.dueAfterEx===exId){ d.dueAfterEx=null; save(); } }
   }
   await endScreen();
 }
-/* (.72; the delta reader of Lesson 13, C5: "Marie leaves, the learner says 'Au revoir, Marie !', and the next screen is Marie in her chair asking
-   'Elle va faire quoi ?'") nothing is asked after a lesson's last exercise: a lesson ends with it (from Lesson 13 that is Marie's goodbye).
-   A delayed test due after the last exercise (an error in the exercise before it, or a delayed test failed again there) is not run; it
-   goes to the next lesson: at its start, and again after its first exercise (the two checks a delayed test has always had). The next
-   lesson's ids are known before it is served ("L14", "L14E1"), as migrate63 did for Lesson 11. */
 const lessonAfterId = lid => nextLessonId(lid) || ("L"+(parseInt(String(lid).slice(1),10)+1));
-function carryPastEnd(lesson, exId){
-  const due=S.delayed.filter(x=>x.dueAfterEx===exId); if(!due.length) return;
-  const nl=lessonAfterId(lesson.id), NL=LESSONS.find(l=>l.id===nl), first=NL ? NL.exercises[0].id : nl+"E1";
-  for(const d of due){ d.dueAfterEx=first; d.dueLessonStart=nl; }
-  trace("delayed test"+(due.length>1?"s ":" ")+due.map(d=>d.key).join(", ")+": due after "+exId+", the lesson's last exercise: moved to the start of "+nl+" (nothing is asked after the lesson's end)");
-  save();
-}
 async function endScreen(){
   rest(); checkHide();
   document.getElementById("tick").style.opacity=1;
@@ -10000,7 +9998,7 @@ function showPlay(on, afterDemo=false){ const el=document.getElementById("play")
 const dayKey=()=>{ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
 function lessonHead(afterDemo){
   const h=document.getElementById("lessonHead"), nx=document.getElementById("playNext"), el=document.getElementById("play");
-  const L=LESSONS[S.lesson], n=S.lesson+1, done=L.exercises.every(e=>S.finished[e.id]), more=n<STUDY_LESSONS.length;
+  const L=LESSONS[S.lesson], n=S.lesson+1, done=lessonFinished(L), more=n<STUDY_LESSONS.length;
   const today=done && S.doneDay===dayKey();
   el.classList.toggle("dayDone", today && !afterDemo); nx.textContent="";
   if(afterDemo || !done){ const started=!afterDemo && (S.ex>0 || !!S.finished[L.exercises[0].id]);
@@ -10452,7 +10450,7 @@ document.getElementById("playBtn").onclick=async ()=>{
   audioUnlock();
   if(SHELL.checkpoint.playing) return runAssessment();
   let lesson=LESSONS[S.lesson];
-  if(lesson.exercises.every(e=>S.finished[e.id])){
+  if(lessonFinished(lesson)){
     if(S.lesson+1<STUDY_LESSONS.length){ S.lesson++; S.ex=0; lesson=LESSONS[S.lesson];   // a finished lesson: on to the next one
       lesson.exercises.forEach(e=>delete S.finished[e.id]); logEntry({result:`NEXT LESSON: Lesson ${S.lesson+1}`, heard:[]}); }
     else { lesson.exercises.forEach(e=>delete S.finished[e.id]); S.ex=0; }        // the last lesson there is: replay it
@@ -10763,6 +10761,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-13.v2.52"></script>
+<script src="shell.js?v=2026-12-13.v2.53"></script>
 </body>
 </html>

@@ -73,7 +73,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     }
     G.firstUnit=25; store();
   }else{
-    for(const entry of [G.again,G.replay]) if(entry?.snap) updateLookPosition(entry.snap);
+    for(const entry of [G.again,G.replay]) if(entry?.snap) updateFirstExamples(entry.snap);
   }
   const el = (html)=>{ const t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstChild; };
   const pl = (n, one, many)=>Number(n)===1 ? one : (many || one+"s");      // "1 point", "2 points": every count said with its noun goes through this
@@ -81,7 +81,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
   const ic = n=>`<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const $ = id=>document.getElementById(id);
   const tick = kind=>{ try{ UI.haptic("tick"); }catch(e){} if(kind==="go") uiSound("go"); };      // tick("go"): a press that is a step toward learning (the brighter sound); every other press gets the quiet one by itself (uiTaps)
-  const allDone = i=>LESSONS[i].exercises.every(e=>S.finished[e.id]);
+  const allDone = i=>lessonFinished(LESSONS[i]);
   const last = LESSONS.length-1;
   if(S.lesson>last){ S.lesson=last; S.ex=0; }
   const dayOf = (d=new Date())=>{ const x=new Date(d.getTime()-RULES.DAY_STARTS_HOUR*3600e3); return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); };
@@ -343,7 +343,9 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
       if(kind==="again" && T<G.furthest && !G.again){ const snap={}; for(const k of PLACE_KEYS) if(k in S) snap[k]=JSON.parse(JSON.stringify(S[k])); G.again={li:T, snap, t0:new Date().toISOString()}; S.delayed=[]; store(); }
       S.lesson=T; S.ex=0; LESSONS[T].exercises.forEach(x=>{ delete S.finished[x.id]; });
       logEntry({result:"LESSON AGAIN: Lesson "+(T+1)+(kind==="again" ? " (the learner's own choice)" : kind==="back" ? " (a step back before Lesson "+(T+2)+")" : kind==="warm" ? " (a warm-up after days away)" : " (once more: below "+RULES.PASS_MARK+" %)"), heard:[]}); save(); }
-    const Li=T!=null?T:natural(); G.cur={lesson:LESSONS[Li].id, t0:new Date().toISOString(), kind, p0:G.points, fromStart: S.ex===0 && !LESSONS[Li].exercises.some(x=>S.finished[x.id])}; pendingAgain=null; store(); }, true);
+    const Li=T!=null?T:natural();
+    const continuing=G.cur?.lesson===LESSONS[Li].id && closingCheck(LESSONS[Li]) && !G.replay;
+    G.cur={lesson:LESSONS[Li].id, t0:continuing?G.cur.t0:new Date().toISOString(), kind, p0:G.points, fromStart: S.ex===0 && !LESSONS[Li].exercises.some(x=>S.finished[x.id])}; pendingAgain=null; store(); }, true);
 
   /* ---- the percentage, from the log (GAMIFICATION.md section 4) ---- */
   function score(lessonId, t0){ const es=(S.log||[]).filter(e=>e.lesson===lessonId && e.t>=t0); let X=0, F=0, E=0;
@@ -1780,7 +1782,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     const lastR=k>=RULES.RANKS.length, lo=k ? RULES.RANKS[k-1] : 0, hi=lastR ? lo : RULES.RANKS[k], rf=lastR ? 1 : Math.max(0.02, Math.min(1, (G.points-lo)/(hi-lo))), sN=(G.seenN||(G.seenN={})), rf0=sN.rankF!=null && sN.rankK===k ? sN.rankF : rf; sN.rankF=rf; sN.rankK=k;
     h.innerHTML=`${streakBand(now)}
       <section class="card hero"><div class="headrow"><div>${eyebrow}<h1>Lesson ${n}</h1></div><div class="minis">${HI<(G.furthest||0) ? newPics(HI).slice(0,3).map(mini).join("") : ""}</div></div>
-        ${A==null && G.why==="perfect" && !started ? `<div class="exdots hdots" aria-label="${L.exercises.filter(x=>G.ex[x.id]&&G.ex[x.id].g).length} of ${nEx} perfect">${L.exercises.map(x=>{ const g=G.ex[x.id]; return `<i class="${g ? (g.g?"g":"y") : ""}"></i>`; }).join("")}</div>` : started ? `<div class="place" role="img" aria-label="Exercise ${S.ex+1} of ${nEx}"><div class="meta"><b>Exercise ${S.ex+1}</b> of ${nEx}</div><span class="pl-track"><i style="--f:${Math.max(0.03, fin/nEx).toFixed(3)}"></i></span></div>` : `<div class="meta">${A!=null ? `Your place stays at Lesson ${T+1}.` : nEx+" exercises · about "+mins+" minutes"}</div>`}${A==null && G.why==="once" ? `<div class="meta m2">A bit more practice, then Lesson ${n+1}.</div>` : A==null && G.why==="back" ? `<div class="meta m2">A warm-up, then Lesson ${n+1}.</div>` : A==null && G.why==="warm" && G.warmTo!=null ? `<div class="meta m2">Warming up, then on to Lesson ${G.warmTo+1}.</div>` : ""}
+        ${A==null && G.why==="perfect" && !started ? `<div class="exdots hdots" aria-label="${L.exercises.filter(x=>G.ex[x.id]&&G.ex[x.id].g).length} of ${nEx} perfect">${L.exercises.map(x=>{ const g=G.ex[x.id]; return `<i class="${g ? (g.g?"g":"y") : ""}"></i>`; }).join("")}</div>` : started && fin===nEx && closingCheck(L) ? `<div class="meta">Finish the delayed check</div>` : started ? `<div class="place" role="img" aria-label="Exercise ${S.ex+1} of ${nEx}"><div class="meta"><b>Exercise ${S.ex+1}</b> of ${nEx}</div><span class="pl-track"><i style="--f:${Math.max(0.03, fin/nEx).toFixed(3)}"></i></span></div>` : `<div class="meta">${A!=null ? `Your place stays at Lesson ${T+1}.` : nEx+" exercises · about "+mins+" minutes"}</div>`}${A==null && G.why==="once" ? `<div class="meta m2">A bit more practice, then Lesson ${n+1}.</div>` : A==null && G.why==="back" ? `<div class="meta m2">A warm-up, then Lesson ${n+1}.</div>` : A==null && G.why==="warm" && G.warmTo!=null ? `<div class="meta m2">Warming up, then on to Lesson ${G.warmTo+1}.</div>` : ""}
         ${A==null && !G.why && (G.furthest||0)>=LESSONS.length && !started ? `<p class="hsoon" data-coming="${LESSONS.length+1}">${ic("lock")} Lesson ${LESSONS.length+1} is coming. Meanwhile, Lesson ${n} again.</p>` : ""}
         ${!S.learnerName ? `<label class="hname" for="hNameIn"><span>Your first name</span><input id="hNameIn" type="text" maxlength="30" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>` : ""}<div id="heroSlot"></div>${A!=null ? `<button class="btn quiet" id="notAgain">Back to Lesson ${T+1}</button>` : ""}</section>
       <section class="card rhythm" aria-label="Today, this week, your French"><div class="rbody">${ringsSvg(R)}${ringRows(R)}</div>
@@ -1843,7 +1845,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
       const locked = RULES.MASTERY && G.why==="perfect" && T!=null && i===T+1;      // (MASTERY) the lesson after one that waits on its yellows: locked, and why
       if(!now && !open){ out+=`<div class="step later${locked?" locked":""}"><div class="node">${locked ? ic("lock") : i+1}</div><div class="lrow"><span class="t">Lesson ${i+1}</span>${locked ? `<span class="lkw">After Lesson ${T+1} is all green</span>` : ""}</div></div>`; continue; }
       const n=Lk.exercises.length, g=Lk.exercises.filter(x=>G.ex[x.id]&&G.ex[x.id].g).length, k=Lk.exercises.filter(x=>G.ex[x.id]).length;
-      const at = now && !allDone(S.lesson) && S.lesson===T && (S.ex>0 || !!S.finished[Lk.exercises[0].id]) ? `Exercise ${S.ex+1} of ${n}` : "";
+      const at = now && !allDone(S.lesson) && S.lesson===T && (S.ex>0 || !!S.finished[Lk.exercises[0].id]) ? (k===n && closingCheck(Lk) ? "Delayed check" : `Exercise ${S.ex+1} of ${n}`) : "";
       const perf = now && G.why==="perfect" && !at;
       const state = perf ? `<span class="chip">${ic("star")} Go for perfect: ${toPerfect(i).length}${ic("chev")}</span>` : now ? `<span class="chip">${G.why==="once"?"Once more":G.why?"A warm-up":"Next"}${at ? ` · ${at}` : ""}${ic("chev")}</span>`
         : G.lp[Lk.id] ? `<span class="st pf">${ic("star")} Perfect${ic("chev")}</span>` : k ? `<span class="st">${g} of ${n} perfect${ic("chev")}<i class="pb"><b style="--f:${(g/n).toFixed(3)}"></b></i></span>` : `<span class="st">Exercises${ic("chev")}</span>`;
