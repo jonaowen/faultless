@@ -72,6 +72,8 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
       G.replay.eis=[...new Set(indexes)]; G.replay.ei=G.replay.eis[0];
     }
     G.firstUnit=25; store();
+  }else{
+    for(const entry of [G.again,G.replay]) if(entry?.snap) updateLookPosition(entry.snap);
   }
   const el = (html)=>{ const t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstChild; };
   const pl = (n, one, many)=>Number(n)===1 ? one : (many || one+"s");      // "1 point", "2 points": every count said with its noun goes through this
