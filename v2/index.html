@@ -267,10 +267,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-13.v2.53">
-<link rel="preload" as="script" href="people.js?v=2026-12-13.v2.53">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-13.v2.54">
+<link rel="preload" as="script" href="people.js?v=2026-12-13.v2.54">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-13.v2.53">
+<link rel="preload" as="script" href="shell.js?v=2026-12-13.v2.54">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -441,15 +441,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-13.v2.53"></script>
-<script src="people.js?v=2026-12-13.v2.53"></script>
+<script src="course/all.js?v=2026-12-13.v2.54"></script>
+<script src="people.js?v=2026-12-13.v2.54"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-13.v2.53";      // must equal version.json
+const APP_VERSION="2026-12-13.v2.54";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -3593,6 +3593,10 @@ function ownMaybe(key){
     return f===c || VOCAB[key].accept.includes(w) || firstSound(f)===firstSound(c) || lev(f,c)<=2 || NAME_ENDS.some(([rc,rf])=>rc.test(c) && rf.test(f)); });
 }
 // judge: expected = [CEST, name] or [name]; returns {ok, reason, near}
+function fullPersonLabel(cue,expect){
+  return expect.length===2 && ["UN","UNE"].includes(expect[0]) &&
+    /^c['’]est qui\s*\??$/i.test(String(cue||"").trim()) && VOCAB[expect[1]]?.kind==="object";
+}
 function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw (.72): everything the listener wrote, before voskClean
   const raw=tokensOf(text);
   if(!raw.length) return {ok:false, reason:"nothing heard"};
@@ -3631,6 +3635,7 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   const locPro = /^\s*elle\b/i.test(curCue||"") ? "ELLE" : /^\s*il\b/i.test(curCue||"") ? "IL" : null;
   const locAlts = isLoc ? (locPro ? [[locPro,"EST",...expect]] : [["IL","EST",...expect], ["ELLE","EST",...expect]]) : [];
   const extraAlts = [];
+  if(fullPersonLabel(curCue,expect)) extraAlts.push(["CEST",...expect]);
   const _cue = String(curCue||"").trim();
   const _EN2FR = {book:["LE","livre"], car:["LA","voiture"], train:["LE","train"], house:["LA","maison"], chair:["LA","chaise"],
     ball:["LE","ballon"], table:["LA","table"], dog:["LE","chien"], apple:["LA","pomme"], pen:["LE","stylo"], box:["LA","boite"],
@@ -3717,6 +3722,10 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
     if(!nr && want[0]==="OUI" && t.length>=2 && (t[0]==="huit" || t[0]==="n8")) nr=fits(want, ["oui", ...t.slice(1)]);
     if(!nr && want[0]==="si" && t.length>=2 && (t[0]==="six" || t[0]==="n6" || t[0]==="sil" || t[0]==="s'il")) nr=fits(want, ["si", ...t.slice(1)]);
     if(!nr) continue;
+    if(want[0]==="CEST" && ["UN","UNE"].includes(expect[0]) &&
+       /^c['’]?est\s+c['’]?est\b/i.test(normalise(text))){
+      return {...accept(want,t,nr,"self-corrected mid-utterance"),selfCorrected:true};
+    }
     return accept(want, t, nr, fil.length ? (FILLERS.includes(lead0) ? hesNote(lead0) : "a filler left out (the listener wrote \""+fil.join(" ")+"\")") : ""); }
   /* (.72) A hesitation the listener wrote as a short course word (Jon, 16 Nov 2026 12:36:09, L4E19-a1: his "um" before "Tu t'appelles
      Pierre." came out as "un tu t'appelles pierre", and the answer was corrected as "wrong name"). The listener's list has only the
@@ -4606,6 +4615,24 @@ async function recheckJeSaute(raw,expect,words,pcm,gram){
      shift>=15 && shift<=120)) return null;
   return second.text;
 }
+// A finalised recogniser can drop a name outside the course vocabulary.
+// Re-open only the missing-name verdict with independent evidence of a tail.
+// Keep every competing course word. Never treat sound alone as a name.
+async function recheckOwnName(pcm,gram,frameEnd,profile){
+  const name=String(profile||"").trim().toLowerCase().split(/\s+/)[0];
+  if(!/^[a-zà-öø-ÿœ]{2,32}$/u.test(name) || !pcm?.length || !(frameEnd>0)) return null;
+  const phrase="je m'appelle "+name;
+  const choices=new Set([...JSON.parse(gram),name,phrase]);
+  const second=await decodeAgain(pcm.slice(),JSON.stringify([...choices]));
+  if(second?.text!==phrase || second.result?.length!==3) return null;
+  const [je,verb,last]=second.result;
+  if(je.word!=="je" || verb.word!=="m'appelle" || last.word!==name ||
+     !(je.conf>=.8 && verb.conf>=.8 && last.conf>=.85 &&
+       last.end-last.start>=.15 && last.start>=verb.end-.03 &&
+       last.start-verb.end<=1 && last.end*1000>=frameEnd+100 &&
+       last.end*1000<=pcm.length/16+40)) return null;
+  return phrase;
+}
 
 async function listenVosk(expect, alsoOk=[]){
   stopRec();
@@ -4753,6 +4780,7 @@ async function listenVosk(expect, alsoOk=[]){
      start of the answer: the learner is still answering, and gets the same extra wait as an answer that stopped part-way. */
   const hesitating = t => { const w=normalise(t||"").split(" ").filter(x=>x && !FILLERS.includes(x)); if(!w.length) return !!normalise(t||"");
     return HESIT_WORDS.includes(w[0]) && !hesitBlocked(w[0], [expect, ...alsoOk]) && (w.length===1 || partWay(w.slice(1).join(" "))); };
+  let nameFrameEnd=0;
   let stopNow=null, early=false, earlyWhy="", earlyOkText="";
   const watch=setInterval(()=>{ if(!stopNow || expect.includes("REST")) return; const t=textNow(); if(!t) return;
     const still=Date.now()-rawSince, open=Date.now()-micAt, st=sound && sound.state();
@@ -4779,7 +4807,11 @@ async function listenVosk(expect, alsoOk=[]){
            "m'appelle" when a name was said, none when the learner stopped there. */
         await askTimes();
         const after = voice && lastWordEnd ? voice.voicedMsAfter(lastWordEnd+40) : 0;
-        if(after>=160){ trace("own name: "+after+" ms of sound after \"m'appelle\" (which ended at "+lastWordEnd+" ms) with no word for it: the name was said"); return false; }
+        if(after>=160){
+          nameFrameEnd=lastWordEnd;
+          trace("own name: "+after+" ms after the frame, checking for a dropped name");
+          return false;
+        }
         trace("own name: \"je m'appelle\" and then "+after+" ms of sound: waiting for the name"); return true;
       }
       if(t && !expect.includes("REST") && partWay(t)){
@@ -4815,6 +4847,18 @@ async function listenVosk(expect, alsoOk=[]){
     return Object.assign(base,{status:"silence", heard:[], ok:false, reason:"no answer", speech:cap.status!=="silence"});
   }
   let v=judge(text, expect, [], alsoOk, {raw});
+  if(!v.ok && v.reason==="missing name" && nameFrameEnd && raw==="je m'appelle" &&
+     expect[0]==="jemappelle" && expect[1]==="REST"){
+    const replay=await recheckOwnName(cap.all,gram,nameFrameEnd,S.learnerName);
+    const checked=replay && judge(replay,expect,[],alsoOk,{raw:replay});
+    if(!checked?.ok){
+      trace("Unresolved name after speech, unscored");
+      return {...base,status:"silence",heard:[text],ok:false,speech:true,reason:"unclear name"};
+    }
+    trace("Own name confirmed on second pass");
+    text=replay;
+    v={...checked,reason:"name confirmed on second pass"};
+  }
   if(!v.ok && raw==="chaise saute"){
     const replay=await recheckJeSaute(raw,expect,allW,cap.all,gram);
     if(replay){
@@ -6007,6 +6051,7 @@ async function firstNameModel(steps,task){
 // example. Preserve completion, including bookmarks from before V2.52.
 function updateFirstExamples(state){
   for(const [id,...prior] of [["L1E2","aebb22d0","eaf79174"],["L2E2","3ba812f3","259a9b3d"],
+                             ["L1E5","91be7862"],["L2E5","52b3c1f6"],
                              ["L1E8","749b3c26"],["L2E8","f5b6c5e9"]]){
     const ex=exById(id);
     if(!ex) continue;
@@ -7899,7 +7944,7 @@ function taskTag(it){
   }
   tenseMark(tenseOf(it));
 }
-Object.assign(XCARDS,{"u1e1":{"t":"Hear the end of the phrase","parts":[{"h":"<p>Let the end of each group land clearly. Keep your lips round for the u in une. Let air through your nose in bon.</p>"}]},"u1e2":{"t":"Which action did Marie ask for?","parts":[{"h":"<p>Touche means touch. Look for the finger touching the panel. Regarde means look. The head turns and the hands stay down. Tap the action you hear.</p>"}]},"u1clap":{"t":"One more action","parts":[{"h":"<p>Applaudis means clap.</p>"}]},"u1e3":{"t":"A book and a cup","parts":[{"h":"<p>Un and une both mean a. Learn the little word with the name. Touche un livre means touch a book. C&#x27;est quoi ? means what is it? Give the whole name, including un or une.</p>"}]},"u1e4":{"t":"Greet someone and give your own name","parts":[{"h":"<p>Bonjour means hello. Je m&#x27;appelle means my name is. À toi means your turn. Et toi ? means and you? When Marie starts Je m&#x27;appelle…, say the whole sentence, including your own name.</p>"}]},"u1e5":{"t":"Count once for each object","parts":[{"h":"<p>Compte means count out loud, starting at one. Say one number for each thing. In trois, listen for the French r between t and wa.</p>"}]},"u1e6":{"t":"A shoe and a boy","parts":[{"h":"<p>Une chaussure means a shoe. Un garçon means a boy. C&#x27;est qui ? means who is it? For a person without a name tag give the kind of person you see. Keep the little word. Listen for two different vowels in chaussure and the r in garçon.</p>"}]},"u1e7":{"t":"Add a smile to the action choices","parts":[{"h":"<p>Souris means smile.</p>"}]},"u1e8":{"t":"Give the total","parts":[{"h":"<p>Combien ? means how many? Give just the total. Compte asks for the whole count.</p>"}]},"u1start":{"t":"How a lesson works","parts":[{"h":"<p>Watch and listen first. Dis means say it. Speak when you see the <b>🎙️ microphone</b> in the grey frame. When the <b>👆 hand appears</b>, tap the matching picture. <b>🟢 Green</b> and a ding mean correct. <b>🔴 Red</b> means watch Marie and a friend show you, then try again. The <b>↺ curved arrow</b> means practise that short part again.</p>"}]}});
+Object.assign(XCARDS,{"u1e1":{"t":"Hear the end of the phrase","parts":[{"h":"<p>Let the end of each group land clearly. Keep your lips round for the u in une. Let air through your nose in bon.</p>"}]},"u1e2":{"t":"Which action did Marie ask for?","parts":[{"h":"<p>Touche means touch. Look for the finger touching the panel. Regarde means look. The head turns and the hands stay down. Tap the action you hear.</p>"}]},"u1clap":{"t":"One more action","parts":[{"h":"<p>Applaudis means clap.</p>"}]},"u1e3":{"t":"A book and a cup","parts":[{"h":"<p>Un and une both mean a. Learn the little word with the name. Touche un livre means touch a book. C&#x27;est quoi ? means what is it? Give the whole name, including un or une.</p>"}]},"u1e4":{"t":"Greet someone and give your own name","parts":[{"h":"<p>Bonjour means hello. Je m&#x27;appelle means my name is. À toi means your turn. Et toi ? means and you? When Marie starts Je m&#x27;appelle…, say the whole sentence, including your own name.</p>"}]},"u1e5":{"t":"Count once for each object","parts":[{"h":"<p>Compte means count out loud, starting at one. Say one number for each thing. In trois, make a soft r at the back of your mouth between t and wa. Keep it all in one beat.</p>"}]},"u1e6":{"t":"A shoe and a boy","parts":[{"h":"<p>Une chaussure means a shoe. Un garçon means a boy. C&#x27;est qui ? means who is it? For a person without a name tag give the kind of person you see. Keep the little word. Listen for two different vowels in chaussure and the r in garçon.</p>"}]},"u1e7":{"t":"Add a smile to the action choices","parts":[{"h":"<p>Souris means smile.</p>"}]},"u1e8":{"t":"Give the total","parts":[{"h":"<p>Combien ? means how many? Give just one number, even when you see objects. Compte means count out loud from one. C&#x27;est quoi ? asks you to name the object with un or une.</p>"}]},"u1start":{"t":"How a lesson works","parts":[{"h":"<p>Watch and listen first. Dis means say it. Speak when you see the <b>🎙️ microphone</b> in the grey frame. When the <b>👆 hand appears</b>, tap the matching picture. <b>🟢 Green</b> and a ding mean correct. <b>🔴 Red</b> means watch Marie and a friend show you, then try again. The <b>↺ curved arrow</b> means practise that short part again.</p>"}]}});
 XCARDS.u1e4.parts.push({h:()=>{
   const name=learnerTagName();
   return name ? "<p lang='fr'><strong>Je m'appelle "+escX(name)+".</strong></p>" : "<p><strong>Je m'appelle …</strong> Finish with your name.</p>";
@@ -8509,6 +8554,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   /* (.108; Jon 29 Nov 09:42 L7E12-a10: "C'est quoi ?" -> "Une maison.", Jon answered "C'est une maison." and was corrected)
      Accept full-sentence "C'est un/une/le/la <object>." alongside bare article+noun on every "C'est quoi ?" test. */
   const alsoOk = (t.alsoOk||[]).slice();
+  if(fullPersonLabel(curCue,expect)) alsoOk.push(["CEST",...expect]);
   if(/(?:^| )C'est quoi \?$/.test((curCue||t.teacher||"").trim()) && expect.length===2 && ["UN","UNE","LE","LA"].includes(expect[0]) && VOCAB[expect[1]] && VOCAB[expect[1]].kind==="object"){
     alsoOk.push(["CEST", ...expect]);
   }
@@ -10761,6 +10807,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-13.v2.53"></script>
+<script src="shell.js?v=2026-12-13.v2.54"></script>
 </body>
 </html>
