@@ -267,10 +267,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-14.v2.55">
-<link rel="preload" as="script" href="people.js?v=2026-12-14.v2.55">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-14.v2.56">
+<link rel="preload" as="script" href="people.js?v=2026-12-14.v2.56">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-14.v2.55">
+<link rel="preload" as="script" href="shell.js?v=2026-12-14.v2.56">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -441,15 +441,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-14.v2.55"></script>
-<script src="people.js?v=2026-12-14.v2.55"></script>
+<script src="course/all.js?v=2026-12-14.v2.56"></script>
+<script src="people.js?v=2026-12-14.v2.56"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-14.v2.55";      // must equal version.json
+const APP_VERSION="2026-12-14.v2.56";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -4702,6 +4702,44 @@ async function recheckShoe(candidate,pcm,gram){
   return repeated?.text===candidate && word?.word==="chaussure" && word.conf>=.8;
 }
 
+// A pause after the article can make the streaming decoder finalise two
+// fragments. On a joined label it can prefer the generated phrase "la filer".
+// Keep the verb as a competing sound, without pairing it with articles on
+// this pass. Never change a transcript of fil, file or a different article.
+async function recheckFille(raw,expect,words,pcm,gram,sound){
+  if(!pcm?.length || !["LA fille","UNE fille","CEST UNE fille"].includes(expect.join(" ")) ||
+     !/^(?:la |(?:c'est )?une )(?:c'est|filer)$/.test(raw) ||
+     words.map(x=>x.w).join(" ")!==raw) return null;
+  const article=words.at(-2),noun=words.at(-1);
+  if(article.w!==(expect.at(-2)==="LA"?"la":"une") || !(article.c>=.85)) return null;
+  if(noun.s-article.e>240 && !(sound?.voicedMsBetween?.(article.e+100,noun.s-100)<=30)) return null;
+  const phrases=JSON.parse(gram).filter(p=>!p.endsWith(" filer"));
+  if(!["filer","fil","file","filet","c'est","[unk]"].every(w=>phrases.includes(w))) return null;
+  const second=await decodeAgain(pcm.slice(),JSON.stringify(phrases));
+  const candidate=raw.replace(/(?:c'est|filer)$/,"fille");
+  if(second?.text!==candidate || second.result?.length!==words.length) return null;
+  for(const [i,w] of second.result.entries()){
+    const last=i===words.length-1;
+    if(w.word!==(last?"fille":words[i].w) || !(w.conf >= (last ? .7 : .85))) return null;
+    if(!last && (Math.abs(w.start*1000-words[i].s)>120 || Math.abs(w.end*1000-words[i].e)>120)) return null;
+  }
+  // Require the high front vowel. A re-decode that just dropped a second
+  // loud syllable must not earn credit. Measure the original, untouched PCM.
+  const w=second.result.at(-1),s=w.start*1000,e=w.end*1000;
+  // After a split, the two start marks can disagree over the quiet /f/.
+  // Compare the shared sound itself, leaving the article boundaries strict.
+  const start=Math.max(s,noun.s),end=Math.min(e,noun.e);
+  if(!(end-start>=180 && e<=pcm.length/16 && vowelRatio(pcm,start,end)>=VOWEL_IE.iMin)) return null;
+  let core=0,tail=0;
+  for(let i=Math.round(s*16);i+320<=pcm.length;i+=160){
+    let energy=0;
+    for(let j=i;j<i+320;j++) energy+=pcm[j]*pcm[j];
+    if(i+320<=e*16) core=Math.max(core,energy);
+    else if(i>=(e+100)*16) tail=Math.max(tail,energy);
+  }
+  return core>0 && tail<core/16 ? candidate : null;
+}
+
 async function listenVosk(expect, alsoOk=[]){
   stopRec();
   const cue=curCue, either=/(^| )ou( |$)/.test(normalise(cue||""));
@@ -4915,6 +4953,17 @@ async function listenVosk(expect, alsoOk=[]){
     return Object.assign(base,{status:"silence", heard:[], ok:false, reason:"no answer", speech:cap.status!=="silence"});
   }
   let v=judge(text, expect, [], alsoOk, {raw});
+  if(!v.ok && expect.at(-1)==="fille"){
+    const replay=await recheckFille(raw,expect,allW,cap.all,gram,sound);
+    if(replay){
+      const checked=judge(replay,expect,[],alsoOk,{raw:replay});
+      if(checked.ok){
+        trace("Full label confirmed on second pass: "+raw+" -> "+replay);
+        text=replay;
+        v={...checked,reason:"girl label confirmed on second pass"};
+      }
+    }
+  }
   if(!v.ok && raw.endsWith("une classe")){
     const replay=await recheckPausedLabel(raw,expect,allW,cap.all,gram,sound);
     if(replay){
@@ -10884,6 +10933,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-14.v2.55"></script>
+<script src="shell.js?v=2026-12-14.v2.56"></script>
 </body>
 </html>
