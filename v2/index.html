@@ -267,10 +267,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-15.v2.58">
-<link rel="preload" as="script" href="people.js?v=2026-12-15.v2.58">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-15.v2.59">
+<link rel="preload" as="script" href="people.js?v=2026-12-15.v2.59">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-15.v2.58">
+<link rel="preload" as="script" href="shell.js?v=2026-12-15.v2.59">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -441,15 +441,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-15.v2.58"></script>
-<script src="people.js?v=2026-12-15.v2.58"></script>
+<script src="course/all.js?v=2026-12-15.v2.59"></script>
+<script src="people.js?v=2026-12-15.v2.59"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-15.v2.58";      // must equal version.json
+const APP_VERSION="2026-12-15.v2.59";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -2348,7 +2348,13 @@ function flushBackup(){
   backupUsersIDB();
 }
 function requestBackup(){
-  if(!backupTimer) backupTimer=setTimeout(flushBackup,750);
+  if(!backupTimer) backupTimer=setTimeout(backupBetweenCues,750);
+}
+function backupBetweenCues(){
+  // Progress is already in localStorage. Parsing all learner profiles for
+  // the secondary snapshot can wait until the current cue has finished.
+  if(CUT.src && !document.hidden) backupTimer=setTimeout(backupBetweenCues,150);
+  else flushBackup();
 }
 addEventListener("pagehide",flushBackup);
 document.addEventListener("visibilitychange",()=>{if(document.hidden) flushBackup();});
@@ -3071,9 +3077,16 @@ async function lessonLoad(){
    nobody sees, a few at a time, each group kept for a few frames so that the figures' clock (people.js tick) draws each motion's first
    frames, then taken away. The first time a figure moves it costs the phone a long frame; here those frames fall before anything is said.
    The loading screen says "Getting the pictures ready" while it lasts. */
+const warmedPictures=new Set();
 async function warmPictures(quiet){      // quiet: the loading screen's bar and words are another's (the clips coming in)
   const t0=performance.now(), seen=new Set(), todo=[]; let n=0;
-  const add=(key, make)=>{ if(seen.has(key)) return; seen.add(key); todo.push(make); };
+  const add=(key, make)=>{ if(seen.has(key) || warmedPictures.has(key)) return;
+    seen.add(key);
+    todo.push(()=>{
+      const node=make();
+      if(node && warmedPictures.size<1000) warmedPictures.add(key);
+      return node;
+    }); };
   const fig=(who, act, opt)=>{ if(who && act && window.PICS && PICS.action) add("fig|"+who+"|"+act+"|"+JSON.stringify(opt||{}), ()=>actPicture(who, act, opt||{})); };
   try{
     // Pierre's and Sylvie's own pictures, by name: the introduction before Lesson 1 and every scene of two (sceneOf "L" / "R") draw them so
@@ -3135,7 +3148,7 @@ async function warmPictures(quiet){      // quiet: the loading screen's bar and 
     for(let i=0;i<todo.length;i+=8){      // eight at a time: built, shown to the figures' clock for a few frames, taken away
       for(const make of todo.slice(i, i+8)){ try{ const g=document.createElementNS(svgNS, "g"), x=make(); if(x){ g.appendChild(x); svg.appendChild(g); n++; } }catch(e){} }
       if(todo.length>24 && LOADING.on && !quiet){ try{ SPLASH.progress(Math.min(0.98, (i+8)/todo.length), "Getting the pictures ready"); }catch(e){} }
-      await frames(4); svg.replaceChildren(); }
+      await frames(2); svg.replaceChildren(); }
     svg.remove();
   }catch(e){ trace("FAULT pictures drawn ahead: "+e.message); try{ const o=document.getElementById("warmPics"); if(o) o.remove(); }catch(_){} }
   trace("pictures of the run drawn ahead, before its first clip: "+n+" ("+Math.round(performance.now()-t0)+" ms)");
@@ -3916,7 +3929,15 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
   if(whole.length===1 && t.length===1 && said.length===1 && said[0]!==target && VOCAB[target] && VOCAB[target].kind!=="person" && VOCAB[said[0]].kind!=="person")
     return {ok:false, reason:"said \""+VOCAB[said[0]].name+"\" for \""+VOCAB[target].name+"\""};
 
-  if(whole.length===1 && ["OUI","NON"].includes(expect[0]) && said.some(n=>VOCAB[n]?.kind==="number"))
+  // The optional full sentence must get the same article correction
+  // as the short answer, including when "un" also parses as a number.
+  if(whole.length===2 && ["UN","UNE","LE","LA"].includes(whole[0]) &&
+     t.length===3 && SLOT.CEST.includes(t[0]) &&
+     alsoOk.some(a=>a.length===3 && a[0]==="CEST" && a[1]===whole[0] && a[2]===target) &&
+     (VOCAB[target]?.accept.includes(t[2]) || nameOf(t[2])?.n===target) &&
+     ["un","une","le","la"].includes(t[1]) && !SLOT[whole[0]]?.includes(t[1]))
+    return {ok:false,reason:'said "'+t[1]+'" for "'+whole[0].toLowerCase()+'"'};
+  if(whole.length===1 && ["OUI","NON"].includes(expect[0]) && t.length===1 && said.some(n=>VOCAB[n]?.kind==="number"))
     return {ok:false,reason:"expected oui or non, heard a number"};
   if(whole.length===1 && VOCAB[target]?.kind==="number" && t.length>1)
     return {ok:false,reason:"expected just the total"};
@@ -4038,7 +4059,7 @@ let KEEP_THIS=false;
 async function keepClip(audio){
   if(!S.settings.keepAudio && !KEEP_THIS) return null;       // KEEP_THIS (.24): an answer of a sound-pair task is always kept, so that it can be ruled on from the recording
   const id=USERS.current+"_c"+Date.now().toString(36)+"-"+(clipSeq++);      // the user's id first: whose recording it is
-  try{ await clipStore("put", id, LISTENER.wav(audio)); SESSION.clips.push(id); if(SESSION.clips.length%10===0) pruneClips(USERS.current, CLIP_CAP); return id; }catch(e){ return null; }
+  try{ await clipStore("put", id, LISTENER.wav(audio)); SESSION.clips.push(id); if(SESSION.clips.length%20===0) pruneClips(USERS.current, CLIP_CAP); return id; }catch(e){ return null; }
 }
 /* Every answer is recorded, whichever recogniser judges it (Jon 9 Nov: "the real audio of what happened is the ground truth").
    While Chrome's recogniser listens, the app records the same microphone in parallel. Some phones may not allow two
@@ -4084,7 +4105,48 @@ async function clipStore(op, key, val){
     q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error);
   });
 }
-const CLIP_CAP = 250;
+// Longer lessons can have over 400 spoken turns. Keep a bounded local
+// history per profile and prioritise mistakes when a run exceeds it.
+const CLIP_CAP=512;
+function selectRecordings(ids,log,limit){
+  const unique=[...new Set(ids)];
+  if(unique.length<=limit) return new Set(unique);
+  const important=new Set(log.filter(e=>e.result!=="correct" || e.selfCorrected ||
+    e.unsure).map(e=>e.clip));
+  const keep=new Set(unique.filter(id=>important.has(id)).slice(-Math.ceil(limit/2)));
+  for(let i=unique.length-1;i>=0 && keep.size<limit;i--) keep.add(unique[i]);
+  return new Set(unique.filter(id=>keep.has(id)));
+}
+function canModelAnswer(r){
+  return r.ok && r.clip && !r.selfCorrected && !r.unsure && !r.soundRetry;
+}
+function safeModelClip(id){
+  return !S.log.some(e=>e.clip===id && (e.selfCorrected || e.unsure || e.result!=="correct"));
+}
+async function exportRecordings(ids){
+  const clips={};
+  // Release the raw batches as we go instead of holding every WAV twice.
+  for(let i=0;i<ids.length;i+=16){
+    const batch=ids.slice(i,i+16);
+    try{
+      const all=await clipStore("getMany",batch);
+      for(const id of batch){
+        if(!all[id]) continue;
+        const u=new Uint8Array(all[id]);
+        let encoded;
+        if(u.toBase64) encoded=u.toBase64();
+        else{
+          let raw="";
+          for(let j=0;j<u.length;j+=0x8000) raw+=String.fromCharCode(...u.subarray(j,j+0x8000));
+          encoded=btoa(raw);
+        }
+        clips[id]="data:audio/wav;base64,"+encoded;
+      }
+    }catch(e){ trace("FAULT reading saved audio: "+e.message); }
+  }
+  return clips;
+}
+
 async function pruneClips(uid=USERS.current, cap=CLIP_CAP){
   try{
     const keys=await clipStore("keys"), pref=uid+"_c";
@@ -4094,9 +4156,10 @@ async function pruneClips(uid=USERS.current, cap=CLIP_CAP){
     try{ (S.ownClips||[]).forEach(x=>x && x.id && protect.add(x.id)); (S.jeClips||[]).forEach(x=>x && x.id && protect.add(x.id)); }catch(e){}
     const tsOf=k=>parseInt(k.slice(pref.length).split("-")[0].slice(0,8),36)||0;
     const droppable=mine.filter(k=>!protect.has(k)).sort((a,b)=>tsOf(a)-tsOf(b) || (a<b?-1:a>b?1:0));
-    const over=droppable.length - cap;
+    const keep=selectRecordings(droppable,S.log,cap);
+    const over=droppable.length - keep.size;
     if(over<=0) return 0;
-    return await clipStore("delMany", droppable.slice(0, over));
+    return await clipStore("delMany", droppable.filter(id=>!keep.has(id)));
   }catch(e){ return 0; }
 }
 // Vosk's output, judged like any transcript; "[unk]" (something outside the course's phrases) at the very start or end is
@@ -4665,20 +4728,31 @@ async function countRecheck(text,expect,words,pcm,gap,gram){
      first.some((w,i)=>w!==numberWords[i?i+2:1]) || words.length!==first.length) return null;
   const left=words[0].e,right=words[1].s;
   if(right-left<140 || right-left>850) return null;
-  const rate=.85;
-  const slower=new Float32Array(Math.floor((pcm.length-1)/rate));
-  for(let i=0;i<slower.length;i++){
-    const j=i*rate,k=Math.floor(j);
-    slower[i]=pcm[k]+(pcm[k+1]-pcm[k])*(j-k);
+  const complete="un deux "+first.slice(1).join(" ");
+  async function readCount(rate){
+    const slower=new Float32Array(Math.floor((pcm.length-1)/rate));
+    for(let i=0;i<slower.length;i++){
+      const j=i*rate,k=Math.floor(j);
+      slower[i]=pcm[k]+(pcm[k+1]-pcm[k])*(j-k);
+    }
+    const result=await decodeAgain(slower,gram);
+    const second=result?.result?.[1];
+    if(!second || second.word!=="deux" || !(second.conf>=.6) ||
+       second.end-second.start<.09 || result.result.length!==expect.length ||
+       result.text!==complete) return null;
+    const centre=(second.start+second.end)*500*rate;
+    if(!(centre>=left-35 && centre<=right+35)) return null;
+    return {centre,confidence:second.conf};
   }
-  const result=await decodeAgain(slower,gram);
-  const second=result?.result?.[1];
-  if(!second || second.word!=="deux" || second.conf<.8 ||
-     second.end-second.start<.09 || result.result.length!==expect.length ||
-     result.text!=="un deux "+first.slice(1).join(" ")) return null;
-  const centre=(second.start+second.end)*500*rate;
-  if(!(centre>=left-35 && centre<=right+35)) return null;
-  return result.text;
+  const candidate=await readCount(.85);
+  if(!candidate) return null;
+  if(candidate.confidence>=.8) return complete;
+  // A weak but complete reading may be checked once more. Require the
+  // same count, the same acoustic slot and the original confidence floor.
+  const verified=await readCount(.76);
+  if(verified && verified.confidence>=.8 && Math.abs(verified.centre-candidate.centre)<=45)
+    return complete;
+  return null;
 }
 
 // When /s/ is continuous across the boundary, the noun in the general
@@ -8791,7 +8865,8 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   while(document.hidden){ await waitVisible(); r = await askAndListen(t, expect, think, alsoOk); }
   if(r.status==="silence" || r.status==="echo"){   // once more, unscored, in case the microphone failed or heard only the app
     if(r.swamped && !ctx.swampSaid){ ctx.swampSaid=true; await explain(["swamped"]); }      // before asking again: the learner can put the phone down
-    logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, result:(r.status==="echo"?"only the app's own words heard":"silence")+" (repeated, unscored)", heard:r.heard.slice(0,6), ...lx(r), delayed:!!ctx.delayedRec});
+    logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, said:curCue,expected:t.answerUnits.join(" "),reason:r.reason||"",
+              result:(r.status==="echo"?"only the app's own words heard":r.droppedWord?"incomplete transcript":"silence")+" (repeated, unscored)", heard:r.heard.slice(0,6), ...lx(r), delayed:!!ctx.delayedRec});
     r = await askAndListen(t, expect, think, alsoOk);
     while(document.hidden){ await waitVisible(); r = await askAndListen(t, expect, think, alsoOk); }
   }
@@ -8861,11 +8936,11 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
      that gives a course person's name and then "je m'appelle" again with a name of their own ("Je m'appelle Sylvie… je
      m'appelle [own name]") is still an error, marked self-corrected (its correction is the same: never a model learner). */
   // (.91) a right "Je V." of the learner's own figure: its recording kept as this learner's model of that sentence (jeRecording)
-  if((jeOwn(t) || jeRep(t) || tuOwn(t) || tuRep(t)) && r.status==="heard" && r.ok && r.clip){ const a=answerUnits(t).join(" ").trim();      // (.94) and a right "Tu V." said to Marie
+  if((jeOwn(t) || jeRep(t) || tuOwn(t) || tuRep(t)) && r.status==="heard" && canModelAnswer(r)){ const a=answerUnits(t).join(" ").trim();      // (.94) and a right "Tu V." said to Marie
     S.jeClips=(S.jeClips||[]).filter(x=>x.id!==r.clip).concat([{id:r.clip, t:new Date().toISOString(), task:t.id, answer:a}]).slice(-8); trace("je-answer recording kept as this learner's model of \""+a+"\": "+r.clip); }
   if(isOwnName(t) && r.status==="heard"){
     // (never an answer "believed" after the same course name three times: it may say that name)
-    if(r.ok && r.clip && !/three times running/.test(r.reason||"")){ S.ownClips=(S.ownClips||[]).filter(x=>x.id!==r.clip).concat([{id:r.clip, t:new Date().toISOString(), task:t.id, frame:ownFrame((t.answerUnits||[]).join(" "))}]).slice(-6); trace("own-name recording kept as this learner's model: "+r.clip); }
+    if(canModelAnswer(r) && !/three times running/.test(r.reason||"")){ S.ownClips=(S.ownClips||[]).filter(x=>x.id!==r.clip).concat([{id:r.clip, t:new Date().toISOString(), task:t.id, frame:ownFrame((t.answerUnits||[]).join(" "))}]).slice(-6); trace("own-name recording kept as this learner's model: "+r.clip); }
     if(!r.ok && r.otherName && selfCorrectedOwn(r)){ r={...r, selfCorrected:true, reason:(r.reason||"")+"; then \"je m'appelle\" again with a name of their own (self-corrected)"}; }
   }
   if(uncertainImitation(t,r)){
@@ -8933,7 +9008,7 @@ function ownClipCandidates(task){
   const want = task ? ownFrame((task.answerUnits||[]).join(" ")) : null;
   const ids=(S.ownClips||[]).filter(x=>!want || x.frame===want).map(x=>x.id).reverse();
   for(let i=(S.log||[]).length-1;i>=0;i--){ const e=S.log[i]; if(e && e.clip && e.result==="correct" && e.cue==="you" && OWN_LEAD_RE.test(e.expected||"") && (!want || ownFrame(e.expected)===want) && !/three times running/.test(e.reason||"") && !ids.includes(e.clip)) ids.push(e.clip); }
-  return ids.filter(id=>String(id).startsWith(USERS.current+"_"));
+  return ids.filter(id=>String(id).startsWith(USERS.current+"_") && safeModelClip(id));
 }
 // where the speech is in a recording (20 ms frames over a threshold from its own quiet and loud parts)
 function speechSpan(buf){
@@ -9095,7 +9170,7 @@ const tuRep = it => { if(!it || !it.at || it.at==="you") return false; const a=a
 async function jeRecording(task){
   audioUnlock(); if(!actx) return null;
   const want=answerUnits(task).join(" ").trim();
-  for(const x of (S.jeClips||[]).filter(x=>x.answer===want).reverse().slice(0,4)){
+  for(const x of (S.jeClips||[]).filter(x=>x.answer===want && safeModelClip(x.id)).reverse().slice(0,4)){
     let raw=null; try{ raw=await clipStore("get", x.id); }catch(e){} if(!raw) continue;
     let buf=null; try{ const u=raw instanceof Uint8Array ? raw : new Uint8Array(raw); buf=await actx.decodeAudioData(u.buffer.slice(u.byteOffset, u.byteOffset+u.byteLength)); }catch(e){ continue; }
     const seg=speechSpan(buf); if(!seg || seg.dur<0.4 || seg.dur>3.0 || seg.peak<0.01) continue;
@@ -10787,13 +10862,15 @@ async function saveRun(){
   const clipIds = [];
   for(const e of outLog){ if(e.clip) clipIds.push(e.clip); if(e.modelClip) clipIds.push(e.modelClip); }
   for(const id of SESSION.clips) clipIds.push(id);
-  const wantClips = new Set([...new Set(clipIds)].slice(-CLIP_CAP));
-  let clips={}; try{ const all=await clipStore("getMany", [...wantClips]); for(const [k,v] of Object.entries(all)){ if(!wantClips.has(k)) continue; let b=""; const u=new Uint8Array(v); for(let i=0;i<u.length;i+=0x8000) b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); clips[k]="data:audio/wav;base64,"+btoa(b); } }catch(e){}
+  const wantClips=selectRecordings(clipIds,outLog,CLIP_CAP);
+  const clips=await exportRecordings([...wantClips]);
   let shell = null; try{ const raw = localStorage.getItem("frDIv2.g."+USERS.current); if(raw) shell = JSON.parse(raw); }catch(e){}
   const meta={app:APP_VERSION, user:{id:USERS.current, name:currentUser().name}, savedAt:new Date().toISOString(), listener: null, engine:S.settings.engine, ua:navigator.userAgent};
   const touched=[...new Set(outLog.map(e=>e.ex).filter(Boolean))];
   // the app's own fault report for this session: anything a learner would notice, found without anyone reporting it
   const faults=[];
+  const missing=new Set(clipIds.filter(id=>!clips[id]));
+  if(missing.size) faults.push("Missing recordings in export: "+missing.size);
   outTrace.forEach(e=>{
     if(/FAULT/.test(e.ev)) faults.push(e.t.slice(11,19)+" "+(e.task||"")+" "+e.ev);
     const m=/green border (\d+) ms after the cue ended/.exec(e.ev); if(m && +m[1]>150) faults.push(e.t.slice(11,19)+" "+(e.task||"")+" SIGNAL LATE: green border "+m[1]+" ms after the teacher stopped (target 0)");
@@ -10997,6 +11074,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-15.v2.58"></script>
+<script src="shell.js?v=2026-12-15.v2.59"></script>
 </body>
 </html>
