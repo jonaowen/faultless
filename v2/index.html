@@ -267,10 +267,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-15.v2.57">
-<link rel="preload" as="script" href="people.js?v=2026-12-15.v2.57">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-15.v2.58">
+<link rel="preload" as="script" href="people.js?v=2026-12-15.v2.58">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-15.v2.57">
+<link rel="preload" as="script" href="shell.js?v=2026-12-15.v2.58">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -441,15 +441,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-15.v2.57"></script>
-<script src="people.js?v=2026-12-15.v2.57"></script>
+<script src="course/all.js?v=2026-12-15.v2.58"></script>
+<script src="people.js?v=2026-12-15.v2.58"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-15.v2.57";      // must equal version.json
+const APP_VERSION="2026-12-15.v2.58";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -1513,6 +1513,47 @@ const defaults = () => ({stateVer:12, courseRev:200, firstUnit:25, secondUnit:27
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
 const SESSION = {start:new Date().toISOString(), clips:[]};
+// Keep only boundaries in the learner's own saved record. The rolling log,
+// trace and clip store already contain the responses on both sides of a reload.
+function practiceReplay(){
+  return !!(window.SHELL?.G?.replay || window.SHELL?.G?.again);
+}
+function resumeHistory(){
+  const old=S.openLesson;
+  const nav=performance.getEntriesByType?.("navigation")?.[0]?.type || "unknown";
+  const age=Date.parse(SESSION.start)-Date.parse(old?.from);
+  if(old?.id===LESSONS[S.lesson]?.id && age>0 && age<3*60*60e3 &&
+     !S.trace.some(x=>x.t>=old.from && /^saved run file:/.test(x.ev))){
+    SESSION.continuedFrom=old.from;
+    trace("resuming "+old.id+" from "+old.version+" after "+nav);
+  }
+  trace("page opened "+APP_VERSION+" "+nav+(document.wasDiscarded?" discarded":""));
+}
+function beginLessonRecord(lesson){
+  if(practiceReplay()) return;
+  const old=S.openLesson;
+  S.openLesson={id:lesson.id,version:APP_VERSION,from:SESSION.continuedFrom || SESSION.start};
+  if(old?.id===lesson.id) S.openLesson.attempt=old.attempt;
+  save();
+}
+function resumeExerciseRecord(ex){
+  if(practiceReplay() || S.openLesson?.id!==ctx.lesson) return;
+  const last=S.openLesson.attempt;
+  if(last?.id===ex.id && last.h===ex.h && Number.isFinite(Date.parse(last.start))){
+    ctx.attemptStart=last.start;
+    ctx.priorFirst=new Set();
+    ctx.priorErrors=new Set();
+    for(const e of S.log){
+      if(e.ex!==ex.id || e.t<last.start || e.delayed || e.perfectRun) continue;
+      if(e.first) ctx.priorFirst.add(e.task);
+      if(e.selfCorrected) (ctx.repairs ||= new Set()).add(e.task);
+      if(e.result==="ERROR" && e.task && !/^lead/i.test(e.phase)) ctx.priorErrors.add(e.task);
+    }
+    trace("resumed "+ex.id+" with "+ctx.priorFirst.size+" first answers already scored");
+  }else{
+    S.openLesson.attempt={id:ex.id,h:ex.h,start:new Date().toISOString()};
+  }
+}
 function _isObj(x){ return !!x && typeof x==="object" && !Array.isArray(x); }
 function _sanitizeState(st){
   const def=defaults();
@@ -2912,7 +2953,7 @@ function unitClips(ex){
       else urls.add(LEARNER_CLIP(say(it.cueVoice, it.questionUnits))); }
     if(Array.isArray(it.cueVoices) && it.questionUnits.length){ it.questionUnits.forEach((u, idx)=>{ const v=it.cueVoices[idx]; if(v && v!=="teacher") urls.add(LEARNER_CLIP(say(v, [u]))); }); }
     if(it.introOnly) urls.add(LEARNER_CLIP(answerUnits(it).join(" ")));
-    const cv=it.answerUnits && corrVoiceOf(it.answerUnits.join(" "), it); if(cv) warmModel(urls,cv,it.answerUnits); })); }catch(e){}
+    const cv=it.answerUnits && corrVoiceOf(it.answerUnits.join(" "), it); if(cv) urls.add(LEARNER_CLIP(say(cv, it.answerUnits))); })); }catch(e){}
   try{ ex.parts.forEach(p=>p.items.forEach(it=>{ const a=(it.answerUnits||[]).join(" ").trim();      // (.91, .126 F-07) the line Marie corrects "Je/J' ..." and "Tu ..." with (corrModel jeOwn/tuOwn: "Répète : ...")
     if(!a || isOwnName(it) || /^R[ée]p[èe]te\b/.test((it.questionUnits||[]).join(" "))) return;
     const isJ = /^(?:Je |J')/.test(a) && !vocJeBy(a, it);
@@ -9769,7 +9810,7 @@ async function runExercise(li, ei){
   /* (next) a board of four lines at full letter size needs room over Marie's head: in an exercise that has one, a row of one or two cards is
      drawn a little lower in height (166 for 190), and the board starts higher. Places in the row and what is shown do not change. */
   BOARD_TALL = ex.parts.some(p=>p.items.some(it=>it.board && String(it.board.text||"").split("\n").length>=4));
-  S.lesson=li; S.ex=ei; save();
+  S.lesson=li; S.ex=ei; resumeExerciseRecord(ex); save();
   curSceneKey=null;
   const errOut = {};
   const replay=window.SHELL?.G?.replay;
@@ -9800,10 +9841,11 @@ function stepFiveIds(parts, errors, targeted){
 }
 
 async function exerciseRuns(ex, anchor, onlySet=null, errOut=null){
-  const firstSeen=new Set(), errorsByTask=errOut||{};
+  const firstSeen=new Set(ctx.priorFirst), errorsByTask=errOut||{};
+  for(const id of ctx.priorErrors||[]) errorsByTask[id]=1;
   const targeted=!!(onlySet?.size || ctx.delayedRec);
   const run=onlySet?.size ? {only:onlySet} : "first";
-  const hadError=await runParts(ex.parts,{run,firstSeen,errorsByTask,anchor});
+  const hadError=await runParts(ex.parts,{run,firstSeen,errorsByTask,anchor}) || !!ctx.priorErrors?.size;
   if(hadError){
     const only=stepFiveIds(ex.parts,errorsByTask,targeted);
     if(only.size){
@@ -10184,6 +10226,7 @@ async function endScreen(){
   await ding(true);
   await sleep(1200);
   document.getElementById("tick").style.opacity=0;
+  if(!practiceReplay()) delete S.openLesson;
   S.doneDay=dayKey(); save(); trace("lesson finished: Lesson "+(S.lesson+1)); UI.haptic("done");
   if(window.SHELL) try{ SHELL.lessonDone(); }catch(e){ trace("FAULT shell lesson complete: "+e.message); }      // (next) the lesson-complete screen, over the home that showPlay brings
   showPlay(true);
@@ -10648,6 +10691,7 @@ document.getElementById("playBtn").onclick=async ()=>{
     else { lesson.exercises.forEach(e=>delete S.finished[e.id]); S.ex=0; }        // the last lesson there is: replay it
     save();
   }
+  beginLessonRecord(lesson);
   lessonTag(); UI.progStart(lesson);
   CLIPS.on=true;      // (speed) from here on a clip asked of the site is a fault in the trace
   try{ await main(); } catch(e){ if(e!==LOAD_CANCEL) throw e; running=false; SHELL.cancelStart(); } finally { running=false; CLIPS.on=false; whenIdle(()=>{ LESSON_SET.ready=lessonAhead(); }); }      // (speed, stage 2) the next run's plan, read in on Home
@@ -10725,8 +10769,8 @@ $("btnReset").onclick=()=>{ if(running) return; const keep=S.settings; S=default
    recover the most recent sitting from S.log/S.trace and its IndexedDB clips, and always include the shell record (frDIn.g.<user>). */
 async function saveRun(){
   const allLog = S.log || [], allTrace = S.trace || [];
-  let logFrom = SESSION.start, traceFrom = SESSION.start, recovered = false;
-  if(!allLog.some(e=>e.t>=SESSION.start && e.ex) && allLog.length){
+  let logFrom=SESSION.continuedFrom || SESSION.start, traceFrom=logFrom, recovered=!!SESSION.continuedFrom;
+  if(!recovered && !allLog.some(e=>e.t>=SESSION.start && e.ex) && allLog.length){
     let k = allLog.length - 1;
     const tEnd = Date.parse(allLog[k].t) || Date.now();
     while(k > 0 && (allLog.length - k) < 600){
@@ -10932,7 +10976,7 @@ READY=true; function showCourseIncomplete(){ try{ SPLASH.done(); }catch{}
 }
 if(window.__COURSE_INCOMPLETE){ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", showCourseIncomplete); else showCourseIncomplete(); }
 if(!window.__COURSE_INCOMPLETE){
-load(); startListenerLoad(); renderVoiceSelect(); renderPanel(); rest(); lessonHead(false); UI.layout(); UI.fonts();
+load(); resumeHistory(); startListenerLoad(); renderVoiceSelect(); renderPanel(); rest(); lessonHead(false); UI.layout(); UI.fonts();
 }
 // asked once, at the very start of the course; changeable in the tester panel. First name (typed), then gender (pictures).
 function cleanName(v){ return String(v||"").replace(/[^\p{L}\p{M}' \-]/gu," ").replace(/\s+/g," ").trim().slice(0,30); }
@@ -10953,6 +10997,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-15.v2.57"></script>
+<script src="shell.js?v=2026-12-15.v2.58"></script>
 </body>
 </html>

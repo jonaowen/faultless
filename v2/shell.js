@@ -344,7 +344,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
       S.lesson=T; S.ex=0; LESSONS[T].exercises.forEach(x=>{ delete S.finished[x.id]; });
       logEntry({result:"LESSON AGAIN: Lesson "+(T+1)+(kind==="again" ? " (the learner's own choice)" : kind==="back" ? " (a step back before Lesson "+(T+2)+")" : kind==="warm" ? " (a warm-up after days away)" : " (once more: below "+RULES.PASS_MARK+" %)"), heard:[]}); save(); }
     const Li=T!=null?T:natural();
-    const continuing=G.cur?.lesson===LESSONS[Li].id && closingCheck(LESSONS[Li]) && !G.replay;
+    const continuing=G.cur?.lesson===LESSONS[Li].id && (closingCheck(LESSONS[Li]) || S.openLesson?.id===G.cur.lesson) && !G.replay;
     G.cur={lesson:LESSONS[Li].id, t0:continuing?G.cur.t0:new Date().toISOString(), kind, p0:G.points, fromStart: S.ex===0 && !LESSONS[Li].exercises.some(x=>S.finished[x.id])}; pendingAgain=null; store(); }, true);
 
   /* ---- the percentage, from the log (GAMIFICATION.md section 4) ---- */
@@ -364,7 +364,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
   const lessonPerfect = L=>L.exercises.every(x=>G.ex[x.id] && G.ex[x.id].g);
   const RUN={ex:[]};      // what this run of a lesson (or this replay) has earned, exercise by exercise
   { const ed0=UI.exerciseDone; UI.exerciseDone=function(){ const r=ed0.apply(this, arguments); if(G.again?.review) return r;
-      try{ const L=LESSONS[S.lesson], X=L.exercises[S.ex], t0=[exT0, G.cur&&G.cur.t0||""].sort().pop(), res=exResult(X.id, t0), rec=G.ex[X.id]; let p=0;
+      try{ const L=LESSONS[S.lesson], X=L.exercises[S.ex], t0=ctx?.attemptStart || [exT0, G.cur&&G.cur.t0||""].sort().pop(), res=exResult(X.id, t0), rec=G.ex[X.id]; let p=0;
         if(!rec){ p = res.perfect ? RULES.POINTS_PERFECT_FIRST : 0; G.ex[X.id]={g:res.perfect, f:res.perfect?"p":"e", n:1, d:dayOf()}; }
         else { rec.n++; if(!rec.g && res.perfect){ p=RULES.POINTS_PERFECT_REPAIR; rec.g=true; rec.r=dayOf(); } }
         if(!G.replay && !(G.again && !RULES.AGAIN_FILLS_RINGS)){ const dd=G.days[dayOf()]||(G.days[dayOf()]={n:0, firstEnd:"", full:false}); if(dd.xl!==L.id) dd.xp=0; dd.xl=L.id; dd.xp=(dd.xp||0)+1; }      // the inner ring fills as today's lesson goes on
@@ -2148,15 +2148,64 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
   function textSize(){ document.documentElement.dataset.text=String(UI.pref.text||1); }
 
   /* ---- offline and updates: a service worker keeps the app on the phone; a newer version on the site is offered, never forced in a lesson ---- */
-  function offline(){ if(!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+  let newer="", checking=false;
+  function idleHome(){
+    return !document.hidden && !running && !$("play").hidden &&
+      !$("play").classList.contains("afterDemo") && !document.body.classList.contains("inLesson");
+  }
+  function hideUpdate(){
+    $("upd").hidden=true;
+    $("upd").replaceChildren();
+  }
+  function offline(){
+    if(!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+    $("playBtn").addEventListener("click",hideUpdate,true);
+    let registration;
+    const check=()=>{
+      if(!idleHome()) return;
+      if(registration) registration.update().catch(()=>{});
+      checkVersion();
+    };
+    document.addEventListener("visibilitychange",check);
+    setInterval(check,30*60e3);
     checkVersion();
-    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{ const check=()=>{ try{ Promise.resolve(reg.update()).catch(()=>{}); }catch(e){} checkVersion(); };
-      document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") check(); }); setInterval(check, 30*60e3); }).catch(e=>{ try{ trace("service worker not registered: "+e.message); }catch(x){} }); }
-  let newer="";
-  function checkVersion(){ fetch("version.json", {cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{ if(v && v.version && v.version!==APP_VERSION){ newer=v.version; offerUpdate(); } }).catch(()=>{}); }
-  function offerUpdate(){ if(!newer || document.body.classList.contains("inLesson") || running) return; const t=$("upd"); t.innerHTML=`<div>${ic("redo")}<span><b>A new version is ready</b><small>Your place and record are kept.</small></span></div><button class="btn" id="updGo">Update</button>`; t.hidden=false;
-    $("updGo").onclick=()=>{ tick(); const u=new URL(location.href); u.searchParams.set("v",newer); location.replace(u.href); }; }
-
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"})
+      .then(reg=>{ registration=reg; })
+      .catch(e=>trace("service worker not registered: "+e.message));
+  }
+  function patchNumber(version){
+    const m=/^\d{4}-\d{2}-\d{2}\.v2\.(\d+)$/.exec(version);
+    return m ? Number(m[1]) : -1;
+  }
+  async function checkVersion(){
+    if(checking || !idleHome()) return;
+    checking=true;
+    try{
+      const r=await fetch("version.json",{cache:"no-store"});
+      const v=r.ok && (await r.json())?.version;
+      if(patchNumber(v)>patchNumber(APP_VERSION)){
+        newer=v;
+        offerUpdate();
+      }
+    }catch{}finally{ checking=false; }
+  }
+  function offerUpdate(){
+    if(!newer || !idleHome()) return;
+    const t=$("upd");
+    t.innerHTML=`<div>${ic("redo")}<span><b>A new version is ready</b><small>Your place and record are kept.</small></span></div><button class="btn" id="updGo">Update</button>`;
+    t.hidden=false;
+    const button=$("updGo");
+    button.onclick=()=>{
+      if(!idleHome() || t.hidden || button!==$("updGo")) return;
+      hideUpdate();
+      tick();
+      trace("update selected on Home "+APP_VERSION+" to "+newer);
+      save();
+      const u=new URL(location.href);
+      u.searchParams.set("v",newer);
+      location.replace(u.href);
+    };
+  }
   /* ---- a learner whose record is new: what the page's saved place already says (a phone carried over from the live app, or a tester's
      jump) is entered as passed, without figures, with the points the same rule gives; no run or streak is invented ---- */
   function seed(){ if(!fresh) return; let n=0; const at = S.detour && S.detour.back ? Math.max(S.lesson, S.detour.back.lesson) : S.lesson; /* a learner on a detour (migrate62) is at the place the detour goes back to */ LESSONS.forEach((L,i)=>{ if(allDone(i) || i<at){ let pts=0;
