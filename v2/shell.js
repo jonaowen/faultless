@@ -2231,15 +2231,16 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     function stagger(root){ if(!root || lessMotion()) return; let i=0; for(const c of root.children){ if(c.classList.contains("donefoot") || c.classList.contains("btn") || c.classList.contains("spacer")) continue; c.style.setProperty("--i", Math.min(i++, 12)); } play(root, "mv-stag", 1200); }
     function beneath(){ const vis=[...document.querySelectorAll(".over:not([hidden])")]; if(vis.length) return vis.sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)).pop(); return $("home"); }
     // each layer knows whether it has an entry of its own in the phone's history (o._pushed): the entries are alike, so only their number matters
-    let ignorePop=0, popping=false, tabPushed=false, lessonPushed=false, stale=0;
+    let ignorePop=0, popping=false, tabPushed=false, lessonPushed=false;
     const inLesson=()=>document.body.classList.contains("inLesson");
     /* The phone's history is asked ONE thing at a time: a "back" of ours is done only once the one before it has arrived, and an entry wanted while a
        "back" is still waiting simply takes its place (the entries are alike). Without this, closing a sheet and a screen and starting a lesson in one
        breath (the lesson view's "Do exercise 2 again") left the page on its first entry: the next back, or the lesson's end, would have left the app. */
-    const hq=[]; let hfly=false, hflyT=0;
+    const owner=SESSION.start,hq=[]; let hfly=false, hflyT=0;
     const hrun=()=>{ while(!hfly && hq.length){ const op=hq.shift();
-        if(op==="push"){ try{ history.pushState({ff:1}, ""); }catch(e){} }
-        else { hfly=true; ignorePop++; try{ history.back(); }catch(e){ ignorePop--; hfly=false; continue; }
+        if(op==="push"){ try{ history.pushState({ff:1,owner}, ""); }catch(e){} }
+        else { if(history.state?.owner!==owner || history.length<2) continue;
+          hfly=true; ignorePop++; try{ history.back(); }catch(e){ ignorePop--; hfly=false; continue; }
           clearTimeout(hflyT); hflyT=setTimeout(()=>{ if(hfly){ hfly=false; ignorePop=Math.max(0, ignorePop-1); hrun(); } }, 4000); } } };
     const push=()=>{ if(hq.length && hq[hq.length-1]==="back") hq.pop(); else hq.push("push"); hrun(); return true; };
     const unpush=()=>{ if(hq.length && hq[hq.length-1]==="push") hq.pop(); else hq.push("back"); hrun(); };
@@ -2268,13 +2269,11 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
         inertSync(); if(now){ if(sh._pushed){ sh._pushed=false; if(!popping) unpush(); } } else if(hasBack(sh) && !inLesson()) sh._pushed=push("sheet"); } }).observe(sh, {attributes:true, attributeFilter:["hidden"], attributeOldValue:true});
       // a lesson has an entry of its own while it runs (nothing else of this is at work inside a lesson)
       new MutationObserver(()=>{ const on=inLesson(); if(on && !lessonPushed) lessonPushed=push("lesson"); else if(!on && lessonPushed){ lessonPushed=false; unpush(); } }).observe(document.body, {attributes:true, attributeFilter:["class"]});
-      // an entry left over from before a reload (the lesson was left with the back button) is dropped, so that back on Home leaves the app at once
-      try{ if(history.state && history.state.ff && history.length>1){ stale=6; unpush(); } }catch(e){}
+      try{ if(history.state?.ff) history.replaceState(null,""); }catch{}
       inertSync(); }
     // the phone's back button: closes the sheet, or the top screen by its own button; from Lessons or You, to Home; in a lesson, asks to leave
     window.addEventListener("popstate", ()=>{
-      if(ignorePop>0){ ignorePop--; hfly=false; clearTimeout(hflyT);      // a "back" of ours has arrived; any entry left over from before a reload goes too
-        if(stale>0){ stale--; try{ const live=tabPushed || lessonPushed || [...document.querySelectorAll(".over, #sheet")].some(o=>o._pushed); if(history.state && history.state.ff && history.length>1 && !live) unpush(); else stale=0; }catch(e){ stale=0; } }
+      if(ignorePop>0){ ignorePop--; hfly=false; clearTimeout(hflyT);
         hrun(); return; }
       const press=b=>{ if(b){ popping=true; try{ b.click(); }finally{ popping=false; } } };
       if(inLesson()){ if(lessonPushed){ lessonPushed=push("lesson"); const lv=$("leave"); if(lv) lv.click(); } return; }
@@ -2345,7 +2344,20 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     // Wardrobe's "How you look"); the first name, which Lesson 1 needs, is one field on Lesson 1's card; the two moments wait on Home's rings.
     firstRun();
     let showWho=false; try{ if(sessionStorage.getItem("frDIv2.showWho")==="1"){ sessionStorage.removeItem("frDIv2.showWho"); showWho="pick"; } }catch(e){}
-    if(!who(showWho)) welcome();
+    if(!showWho && SESSION.interrupted && G.next===S.lesson && S.learnerName){
+      const label="Resume Lesson "+(S.lesson+1);
+      const learner=String(S.learnerName);
+      sure({title:label+"?",body:learner+", your answers are saved. Continue from exercise "+(S.ex+1)+".",
+            ok:"Resume",no:"Home"},()=>{
+        if(running || USERS.current!==uid) return;
+        try{ sessionStorage.setItem("frDIv2.chosen","1"); }catch{}
+        trace("resuming directly after browser navigation");
+        $("sheet").hidden=true;
+        $("playBtn").click();
+      });
+      $("askNo").addEventListener("click",()=>who(false));
+      $("sheet").onclick=e=>{if(e.target===$("sheet")) $("askNo").click();};
+    }else if(!who(showWho)) welcome();
     G.lastSeen=new Date().toISOString(); store();
     if(document.readyState==="complete") offline(); else window.addEventListener("load", offline);
     // the first screen is drawn (home, who is learning, the first run's name or the welcome back): the loading screen hands over once the faces are in

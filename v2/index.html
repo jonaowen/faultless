@@ -267,10 +267,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-15.v2.59">
-<link rel="preload" as="script" href="people.js?v=2026-12-15.v2.59">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-15.v2.60">
+<link rel="preload" as="script" href="people.js?v=2026-12-15.v2.60">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-15.v2.59">
+<link rel="preload" as="script" href="shell.js?v=2026-12-15.v2.60">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -441,15 +441,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-15.v2.59"></script>
-<script src="people.js?v=2026-12-15.v2.59"></script>
+<script src="course/all.js?v=2026-12-15.v2.60"></script>
+<script src="people.js?v=2026-12-15.v2.60"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-15.v2.59";      // must equal version.json
+const APP_VERSION="2026-12-15.v2.60";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -1525,6 +1525,10 @@ function resumeHistory(){
   if(old?.id===LESSONS[S.lesson]?.id && age>0 && age<3*60*60e3 &&
      !S.trace.some(x=>x.t>=old.from && /^saved run file:/.test(x.ev))){
     SESSION.continuedFrom=old.from;
+    const attempt=old.attempt;
+    SESSION.interrupted=nav==="back_forward" && !old.left && !practiceReplay() &&
+      !!attempt && attempt.id===LESSONS[S.lesson].exercises[S.ex]?.id &&
+      !S.finished[attempt.id] && Date.parse(SESSION.start)-Date.parse(attempt.start)<30*60*1000;
     trace("resuming "+old.id+" from "+old.version+" after "+nav);
   }
   trace("page opened "+APP_VERSION+" "+nav+(document.wasDiscarded?" discarded":""));
@@ -2634,6 +2638,8 @@ function withholdSpelling(text){
     .some(word=>spokenOnlyWords.test(word));
 }
 const soundHints={
+  chat:"Finish with an open ah sound",
+  chien:"Glide into the nasal vowel after sh",
   fille:"One beat · finish with a quick y",
   chaise:"One beat · finish with a z",
   chaussure:"Two beats · round both vowels",
@@ -2641,6 +2647,10 @@ const soundHints={
 };
 function soundHint(task,verdict){
   if(!verdict || task.id!==verdict.taskId || task.tapTask) return "";
+  const cue=normalise((task.questionUnits||[]).join(" "));
+  if(cue==="compte") return "Count out loud from one";
+  if(cue==="combien") return "Say just the total";
+  if(verdict.reason==="expected oui or non, heard a label") return "Answer yes or no";
   const key=task.expect?.at(-1);
   if(!Object.hasOwn(soundHints,key)) return "";
   const heard=normalise(verdict.heard||"").split(" ").at(-1);
@@ -3199,6 +3209,22 @@ async function clipGap(what){ CLIP.want=what;
   const byClock = actx && CLIP.e && CLIP.e > actx.currentTime-1;      // a clip has just ended; if not (a line said by the phone's own voice), from the moment the line ended
   const w = byClock ? (CLIP.e + CORR_GAP/1000 - 0.03 - actx.currentTime)*1000 - 3 : CORR_GAP - (Date.now()-lastSpeechEnd);
   if(w>0) await sleep(w); }
+// A stale Android outputLatency can count down from several minutes even
+// across fresh contexts. An independent, current audio clock takes priority.
+let lastOutputRestart=-Infinity;
+function needsOutputRestart(output,lat){
+  if(!(lat>STALL_MS)) return false;
+  const now=performance.now();
+  if(heardNow(output).how==="output timestamp" || now-lastOutputRestart<10000){
+    if(!AV.badDelay) trace("Ignoring inconsistent speaker delay of "+Math.round(lat)+" ms");
+    AV.badDelay=true;
+    return false;
+  }
+  AV.badDelay=false;
+  lastOutputRestart=now;
+  return true;
+}
+
 // Delays are in seconds. audioFresh handles genuine device stalls before playback.
 function outputDelay(output){
   const delay=output.outputLatency;
@@ -3231,7 +3257,7 @@ const STALL_MS = 1000;
 async function audioFresh(where){
   if(!actx) return;
   const lat=(actx.outputLatency||0)*1000;
-  if(!(lat>STALL_MS)) return;
+  if(!needsOutputRestart(actx,lat)) return;
   trace(`AUDIO STALL — ${where}: the browser reports the speaker ${Math.round(lat)} ms behind the audio clock; starting the audio again`);
   let fresh=null;
   try{ fresh=new (window.AudioContext||window.webkitAudioContext)(); if(fresh.state!=="running") await Promise.race([fresh.resume(), sleep(600)]); }catch(e){}
@@ -3937,6 +3963,9 @@ function judge(text, expect, echoes=[], alsoOk=[], heard={}){      // heard.raw 
      (VOCAB[target]?.accept.includes(t[2]) || nameOf(t[2])?.n===target) &&
      ["un","une","le","la"].includes(t[1]) && !SLOT[whole[0]]?.includes(t[1]))
     return {ok:false,reason:'said "'+t[1]+'" for "'+whole[0].toLowerCase()+'"'};
+  if(whole.length===1 && ["OUI","NON"].includes(expect[0]) &&
+     /(?:^| )(?:un|une) [a-z]/.test(normalise(heard.raw||text)))
+    return {ok:false,reason:"expected oui or non, heard a label"};
   if(whole.length===1 && ["OUI","NON"].includes(expect[0]) && t.length===1 && said.some(n=>VOCAB[n]?.kind==="number"))
     return {ok:false,reason:"expected oui or non, heard a number"};
   if(whole.length===1 && VOCAB[target]?.kind==="number" && t.length>1)
@@ -4369,6 +4398,27 @@ function _fftPow(audio, s0, L, N){
   for(let k=0; k<=N>>1; k++) pw[k] = re[k]*re[k] + im[k]*im[k];
   return pw;
 }
+// Seek a second sign of uncertainty before requesting a slower model.
+// Use only weak decodes of une fille. This cannot accept a rejected answer.
+function uncertainTail(pcm,word){
+  if(!pcm || !(word.e>word.s)) return false;
+  const frames=[];
+  let peak=0;
+  const end=Math.min(pcm.length,Math.round((word.e+160)*16));
+  for(let i=Math.max(0,end-16000,Math.round((word.s-60)*16));i+400<=end;i+=160){
+    const power=_fftPow(pcm,i,400,512);
+    let level=0,mid=0,high=0;
+    for(let k=5;k<=89;k++){
+      if(k<51) level+=power[k];
+      if(k>=19 && k<49) mid+=power[k];
+      if(k>=58) high+=power[k];
+    }
+    peak=Math.max(peak,level);
+    frames.push({level,mid,high});
+  }
+  const tail=frames.filter(f=>f.level>.02*peak).slice(-8);
+  return tail.length===8 && tail.filter(f=>f.mid<6*f.high).length>=5;
+}
 function vowelUneRescue(text, expect, allW, audio){
   if(!text || !audio || !allW || !allW.length || !Array.isArray(expect)) return null;
   if(expect.length < 2 || !expect.includes("UNE") || expect.includes("UN")) return null;
@@ -4501,7 +4551,23 @@ function vowelChatChienRescue(text, expect, allW, audio){
   F1.sort((a,b)=>a-b); F2.sort((a,b)=>a-b);
   const med=a=>{ const m=a.length>>1; return a.length%2 ? a[m] : (a[m-1]+a[m])/2; };
   const f1Min=(F1.length >= 4 ? F1[1] : F1[0]), f1Med=med(F1), f2Med=med(F2), f2P75=F2[Math.min(F2.length-1, Math.floor(0.75*F2.length))], ratio=f2Med/f1Med;
-  if((f1Min >= 420 && f2Med <= 1660 && f2P75 <= 1760 && ratio <= 2.75) || (f1Med >= 630 && f2Med <= 2000 && f2P75 <= 2100 && ratio <= 2.85)){
+  // An isolated high LPC estimate can hide a sustained open /a/.
+  // Require the complete article/frame and check spectral energy independently
+  // over the vowel onset. The /j/ of chien has strong upper-band energy.
+  let confirmedChat=false;
+  if(/^(?:c'est )?un chien$/.test(text) && ws.join(" ")===text &&
+     F1.length>=8 && f1Med>=420 && f2Med<1800 &&
+     F1.filter(f=>f<380).length<=2 && F2.filter(f=>f<1700).length>=4){
+    const onset=cand.filter(c=>c[1]>=.35*vPeak).slice(0,10);
+    const band=(k,lo,hi)=>{
+      let power=1e-12;
+      for(let f=lo;f<hi;f+=80) power+=goertzel(k,f);
+      return power;
+    };
+    const strength=onset.map(([k])=>10*Math.log10(band(k,560,1560)/band(k,1680,2520)));
+    confirmedChat=strength.length>=8 && med(strength.sort((a,b)=>a-b))>=8;
+  }
+  if(confirmedChat || (f1Min >= 420 && f2Med <= 1660 && f2P75 <= 1760 && ratio <= 2.75) || (f1Med >= 630 && f2Med <= 2000 && f2P75 <= 2100 && ratio <= 2.85)){
     const fixed=got.slice(); fixed[gi]="chat";
     return {text:fixed.join(" "), f1Min:Math.round(f1Min), f2Med:Math.round(f2Med), f2P75:Math.round(f2P75), ratio:+ratio.toFixed(2)};
   }
@@ -5220,6 +5286,19 @@ async function listenVosk(expect, alsoOk=[]){
     return Object.assign(base,{status:"silence", heard:[text], ok:false, reason:"dropped word (speech heard in missing slot)", speech:true, droppedWord:dw}); } }
   if(!v.ok && !v.repeatedCue && text){ const _tw=text.split(/\s+/).filter(Boolean); if(_tw.length===expect.length+1){ for(let _k=1;_k<_tw.length;_k++){ if((_tw[_k-1]==="un"&&_tw[_k]==="le")||(_tw[_k-1]==="une"&&_tw[_k]==="la")){ const _try=_tw.filter((_,j)=>j!==_k).join(" "); if(judge(_try,expect,[],alsoOk,{raw:_try}).ok){ trace("FAULT PHANTOM ARTICLE: listener inserted \""+_tw[_k]+"\" after \""+_tw[_k-1]+"\" in \""+text+"\"; unscored retry"); return Object.assign(base,{status:"silence", heard:[text], ok:false, reason:"listener phantom article", speech:true}); } } } } }
   if(v.ok && expect.some(e=>VOCAB[e] && VOCAB[e].kind==="frag")) v.reason="sound piece: something was said; the listener cannot judge the sound itself";
+  const noun=expect.at(-1), finalWord=allW.at(-1);
+  // Never change both the noun and its article to fit the picture.
+  const conflict=!v.ok && ((noun==="chat" && text==="une chien") ||
+                          (noun==="chien" && text==="un chaussure"));
+  const trailing=!v.ok && noun==="chaussure" && text.endsWith("une chaise") &&
+      finalWord?.w==="chaise" && sound?.voicedMsBetween?.(finalWord.e+60,cap.all.length/16)>100;
+  const ending=v.ok && noun==="fille" && expect.at(-2)==="UNE" &&
+    finalWord?.w==="fille" && finalWord.c<.9 && uncertainTail(cap.all,finalWord);
+  if(conflict || trailing || ending){
+    const reason=conflict?"conflicting article and noun":trailing?"speech after the noun":"uncertain final glide";
+    trace("vosk: "+raw+" unclear: "+reason);
+    return {...base,status:"heard",heard:[text],ok:false,unsure:true,soundRetry:true,reason};
+  }
   if(v.ok && letGoNote && !v.reason) v.reason=letGoNote;
   trace(`vosk: "${raw}" → ${v.ok?"correct":v.reason}`+(v.ok && v.hesitation ? " ("+v.reason+")" : ""));
   return Object.assign(base,{status:"heard", heard:[text], ...v});
@@ -11003,6 +11082,7 @@ async function withResume(ask){
     }
     clearTimeout(timer);
     trace("left the lesson (the exercise starts again next time)");
+    if(S.openLesson && !practiceReplay()) S.openLesson.left=true;
     try{ window.SPLASH?.show(); }catch{}
     try{ save(); }catch{}
     try{ stopRec(); }catch{}
@@ -11074,6 +11154,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-15.v2.59"></script>
+<script src="shell.js?v=2026-12-15.v2.60"></script>
 </body>
 </html>
