@@ -267,10 +267,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-14.v2.56">
-<link rel="preload" as="script" href="people.js?v=2026-12-14.v2.56">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-15.v2.57">
+<link rel="preload" as="script" href="people.js?v=2026-12-15.v2.57">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-14.v2.56">
+<link rel="preload" as="script" href="shell.js?v=2026-12-15.v2.57">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -441,15 +441,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-14.v2.56"></script>
-<script src="people.js?v=2026-12-14.v2.56"></script>
+<script src="course/all.js?v=2026-12-15.v2.57"></script>
+<script src="people.js?v=2026-12-15.v2.57"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-14.v2.56";      // must equal version.json
+const APP_VERSION="2026-12-15.v2.57";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -3145,10 +3145,28 @@ async function clipGap(what){ CLIP.want=what;
   const byClock = actx && CLIP.e && CLIP.e > actx.currentTime-1;      // a clip has just ended; if not (a line said by the phone's own voice), from the moment the line ended
   const w = byClock ? (CLIP.e + CORR_GAP/1000 - 0.03 - actx.currentTime)*1000 - 3 : CORR_GAP - (Date.now()-lastSpeechEnd);
   if(w>0) await sleep(w); }
-function heardNow(){        // the audio-context time of the sound coming out of the speaker right now
-  try{ const ts=actx.getOutputTimestamp && actx.getOutputTimestamp();
-    if(ts && ts.contextTime>0 && ts.performanceTime>0) return {t: ts.contextTime + (performance.now()-ts.performanceTime)/1000, how:"output timestamp"}; }catch(e){}
-  return {t: actx.currentTime - (actx.outputLatency||actx.baseLatency||0), how:"reported latency"};
+// Delays are in seconds. audioFresh handles genuine device stalls before playback.
+function outputDelay(output){
+  const delay=output.outputLatency;
+  if(delay>0 && delay<=STALL_MS/1000) return delay;
+  const base=output.baseLatency;
+  return base>0 && base<=STALL_MS/1000 ? base : 0;
+}
+
+function heardNow(output){
+  // A phone can return a timestamp from another point in the stream even while
+  // currentTime advances normally. Check the inferred delay on every sample,
+  // including the one that controls the turn after the audio source ends.
+  let ts;
+  try{ ts=output.getOutputTimestamp?.(); }catch{}
+  const now=output.currentTime;
+  if(ts && ts.contextTime>0 && ts.performanceTime>0){
+    const heard=ts.contextTime+(performance.now()-ts.performanceTime)/1000;
+    const delay=now-heard;
+    if(delay>=0 && delay<=STALL_MS/1000) return {t:heard, how:"output timestamp"};
+    return {t:now-outputDelay(output), how:"reported latency, ignored "+Math.round(delay*1000)+" ms timestamp"};
+  }
+  return {t:now-outputDelay(output), how:"reported latency"};
 }
 /* (.30, the owner's run of 12 Nov 16:01) Once, the phone's sound output fell 6.5 s behind: the browser reported it before
    Marie's "Un ou une ?" started, and the question came out 6 s late, so she seemed to wait in silence. Before every clip the
@@ -3197,7 +3215,7 @@ async function playTeacher(text, onStart){
   const held=holdOn(null);               // (.90) the hold
   return new Promise(res0=>{ const res=v=>{ holdOff(held); res0(v); };
     const src=actx.createBufferSource(); src.buffer=buf;
-    const startAt=actx.currentTime+0.03, lat=((actx.outputLatency||actx.baseLatency||0)*1000), tCall=performance.now();
+    const output=actx, startAt=output.currentTime+0.03, lat=outputDelay(output)*1000;
     if(SAY_STRESS && meta && Array.isArray(meta.w) && meta.w.length){
       const _sw = String(SAY_STRESS).toLowerCase().replace(/[^a-zà-ÿœ'’]/g,"");
       const _ws = String(meta.text||text||"").split(/\s+/).filter(Boolean);
@@ -3215,7 +3233,7 @@ async function playTeacher(text, onStart){
       } else { src.connect(actx.destination); }
     } else { src.connect(actx.destination); }
     clipMark(k, startAt, buf.duration);
-    const clock=()=> (heardNow().t - startAt)*1000;
+    const clock=()=> (heardNow(output).t - startAt)*1000;
     AV.gap=0;
     // the broad smile after a right answer must be gone before she speaks: since 9 Nov the next line follows at once, and a
     // smile still on stretches every mouth shape ("Écoute" not matching her lips)
@@ -3225,7 +3243,9 @@ async function playTeacher(text, onStart){
     src.onended=()=>{
       if(CUT.src===src) CUT.src=null;
       if(src._cut){ TXT.timers.forEach(clearTimeout); MOUTH.stop(); res(true); return; }      // (.57) cut by a tap: nothing more of this line
-      const h=heardNow(), behind=Math.round((actx.currentTime-h.t)*1000), left=Math.max(0, buf.duration*1000 - clock());
+      const h=heardNow(output), behind=Math.round((output.currentTime-h.t)*1000);
+      // Use the same sample for the trace and the wait. Only output latency can remain after ended.
+      const left=Math.max(0, Math.min(STALL_MS, (startAt+buf.duration-h.t)*1000));
       const msg=`av ${k}: speaker ${behind} ms behind the audio clock (${h.how}; browser reports ${Math.round(lat)} ms), longest frame gap ${Math.round(AV.gap)} ms`;
       trace((AV.gap>120 || behind>400 ? "AV FAULT — " : "")+msg);
       setTimeout(()=>{ MOUTH.stop(); res(true); }, left);       // the end of the clip is still on its way to the speaker
@@ -3296,7 +3316,7 @@ async function playLearner(text, delay=0, ref=null){       // resolves when the 
   await paintedFrame(text);              // (.90, N-22) as playTeacher
   const held=holdOn(/^julie /.test(text) ? "julie" : /^(man|woman) /.test(text) ? null : "paul");      // (.90) the hold: the speaker's card moves
   { const k=LEARNER_CLIP(text).replace(/^.*\//,"").replace(/\.mp3$/,""), m=ref?modelTiming(TEACHER.index[ref],rate):LEARNER.index && LEARNER.index[k];
-    textUnit(text.replace(/^(?:julie|man|woman) /,""), m || {dur:buf.duration*1000}, delay+30+((actx.outputLatency||actx.baseLatency||0)*1000)); }
+    textUnit(text.replace(/^(?:julie|man|woman) /,""), m || {dur:buf.duration*1000}, delay+30+outputDelay(actx)*1000); }
   return new Promise(res=>{ const src=actx.createBufferSource(); src.buffer=buf; const g=actx.createGain(); g.gain.value=0.9;
     const startAt=actx.currentTime+delay/1000;
     clipMark(ref||LEARNER_CLIP(text).replace(/^.*\//,"").replace(/\.mp3$/,""), startAt, buf.duration/rate);
@@ -10933,6 +10953,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-14.v2.56"></script>
+<script src="shell.js?v=2026-12-15.v2.57"></script>
 </body>
 </html>
