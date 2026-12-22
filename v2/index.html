@@ -267,10 +267,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-22.v2.62">
-<link rel="preload" as="script" href="people.js?v=2026-12-22.v2.62">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-22.v2.63">
+<link rel="preload" as="script" href="people.js?v=2026-12-22.v2.63">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-22.v2.62">
+<link rel="preload" as="script" href="shell.js?v=2026-12-22.v2.63">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -441,15 +441,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-22.v2.62"></script>
-<script src="people.js?v=2026-12-22.v2.62"></script>
+<script src="course/all.js?v=2026-12-22.v2.63"></script>
+<script src="people.js?v=2026-12-22.v2.63"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-22.v2.62";      // must equal version.json
+const APP_VERSION="2026-12-22.v2.63";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -2655,6 +2655,7 @@ function soundHint(task,verdict){
   if(!Object.hasOwn(soundHints,key)) return "";
   const heard=normalise(verdict.heard||"").split(" ").at(-1);
   if(!heard || heard===key || (task.expect.length>1 && !["UNE","UN"].includes(task.expect.at(-2)))) return "";
+  if(key==="fille" && ["fil","file","filet","filer"].includes(heard)) return "Quick y sound. No L sound.";
   return soundHints[key];
 }
 
@@ -4914,6 +4915,62 @@ async function recheckShoe(candidate,pcm,gram){
   return repeated?.text===candidate && word?.word==="chaussure" && word.conf>=.8;
 }
 
+// Keep every competing word, including the unknown token, but remove the
+// phrase frequencies that can favour one sentence opening over another.
+function independentWords(gram){
+  return JSON.stringify([...new Set(JSON.parse(gram).flatMap(p=>p.split(" ")))]);
+}
+
+// The streaming recogniser sometimes commits to another noun before it has
+// the whole sound. Only reconsider observed confusions on simple labels.
+// A competing label, article or ending must never be inferred from the scene.
+async function recheckNounLabel(raw,expect,words,pcm,gram){
+  if(!pcm?.length || expect.length!==2 || words.length!==2 ||
+     words.map(w=>w.w).join(" ")!==raw) return null;
+  const [article,noun]=words;
+  const boy=expect[0]==="UN" && expect[1]==="garcon" && article.w==="un" &&
+    (noun.w==="chanson" || noun.w==="poisson");
+  const shoe=expect[0]==="UNE" && expect[1]==="chaussure" && article.w==="une" && noun.w==="chaussée";
+  if(!(boy || shoe) || !(noun.c<.7 && article.c>=.85 && noun.e-noun.s>=180)) return null;
+  const target=boy?"garçon":"chaussure", label=article.w+" "+target;
+  const choices=JSON.parse(gram);
+  if(![article.w,target,noun.w,"un","une","[unk]"].every(w=>choices.includes(w))) return null;
+  const matches=(result,threshold)=>{
+    if(result?.text!==label || result.result?.length!==2) return false;
+    const [a,n]=result.result;
+    return a.word===article.w && n.word===target && a.conf>=.85 && n.conf>=threshold &&
+      Math.abs(a.start*1000-article.s)<=120 && Math.abs(a.end*1000-article.e)<=120 &&
+      Math.abs(n.start*1000-noun.s)<=120 && n.end*1000>=noun.e-120;
+  };
+  const whole=await decodeAgain(pcm.slice(),gram);
+  if(!matches(whole,.5)) return null;
+  // When two passes disagree, ask again neutrally. Only two strong,
+  // time-aligned readings of the complete label can change a judgement.
+  if(matches(whole,.9) && Math.abs(whole.result[1].end*1000-noun.e)<=120){
+    const flat=await decodeAgain(pcm.slice(),independentWords(gram));
+    if(matches(flat,.9) && Math.abs(flat.result[1].end*1000-noun.e)<=120) return {label};
+  }
+  return {retry:true};
+}
+
+// A room noise immediately before the article can be transcribed as c'est.
+// The short answer still earns credit, but needs its linked expansion when
+// a second reading hears just the same article and noun at the same times.
+async function shortLabelOnly(expect,words,pcm,gram){
+  if(!pcm?.length || words.length!==3 || words[0].w!=="c'est" || expect.length!==2 ||
+     !["UN","UNE"].includes(expect[0]) || words[1].w!==expect[0].toLowerCase() ||
+     words[2].w!==VOCAB[expect[1]]?.name) return false;
+  const [start,article,noun]=words;
+  if(start.c>=.95 && article.e-article.s>=180) return false;
+  const flat=independentWords(gram);
+  if(!JSON.parse(flat).includes("c'est")) return false;
+  const check=await decodeAgain(pcm.slice(),flat);
+  if(check?.text!==article.w+" "+noun.w || check.result?.length!==2) return false;
+  const [a,n]=check.result;
+  return a.conf>=.6 && n.conf>=.85 && Math.abs(a.end*1000-article.e)<=120 &&
+    Math.abs(n.start*1000-noun.s)<=120 && Math.abs(n.end*1000-noun.e)<=120;
+}
+
 // A pause after the article can make the streaming decoder finalise two
 // fragments. On a joined label it can prefer the generated phrase "la filer".
 // Keep the verb as a competing sound, without pairing it with articles on
@@ -5165,6 +5222,33 @@ async function listenVosk(expect, alsoOk=[]){
     return Object.assign(base,{status:"silence", heard:[], ok:false, reason:"no answer", speech:cap.status!=="silence"});
   }
   let v=judge(text, expect, [], alsoOk, {raw});
+  if(!v.ok && raw===text && !v.repeatedCue){
+    const review=await recheckNounLabel(raw,expect,allW,cap.all,gram);
+    if(review?.retry){
+      trace("Conflicting noun readings for "+raw+", ask again without scoring");
+      return {...base,status:"heard",heard:[text],ok:false,unsure:true,labelConflict:true,
+              soundRetry:true,reason:"conflicting noun readings"};
+    }
+    if(review?.label){
+      const checked=judge(review.label,expect,[],alsoOk,{raw:review.label});
+      if(checked.ok){
+        trace("Noun confirmed on whole recording with and without phrase weighting: "+raw+" -> "+review.label);
+        text=review.label;
+        v={...checked,reason:"noun confirmed by two complete readings"};
+      }
+    }
+  }
+  if(v.ok && !v.selfCorrected && raw===text && text.startsWith("c'est ") &&
+     alsoOk.some(alt=>alt[0]==="CEST" && alt.slice(1).join(" ")===expect.join(" ")) &&
+     await shortLabelOnly(expect,allW,cap.all,gram)){
+    const label=text.slice(6);
+    const short=judge(label,expect,[],[],{raw:label});
+    if(short.ok){
+      trace("Only the label confirmed, keep the full-sentence prompt: "+raw);
+      text=label;
+      v={...short,reason:"only the short label confirmed"};
+    }
+  }
   if(!v.ok && expect.at(-1)==="fille"){
     const replay=await recheckFille(raw,expect,allW,cap.all,gram,sound);
     if(replay){
@@ -8283,7 +8367,7 @@ function checkHide(){
   tenseMark(null);
   document.querySelector("#lessonTag .checkPhase")?.remove();
 }
-XCARDS.check={t:"A quick look back",parts:[{h:"<p>Part check means you’ll try that part again at the end of the exercise. Delayed check brings back just the task you missed, after another exercise or at the start of a lesson.</p>"}]};
+XCARDS.check={t:"A quick look back",parts:[{h:"<p>During a <b>Part repeat</b>, try the whole part again.</p><p>At the end of the exercise, a <b>Task check</b> brings back just the tasks you missed.</p><p>A <b>Delayed check</b> asks again after another exercise or at the start of a lesson.</p>"}]};
 XCARDS_ALL.push("check");
 const partsHave = (w, k) => ["t","a","p"].some(x=>(w[x]||[]).some(q=>(q[k]||[]).length));
 function taskTag(it){
@@ -8953,10 +9037,10 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   await waitVisible();
   let r = await askAndListen(t, expect, think, alsoOk, cued);
   while(document.hidden){ await waitVisible(); r = await askAndListen(t, expect, think, alsoOk); }
-  if(r.status==="silence" || r.status==="echo"){   // once more, unscored, in case the microphone failed or heard only the app
+  if(r.status==="silence" || r.status==="echo" || r.labelConflict){   // once more, unscored, in case the microphone failed or heard only the app
     if(r.swamped && !ctx.swampSaid){ ctx.swampSaid=true; await explain(["swamped"]); }      // before asking again: the learner can put the phone down
     logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, said:curCue,expected:t.answerUnits.join(" "),reason:r.reason||"",
-              result:(r.status==="echo"?"only the app's own words heard":r.droppedWord?"incomplete transcript":"silence")+" (repeated, unscored)", heard:r.heard.slice(0,6), ...lx(r), delayed:!!ctx.delayedRec});
+              result:(r.labelConflict?"conflicting noun readings":r.status==="echo"?"only the app's own words heard":r.droppedWord?"incomplete transcript":"silence")+" (repeated, unscored)", heard:r.heard.slice(0,6), ...lx(r), delayed:!!ctx.delayedRec});
     r = await askAndListen(t, expect, think, alsoOk);
     while(document.hidden){ await waitVisible(); r = await askAndListen(t, expect, think, alsoOk); }
   }
@@ -9580,7 +9664,13 @@ async function correction(task, nth, how="", chain=null){
   const missedA=(task.answerUnits||[]).join(" ").trim();
   const saidNon = true;
   try{ flashCardBorder("err", task.at); }catch(e){}
-  if(saidNon) await say(["Non."]);
+  const hint=peerMode ? soundHint(task,LAST_ERR_VERDICT) : "";
+  // Give the learner time to read the glide reminder before the brief model.
+  if(saidNon){
+    if(hint && task.expect?.at(-1)==="fille") showNewWordChip(hint);
+    try{ await say(["Non."]); }
+    finally{ if(hint && task.expect?.at(-1)==="fille") hideNewWordChip(); }
+  }
   if(task.scene?.unit1){
     if(task.tapTask) return firstContrast(task);
     if(steps.some(isOwnName)) return firstNameModel(steps,task);
@@ -9636,7 +9726,6 @@ async function correction(task, nth, how="", chain=null){
       }
       rest(); return;
     }
-    const hint=soundHint(task,LAST_ERR_VERDICT);
     if(hint){
       showNewWordChip(hint);
       try{ await corrModel(task,{noTurn:true}); }
@@ -9849,13 +9938,13 @@ async function runParts(parts, {run="first", firstSeen=new Set(), errorsByTask={
     if(limitedParts.has(part.id)){ trace("part "+part.id+" ("+run+"): left at an own-name task's seven-trial limit, not run again in this exercise"); continue; }
     let items=ask(itemsFor(part, run, shown));
     if(!items.length) continue;
-    ctx.part=part.id; trace("part "+part.id+" ("+(run && run.only ? (run.stepFive?"part check: ":"targeted check: ")+items.filter(x=>x.type==="task").map(x=>x.id).join(", ") : run)+"): "+part.label);
+    ctx.part=part.id; trace("part "+part.id+" ("+(run && run.only ? (run.stepFive?"task check: ":"targeted check: ")+items.filter(x=>x.type==="task").map(x=>x.id).join(", ") : run)+"): "+part.label);
     judgePart = {on: part.items.some(x=>(x.expect||[])[0]==="ON"), elle: part.items.some(x=>(x.expect||[])[0]==="ELLE")};
     let i=0, prevTest=false, prevTarget=null, prevItem=null;
     while(i<items.length){
       const it=items[i], sourcePart=sources.get(it);
       ctx.part=sourcePart.id;
-      ctx.checkPhase=run.stepFive?"Part check":partRepeats[part.id]?"Part repeat":"";
+      ctx.checkPhase=run.stepFive?"Task check":partRepeats[part.id]?"Part repeat":"";
       if(prevItem) await sleep(pace());                       // a moment between one direction and the next (early lessons)
       w1Run = !!(it.w1 && prevItem && prevItem.w1); holdHand = !!(items[i+1] && items[i+1].hand);
       if(it.type==="tapshow"){
@@ -9997,17 +10086,21 @@ async function runExercise(li, ei){
   S.exHadError[ex.id]=hadError; S.finished[ex.id]=true; (S.finishedH=S.finishedH||{})[ex.id]=ex.h||""; save(); try{ UI.exerciseDone(); }catch(e){}
 }
 // an exercise's own run (every part, with its corrections) and, after an error, step 5; true when it had an error (runExercise; runCarried, R4c)
-// A regular exercise rechecks every affected firming bracket once. Work
-// from the original errors so the extra practice never creates bookmarks.
-function stepFiveIds(parts, errors, targeted){
-  const eligible=id=>!errors.__limited?.has(id);
-  const missed=new Set(Object.keys(errors).filter(id=>!id.startsWith("__") && eligible(id)));
-  if(targeted) return missed;
+// Step 3 has already repeated the part. At exercise end keep only missed
+// tasks, expanding each linked exchange once, in its original order.
+function stepFiveIds(parts, errors){
   const only=new Set();
-  for(const p of firmingParts(parts,"first")){
+  for(const p of parts){
     if(errors.__limitedParts?.has(p.id)) continue;
-    const tasks=p.items.filter(it=>it.type==="task" && eligible(it.id));
-    if(tasks.some(it=>missed.has(it.id))) for(const it of tasks) only.add(it.id);
+    for(let i=0;i<p.items.length;i++){
+      const item=p.items[i];
+      if(item.type!=="task" || !errors[item.id]) continue;
+      const chain=linkedTask(p.items,i);
+      if(!chain.steps.some(step=>errors.__limited?.has(step.id))){
+        for(const step of chain.steps) only.add(step.id);
+      }
+      i=chain.end;
+    }
   }
   return only;
 }
@@ -10019,11 +10112,10 @@ async function exerciseRuns(ex, anchor, onlySet=null, errOut=null){
   const run=onlySet?.size ? {only:onlySet} : "first";
   const hadError=await runParts(ex.parts,{run,firstSeen,errorsByTask,anchor}) || !!ctx.priorErrors?.size;
   if(hadError){
-    const only=stepFiveIds(ex.parts,errorsByTask,targeted);
+    const only=stepFiveIds(ex.parts,errorsByTask);
     if(only.size){
-      const label=targeted ? "missed tasks" : "affected parts";
-      ph("step 5: "+label);
-      trace("step 5: "+label+": "+[...only].join(", "));
+      ph("step 5: missed tasks");
+      trace("step 5: missed tasks: "+[...only].join(", "));
       if(!targeted) await showRestartArrow();
       await runParts(ex.parts,{run:{only,stepFive:!targeted},firstSeen,errorsByTask,anchor});
     }
@@ -11172,6 +11264,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-22.v2.62"></script>
+<script src="shell.js?v=2026-12-22.v2.63"></script>
 </body>
 </html>
