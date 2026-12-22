@@ -267,10 +267,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-15.v2.61">
-<link rel="preload" as="script" href="people.js?v=2026-12-15.v2.61">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-22.v2.62">
+<link rel="preload" as="script" href="people.js?v=2026-12-22.v2.62">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-15.v2.61">
+<link rel="preload" as="script" href="shell.js?v=2026-12-22.v2.62">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -441,15 +441,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-15.v2.61"></script>
-<script src="people.js?v=2026-12-15.v2.61"></script>
+<script src="course/all.js?v=2026-12-22.v2.62"></script>
+<script src="people.js?v=2026-12-22.v2.62"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-15.v2.61";      // must equal version.json
+const APP_VERSION="2026-12-22.v2.62";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -4012,7 +4012,7 @@ async function listenOnce(expect,alsoOk){
     activeR=R;
     R.lang="fr-FR"; R.continuous=true; R.interimResults=true; R.maxAlternatives=5;
     let t0=Date.now(), last=0, heardAny=false, finished=false, results=[], restarted=false, opened=false;
-    const open=()=>{ if(opened) return; opened=true; t0=Date.now(); signal("listen"); trace("signal: green border "+(Date.now()-cueEnd)+" ms after the cue ended"); };
+    const open=()=>{ if(opened) return; opened=true; t0=Date.now(); signal("listen"); trace("signal: speaking turn "+(Date.now()-cueEnd)+" ms after the cue ended"); };
     const cands=()=>{
       const segs=results.map(r=>Array.from(r).map(a=>a.transcript));
       if(!segs.length) return [];
@@ -4083,7 +4083,7 @@ function phraseOf(want){ const ws=want.filter(x=>x!=="REST");
     return v.name; }).join(" ");
   return w.charAt(0).toUpperCase()+w.slice(1)+"."; }
 let clipSeq=0;
-const lx = r => r.clip ? {clip:r.clip, lp:r.lp, expectPhrase:r.expectPhrase, engine:r.engine||"app", recPeak:r.recPeak, raw:r.raw} : (r.recNote? {recNote:r.recNote} : {});
+const lx = r => r.clip ? {clip:r.clip, lp:r.lp, expectPhrase:r.expectPhrase, engine:r.engine||"app", recPeak:r.recPeak, raw:r.raw, weakWord:r.weakWord} : (r.recNote? {recNote:r.recNote} : {});
 let KEEP_THIS=false;
 async function keepClip(audio){
   if(!S.settings.keepAudio && !KEEP_THIS) return null;       // KEEP_THIS (.24): an answer of a sound-pair task is always kept, so that it can be ruled on from the recording
@@ -4137,6 +4137,17 @@ async function clipStore(op, key, val){
 // Longer lessons can have over 400 spoken turns. Keep a bounded local
 // history per profile and prioritise mistakes when a run exceeds it.
 const CLIP_CAP=512;
+// A transcript can match even when one word was uncertain. Keep its
+// position for private listening review. Never use this to score a turn.
+function weakestWord(words){
+  let low;
+  for(const [index,word] of words.entries()){
+    if(Number.isFinite(word.c) && word.c>=0 && word.c<(low?.confidence??.9)){
+      low={index,startMs:word.s,endMs:word.e,confidence:word.c};
+    }
+  }
+  return low;
+}
 function selectRecordings(ids,log,limit){
   const unique=[...new Set(ids)];
   if(unique.length<=limit) return new Set(unique);
@@ -4964,7 +4975,7 @@ async function listenVosk(expect, alsoOk=[]){
   try{ await LISTENER.micOn(); }catch(e){ try{rec.remove();}catch{} ensureAnswerActive(); trace("microphone unavailable: "+e.message); recogBroken=true; signal("listen"); return listenManual(expect,alsoOk); }
   if(stop?.aborted){ rec.remove(); throw interruptedTurn; }
   trace("mic open"); traceLit("mic open");
-  const sigT=setTimeout(()=>{ signal("listen"); trace("signal: green border "+(Date.now()-cueEnd)+" ms after the cue ended"); }, Math.max(0, SIGNAL_DELAY-(Date.now()-cueEnd)));
+  const sigT=setTimeout(()=>{ signal("listen"); trace("signal: speaking turn "+(Date.now()-cueEnd)+" ms after the cue ended"); }, Math.max(0, SIGNAL_DELAY-(Date.now()-cueEnd)));
   /* The end of the teacher's own question can reach the microphone from the speaker (echo cancellation is off: it puts
      Android in call mode). tester H 9 Nov 16:42: it closed the turn before she began, 11 times. On the recordings that
      sound is short (under 100 ms), far quieter than the learner (a tenth to an eighth of her voice) and gives no words.
@@ -5147,7 +5158,7 @@ async function listenVosk(expect, alsoOk=[]){
     const rest=text.slice(firstEarly.length+1);
     if(judge(rest, expect, [], alsoOk).ok){ trace("\""+firstEarly+"\" in the first 0.46 s and then exactly the right answer: taken as the speaker's own sound, not the learner's"); text=rest; } }
   const clip=await keepClip(cap.all);
-  const base={clip, engine:"vosk", expectPhrase:phraseOf(expect), raw};
+  const base={clip, engine:"vosk", expectPhrase:phraseOf(expect), raw, weakWord:clip ? weakestWord(allW) : undefined};
   if(!text){
     trace(`vosk: "${raw}" (${cap.status})`);
     if(raw) return Object.assign(base,{status:"heard", heard:[raw], ok:false, reason:"not the expected words"});
@@ -7825,7 +7836,7 @@ async function runTap(t, {retest=false, firstSeen=null, cued=false}={}){
   if(ok && !retest) ctx.firm[t.target]=(ctx.firm[t.target]||0)+1; if(!ok){ ctx.firm[t.target]=0; }
   logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, cue:"tap", said:t.questionUnits.join(" "), expected:t.correct.map(s=>slotName(t.scene, s)).join(" or "), heard:[],
             tapped: r ? slotName(t.scene, r.slot) : null, tappedSlot: r ? r.slot : null, expectedSlot: t.correct.join(" or "), shown: slotsShown(t), latencyMs: r ? r.ms : null, ...(r && r.early ? {duringCue:true, tapAtMs:r.at} : {}),
-            result: ok ? "correct" : "ERROR", reason: ok ? "" : r ? "tapped the wrong picture" : "no tap in "+(TAP_WINDOW/1000)+" s", first:!!isFirst, retest, role:reviewRole(t), perfectRun:!!window.SHELL?.G?.replay?.run, delayed:!!ctx.delayedRec,
+            result: ok ? "correct" : "ERROR", reason: ok ? "" : r ? "tapped the wrong picture" : "no tap in "+(TAP_WINDOW/1000)+" s", first:!!isFirst, retest, ...responseRoles(t), perfectRun:!!window.SHELL?.G?.replay?.run, delayed:!!ctx.delayedRec,
             ...(t.ear ? {ear:true} : {}), ...(t.tapInfo ? {discriminates:t.tapInfo.discriminates, heardOnly:t.tapInfo.heardOnly, chance:t.tapInfo.chance} : {})});
   save();
   LAST_TEST={id:t.id, ok, retest};
@@ -9039,7 +9050,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   if(!r.ok){ ctx.firm[t.target]=0; ctx.slow[t.target]=true; }      // a mistake: the pause comes in (Zig)
   if(isFirm(t.target)) delete ctx.slow[t.target];                  // the learner has it again: the pause goes
   logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, cue:t.cue, said:curCue, expected:t.answerUnits.join(" "), heard:r.heard.slice(0,6), ...lx(r),
-            result:r.ok?"correct":r.soundRetry?"UNCLEAR":"ERROR", reason:r.reason, first:!!isFirst, retest, role:reviewRole(t), perfectRun:!!window.SHELL?.G?.replay?.run, delayed:!!ctx.delayedRec, ...(r.selfCorrected?{selfCorrected:true}:{}),
+            result:r.ok?"correct":r.soundRetry?"UNCLEAR":"ERROR", reason:r.reason, first:!!isFirst, retest, ...responseRoles(t), perfectRun:!!window.SHELL?.G?.replay?.run, delayed:!!ctx.delayedRec, ...(r.selfCorrected?{selfCorrected:true}:{}),
             ...(t.soundPair?{soundPair:t.soundPair, soundJudged:r.soundJudged||"as any answer"}:{}), ...(r.unsure?{unsure:true}:{})});
   save();
   if(r.ok && t.text && t.text.reveal==="after"){ textReveal(t); }
@@ -9717,12 +9728,19 @@ function linkedTask(items,i){
   while(isChainFollow(items[end+1],items[end])) end++;
   return {start,end,steps:items.slice(start,end+1)};
 }
-function reviewRole(t){
-  return ctx.delayedRec || window.SHELL?.G?.replay || window.SHELL?.G?.again ? "review" : t.tag;
+// An automatic return after days away has its own run kind. It does not
+// set the optional practice flags. Match the active lesson so a stale Home
+// recommendation cannot turn the first new lesson into review.
+function responseRoles(t){
+  const shell=window.SHELL?.G;
+  if(shell?.cur?.kind==="warm" && shell.cur.lesson===ctx.lesson){
+    return {role:"review",warmup:true,scriptRole:t.tag};
+  }
+  return {role:ctx.delayedRec || shell?.replay || shell?.again ? "review" : t.tag};
 }
 function recordFirst(t,ok){
   const score=S.ftc[ctx.exKey] ||= {new:{c:0,n:0},review:{c:0,n:0}};
-  const bucket=score[reviewRole(t)];
+  const bucket=score[responseRoles(t).role];
   bucket.n++;
   if(ok) bucket.c++;
 }
@@ -11154,6 +11172,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-15.v2.61"></script>
+<script src="shell.js?v=2026-12-22.v2.62"></script>
 </body>
 </html>
