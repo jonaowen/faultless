@@ -1059,11 +1059,31 @@ function figure(c, o){
   const mark = g.lastChild.firstChild;
   let order = first.map(n => n.id).join(" "), byId = null;
   /* (figures 12) a one-way action (once) is drawn from its first frame to its last and the last held: no wrap, no fade */
-  playKey(ph0, g, mark, dur, (root, ph) => { const host = root.children[1], i = once ? Math.max(0, Math.min(Math.round(ph * NF), NF - 1)) : ((Math.round(ph * NF) % NF) + NF) % NF, K = kept[i] || (kept[i] = (() => { const L = listAt(i / NF); return { L, ord: L.map(n => n.id).join(" ") }; })()), list = K.L;
-    if (root._fi === i) return; root._fi = i;
+  playKey(ph0, g, mark, dur, (root, ph) => {
+    const host=root.children[1], frameIndex=Math.round(ph*NF);
+    const i=once ? (frameIndex/NF<=once[0]?0:frameIndex/NF>=once[1]?NF-1:frameIndex)
+                 : ((frameIndex%NF)+NF)%NF;
+    if(root._fi===i) return;
+    root._fi=i;
+    let K=kept[i];
+    if(!K){
+      const L=listAt(i/NF);
+      K={L,ord:L.map(n=>n.id).join(" ")};
+      if(!once || i===0 || i===NF-1) kept[i]=K;
+    }
+    const list=K.L;
     if (!byId){ byId = {}; for (const el of host.children) if (el.hasAttribute("data-p")) byId[el.getAttribute("data-p")] = el; }
-    if (K.ord !== order){ order = K.ord; const seen = {}; for (const n of list){ let el = byId[n.id]; if (!el){ el = mk(nodeHTML(n, u)).firstChild; byId[n.id] = el; } host.appendChild(el); seen[n.id] = 1; }
-      for (const id in byId) if (!seen[id]){ byId[id].remove(); delete byId[id]; } }
+    if(K.ord!==order){
+      order=K.ord;
+      const visible=new Set(list.map(n=>n.id));
+      for(const id in byId) if(!visible.has(id)){ byId[id].remove(); delete byId[id]; }
+      let next=host.firstElementChild;
+      for(const n of list){
+        const el=byId[n.id] ||= mk(nodeHTML(n,u)).firstChild;
+        if(el===next) next=next.nextElementSibling;
+        else host.insertBefore(el,next);
+      }
+    }
     for (const n of list){ const el = byId[n.id]; if (el) nodeSet(el, n); } });
   return g;
 }

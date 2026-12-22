@@ -267,10 +267,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-22.v2.63">
-<link rel="preload" as="script" href="people.js?v=2026-12-22.v2.63">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-22.v2.64">
+<link rel="preload" as="script" href="people.js?v=2026-12-22.v2.64">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-22.v2.63">
+<link rel="preload" as="script" href="shell.js?v=2026-12-22.v2.64">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -441,15 +441,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-22.v2.63"></script>
-<script src="people.js?v=2026-12-22.v2.63"></script>
+<script src="course/all.js?v=2026-12-22.v2.64"></script>
+<script src="people.js?v=2026-12-22.v2.64"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-22.v2.63";      // must equal version.json
+const APP_VERSION="2026-12-22.v2.64";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -1505,14 +1505,14 @@ function backupUsersIDB(){ try{
       sessionStorage.setItem("ff.idbRestored", "1"); location.reload(); }catch(e){}
   });
 }catch(e){} })();
-const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ S.trace.splice(0, Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
+const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ trimTrace(S.trace,Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
 const defaults = () => ({stateVer:12, courseRev:200, firstUnit:25, secondUnit:27, servedN:25, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
-const SESSION = {start:new Date().toISOString(), clips:[]};
+const SESSION = {start:new Date().toISOString(), clips:[], earlier:new WeakMap()};
 // Keep only boundaries in the learner's own saved record. The rolling log,
 // trace and clip store already contain the responses on both sides of a reload.
 function practiceReplay(){
@@ -2340,7 +2340,7 @@ function save(){
   if(window.__COURSE_INCOMPLETE) return;
   if(!USERS.list.some(x=>x.id===KEY_ID)) return;      // (.77) this learner has been removed: nothing of theirs is written again
   for(let k=0;k<4;k++){ try{ localStorage.setItem(KEY, JSON.stringify(S)); break; }
-    catch(e){ if(!S.trace || S.trace.length<50) break; S.trace.splice(0, Math.ceil(S.trace.length/2)); S.trace.push({t:new Date().toISOString(), task:"", phase:"", ev:"FAULT STORAGE FULL: the oldest half of the trace was dropped so that the place in the course could be saved"}); } }
+    catch(e){ if(!S.trace || S.trace.length<50) break; trimTrace(S.trace,Math.ceil(S.trace.length/2)); S.trace.push({t:new Date().toISOString(), task:"", phase:"", ev:"FAULT STORAGE FULL: the oldest half of the trace was dropped so that the place in the course could be saved"}); } }
   requestBackup();
   if(!$("panel").hidden) renderPanel();
   else if($("userName").textContent!==currentUser().name) $("userName").textContent=currentUser().name;
@@ -2650,10 +2650,16 @@ function soundHint(task,verdict){
   const cue=normalise((task.questionUnits||[]).join(" "));
   if(cue==="compte") return "Count out loud from one";
   if(cue==="combien") return "Say just the total";
-  if(verdict.reason==="expected oui or non, heard a label") return "Answer yes or no";
+  if(verdict.reason==="expected oui or non, heard a label") return "First answer oui or non";
   const key=task.expect?.at(-1);
+  const words=normalise(verdict.heard||"").split(" ");
+  if(verdict.reason==="wrong name" && task.expect?.at(-2)==="UNE" &&
+     words.at(-1)===key && words.at(-2)==="chaise"){
+    if(key==="chaussure") return "Two beats after une · round both vowels";
+    if(key==="voiture") return "Start again with une, then the v sound";
+  }
   if(!Object.hasOwn(soundHints,key)) return "";
-  const heard=normalise(verdict.heard||"").split(" ").at(-1);
+  const heard=words.at(-1);
   if(!heard || heard===key || (task.expect.length>1 && !["UNE","UN"].includes(task.expect.at(-2)))) return "";
   if(key==="fille" && ["fil","file","filet","filer"].includes(heard)) return "Quick y sound. No L sound.";
   return soundHints[key];
@@ -4138,6 +4144,22 @@ async function clipStore(op, key, val){
 // Longer lessons can have over 400 spoken turns. Keep a bounded local
 // history per profile and prioritise mistakes when a run exceeds it.
 const CLIP_CAP=512;
+// Another 4,000 events in memory cover back-to-back lessons without
+// increasing the cost of a progress save. Switching or resetting a
+// learner replaces the trace array and discards its associated history.
+function trimTrace(events,n){
+  const removed=events.splice(0,n);
+  const from=SESSION.continuedFrom || SESSION.start;
+  if(!removed.length || removed.at(-1).t<from) return;
+  let prior=SESSION.earlier.get(events);
+  if(!prior) SESSION.earlier.set(events,prior=[]);
+  for(const entry of removed) if(entry.t>=from) prior.push(entry);
+  if(prior.length>4000) prior.splice(0,prior.length-4000);
+}
+function traceForExport(events){
+  const prior=SESSION.earlier.get(events);
+  return prior ? prior.concat(events) : events;
+}
 // A transcript can match even when one word was uncertain. Keep its
 // position for private listening review. Never use this to score a turn.
 function weakestWord(words){
@@ -4796,6 +4818,27 @@ async function decodeAgain(pcm,gram){
   }finally{ clearTimeout(timer); try{rec?.remove();}catch{} }
 }
 
+// A fast count can begin inside the speaker-echo window. When asking
+// for just the total, check strong, voiced earlier numbers before
+// crediting what survives echo removal. Never guess from timing alone.
+async function recheckTotal(cue,expect,text,words,pcm,gram,sound){
+  if(expect.length!==1 || VOCAB[expect[0]]?.kind!=="number" ||
+     normalise(cue)!=="combien" || !pcm?.length || words.length<2) return null;
+  const target=VOCAB[expect[0]].name, first=words[0];
+  if(first.e>460 || first.w===target || !numberWords.includes(first.w) ||
+     words.at(-1).w!==target || words.map(x=>x.w).join(" ")===text ||
+     !(first.c>=.8 && sound?.voicedMsBetween?.(first.s,first.e)>=120 &&
+       sound.peak(first.s,first.e)>=.18*sound.peak(words[1].s,words.at(-1).e))) return null;
+  const full=await decodeAgain(pcm.slice(),gram);
+  const heard=full?.result;
+  if(!(heard?.length>=2 && heard[0].word===first.w && heard[0].conf>=.8 &&
+       Math.abs(heard[0].start*1000-first.s)<=130 && Math.abs(heard[0].end*1000-first.e)<=130 &&
+       heard.at(-1).word===target && heard.at(-1).conf>=.8)) return null;
+  const count=heard.every((w,i)=>w.conf>=.8 &&
+    (w.word===numberWords[i+1] || (i===heard.length-1 && w.word===heard[i-1]?.word)));
+  return {raw:full.text,count:count && heard[1].start-heard[0].end<=.15};
+}
+
 // Only reconsider a lost second number with recorded speech between
 // un and trois. A correctly timed second decode must supply every word.
 async function countRecheck(text,expect,words,pcm,gap,gram){
@@ -4865,6 +4908,14 @@ async function recheckJeSaute(raw,expect,words,pcm,gram){
 // A finalised recogniser can drop a name outside the course vocabulary.
 // Re-open only the missing-name verdict with independent evidence of a tail.
 // Keep every competing course word. Never treat sound alone as a name.
+function possibleNameEnd(words,sound){
+  // The final result sometimes assigns most of the name to m'appelle.
+  // This only authorises a second reading of the whole recording.
+  const [je,verb]=words;
+  if(words.length!==2 || je.w!=="je" || verb.w!=="m'appelle" ||
+     !(je.c>=.8 && verb.c>=.8 && verb.e>verb.s && sound?.voicedMsAfter?.(verb.e+40)>=60)) return 0;
+  return verb.e;
+}
 async function recheckOwnName(pcm,gram,frameEnd,profile){
   const name=String(profile||"").trim().toLowerCase().split(/\s+/)[0];
   if(!/^[a-zà-öø-ÿœ]{2,32}$/u.test(name) || !pcm?.length || !(frameEnd>0)) return null;
@@ -4919,6 +4970,48 @@ async function recheckShoe(candidate,pcm,gram){
 // phrase frequencies that can favour one sentence opening over another.
 function independentWords(gram){
   return JSON.stringify([...new Set(JSON.parse(gram).flatMap(p=>p.split(" ")))]);
+}
+
+// The next sound after c'est sometimes begins a new decoder segment.
+// An unknown token in the gap is discardable only when the audio there
+// is quiet and the original grammar recovers the complete sentence.
+async function recheckQuietLink(raw,expect,also,words,pcm,gram,sound){
+  if(!pcm?.length || words.length!==4 || words.map(w=>w.w).join(" ")!==raw ||
+     !raw.startsWith("c'est [unk] ")) return null;
+  const [start,,article,noun]=words;
+  const target=expect.length===2?["CEST",...expect]:expect;
+  if(target.length!==3 || target[0]!=="CEST" || !["UN","UNE","LE","LA"].includes(target[1]) ||
+     ![expect,...also].some(seq=>seq.join(" ")===target.join(" ")) ||
+     article.w!==target[1].toLowerCase() || VOCAB[target[2]]?.kind!=="object" ||
+     noun.w!==VOCAB[target[2]].name || !(start.c>=.8 && article.c>=.6 && noun.c>=.8)) return null;
+  const choices=JSON.parse(independentWords(gram));
+  if(!["[unk]","c'est",article.w,noun.w,...(["le","la"].includes(article.w)?["le","la"]:["un","une"])]
+     .every(w=>choices.includes(w))) return null;
+  const candidate=[start,article,noun].map(w=>w.w).join(" ");
+  // The partial and final article onsets can differ by up to 140 ms.
+  // Test the shared middle first, then the complete gap below.
+  const left=start.e+80, right=article.s-140;
+  if(!(right-left>=180 && sound?.voicedMsBetween?.(left,right)<=20)) return null;
+  const whole=await decodeAgain(pcm.slice(),gram);
+  if(whole?.text!==candidate || whole.result?.length!==3) return null;
+  for(const [i,w] of [start,article,noun].entries()){
+    const observed=whole.result[i];
+    if(observed.word!==w.w || !(observed.conf>=.9 &&
+       Math.abs(observed.start*1000-w.s)<=140 && Math.abs(observed.end*1000-w.e)<=120)) return null;
+  }
+  // Guard both alignments. The decoder can assign the start of the
+  // article to the unknown token even when the preceding gap is silent.
+  if(!(sound.voicedMsBetween(whole.result[0].end*1000+80,whole.result[1].start*1000-80)<=20)) return null;
+  return candidate;
+}
+
+// allW uses milliseconds and c, unlike the decoder's seconds and conf.
+// A doubtful transcript alone cannot establish that a tail was silent.
+function quietTail(head,tail,sound){
+  if(!head.length || !tail.length || !sound?.peak || !sound.voicedMsBetween) return false;
+  const peak=sound.peak(head[0].s,head.at(-1).e);
+  const s=tail[0].s,e=tail.at(-1).e;
+  return peak>0 && e>s && sound.peak(s,e)<peak*.25 && sound.voicedMsBetween(s,e)<=40;
 }
 
 // The streaming recogniser sometimes commits to another noun before it has
@@ -4983,7 +5076,13 @@ async function recheckFille(raw,expect,words,pcm,gram,sound){
   if(article.w!==(expect.at(-2)==="LA"?"la":"une") || !(article.c>=.85)) return null;
   if(noun.s-article.e>240 && !(sound?.voicedMsBetween?.(article.e+100,noun.s-100)<=30)) return null;
   const phrases=JSON.parse(gram).filter(p=>!p.endsWith(" filer"));
-  if(!["filer","fil","file","filet","c'est","[unk]"].every(w=>phrases.includes(w))) return null;
+  if(!["filer","fil","file","filet","[unk]"].every(w=>phrases.includes(w))) return null;
+  // Early lessons include c'est inside phrases before allowing it on
+  // its own. In that smaller grammar a conflicting reading can justify
+  // another hearing, but cannot reverse a refusal into a pass.
+  const independent=phrases.includes("c'est");
+  if(!independent && !(article.w==="une" && noun.w==="filer" &&
+       phrases.includes("c'est une fille") && phrases.includes("un") && phrases.includes("une"))) return null;
   const second=await decodeAgain(pcm.slice(),JSON.stringify(phrases));
   const candidate=raw.replace(/(?:c'est|filer)$/,"fille");
   if(second?.text!==candidate || second.result?.length!==words.length) return null;
@@ -5006,7 +5105,9 @@ async function recheckFille(raw,expect,words,pcm,gram,sound){
     if(i+320<=e*16) core=Math.max(core,energy);
     else if(i>=(e+100)*16) tail=Math.max(tail,energy);
   }
-  return core>0 && tail<core/16 ? candidate : null;
+  if(!(core>0 && tail<core/16)) return null;
+  if(!independent) return {retry:true};
+  return {label:candidate};
 }
 
 async function listenVosk(expect, alsoOk=[]){
@@ -5155,7 +5256,7 @@ async function listenVosk(expect, alsoOk=[]){
      start of the answer: the learner is still answering, and gets the same extra wait as an answer that stopped part-way. */
   const hesitating = t => { const w=normalise(t||"").split(" ").filter(x=>x && !FILLERS.includes(x)); if(!w.length) return !!normalise(t||"");
     return HESIT_WORDS.includes(w[0]) && !hesitBlocked(w[0], [expect, ...alsoOk]) && (w.length===1 || partWay(w.slice(1).join(" "))); };
-  let nameFrameEnd=0;
+  let nameFrameEnd=0, nameCheck=null;
   let stopNow=null, early=false, earlyWhy="", earlyOkText="";
   const watch=setInterval(()=>{ if(!stopNow || expect.includes("REST")) return; const t=textNow(); if(!t) return;
     const still=Date.now()-rawSince, open=Date.now()-micAt, st=sound && sound.state();
@@ -5186,6 +5287,12 @@ async function listenVosk(expect, alsoOk=[]){
           nameFrameEnd=lastWordEnd;
           trace("own name: "+after+" ms after the frame, checking for a dropped name");
           return false;
+        }
+        const end=possibleNameEnd(allW,voice);
+        if(end && nameCheck?.end!==end){
+          const phrase=await recheckOwnName(audio,gram,end,S.learnerName);
+          nameCheck={end,phrase,lastVoice:voice.lastVoice};
+          if(phrase) return false;
         }
         trace("own name: \"je m'appelle\" and then "+after+" ms of sound: waiting for the name"); return true;
       }
@@ -5222,8 +5329,28 @@ async function listenVosk(expect, alsoOk=[]){
     return Object.assign(base,{status:"silence", heard:[], ok:false, reason:"no answer", speech:cap.status!=="silence"});
   }
   let v=judge(text, expect, [], alsoOk, {raw});
+  if(v.ok && (spk || firstEarly)){
+    const earlier=await recheckTotal(cue,expect,text,allW,cap.all,gram,sound);
+    if(earlier){
+      trace("Number before the total confirmed on complete recording: "+earlier.raw);
+      const result={...base,status:"heard",raw:earlier.raw,heard:[earlier.raw],ok:false};
+      if(earlier.count) return {...result,reason:"expected just the total"};
+      return {...result,askAgain:true,soundRetry:true,unsure:true,reason:"unclear start before total"};
+    }
+  }
+  if(!v.ok && raw===text && text.startsWith("c'est [unk] ")){
+    const full=await recheckQuietLink(raw,expect,alsoOk,allW,cap.all,gram,sound);
+    const checked=full && judge(full,expect,[],alsoOk,{raw:full});
+    if(checked?.ok){
+      trace("Full sentence confirmed across quiet pause: "+raw+" -> "+full);
+      text=full;
+      v={...checked,reason:"complete label across a quiet pause"};
+    }
+  }
   if(!v.ok && raw===text && !v.repeatedCue){
-    const review=await recheckNounLabel(raw,expect,allW,cap.all,gram);
+    const glide=expect.at(-1)==="fille";
+    const review=glide ? await recheckFille(raw,expect,allW,cap.all,gram,sound)
+                       : await recheckNounLabel(raw,expect,allW,cap.all,gram);
     if(review?.retry){
       trace("Conflicting noun readings for "+raw+", ask again without scoring");
       return {...base,status:"heard",heard:[text],ok:false,unsure:true,labelConflict:true,
@@ -5232,9 +5359,10 @@ async function listenVosk(expect, alsoOk=[]){
     if(review?.label){
       const checked=judge(review.label,expect,[],alsoOk,{raw:review.label});
       if(checked.ok){
-        trace("Noun confirmed on whole recording with and without phrase weighting: "+raw+" -> "+review.label);
+        const reason=glide?"girl label confirmed on second pass":"noun confirmed by two complete readings";
+        trace(reason+": "+raw+" -> "+review.label);
         text=review.label;
-        v={...checked,reason:"noun confirmed by two complete readings"};
+        v={...checked,reason};
       }
     }
   }
@@ -5249,17 +5377,6 @@ async function listenVosk(expect, alsoOk=[]){
       v={...short,reason:"only the short label confirmed"};
     }
   }
-  if(!v.ok && expect.at(-1)==="fille"){
-    const replay=await recheckFille(raw,expect,allW,cap.all,gram,sound);
-    if(replay){
-      const checked=judge(replay,expect,[],alsoOk,{raw:replay});
-      if(checked.ok){
-        trace("Full label confirmed on second pass: "+raw+" -> "+replay);
-        text=replay;
-        v={...checked,reason:"girl label confirmed on second pass"};
-      }
-    }
-  }
   if(!v.ok && raw.endsWith("une classe")){
     const replay=await recheckPausedLabel(raw,expect,allW,cap.all,gram,sound);
     if(replay){
@@ -5271,17 +5388,20 @@ async function listenVosk(expect, alsoOk=[]){
       }
     }
   }
-  if(!v.ok && v.reason==="missing name" && nameFrameEnd && raw==="je m'appelle" &&
+  if(!v.ok && v.reason==="missing name" && raw==="je m'appelle" &&
      expect[0]==="jemappelle" && expect[1]==="REST"){
-    const replay=await recheckOwnName(cap.all,gram,nameFrameEnd,S.learnerName);
+    const end=nameFrameEnd || possibleNameEnd(allW,sound);
+    const replay=end && (nameCheck?.end===end && nameCheck.lastVoice===sound.state().lastVoice
+      ? nameCheck.phrase : await recheckOwnName(cap.all,gram,end,S.learnerName));
     const checked=replay && judge(replay,expect,[],alsoOk,{raw:replay});
-    if(!checked?.ok){
+    if(checked?.ok){
+      trace("Own name confirmed on second pass");
+      text=replay;
+      v={...checked,reason:"name confirmed on second pass"};
+    }else if(nameFrameEnd){
       trace("Unresolved name after speech, unscored");
       return {...base,status:"silence",heard:[text],ok:false,speech:true,reason:"unclear name"};
     }
-    trace("Own name confirmed on second pass");
-    text=replay;
-    v={...checked,reason:"name confirmed on second pass"};
   }
   if(!v.ok && raw==="chaise saute"){
     const replay=await recheckJeSaute(raw,expect,allW,cap.all,gram);
@@ -5308,9 +5428,15 @@ async function listenVosk(expect, alsoOk=[]){
     const nHead=earlyOkText.split(/\s+/).filter(Boolean).length;
     if(hr.ok && allW.length>nHead){
       const headW=allW.slice(0, nHead), tailW=allW.slice(nHead);
-      const hp=sound?sound.peak(headW[0].s, headW[headW.length-1].e):0, tp=sound?sound.peak(tailW[0].s, tailW[tailW.length-1].e):0;
-      const lowConf=tailW.every(x=>(+x.conf||0)<0.75 || ((x.e-x.s)<0.22));
-      if((hp>0 && tp<hp*0.35) || lowConf){
+      // If the mic closed during a continuation, ask again once
+      // without a verdict. The rest of the utterance was never captured.
+      if(tailW.at(-1).e>=cap.all.length/16-100 &&
+         sound?.voicedMsBetween?.(tailW[0].s,tailW.at(-1).e)>=120){
+        trace("Speech still active when the microphone closed, asking again");
+        return {...base,status:"heard",heard:[text],ok:false,unsure:true,askAgain:true,
+                soundRetry:true,reason:"speech at recording cutoff"};
+      }
+      if(quietTail(headW,tailW,sound)){
         trace(`early-close ghost tail after "${earlyOkText}": "${tailW.map(x=>x.w).join(" ")}" trimmed`);
         text=earlyOkText; v={...hr, reason: hr.reason || `early-close ghost tail trimmed (listener wrote "${raw}")`};
       }
@@ -5325,7 +5451,7 @@ async function listenVosk(expect, alsoOk=[]){
       if(hr.ok){
         const hp = sound.peak(headW[0].s, headW[headW.length-1].e);
         const tp = sound.peak(tailW[0].s, tailW[tailW.length-1].e);
-        if(hp>0 && tp < hp*0.25){
+        if(quietTail(headW,tailW,sound)){
           trace(`quiet tail after "${headTxt}": "${tailW.map(x=>x.w).join(" ")}" (${(tp/hp).toFixed(2)}x answer peak) trimmed`);
           text = headTxt; v = {...hr, reason: hr.reason || `quiet tail trimmed (listener wrote "${raw}")`};
         }
@@ -5392,7 +5518,7 @@ async function listenVosk(expect, alsoOk=[]){
   if(conflict || trailing || ending){
     const reason=conflict?"conflicting article and noun":trailing?"speech after the noun":"uncertain final glide";
     trace("vosk: "+raw+" unclear: "+reason);
-    return {...base,status:"heard",heard:[text],ok:false,unsure:true,soundRetry:true,reason};
+    return {...base,status:"heard",heard:[text],ok:false,unsure:true,soundRetry:true,askAgain:ending,reason};
   }
   if(v.ok && letGoNote && !v.reason) v.reason=letGoNote;
   trace(`vosk: "${raw}" → ${v.ok?"correct":v.reason}`+(v.ok && v.hesitation ? " ("+v.reason+")" : ""));
@@ -6297,15 +6423,21 @@ function firstPicture(e){
       vertical:[[80,50],[80,140]], diagonal:[[39,41],[80,95],[121,149]],
       scattered:n===3?[[37,58],[122,77],[64,143]]:[[34,54],[99,38],[54,141],[121,110]]
     }[a];
-    const gap=a==="add"?35:a==="close"?30:a==="wide"?104/(n-1):Math.min(43,110/Math.max(n-1,1));
-    const step=a==="stagger" && n>4 ? (n>6?.23:.3) : n===1 ? .8 : coords ? (n===2 ? .48 : n===3 ? .37 : .36) : Math.min(.48,gap/151);
+    const gap=a==="add"?35:a==="close"?30:a==="wide"?104/Math.max(n-1,1):Math.min(43,110/Math.max(n-1,1));
+    // The single pictured pen is diagonal. In a close row, stand pens
+    // upright so they can be as tall as the other objects taken singly.
+    const upright=n>=3 && !coords && obj.startsWith("pen-");
+    const step=upright ? Math.min(.58,gap/58) : a==="stagger" && n>4 ? (n>6?.23:.3) : n===1 ? .8 : coords ? (n===2 ? .48 : n===3 ? .37 : .36) : Math.min(.48,gap/151);
     const r=n>=9&&coords?11:a==="large"?32:a==="small"?9:a==="close"?11:Math.min(17,gap*.39);
     let body=a==="shelf"?'<rect x="3" y="153" width="154" height="9" rx="2" fill="#a87956"/>':"";
     if(a==="photo") body='<rect x="17" y="18" width="126" height="154" rx="5" fill="#e4f0ef" stroke="#82684f" stroke-width="6"/>';
+    // Preserve independent SVG definitions for pictures with generated IDs.
+    const pen=upright && firstObject(obj,true);
     for(let i=0;i<n;i++){
       const [x,y]=coords?coords[i]:[a==="add"?27.5+gap*i:80+(i-(n-1)/2)*gap,95];
       const item=obj==="dot"?`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#286db8"/><circle r="${r+3}" stroke="#ec9a20" stroke-width="4" fill="none" opacity="0" data-counter="${i}"/></g>`:
-        place(x,a==="shelf"?153-step*74:y,step,firstObject(a==="photo" && obj.startsWith("boy-") && i===1?"boy-green":obj));
+        place(x,a==="shelf"?153-step*(upright?82:74):y,step,
+              pen || firstObject(a==="photo" && obj.startsWith("boy-") && i===1?"boy-green":obj));
       body+=item;
     }
     if(guest){
@@ -6317,7 +6449,7 @@ function firstPicture(e){
   return g;
 }
 
-function firstObject(obj){
+function firstObject(obj,upright=false){
   const [what,color,style]=obj.split("-");
   if(["bread","cheese","soup","water","plane"].includes(what)) return picture({is:what==="water"?"glass":what,count:1,looks:color?[color]:[]}).outerHTML;
   if(what==="hotel"){
@@ -6404,7 +6536,7 @@ function firstObject(obj){
   }else if(["chair","cat","dog","car","bus","glass","coffee"].includes(what)){
     return PICS.thing({is:what,looks:[color]}).outerHTML;
   }else if(what==="pen"){
-    drawing=`<g transform="rotate(34 80 95)">
+    drawing=`<g transform="rotate(${upright?0:34} 80 95)">
     <path fill="#a6acb7" d="M75 20V8H85V20M70 144L80 174L90 144Z"/>
     <rect x="69" y="19" width="22" height="130" rx="6" fill="${p}"/>
     <path d="M74 24V142" stroke="#fff" stroke-width="3" opacity=".42"/>
@@ -6437,6 +6569,23 @@ function firstPulses(it,meta,lag){
 }
 
 
+// When counting pictured feminine nouns, the first number may agree
+// with the noun. Never change a label, isolated number or article drill.
+function taskAlternatives(t,expect,cue){
+  const also=(t.alsoOk||[]).slice();
+  const prompt=normalise(cue||t.teacher||"");
+  if(fullPersonLabel(cue,expect) || (/(?:^| )c'est quoi$/.test(prompt) &&
+     expect.length===2 && ["UN","UNE","LE","LA"].includes(expect[0]) &&
+     VOCAB[expect[1]]?.kind==="object")) also.push(["CEST",...expect]);
+  const row=t.scene?.row, set=row?.[0];
+  if(expect[0]==="n1" && row?.length===1 && set?.unit1==="set" &&
+     set.n===expect.length && expect.every((word,i)=>word==="n"+(i+1)) &&
+     (expect.length===1 ? prompt==="combien" : /^compte(?: |$)/.test(prompt)) &&
+     firstLabel({obj:set.obj}).startsWith("Une ")){
+    also.push(["UNE",...expect.slice(1)]);
+  }
+  return also;
+}
 let firstMiss;
 function firstLabel(card){
   if(!card) return "";
@@ -7269,7 +7418,7 @@ async function nod(){ await sleep(680); }      // the teacher's figure nods (TUT
 const PHR = { amoi:[], atoi:["Vas-y."], avecmoi:["Avec moi."], bravo:["Très bien !"] };
 let ctx=null;   // {lesson, ex, delayedRec}
 let phase="", curTask="";
-function trace(ev){ (S.trace=S.trace||[]).push({t:new Date().toISOString(), task:curTask, phase, ev}); if(S.trace.length>4000) S.trace.splice(0, S.trace.length-4000); }
+function trace(ev){ (S.trace=S.trace||[]).push({t:new Date().toISOString(), task:curTask, phase, ev}); if(S.trace.length>4000) trimTrace(S.trace,S.trace.length-4000); }
 function ph(p){ phase=p; trace("phase: "+p); }
 function logEntry(o){ S.log.push(Object.assign({t:new Date().toISOString()}, o)); if(S.log.length>2000) S.log.shift(); try{ UI.onLog(o); }catch(e){} }
 
@@ -8390,7 +8539,7 @@ XCARDS.u1e4.parts.push({h:()=>{
   return name ? "<p lang='fr'><strong>Je m'appelle "+escX(name)+".</strong></p>" : "<p><strong>Je m'appelle …</strong> Finish with your name.</p>";
 }});
 Object.assign(XCARDS,{"u2e1":{"t":"Listen to the start and the end","parts":[{"h":"<p>Chaussure has two beats. Round your lips for au, then u. Chaise has one beat and rhymes with says. For ‘girl’, glide from ee to a quick y in one beat. Keep your tongue tip down. In c’est un and c’est une, join the words with a t sound.</p>"}]},"u2e4":{"t":"A pen, a chair and a girl","parts":[{"h":"<p>Un stylo is a pen. Une chaise is a chair. For ‘a girl’, start with une and finish with a quick y sound. Keep un or une with each word. Listen for the z at the end of chaise. C’est qui asks about a person. C’est quoi asks about a thing.</p>"}]},"u2e5":{"t":"Say it or make your figure stand up","parts":[{"h":"<p>Lève-toi means stand up. Say toi like twa, with no r. Dis means say the words. Repeat them to Marie. When the hand appears, tap the matching action.</p>"}]},"u2e8":{"t":"Say the whole sentence","parts":[{"h":"<p>C’est means it’s or this is. Marie asks C’est quoi ? You can say Un livre. La phrase entière means the whole sentence. Now say C’est un livre. You can also give the whole sentence straight away.</p>"}]},"u2e10":{"t":"Stand up or sit down","parts":[{"h":"<p>The new command means sit down. Listen for the same twa ending, with no r. Watch where the movement ends. After Dis, repeat the words. When the hand appears, tap the matching action.</p>"}]}});
-Object.assign(XCARDS,{"u3e1":{"t":"Hear the start of the word","parts":[{"h":"<p>Keep your voice on for the j in bonjour. The ch in chat sounds like sh. Let p, t and k start cleanly without a puff of air.</p>"}]},"u3e3":{"t":"Is that what I said?","parts":[{"h":"<p>Oui means yes. Non means no. Answer just Oui or Non when Marie checks a name.</p>"}]},"u3e6":{"t":"Add one more","parts":[{"h":"<p>Cinq means five. Compte asks for every number. Combien asks only for the total.</p>"}]},"u3e7":{"t":"Who is this?","parts":[{"h":"<p>C’est Pierre means This is Pierre. Use the name alone first. After La phrase entière say C’est and the name.</p>"}]},"u3e8":{"t":"Two animals and a vehicle","parts":[{"h":"<p>Un chien is a dog. Un chat is a cat. Une voiture is a car. Keep the little word with the name.</p>"}]},"u3e9":{"t":"Names and categories","parts":[{"h":"<p>Use a name for someone you know. For a child whose name you don’t know, say ‘a boy’ or ‘a girl’ in French. Include un or une.</p>"}]},"u3e10":{"t":"Check it, then tell me what it is","parts":[{"h":"<p>First check what Marie says. When she asks C’est quoi, name what is really there.</p>"}]},"u3e11":{"t":"From five to six","parts":[{"h":"<p>Six means six. At the end of a count you hear the s.</p>"}]},"u3e13":{"t":"Check a name or give it","parts":[{"h":"<p>C’est Sylvie ? asks Is this Sylvie? C’est qui ? asks Who is it?</p>"}]},"u4e1":{"t":"Two rounded vowels","parts":[{"h":"<p>For u, keep the tongue forward as in ee and round the lips. For ou, move the tongue back. In garçon let air through your nose at the end.</p>"}]},"u4e3":{"t":"From a to the","parts":[{"h":"<p>Un and une mean a. Le and la mean the. Un goes with le. Une goes with la. Keep the noun. When Marie asks Le ou la, say the whole group.</p>"}]},"u4e5":{"t":"What am I doing?","parts":[{"h":"<p>The figure is you. Je marche means I’m walking. Je saute means I’m jumping. Tu fais quoi asks What are you doing? Answer with Je.</p>"}]},"u4e6":{"t":"Check the visitor’s count","parts":[{"h":"<p>Pierre or Sylvie will guess how many. First say Oui or Non. If you see two dots and hear Deux ?, say Oui. Compte means count aloud. Combien asks for the total.</p>"}]},"u4e8":{"t":"Choose the article without the stack","parts":[{"h":"<p>When you hear Le ou la ?, say le or la followed by the name of the object.</p>"}]},"u4e9":{"t":"Eating and speaking","parts":[{"h":"<p>Je mange means I’m eating. Je parle means I’m speaking.</p>"}]},"u4e10":{"t":"Find the named object","parts":[{"h":"<p>Touche le livre means Touch the book. Listen for the noun as well as le or la.</p>"}]},"u4e12":{"t":"Does that describe you?","parts":[{"h":"<p>Tu marches asks Are you walking? Answer Oui or Non. When they ask what you’re doing, say Je and the action.</p>"}]},"u5e2":{"t":"Say what it isn’t","parts":[{"h":"<p>C’est pas means It isn’t. After Non, give the whole sentence about the crossed-out thing. After Oui, say what it is.</p>"}]},"u5e3":{"t":"Adults and a table","parts":[{"h":"<p>Un homme is a man. For ‘a woman’, say une and listen for the same vowel as in tasse. Une table is a table.</p>"}]},"u5e5":{"t":"One more and one fewer","parts":[{"h":"<p>Sept means seven. Huit means eight. Sound the final t at the end of each count.</p>"}]},"u5e6":{"t":"Talking about Marie","parts":[{"h":"<p>Je means I. Tu means you. When Marie asks Je fais quoi, tell her what she is doing. Start with Tu. When she asks Tu fais quoi, answer about yourself with Je.</p>"}]},"u5e8":{"t":"Greet, answer and ask","parts":[{"h":"<p>Salut is an informal hello. Ça va means How are you? Ça va bien, merci means I’m fine, thank you. After Dis, ask the visitor and wait for the reply.</p>"}]},"u5e10":{"t":"New nouns in old frames","parts":[{"h":"<p>Une table becomes la table. For the woman, change une to la in exactly the same way.</p>"}]},"u5e13":{"t":"Coming and going","parts":[{"h":"<p>Au revoir means Goodbye. Say it as the visitor leaves.</p>"}]},"u6e1":{"t":"Listen to the vowel","parts":[{"h":"<p>Des and les end in the same clear vowel as café. Keep your lips round and your tongue forward in tu and bus. You will hear le and les separately.</p>"}]},"u6e2":{"t":"One or several","parts":[{"h":"<p>Un livre means a book. Des livres means some books. Une tasse becomes des tasses. The s at the end of the noun is silent. When Marie asks for a name use un, une or des.</p>"}]},"u6e4":{"t":"At the café and the bus stop","parts":[{"h":"<p>Un café is a coffee. Un verre is a glass. Un bus is a bus. Listen for the s in bus.</p>"}]},"u6e7":{"t":"Replace the subject","parts":[{"h":"<p>Il means he. Elle means she. Commence par means Start with. Say the whole sentence starting with the words Marie gives you. Avec also tells you which words to use.</p>"}]},"u6e9":{"t":"Some or the whole group?","parts":[{"h":"<p>Des means some. Les means the for more than one. When Marie says Commence par les start the name with Les. When she asks C’est quoi, give the name with un, une or des.</p>"}]},"u6e10":{"t":"Which group? Which action?","parts":[{"h":"<p>Touche les verres means Touch the glasses. A group is one choice.</p>"}]},"u6e11":{"t":"The complete plural answer","parts":[{"h":"<p>In spoken French C’est des livres means These are books. Keep des when you add C’est.</p>"}]},"u6e13":{"t":"Who is doing it?","parts":[{"h":"<p>Qui marche asks Who is walking? Say the name. Then describe the one person you see, starting with il or elle.</p>"}]},"u6e14":{"t":"Count with the noun","parts":[{"h":"<p>Combien de cafés asks How many coffees? Say the number and the name. Combien on its own still asks for just the number.</p>"}]},"u6e16":{"t":"Check the description","parts":[{"h":"<p>Il marche asks Is he walking? Answer Oui or Non. Then look at the action again and describe what is really happening.</p>"}]},"u7e1":{"t":"Hear the r inside words","parts":[{"h":"<p>Keep the French r soft at the back of your mouth. In vélo and clé let the last é ring clearly.</p>"}]},"u7e2":{"t":"What is there?","parts":[{"h":"<p>Il y a means there is or there are. Il y a quoi asks what is there. Il y en a combien asks how many. After the number, give the whole sentence with the number and the thing.</p>"}]},"u7e4":{"t":"Bag, door, bicycle and key","parts":[{"h":"<p>Un sac is a bag, une porte a door, un vélo a bicycle and une clé a key. Keep un or une with the name.</p>"}]},"u7e5":{"t":"Introduce, refer back, locate","parts":[{"h":"<p>Name a group with des. Les points back to the same group. After les, make a whole sentence starting Il y a des.</p>"}]},"u7e6":{"t":"Work, play, search and carry","parts":[{"h":"<p>When he is working, listen for the quick y sound at the end of the verb. Elle joue means she is playing. Il cherche means he is looking for something. Elle porte means she is carrying something here.</p>"}]},"u7e7":{"t":"Count, give the total, report the set","parts":[{"h":"<p>Compte les clés means count the keys. Give just the total for Il y en a combien, then put the number before the noun in Il y a.</p>"}]},"u7e9":{"t":"I, you, he or she?","parts":[{"h":"<p>Marie asking Je fais quoi wants you to tell her what she is doing. Say tu. When she asks about you, start with je.</p>"}]},"u7e12":{"t":"Start the exchange","parts":[{"h":"<p>When Marie says À toi while the visitor waits, ask Ça va and listen to the answer. When the visitor asks, answer instead.</p>"}]},"u7e14":{"t":"Which movement did you see?","parts":[{"h":"<p>Watch the hands. Say what the person is doing when Marie asks. If you hear an instruction, touch the action.</p>"}]},"u7e16":{"t":"Follow an instruction and report it","parts":[{"h":"<p>First follow the instruction on your action cards. Then, when Marie asks Tu fais quoi, tell her what you are doing.</p>"}]},"u8e1":{"t":"Listen for on and the number endings","parts":[{"h":"<p>In on, let the air out through your nose, without adding an n sound at the end. When counting aloud the last sounds of neuf and dix are f and s.</p>"}]},"u8e2":{"t":"Reject a name for the whole group","parts":[{"h":"<p>C’est pas des sacs means these aren’t bags. Keep des when you reject the name. After Non, repeat the wrong name with pas, even when you know what the objects really are.</p>"}]},"u8e4":{"t":"You and Marie together","parts":[{"h":"<p>On means we here. If you and Marie are both walking, say On marche. For just you, say Je marche. For Marie, say Tu marches.</p>"}]},"u8e6":{"t":"Say what is not happening","parts":[{"h":"<p>Put pas after the action to say it is not happening. If you are jumping and Marie asks Tu marches, say Non, then Je marche pas. If Marie is jumping, say Tu marches pas.</p>"}]},"u8e7":{"t":"Reach nine and ten","parts":[{"h":"<p>Neuf is nine. Dix is ten. Compte jusqu’à dix means count up to and include ten. When you see a set, count each thing just once.</p>"}]},"u8e14":{"t":"Start here and stop there","parts":[{"h":"<p>Commence à trois et compte jusqu’à neuf means start at three, finish at nine. Include both numbers.</p>"}]},"u8e16":{"t":"Check the two witnesses","parts":[{"h":"<p>C’est vrai asks whether what you heard is true. Even if the speaker says pas, answer Oui when their whole statement is true. Then say what is really happening.</p>"}]},"u8e18":{"t":"Ask what the visitor is doing","parts":[{"h":"<p>Demande means ask. When the visitor is moving and Marie says Demande, ask Tu fais quoi and listen to the reply. À toi with a waiting visitor is still your turn to ask Ça va.</p>"}]},"u9e1":{"t":"Keep the final vowel clear","parts":[{"h":"<p>The last sound in vélo, bateau and manteau is the same steady o. Give the last syllable time.</p>"}]},"u9e2":{"t":"A train and a boat","parts":[{"h":"<p>Un train is a train. Un bateau is a boat. Un véhicule is a vehicle. You can travel in or on it.</p>"}]},"u9e4":{"t":"An object is missing","parts":[{"h":"<p>Il y a pas de means there isn’t any. Say de instead of un, une or des. If you are correcting a name, keep the article in C’est pas un sac.</p>"}]},"u9e6":{"t":"A house and a coat","parts":[{"h":"<p>Une maison means a house. Un manteau means a coat. Keep the article with the name.</p>"}]},"u9e7":{"t":"Check where the count stops","parts":[{"h":"<p>The arrow shows where the count must start and finish. When someone counts and asks C’est vrai, listen for both ends.</p>"}]},"u9e8":{"t":"What Pierre or Sylvie is not doing","parts":[{"h":"<p>Put pas after the action. Commence par Pierre asks for Pierre, while Commence par il asks for he. Describe the proposed action, even when it is not happening.</p>"}]},"u9e9":{"t":"Groups, names and empty places","parts":[{"h":"<p>Keep des when the group is there but someone names it wrongly. Change des to de when the group is missing.</p>"}]},"u9e10":{"t":"Feeling well or unwell","parts":[{"h":"<p>Ça va bien means things are going well. Ça va pas means they aren’t. Look at who Marie names and give that person’s answer.</p>"}]},"u9e12":{"t":"A vehicle and its name","parts":[{"h":"<p>Ce véhicule means this vehicle. Ce véhicule est un train tells which kind. If the kind is wrong, add pas after est.</p>"}]},"u10e1":{"t":"Hear the joins","parts":[{"h":"<p>Listen for the s sound in dessine. The h in habite is silent. Je becomes j’ in j’habite. Join the two words.</p>"}]},"u10e2":{"t":"Who are they?","parts":[{"h":"<p>Use les for both groups. Say ils for the boys and elles for the girls. Listen for the quick y at the end of the word for girls.</p>"}]},"u10e4":{"t":"Drawing or living here?","parts":[{"h":"<p>Il dessine means he is drawing. Elle habite une maison means she lives in a house. The repeated days at the house show that it is her home.</p>"}]},"u10e6":{"t":"Join two things with et","parts":[{"h":"<p>Et means and. Start with the item on the left. Keep un or une with each name. After La phrase entière start with Il y a.</p>"}]},"u10e7":{"t":"Deny a group’s action","parts":[{"h":"<p>For a group, keep ils or elles and put pas after the action.</p>"}]},"u10e11":{"t":"Tell them where to start and stop","parts":[{"h":"<p>Read the arrow from left to right. Commence à combien asks for the start. Et jusqu’à combien asks for the end. Listen to the visitor’s attempt and check both ends.</p>"}]},"u11e1":{"t":"On the bag or in it?","parts":[{"h":"<p>Sur means on top of. Dans means inside. Où est la clé asks where the key is. Answer with the place first.</p>"}]},"u11e3":{"t":"One is, several are","parts":[{"h":"<p>Le train est un véhicule means the train is a vehicle. Les trains sont des véhicules means the trains are vehicles. Use sont when there are several.</p>"}]},"u11e4":{"t":"Count just this kind","parts":[{"h":"<p>Combien de livres asks how many books. Combien en tout asks how many things altogether.</p>"}]},"u11e5":{"t":"Where are the keys?","parts":[{"h":"<p>Où sont les clés means where are the keys. Les clés sont dans le sac. With elles say Elles sont dans le sac.</p>"}]},"u11e7":{"t":"Change the owner","parts":[{"h":"<p>Mon sac means my bag. Ton sac means your bag. Watch who gets it. When Marie calls a bag mon sac, you call it ton sac. Say the whole answer with C’est.</p>"}]},"u11e11":{"t":"What is on the table?","parts":[{"h":"<p>Où est la clé asks where the key is. Qu’est-ce qui est dans le sac asks what is in the bag. Give the object with le or la, then the whole sentence.</p>"}]},"u11e12":{"t":"Class boundaries","parts":[{"h":"<p>Le livre est pas un véhicule denies the category. With more than one say Les livres sont pas des véhicules.</p>"}]},"u11e14":{"t":"My key or your key?","parts":[{"h":"<p>La clé becomes ma clé or ta clé. Le sac becomes mon sac or ton sac. The thing controls the form even when the same person receives both.</p>"}]},"u11e15":{"t":"Carrying somebody’s bag","parts":[{"h":"<p>The person holding a bag may be carrying it for you. Keep watching whose bag it is. Answer Je porte quoi with Tu portes and whose bag it is.</p>"}]},"u12e1":{"t":"Now it’s finished","parts":[{"h":"<p>For ‘I am working’, start with je. For ‘I worked’, start with j’ai and let the last é sound. Tu as fait quoi asks what you did.</p>"}]},"u12e3":{"t":"A house and its parts","parts":[{"h":"<p>Une fenêtre is a window, un mur a wall and un toit a roof. Follow the outline inside the house.</p>"}]},"u12e5":{"t":"What was there?","parts":[{"h":"<p>C’était means it was. Name the current picture for Maintenant. For C’était quoi, look at the earlier picture above the clock and start with C’était.</p>"}]},"u12e7":{"t":"Report a finished search","parts":[{"h":"<p>J’ai sauté means I jumped. Je cherche la clé means I’m looking for the key. J’ai cherché la clé means I looked for the key. Keep la clé at the end.</p>"}]},"u12e9":{"t":"Who is inside?","parts":[{"h":"<p>Dans la maison means inside the house. A person standing outside is not in it.</p>"}]},"u12e15":{"t":"Do it, say it, finish","parts":[{"h":"<p>First choose the requested action. Then tell Marie what you are doing. When it stops, say what you did.</p>"}]},"u12e16":{"t":"No past model this time","parts":[{"h":"<p>For these actions you can use the same change as in Je marche and J’ai marché. Keep the last é sound.</p>"}]},"u13e1":{"t":"What did they do?","parts":[{"h":"<p>Il saute means he jumps. Il a sauté means he jumped. For her say Elle a sauté. Say the little a before the action.</p>"}]},"u13e3":{"t":"Under the table","parts":[{"h":"<p>Sous la table means under the table. Sur la table means on top.</p>"}]},"u13e5":{"t":"Red, blue and yellow","parts":[{"h":"<p>Rouge means red, bleu means blue and jaune means yellow. C’est quelle couleur asks for just the colour.</p>"}]},"u13e9":{"t":"Deny a place, keep the thing","parts":[{"h":"<p>Le sac est pas sous la table means the bag is not under the table. The bag can be right there on top.</p>"}]},"u13e11":{"t":"The colour in a sentence","parts":[{"h":"<p>For C’est quelle couleur, say the colour. La phrase entière now means say the thing and its colour. Le sac est rouge means the bag is red.</p>"}]},"u13e16":{"t":"Things of the same colour","parts":[{"h":"<p>Le livre est rouge becomes Les livres sont rouges. The change you hear is est to sont.</p>"}]},"u13e17":{"t":"Who did it?","parts":[{"h":"<p>Qui a sauté means who jumped. Answer the name, then put a sauté after the name for the whole sentence.</p>"}]},"u13e19":{"t":"Which word made it false?","parts":[{"h":"<p>Check both the name and the colour. Say Non if either one is wrong.</p>"}]},"u14e1":{"t":"You did it, we did it","parts":[{"h":"<p>Tu as sauté means you jumped. On a sauté means we jumped. Watch who finishes.</p>"}]},"u14e3":{"t":"Which bag?","parts":[{"h":"<p>C’est un sac rouge means it’s a red bag. Name the gold-edged picture and include its colour. For a colour question start with the colour alone.</p>"}]},"u14e5":{"t":"A shelf changes","parts":[{"h":"<p>Il y avait means there was or there were. Name what is here now, then tell me what was here before. The faded pair is the old one.</p>"}]},"u14e6":{"t":"Who has it?","parts":[{"h":"<p>Pierre a un sac means Pierre has a bag. The name tag shows who owns it. A with an object means has.</p>"}]},"u14e7":{"t":"Past ten","parts":[{"h":"<p>Onze is eleven. Douze is twelve. After dix say onze, douze.</p>"}]},"u14e8":{"t":"Did that happen?","parts":[{"h":"<p>Il a pas sauté means he didn’t jump. Say pas just after a. Answer the question first, then give the whole report.</p>"}]},"u14e11":{"t":"Was that there?","parts":[{"h":"<p>Il y avait un sac ? asks whether there was a bag. Look at the earlier shelf.</p>"}]},"u14e12":{"t":"Find the owner","parts":[{"h":"<p>When asked who has the bag, use le sac in your full answer. If asked what someone has, say un sac.</p>"}]},"u14e13":{"t":"Mine or yours, in colour","parts":[{"h":"<p>Et la couleur ? Add the colour after the thing you’ve named.</p>"}]},"u14e15":{"t":"Working at home","parts":[{"h":"<p>To say Pierre is working in the house, finish with dans la maison. Include the place in the long answer.</p>"}]},"u15e1":{"t":"In front of the house","parts":[{"h":"<p>Devant la maison means in front of the house. Dans means inside. Watch the doorway.</p>"}]},"u15e2":{"t":"Several people finished","parts":[{"h":"<p>Ils ont sauté means they jumped. Say ont when talking about both of them.</p>"}]},"u15e3":{"t":"Offer two possibilities","parts":[{"h":"<p>Ou means or. Ask Marie which picture she means, from left to right. Wait for her answer.</p>"}]},"u15e5":{"t":"The next number","parts":[{"h":"<p>Le numéro d’après means the next number. After four, say five.</p>"}]},"u15e6":{"t":"Was it missing?","parts":[{"h":"<p>Il y avait pas de means there wasn’t any. Check the earlier shelf.</p>"}]},"u15e7":{"t":"Two names, one verb","parts":[{"h":"<p>Pierre et Sylvie marchent means Pierre and Sylvie walk. Use both names when both are doing it.</p>"}]},"u15e8":{"t":"What does it have?","parts":[{"h":"<p>La maison a une porte means the house has a door. A can describe a part or a possession.</p>"}]},"u15e10":{"t":"Ask where","parts":[{"h":"<p>Où est la tasse ? means Where is the cup? A question mark means ask where the one thing is. Two pictures mean ask which one. Listen for Marie’s answer.</p>"}]},"u16e1":{"t":"Where are we?","parts":[{"h":"<p>Je suis means I am. Tu es means you are. On est means we are. Answer Marie in a whole sentence.</p>"}]},"u16e4":{"t":"Three familiar places","parts":[{"h":"<p>Un parc is a park, une gare a station and une rue a street. Say dans le parc, à la gare and dans la rue for where.</p>"}]},"u16e8":{"t":"What do they like?","parts":[{"h":"<p>Il aime means he likes. Elle aime means she likes. A smile and a thumbs-up mean likes. A thumbs-down means does not like.</p>"}]},"u16e16":{"t":"Locate and describe","parts":[{"h":"<p>Add the place to say where the action happens. Pierre marche dans le parc means Pierre walks in the park.</p>"}]},"u17e1":{"t":"Going to the station","parts":[{"h":"<p>Je vais means I’m going, tu vas you’re going, il va he’s going, elle va she’s going, on va we’re going and ils vont they’re going. Follow the arrow.</p>"}]},"u17e3":{"t":"Approve or disapprove","parts":[{"h":"<p>Il aime pas means he doesn’t like. Elle aime pas means she doesn’t like. Give the full report after yes or no.</p>"}]},"u17e4":{"t":"Plan, action, result","parts":[{"h":"<p>A dashed blue frame shows a plan. Il va marcher means he’s going to walk. Finish mar-CHER and sau-TER with a clear final ay sound. Il marche is happening now. Il a marché is finished.</p>"}]},"u17e5":{"t":"Around the bus","parts":[{"h":"<p>Derrière is behind. Devant is in front. Look at what covers what.</p>"}]},"u17e7":{"t":"Three more colours","parts":[{"h":"<p>Vert is green, noir black and blanc white.</p>"}]},"u17e9":{"t":"Showing something","parts":[{"h":"<p>Montre means shows. À qui ? means to whom? Say who is showing it, give the full sentence, then name the other person.</p>"}]},"u17e10":{"t":"Ask about a plan","parts":[{"h":"<p>Demande means ask. When Marie is beside a blue question mark, ask Tu vas faire quoi ? That means What are you going to do?</p>"}]},"u17e12":{"t":"Earlier colours","parts":[{"h":"<p>Include both colours in every answer, even on the earlier shelf.</p>"}]},"u17e13":{"t":"They plan it","parts":[{"h":"<p>Ils vont marcher means they’re going to walk. Say both names when asked. They finished is ils ont plus the finished action.</p>"}]},"u17e15":{"t":"Doing or liking an activity","parts":[{"h":"<p>Il marche means he walks. Il aime marcher means he likes walking. Keep the last sound of mar-CHER. Elle aime sauter means she likes jumping.</p>"}]},"u17e18":{"t":"Plans can change","parts":[{"h":"<p>A plan can change. Describe the plan first. Then say what really happens and what the person did.</p>"}]},"u18e1":{"t":"Some food","parts":[{"h":"<p>Du pain means some bread. Du fromage means some cheese. De la soupe means some soup. Say what is there without counting portions.</p>"}]},"u18e3":{"t":"Link to a vowel","parts":[{"h":"<p>Un hôtel becomes l’hôtel and un avion becomes l’avion. The h in hôtel is silent. L’eau is the water. De l’eau means some water. Avec l’article défini asks for the form with the.</p>"}]},"u18e6":{"t":"Three kinds of action","parts":[{"h":"<p>Il boit means he drinks. Il dort means he sleeps. Il part means he leaves. Listen for the new ending in Il aime boire, Il aime dormir and Il aime partir. They do not end in the ay sound.</p>"}]},"u18e7":{"t":"What did they show?","parts":[{"h":"<p>Montré means shown in Il a montré le livre. Say what was shown in the final report.</p>"}]},"u18e9":{"t":"Hotel destination","parts":[{"h":"<p>À l’hôtel means at the hotel or to the hotel. Il va à l’hôtel is a journey. Il est à l’hôtel tells you where he is.</p>"}]},"u18e10":{"t":"Some, the, none","parts":[{"h":"<p>De l’eau is some water, l’eau the water and pas d’eau no water. Before a vowel de shortens to d’. Use pas de pain for no bread.</p>"}]},"u18e14":{"t":"Linking numbers","parts":[{"h":"<p>In deux avions, trois avions and six avions, join with a z sound. In deux hôtels the h is silent.</p>"}]},"u18e17":{"t":"Café plans","parts":[{"h":"<p>Il va boire de l’eau means he is going to drink some water. Il va manger du pain means he is going to eat some bread.</p>"}]},"u19e1":{"t":"Can they go in?","parts":[{"h":"<p>Il peut entrer means he can go in. Il peut pas entrer means he can’t go in. The barrier stops entry. This is about what is possible.</p>"}]},"u19e3":{"t":"Big or small, hot or cold","parts":[{"h":"<p>Grande means big and petite small for a cup. Quelle taille asks its size. Chaude means hot and froide cold for soup. Watch the thermometer.</p>"}]},"u19e5":{"t":"Beside each other","parts":[{"h":"<p>À côté de la chaise means beside the chair. If a bag is beside a chair, the chair is also beside the bag.</p>"}]},"u19e7":{"t":"Through twenty","parts":[{"h":"<p>Treize, quatorze, quinze and seize are 13 to 16. Dix-sept, dix-huit and dix-neuf combine ten with seven, eight and nine. Vingt is 20.</p>"}]},"u19e8":{"t":"Can, will or like","parts":[{"h":"<p>Je peux boire means I can drink. Je vais boire means I’m going to drink. J’aime boire means I like drinking. Give the whole sentence.</p>"}]},"u19e9":{"t":"Green and white","parts":[{"h":"<p>Vert becomes verte with la tasse. Blanc becomes blanche. In the full sentence match the colour to le or la.</p>"}]},"u19e12":{"t":"Ask about the entrance","parts":[{"h":"<p>Ask Il peut entrer ? for Can he go in? Use Elle for her. Marie will answer.</p>"}]},"u19e15":{"t":"Which cup?","parts":[{"h":"<p>La petite tasse means the small cup. First give its colour, then say how big the blue cup is. Finish by naming the large cup’s colour.</p>"}]},"u19e16":{"t":"Size and heat transfer","parts":[{"h":"<p>With le say grand, petit, chaud and froid. With la say grande, petite, chaude and froide.</p>"}]},"u20e1":{"t":"Which one do they want?","parts":[{"h":"<p>Il veut means he wants and elle veut means she wants. Watch which item moves to the person. The other stays behind. A request and a thumbs-up mean different things.</p>"}]},"u20e2":{"t":"Ability is separate","parts":[{"h":"<p>Il veut entrer means he wants to go in. A raised hand in a speech bubble marks a request. Check the barrier for can, and the dashed frame for a plan.</p>"}]},"u20e3":{"t":"Say both properties","parts":[{"h":"<p>Say the size before the noun and the colour after. Une grande tasse rouge is a big red cup. Give the whole answer starting with C’est.</p>"}]},"u20e4":{"t":"She looks at me","parts":[{"h":"<p>When Marie looks at you, tell her Tu me regardes. That means you’re looking at me. Me goes before the action. Say Tu regardes Pierre when she looks at Pierre.</p>"}]},"u20e7":{"t":"Ask what they want","parts":[{"h":"<p>Ask Tu veux quoi ? to find out what the person wants. Listen to Je veux, then tell them Tu veux plus the item.</p>"}]},"u20e9":{"t":"Ask for an amount","parts":[{"h":"<p>Je veux de l’eau means I want some water. Use Je veux to request the serving shown.</p>"}]},"u20e10":{"t":"Who is listening?","parts":[{"h":"<p>Tu me parles means you are speaking to me. Tu me montres le livre means you are showing me the book. For Pierre say à Pierre.</p>"}]},"u20e11":{"t":"Vehicle or aircraft?","parts":[{"h":"<p>Voler means to fly here. L’avion peut voler means the plane can fly.</p>"}]},"u20e15":{"t":"Change of mind","parts":[{"h":"<p>Et le projet ? means And the plan? Use the plan shown in the blue frame even if something different happened.</p>"}]},"u20e18":{"t":"Not to me","parts":[{"h":"<p>Et toi ? asks whether she is addressing you. Tu me parles pas means you’re not speaking to me. Say the whole sentence.</p>"}]}});
+Object.assign(XCARDS,{"u3e1":{"t":"Hear the start of the word","parts":[{"h":"<p>Keep your voice on for the j in bonjour. The ch in chat sounds like sh. Let p, t and k start cleanly without a puff of air.</p>"}]},"u3e3":{"t":"Is that what I said?","parts":[{"h":"<p>Oui means yes. Non means no. Answer just Oui or Non when Marie checks a name.</p>"}]},"u3e6":{"t":"Add one more","parts":[{"h":"<p>Cinq means five. Compte asks for every number. Combien asks only for the total.</p>"}]},"u3e7":{"t":"Who is this?","parts":[{"h":"<p>C’est Pierre means This is Pierre. Use the name alone first. After La phrase entière say C’est and the name.</p>"}]},"u3e8":{"t":"Two animals and a vehicle","parts":[{"h":"<p>Un chien is a dog. Un chat is a cat. Une voiture is a car. Keep the little word with the name.</p>"}]},"u3e9":{"t":"Names and categories","parts":[{"h":"<p>Use a name for someone you know. For a child whose name you don’t know, say ‘a boy’ or ‘a girl’ in French. Include un or une.</p>"}]},"u3e10":{"t":"Check it, then tell me what it is","parts":[{"h":"<p>First answer oui or non. When Marie asks C’est quoi, name the picture. When she asks for the whole sentence, start with C’est.</p>"}]},"u3e11":{"t":"From five to six","parts":[{"h":"<p>Six means six. You hear the final s when you say it alone. For Compte, count out loud. For Combien, count silently and say just the total.</p>"}]},"u3e13":{"t":"Check a name or give it","parts":[{"h":"<p>C’est Sylvie ? asks Is this Sylvie? C’est qui ? asks Who is it?</p>"}]},"u4e1":{"t":"Two rounded vowels","parts":[{"h":"<p>For u, keep the tongue forward as in ee and round the lips. For ou, move the tongue back. In garçon let air through your nose at the end.</p>"}]},"u4e3":{"t":"From a to the","parts":[{"h":"<p>Un and une mean a. Le and la mean the. Un goes with le. Une goes with la. Keep the noun. When Marie asks Le ou la, say the whole group.</p>"}]},"u4e5":{"t":"What am I doing?","parts":[{"h":"<p>The figure is you. Je marche means I’m walking. Je saute means I’m jumping. Tu fais quoi asks What are you doing? Answer with Je.</p>"}]},"u4e6":{"t":"Check the visitor’s count","parts":[{"h":"<p>Pierre or Sylvie will guess how many. First say Oui or Non. If you see two dots and hear Deux ?, say Oui. Compte means count aloud. Combien asks for the total.</p>"}]},"u4e8":{"t":"Choose the article without the stack","parts":[{"h":"<p>When you hear Le ou la ?, say le or la followed by the name of the object.</p>"}]},"u4e9":{"t":"Eating and speaking","parts":[{"h":"<p>Je mange means I’m eating. Je parle means I’m speaking.</p>"}]},"u4e10":{"t":"Find the named object","parts":[{"h":"<p>Touche le livre means Touch the book. Listen for the noun as well as le or la.</p>"}]},"u4e12":{"t":"Does that describe you?","parts":[{"h":"<p>Tu marches asks Are you walking? Answer Oui or Non. When they ask what you’re doing, say Je and the action.</p>"}]},"u5e2":{"t":"Say what it isn’t","parts":[{"h":"<p>C’est pas means It isn’t. After Non, give the whole sentence about the crossed-out thing. After Oui, say what it is.</p>"}]},"u5e3":{"t":"Adults and a table","parts":[{"h":"<p>Un homme is a man. For ‘a woman’, say une and listen for the same vowel as in tasse. Une table is a table.</p>"}]},"u5e5":{"t":"One more and one fewer","parts":[{"h":"<p>Sept means seven. Huit means eight. Sound the final t at the end of each count.</p>"}]},"u5e6":{"t":"Talking about Marie","parts":[{"h":"<p>Je means I. Tu means you. When Marie asks Je fais quoi, tell her what she is doing. Start with Tu. When she asks Tu fais quoi, answer about yourself with Je.</p>"}]},"u5e8":{"t":"Greet, answer and ask","parts":[{"h":"<p>Salut is an informal hello. Ça va means How are you? Ça va bien, merci means I’m fine, thank you. After Dis, ask the visitor and wait for the reply.</p>"}]},"u5e10":{"t":"New nouns in old frames","parts":[{"h":"<p>Une table becomes la table. For the woman, change une to la in exactly the same way.</p>"}]},"u5e13":{"t":"Coming and going","parts":[{"h":"<p>Au revoir means Goodbye. Say it as the visitor leaves.</p>"}]},"u6e1":{"t":"Listen to the vowel","parts":[{"h":"<p>Des and les end in the same clear vowel as café. Keep your lips round and your tongue forward in tu and bus. You will hear le and les separately.</p>"}]},"u6e2":{"t":"One or several","parts":[{"h":"<p>Un livre means a book. Des livres means some books. Une tasse becomes des tasses. The s at the end of the noun is silent. When Marie asks for a name use un, une or des.</p>"}]},"u6e4":{"t":"At the café and the bus stop","parts":[{"h":"<p>Un café is a coffee. Un verre is a glass. Un bus is a bus. Listen for the s in bus.</p>"}]},"u6e7":{"t":"Replace the subject","parts":[{"h":"<p>Il means he. Elle means she. Commence par means Start with. Say the whole sentence starting with the words Marie gives you. Avec also tells you which words to use.</p>"}]},"u6e9":{"t":"Some or the whole group?","parts":[{"h":"<p>Des means some. Les means the for more than one. When Marie says Commence par les start the name with Les. When she asks C’est quoi, give the name with un, une or des.</p>"}]},"u6e10":{"t":"Which group? Which action?","parts":[{"h":"<p>Touche les verres means Touch the glasses. A group is one choice.</p>"}]},"u6e11":{"t":"The complete plural answer","parts":[{"h":"<p>In spoken French C’est des livres means These are books. Keep des when you add C’est.</p>"}]},"u6e13":{"t":"Who is doing it?","parts":[{"h":"<p>Qui marche asks Who is walking? Say the name. Then describe the one person you see, starting with il or elle.</p>"}]},"u6e14":{"t":"Count with the noun","parts":[{"h":"<p>Combien de cafés asks How many coffees? Say the number and the name. Combien on its own still asks for just the number.</p>"}]},"u6e16":{"t":"Check the description","parts":[{"h":"<p>Il marche asks Is he walking? Answer Oui or Non. Then look at the action again and describe what is really happening.</p>"}]},"u7e1":{"t":"Hear the r inside words","parts":[{"h":"<p>Keep the French r soft at the back of your mouth. In vélo and clé let the last é ring clearly.</p>"}]},"u7e2":{"t":"What is there?","parts":[{"h":"<p>Il y a means there is or there are. Il y a quoi asks what is there. Il y en a combien asks how many. After the number, give the whole sentence with the number and the thing.</p>"}]},"u7e4":{"t":"Bag, door, bicycle and key","parts":[{"h":"<p>Un sac is a bag, une porte a door, un vélo a bicycle and une clé a key. Keep un or une with the name.</p>"}]},"u7e5":{"t":"Introduce, refer back, locate","parts":[{"h":"<p>Name a group with des. Les points back to the same group. After les, make a whole sentence starting Il y a des.</p>"}]},"u7e6":{"t":"Work, play, search and carry","parts":[{"h":"<p>When he is working, listen for the quick y sound at the end of the verb. Elle joue means she is playing. Il cherche means he is looking for something. Elle porte means she is carrying something here.</p>"}]},"u7e7":{"t":"Count, give the total, report the set","parts":[{"h":"<p>Compte les clés means count the keys. Give just the total for Il y en a combien, then put the number before the noun in Il y a.</p>"}]},"u7e9":{"t":"I, you, he or she?","parts":[{"h":"<p>Marie asking Je fais quoi wants you to tell her what she is doing. Say tu. When she asks about you, start with je.</p>"}]},"u7e12":{"t":"Start the exchange","parts":[{"h":"<p>When Marie says À toi while the visitor waits, ask Ça va and listen to the answer. When the visitor asks, answer instead.</p>"}]},"u7e14":{"t":"Which movement did you see?","parts":[{"h":"<p>Watch the hands. Say what the person is doing when Marie asks. If you hear an instruction, touch the action.</p>"}]},"u7e16":{"t":"Follow an instruction and report it","parts":[{"h":"<p>First follow the instruction on your action cards. Then, when Marie asks Tu fais quoi, tell her what you are doing.</p>"}]},"u8e1":{"t":"Listen for on and the number endings","parts":[{"h":"<p>In on, let the air out through your nose, without adding an n sound at the end. When counting aloud the last sounds of neuf and dix are f and s.</p>"}]},"u8e2":{"t":"Reject a name for the whole group","parts":[{"h":"<p>C’est pas des sacs means these aren’t bags. Keep des when you reject the name. After Non, repeat the wrong name with pas, even when you know what the objects really are.</p>"}]},"u8e4":{"t":"You and Marie together","parts":[{"h":"<p>On means we here. If you and Marie are both walking, say On marche. For just you, say Je marche. For Marie, say Tu marches.</p>"}]},"u8e6":{"t":"Say what is not happening","parts":[{"h":"<p>Put pas after the action to say it is not happening. If you are jumping and Marie asks Tu marches, say Non, then Je marche pas. If Marie is jumping, say Tu marches pas.</p>"}]},"u8e7":{"t":"Reach nine and ten","parts":[{"h":"<p>Neuf is nine. Dix is ten. Compte jusqu’à dix means count up to and include ten. When you see a set, count each thing just once.</p>"}]},"u8e14":{"t":"Start here and stop there","parts":[{"h":"<p>Commence à trois et compte jusqu’à neuf means start at three, finish at nine. Include both numbers.</p>"}]},"u8e16":{"t":"Check the two witnesses","parts":[{"h":"<p>C’est vrai asks whether what you heard is true. Even if the speaker says pas, answer Oui when their whole statement is true. Then say what is really happening.</p>"}]},"u8e18":{"t":"Ask what the visitor is doing","parts":[{"h":"<p>Demande means ask. When the visitor is moving and Marie says Demande, ask Tu fais quoi and listen to the reply. À toi with a waiting visitor is still your turn to ask Ça va.</p>"}]},"u9e1":{"t":"Keep the final vowel clear","parts":[{"h":"<p>The last sound in vélo, bateau and manteau is the same steady o. Give the last syllable time.</p>"}]},"u9e2":{"t":"A train and a boat","parts":[{"h":"<p>Un train is a train. Un bateau is a boat. Un véhicule is a vehicle. You can travel in or on it.</p>"}]},"u9e4":{"t":"An object is missing","parts":[{"h":"<p>Il y a pas de means there isn’t any. Say de instead of un, une or des. If you are correcting a name, keep the article in C’est pas un sac.</p>"}]},"u9e6":{"t":"A house and a coat","parts":[{"h":"<p>Une maison means a house. Un manteau means a coat. Keep the article with the name.</p>"}]},"u9e7":{"t":"Check where the count stops","parts":[{"h":"<p>The arrow shows where the count must start and finish. When someone counts and asks C’est vrai, listen for both ends.</p>"}]},"u9e8":{"t":"What Pierre or Sylvie is not doing","parts":[{"h":"<p>Put pas after the action. Commence par Pierre asks for Pierre, while Commence par il asks for he. Describe the proposed action, even when it is not happening.</p>"}]},"u9e9":{"t":"Groups, names and empty places","parts":[{"h":"<p>Keep des when the group is there but someone names it wrongly. Change des to de when the group is missing.</p>"}]},"u9e10":{"t":"Feeling well or unwell","parts":[{"h":"<p>Ça va bien means things are going well. Ça va pas means they aren’t. Look at who Marie names and give that person’s answer.</p>"}]},"u9e12":{"t":"A vehicle and its name","parts":[{"h":"<p>Ce véhicule means this vehicle. Ce véhicule est un train tells which kind. If the kind is wrong, add pas after est.</p>"}]},"u10e1":{"t":"Hear the joins","parts":[{"h":"<p>Listen for the s sound in dessine. The h in habite is silent. Je becomes j’ in j’habite. Join the two words.</p>"}]},"u10e2":{"t":"Who are they?","parts":[{"h":"<p>Use les for both groups. Say ils for the boys and elles for the girls. Listen for the quick y at the end of the word for girls.</p>"}]},"u10e4":{"t":"Drawing or living here?","parts":[{"h":"<p>Il dessine means he is drawing. Elle habite une maison means she lives in a house. The repeated days at the house show that it is her home.</p>"}]},"u10e6":{"t":"Join two things with et","parts":[{"h":"<p>Et means and. Start with the item on the left. Keep un or une with each name. After La phrase entière start with Il y a.</p>"}]},"u10e7":{"t":"Deny a group’s action","parts":[{"h":"<p>For a group, keep ils or elles and put pas after the action.</p>"}]},"u10e11":{"t":"Tell them where to start and stop","parts":[{"h":"<p>Read the arrow from left to right. Commence à combien asks for the start. Et jusqu’à combien asks for the end. Listen to the visitor’s attempt and check both ends.</p>"}]},"u11e1":{"t":"On the bag or in it?","parts":[{"h":"<p>Sur means on top of. Dans means inside. Où est la clé asks where the key is. Answer with the place first.</p>"}]},"u11e3":{"t":"One is, several are","parts":[{"h":"<p>Le train est un véhicule means the train is a vehicle. Les trains sont des véhicules means the trains are vehicles. Use sont when there are several.</p>"}]},"u11e4":{"t":"Count just this kind","parts":[{"h":"<p>Combien de livres asks how many books. Combien en tout asks how many things altogether.</p>"}]},"u11e5":{"t":"Where are the keys?","parts":[{"h":"<p>Où sont les clés means where are the keys. Les clés sont dans le sac. With elles say Elles sont dans le sac.</p>"}]},"u11e7":{"t":"Change the owner","parts":[{"h":"<p>Mon sac means my bag. Ton sac means your bag. Watch who gets it. When Marie calls a bag mon sac, you call it ton sac. Say the whole answer with C’est.</p>"}]},"u11e11":{"t":"What is on the table?","parts":[{"h":"<p>Où est la clé asks where the key is. Qu’est-ce qui est dans le sac asks what is in the bag. Give the object with le or la, then the whole sentence.</p>"}]},"u11e12":{"t":"Class boundaries","parts":[{"h":"<p>Le livre est pas un véhicule denies the category. With more than one say Les livres sont pas des véhicules.</p>"}]},"u11e14":{"t":"My key or your key?","parts":[{"h":"<p>La clé becomes ma clé or ta clé. Le sac becomes mon sac or ton sac. The thing controls the form even when the same person receives both.</p>"}]},"u11e15":{"t":"Carrying somebody’s bag","parts":[{"h":"<p>The person holding a bag may be carrying it for you. Keep watching whose bag it is. Answer Je porte quoi with Tu portes and whose bag it is.</p>"}]},"u12e1":{"t":"Now it’s finished","parts":[{"h":"<p>For ‘I am working’, start with je. For ‘I worked’, start with j’ai and let the last é sound. Tu as fait quoi asks what you did.</p>"}]},"u12e3":{"t":"A house and its parts","parts":[{"h":"<p>Une fenêtre is a window, un mur a wall and un toit a roof. Follow the outline inside the house.</p>"}]},"u12e5":{"t":"What was there?","parts":[{"h":"<p>C’était means it was. Name the current picture for Maintenant. For C’était quoi, look at the earlier picture above the clock and start with C’était.</p>"}]},"u12e7":{"t":"Report a finished search","parts":[{"h":"<p>J’ai sauté means I jumped. Je cherche la clé means I’m looking for the key. J’ai cherché la clé means I looked for the key. Keep la clé at the end.</p>"}]},"u12e9":{"t":"Who is inside?","parts":[{"h":"<p>Dans la maison means inside the house. A person standing outside is not in it.</p>"}]},"u12e15":{"t":"Do it, say it, finish","parts":[{"h":"<p>First choose the requested action. Then tell Marie what you are doing. When it stops, say what you did.</p>"}]},"u12e16":{"t":"No past model this time","parts":[{"h":"<p>For these actions you can use the same change as in Je marche and J’ai marché. Keep the last é sound.</p>"}]},"u13e1":{"t":"What did they do?","parts":[{"h":"<p>Il saute means he jumps. Il a sauté means he jumped. For her say Elle a sauté. Say the little a before the action.</p>"}]},"u13e3":{"t":"Under the table","parts":[{"h":"<p>Sous la table means under the table. Sur la table means on top.</p>"}]},"u13e5":{"t":"Red, blue and yellow","parts":[{"h":"<p>Rouge means red, bleu means blue and jaune means yellow. C’est quelle couleur asks for just the colour.</p>"}]},"u13e9":{"t":"Deny a place, keep the thing","parts":[{"h":"<p>Le sac est pas sous la table means the bag is not under the table. The bag can be right there on top.</p>"}]},"u13e11":{"t":"The colour in a sentence","parts":[{"h":"<p>For C’est quelle couleur, say the colour. La phrase entière now means say the thing and its colour. Le sac est rouge means the bag is red.</p>"}]},"u13e16":{"t":"Things of the same colour","parts":[{"h":"<p>Le livre est rouge becomes Les livres sont rouges. The change you hear is est to sont.</p>"}]},"u13e17":{"t":"Who did it?","parts":[{"h":"<p>Qui a sauté means who jumped. Answer the name, then put a sauté after the name for the whole sentence.</p>"}]},"u13e19":{"t":"Which word made it false?","parts":[{"h":"<p>Check both the name and the colour. Say Non if either one is wrong.</p>"}]},"u14e1":{"t":"You did it, we did it","parts":[{"h":"<p>Tu as sauté means you jumped. On a sauté means we jumped. Watch who finishes.</p>"}]},"u14e3":{"t":"Which bag?","parts":[{"h":"<p>C’est un sac rouge means it’s a red bag. Name the gold-edged picture and include its colour. For a colour question start with the colour alone.</p>"}]},"u14e5":{"t":"A shelf changes","parts":[{"h":"<p>Il y avait means there was or there were. Name what is here now, then tell me what was here before. The faded pair is the old one.</p>"}]},"u14e6":{"t":"Who has it?","parts":[{"h":"<p>Pierre a un sac means Pierre has a bag. The name tag shows who owns it. A with an object means has.</p>"}]},"u14e7":{"t":"Past ten","parts":[{"h":"<p>Onze is eleven. Douze is twelve. After dix say onze, douze.</p>"}]},"u14e8":{"t":"Did that happen?","parts":[{"h":"<p>Il a pas sauté means he didn’t jump. Say pas just after a. Answer the question first, then give the whole report.</p>"}]},"u14e11":{"t":"Was that there?","parts":[{"h":"<p>Il y avait un sac ? asks whether there was a bag. Look at the earlier shelf.</p>"}]},"u14e12":{"t":"Find the owner","parts":[{"h":"<p>When asked who has the bag, use le sac in your full answer. If asked what someone has, say un sac.</p>"}]},"u14e13":{"t":"Mine or yours, in colour","parts":[{"h":"<p>Et la couleur ? Add the colour after the thing you’ve named.</p>"}]},"u14e15":{"t":"Working at home","parts":[{"h":"<p>To say Pierre is working in the house, finish with dans la maison. Include the place in the long answer.</p>"}]},"u15e1":{"t":"In front of the house","parts":[{"h":"<p>Devant la maison means in front of the house. Dans means inside. Watch the doorway.</p>"}]},"u15e2":{"t":"Several people finished","parts":[{"h":"<p>Ils ont sauté means they jumped. Say ont when talking about both of them.</p>"}]},"u15e3":{"t":"Offer two possibilities","parts":[{"h":"<p>Ou means or. Ask Marie which picture she means, from left to right. Wait for her answer.</p>"}]},"u15e5":{"t":"The next number","parts":[{"h":"<p>Le numéro d’après means the next number. After four, say five.</p>"}]},"u15e6":{"t":"Was it missing?","parts":[{"h":"<p>Il y avait pas de means there wasn’t any. Check the earlier shelf.</p>"}]},"u15e7":{"t":"Two names, one verb","parts":[{"h":"<p>Pierre et Sylvie marchent means Pierre and Sylvie walk. Use both names when both are doing it.</p>"}]},"u15e8":{"t":"What does it have?","parts":[{"h":"<p>La maison a une porte means the house has a door. A can describe a part or a possession.</p>"}]},"u15e10":{"t":"Ask where","parts":[{"h":"<p>Où est la tasse ? means Where is the cup? A question mark means ask where the one thing is. Two pictures mean ask which one. Listen for Marie’s answer.</p>"}]},"u16e1":{"t":"Where are we?","parts":[{"h":"<p>Je suis means I am. Tu es means you are. On est means we are. Answer Marie in a whole sentence.</p>"}]},"u16e4":{"t":"Three familiar places","parts":[{"h":"<p>Un parc is a park, une gare a station and une rue a street. Say dans le parc, à la gare and dans la rue for where.</p>"}]},"u16e8":{"t":"What do they like?","parts":[{"h":"<p>Il aime means he likes. Elle aime means she likes. A smile and a thumbs-up mean likes. A thumbs-down means does not like.</p>"}]},"u16e16":{"t":"Locate and describe","parts":[{"h":"<p>Add the place to say where the action happens. Pierre marche dans le parc means Pierre walks in the park.</p>"}]},"u17e1":{"t":"Going to the station","parts":[{"h":"<p>Je vais means I’m going, tu vas you’re going, il va he’s going, elle va she’s going, on va we’re going and ils vont they’re going. Follow the arrow.</p>"}]},"u17e3":{"t":"Approve or disapprove","parts":[{"h":"<p>Il aime pas means he doesn’t like. Elle aime pas means she doesn’t like. Give the full report after yes or no.</p>"}]},"u17e4":{"t":"Plan, action, result","parts":[{"h":"<p>A dashed blue frame shows a plan. Il va marcher means he’s going to walk. Finish mar-CHER and sau-TER with a clear final ay sound. Il marche is happening now. Il a marché is finished.</p>"}]},"u17e5":{"t":"Around the bus","parts":[{"h":"<p>Derrière is behind. Devant is in front. Look at what covers what.</p>"}]},"u17e7":{"t":"Three more colours","parts":[{"h":"<p>Vert is green, noir black and blanc white.</p>"}]},"u17e9":{"t":"Showing something","parts":[{"h":"<p>Montre means shows. À qui ? means to whom? Say who is showing it, give the full sentence, then name the other person.</p>"}]},"u17e10":{"t":"Ask about a plan","parts":[{"h":"<p>Demande means ask. When Marie is beside a blue question mark, ask Tu vas faire quoi ? That means What are you going to do?</p>"}]},"u17e12":{"t":"Earlier colours","parts":[{"h":"<p>Include both colours in every answer, even on the earlier shelf.</p>"}]},"u17e13":{"t":"They plan it","parts":[{"h":"<p>Ils vont marcher means they’re going to walk. Say both names when asked. They finished is ils ont plus the finished action.</p>"}]},"u17e15":{"t":"Doing or liking an activity","parts":[{"h":"<p>Il marche means he walks. Il aime marcher means he likes walking. Keep the last sound of mar-CHER. Elle aime sauter means she likes jumping.</p>"}]},"u17e18":{"t":"Plans can change","parts":[{"h":"<p>A plan can change. Describe the plan first. Then say what really happens and what the person did.</p>"}]},"u18e1":{"t":"Some food","parts":[{"h":"<p>Du pain means some bread. Du fromage means some cheese. De la soupe means some soup. Say what is there without counting portions.</p>"}]},"u18e3":{"t":"Link to a vowel","parts":[{"h":"<p>Un hôtel becomes l’hôtel and un avion becomes l’avion. The h in hôtel is silent. L’eau is the water. De l’eau means some water. Avec l’article défini asks for the form with the.</p>"}]},"u18e6":{"t":"Three kinds of action","parts":[{"h":"<p>Il boit means he drinks. Il dort means he sleeps. Il part means he leaves. Listen for the new ending in Il aime boire, Il aime dormir and Il aime partir. They do not end in the ay sound.</p>"}]},"u18e7":{"t":"What did they show?","parts":[{"h":"<p>Montré means shown in Il a montré le livre. Say what was shown in the final report.</p>"}]},"u18e9":{"t":"Hotel destination","parts":[{"h":"<p>À l’hôtel means at the hotel or to the hotel. Il va à l’hôtel is a journey. Il est à l’hôtel tells you where he is.</p>"}]},"u18e10":{"t":"Some, the, none","parts":[{"h":"<p>De l’eau is some water, l’eau the water and pas d’eau no water. Before a vowel de shortens to d’. Use pas de pain for no bread.</p>"}]},"u18e14":{"t":"Linking numbers","parts":[{"h":"<p>In deux avions, trois avions and six avions, join with a z sound. In deux hôtels the h is silent.</p>"}]},"u18e17":{"t":"Café plans","parts":[{"h":"<p>Il va boire de l’eau means he is going to drink some water. Il va manger du pain means he is going to eat some bread.</p>"}]},"u19e1":{"t":"Can they go in?","parts":[{"h":"<p>Il peut entrer means he can go in. Il peut pas entrer means he can’t go in. The barrier stops entry. This is about what is possible.</p>"}]},"u19e3":{"t":"Big or small, hot or cold","parts":[{"h":"<p>Grande means big and petite small for a cup. Quelle taille asks its size. Chaude means hot and froide cold for soup. Watch the thermometer.</p>"}]},"u19e5":{"t":"Beside each other","parts":[{"h":"<p>À côté de la chaise means beside the chair. If a bag is beside a chair, the chair is also beside the bag.</p>"}]},"u19e7":{"t":"Through twenty","parts":[{"h":"<p>Treize, quatorze, quinze and seize are 13 to 16. Dix-sept, dix-huit and dix-neuf combine ten with seven, eight and nine. Vingt is 20.</p>"}]},"u19e8":{"t":"Can, will or like","parts":[{"h":"<p>Je peux boire means I can drink. Je vais boire means I’m going to drink. J’aime boire means I like drinking. Give the whole sentence.</p>"}]},"u19e9":{"t":"Green and white","parts":[{"h":"<p>Vert becomes verte with la tasse. Blanc becomes blanche. In the full sentence match the colour to le or la.</p>"}]},"u19e12":{"t":"Ask about the entrance","parts":[{"h":"<p>Ask Il peut entrer ? for Can he go in? Use Elle for her. Marie will answer.</p>"}]},"u19e15":{"t":"Which cup?","parts":[{"h":"<p>La petite tasse means the small cup. First give its colour, then say how big the blue cup is. Finish by naming the large cup’s colour.</p>"}]},"u19e16":{"t":"Size and heat transfer","parts":[{"h":"<p>With le say grand, petit, chaud and froid. With la say grande, petite, chaude and froide.</p>"}]},"u20e1":{"t":"Which one do they want?","parts":[{"h":"<p>Il veut means he wants and elle veut means she wants. Watch which item moves to the person. The other stays behind. A request and a thumbs-up mean different things.</p>"}]},"u20e2":{"t":"Ability is separate","parts":[{"h":"<p>Il veut entrer means he wants to go in. A raised hand in a speech bubble marks a request. Check the barrier for can, and the dashed frame for a plan.</p>"}]},"u20e3":{"t":"Say both properties","parts":[{"h":"<p>Say the size before the noun and the colour after. Une grande tasse rouge is a big red cup. Give the whole answer starting with C’est.</p>"}]},"u20e4":{"t":"She looks at me","parts":[{"h":"<p>When Marie looks at you, tell her Tu me regardes. That means you’re looking at me. Me goes before the action. Say Tu regardes Pierre when she looks at Pierre.</p>"}]},"u20e7":{"t":"Ask what they want","parts":[{"h":"<p>Ask Tu veux quoi ? to find out what the person wants. Listen to Je veux, then tell them Tu veux plus the item.</p>"}]},"u20e9":{"t":"Ask for an amount","parts":[{"h":"<p>Je veux de l’eau means I want some water. Use Je veux to request the serving shown.</p>"}]},"u20e10":{"t":"Who is listening?","parts":[{"h":"<p>Tu me parles means you are speaking to me. Tu me montres le livre means you are showing me the book. For Pierre say à Pierre.</p>"}]},"u20e11":{"t":"Vehicle or aircraft?","parts":[{"h":"<p>Voler means to fly here. L’avion peut voler means the plane can fly.</p>"}]},"u20e15":{"t":"Change of mind","parts":[{"h":"<p>Et le projet ? means And the plan? Use the plan shown in the blue frame even if something different happened.</p>"}]},"u20e18":{"t":"Not to me","parts":[{"h":"<p>Et toi ? asks whether she is addressing you. Tu me parles pas means you’re not speaking to me. Say the whole sentence.</p>"}]}});
 async function convIntro(it){ taskTag(it);
   const action=SCREEN.newAction;
   SCREEN.newAction=null;
@@ -8415,7 +8564,7 @@ async function convIntro0(it){
     }
     // An interruption can leave the card dismissed before the first answer.
     // Remind once per fresh entry, never on a rewind or a targeted check.
-    if((key==="u4e6" || key==="u4e8") && ctx){
+    if(["u3e10","u3e11","u4e6","u4e8"].includes(key) && ctx){
       if(ctx.delayedRec || window.SHELL?.G?.replay || S.finished?.[ctx.ex] || ctx.responseIntro===key) return;
       ctx.responseIntro=key;
       if(S.conv?.[key]){ XQ.keys.push(key); return; }
@@ -8994,11 +9143,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   curCue = (t.questionUnits||[]).join(" "); KEEP_THIS = Array.isArray(t.soundPair) && ["le|les","la|les","des|deux"].includes(t.soundPair.map(x=>String(x).toLowerCase()).sort().join("|"));      // the recording of a le / les, la / les, deux / des answer is always kept (ruled on by ear)
   /* (.108; Jon 29 Nov 09:42 L7E12-a10: "C'est quoi ?" -> "Une maison.", Jon answered "C'est une maison." and was corrected)
      Accept full-sentence "C'est un/une/le/la <object>." alongside bare article+noun on every "C'est quoi ?" test. */
-  const alsoOk = (t.alsoOk||[]).slice();
-  if(fullPersonLabel(curCue,expect)) alsoOk.push(["CEST",...expect]);
-  if(/(?:^| )C'est quoi \?$/.test((curCue||t.teacher||"").trim()) && expect.length===2 && ["UN","UNE","LE","LA"].includes(expect[0]) && VOCAB[expect[1]] && VOCAB[expect[1]].kind==="object"){
-    alsoOk.push(["CEST", ...expect]);
-  }
+  const alsoOk = taskAlternatives(t,expect,curCue);
   /* (.116; Jon 1 Dec 14:10-14:15 L12E14-a10, L12E18-a2, L12E18-a5: after answering "Oui."/"Non." on step 1,
      "La phrase entière." rejected "Il danse." / "Il va danser." / "On danse pas." as left out "oui"/"non".) */
   if(t.link==="full" || /(?:^| )(?:La phrase entière|Fais une phrase|Dis la phrase|Dis toute la phrase)\.?(?: Commence par : .+)?$/.test((curCue||t.teacher||"").trim())){
@@ -9037,10 +9182,10 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   await waitVisible();
   let r = await askAndListen(t, expect, think, alsoOk, cued);
   while(document.hidden){ await waitVisible(); r = await askAndListen(t, expect, think, alsoOk); }
-  if(r.status==="silence" || r.status==="echo" || r.labelConflict){   // once more, unscored, in case the microphone failed or heard only the app
+  if(r.status==="silence" || r.status==="echo" || r.labelConflict || r.askAgain){   // once more, unscored, in case the microphone failed or heard only the app
     if(r.swamped && !ctx.swampSaid){ ctx.swampSaid=true; await explain(["swamped"]); }      // before asking again: the learner can put the phone down
     logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, said:curCue,expected:t.answerUnits.join(" "),reason:r.reason||"",
-              result:(r.labelConflict?"conflicting noun readings":r.status==="echo"?"only the app's own words heard":r.droppedWord?"incomplete transcript":"silence")+" (repeated, unscored)", heard:r.heard.slice(0,6), ...lx(r), delayed:!!ctx.delayedRec});
+              result:(r.askAgain?r.reason:r.labelConflict?"conflicting noun readings":r.status==="echo"?"only the app's own words heard":r.droppedWord?"incomplete transcript":"silence")+" (repeated, unscored)", heard:r.heard.slice(0,6), ...lx(r), delayed:!!ctx.delayedRec});
     r = await askAndListen(t, expect, think, alsoOk);
     while(document.hidden){ await waitVisible(); r = await askAndListen(t, expect, think, alsoOk); }
   }
@@ -9125,7 +9270,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
   LAST_ERR_VERDICT = (!r.ok) ? {taskId: t.id, soundRetry:r.soundRetry, heard: (r.heard && r.heard[0]) || "", reason: r.reason || "", expect: (expect||[]).slice()} : null;
   const isFirst = firstSeen && !retest && !firstSeen.has(t.id);
   if(isFirst){
-    firstSeen.add(t.id); recordFirst(t,r.ok && !r.selfCorrected);
+    firstSeen.add(t.id); if(!r.soundRetry) recordFirst(t,r.ok && !r.selfCorrected);
     if(r.selfCorrected) (ctx.repairs ||= new Set()).add(t.id);
   }
   ctx.firm = ctx.firm || {};
@@ -11032,7 +11177,7 @@ $("btnReset").onclick=()=>{ if(running) return; const keep=S.settings; S=default
    (.99) If the page was reloaded (e.g. tapping Leave or updating) before saving, this session has no exercise entries yet:
    recover the most recent sitting from S.log/S.trace and its IndexedDB clips, and always include the shell record (frDIn.g.<user>). */
 async function saveRun(){
-  const allLog = S.log || [], allTrace = S.trace || [];
+  const allLog = S.log || [], allTrace = traceForExport(S.trace || []);
   let logFrom=SESSION.continuedFrom || SESSION.start, traceFrom=logFrom, recovered=!!SESSION.continuedFrom;
   if(!recovered && !allLog.some(e=>e.t>=SESSION.start && e.ex) && allLog.length){
     let k = allLog.length - 1;
@@ -11062,7 +11207,7 @@ async function saveRun(){
   if(missing.size) faults.push("Missing recordings in export: "+missing.size);
   outTrace.forEach(e=>{
     if(/FAULT/.test(e.ev)) faults.push(e.t.slice(11,19)+" "+(e.task||"")+" "+e.ev);
-    const m=/green border (\d+) ms after the cue ended/.exec(e.ev); if(m && +m[1]>150) faults.push(e.t.slice(11,19)+" "+(e.task||"")+" SIGNAL LATE: green border "+m[1]+" ms after the teacher stopped (target 0)");
+    const m=/signal: (?:speaking turn|green border) (\d+) ms after the cue ended/.exec(e.ev); if(m && +m[1]>150) faults.push(e.t.slice(11,19)+" "+(e.task||"")+" SIGNAL LATE: speaking turn "+m[1]+" ms after the teacher stopped (target 0)");
   });
   outLog.forEach(e=>{ if(/LISTENING FAULT|PROGRESS RESET/.test(e.result||"")) faults.push(e.t.slice(11,19)+" "+(e.task||"")+" "+e.result); });
   const run=Object.assign({}, S, meta, {shell, session:{start:SESSION.start, from:logFrom, recovered, end:new Date().toISOString(), exercises:touched, recordings:Object.keys(clips).length, faults},
@@ -11264,6 +11409,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-22.v2.63"></script>
+<script src="shell.js?v=2026-12-22.v2.64"></script>
 </body>
 </html>
