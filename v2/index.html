@@ -230,6 +230,9 @@ html[data-tester="on"] body.inLesson #save{top:auto;bottom:calc(30px + var(--sab
 #manual button{font-size:20px;width:46px;height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
 #panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--card);z-index:50;box-shadow:-8px 0 24px rgba(var(--shade),.2);overflow:auto;padding:calc(16px + var(--sat)) 16px 24px;font:14px/1.45 var(--font-ui);-webkit-user-select:text;user-select:text}
 #panel[hidden]{display:none}
+#testLesson{display:grid;gap:8px;margin-bottom:18px;grid-template-columns:minmax(0,1fr)}
+#testLesson select,#testLesson button{font:inherit;font-size:16px;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+#testLesson button{background:#15753e;color:white;font-weight:700}
 #panel h2{font-size:16px;margin:0 0 4px}
 #panel h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:18px 0 6px}
 #panel .row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
@@ -267,10 +270,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-22.v2.64">
-<link rel="preload" as="script" href="people.js?v=2026-12-22.v2.64">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-23.v2.65">
+<link rel="preload" as="script" href="people.js?v=2026-12-23.v2.65">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-22.v2.64">
+<link rel="preload" as="script" href="shell.js?v=2026-12-23.v2.65">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -405,6 +408,12 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 <button id="userBadge" lang="en" aria-label="User"><svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" fill="#6b7079"/><path d="M3.5 21c0-5 4-7.5 8.5-7.5s8.5 2.5 8.5 7.5z" fill="#6b7079"/></svg><span id="userName"></span></button>
 <aside id="panel" hidden>
   <div class="row" style="justify-content:space-between"><h2>Tester panel</h2><button id="closePanel">Close</button></div>
+  <section id="testLesson">
+    <h3>Test a lesson</h3>
+    <select id="optLesson" aria-label="Lesson"></select>
+    <select id="optJump" aria-label="Starting exercise"></select>
+    <button type="button" id="btnJump">Open lesson</button>
+  </section>
   <div class="note" id="status"></div>
   <h3>User</h3>
   <div class="row">Who is using the app <select id="optUser" style="max-width:12em"></select> <button id="btnUserRemove">Remove this user</button></div>
@@ -422,7 +431,7 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
   <div class="row">Speech rate <input type="range" id="optRate" min="0.6" max="1.2" step="0.05"> <span id="rateVal"></span></div>
   <h3>Progress</h3>
   <div id="progress" class="note"></div>
-  <div class="row">Go to <select id="optJump"></select> <button id="btnJump">Go</button></div>
+
   <div class="row">
     <button id="btnRestartEx">Restart exercise</button>
     <button id="btnDelayed">Run pending delayed tests</button>
@@ -441,15 +450,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-22.v2.64"></script>
-<script src="people.js?v=2026-12-22.v2.64"></script>
+<script src="course/all.js?v=2026-12-23.v2.65"></script>
+<script src="people.js?v=2026-12-23.v2.65"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-22.v2.64";      // must equal version.json
+const APP_VERSION="2026-12-23.v2.65";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -1505,12 +1514,94 @@ function backupUsersIDB(){ try{
       sessionStorage.setItem("ff.idbRestored", "1"); location.reload(); }catch(e){}
   });
 }catch(e){} })();
-const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ trimTrace(S.trace,Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(S)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
+const saveUsers=()=>{ for(let k=0;k<3;k++){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); break; }catch(e){ try{ if(S && S.trace && S.trace.length>50){ trimTrace(S.trace,Math.ceil(S.trace.length/2)); localStorage.setItem(KEY, JSON.stringify(TESTER.profile)); } else break; }catch(e2){ break; } } } backupUsersIDB(); };
 const currentUser=()=>USERS.list.find(x=>x.id===USERS.current) || USERS.list[0];
 const KEY=SAVE_NS+".u."+USERS.current, KEY_ID=USERS.current;
 const defaults = () => ({stateVer:12, courseRev:200, firstUnit:25, secondUnit:27, servedN:25, introSeen:false, qIntroSeen:false, lesson:0, ex:0, finished:{}, finishedH:{}, exHadError:{}, exErrors:{}, delayed:[], log:[], trace:[], ftc:{},
   settings:{caption:false, manual:false, voice:"", pause:550, rate:0.9, engine:"app", keepAudio:true}});
 let S = defaults();
+// A test runs through the ordinary lesson player. Only its diagnostic history
+// belongs to the learner. Never persist a skipped exercise or a test score.
+const TESTER=(()=>{
+  let pending=null, saved=null;
+  const lesson=$("optLesson"), exercise=$("optJump");
+  function exercises(ei=0){
+    const li=Number(lesson.value)-1;
+    exercise.replaceChildren(...STUDY_LESSONS[li].exercises.map((ex,i)=>
+      new Option("Exercise "+(i+1)+" · "+ex.title,String(i+1))));
+    exercise.value=String(ei+1);
+    $("btnJump").textContent="Open lesson "+(li+1);
+  }
+  function panel(){
+    $("btnJump").disabled=running;
+    if(lesson.length || running) return; // A save or voice refresh must not reset a choice.
+    lesson.replaceChildren(...STUDY_LESSONS.map((_,i)=>new Option("Lesson "+(i+1),String(i+1))));
+    const {li,ei}=pending || {li:S.lesson,ei:S.ex};
+    lesson.value=String(li+1);
+    exercises(ei);
+  }
+  const link=/^#test=([1-9]\d*)(?:-([1-9]\d*))?$/;
+  function clear(){
+    pending=null;
+    if(link.test(location.hash)) history.replaceState(history.state,"",location.pathname+location.search);
+    whenIdle(()=>{ if(!running) LESSON_SET.ready=lessonAhead(); });
+  }
+  function open(li,ei){
+    if(running || !STUDY_LESSONS[li]?.exercises[ei]) return;
+    pending={li,ei};
+    $("panel").hidden=true;
+    SHELL.tab("today");
+    $("home").scrollTop=0;
+    LESSON_SET.ready=lessonAhead();
+  }
+  lesson.onchange=()=>exercises();
+  $("btnJump").onclick=()=>open(Number(lesson.value)-1,Number(exercise.value)-1);
+  function fromLink(){
+    const m=link.exec(location.hash);
+    if(!m) return;
+    const li=Number(m[1])-1, ei=Number(m[2]||1)-1;
+    if(!STUDY_LESSONS[li]?.exercises[ei]) return;
+    if(window.SHELL) open(li,ei);
+    else pending={li,ei};
+  }
+  fromLink();
+  addEventListener("hashchange",fromLink);
+  function decorate(h,slot,lab){
+    const {li,ei}=pending, hero=h.querySelector(".hero");
+    hero.querySelector("h1").textContent="Lesson "+(li+1);
+    hero.querySelector(".eyebrow").textContent="Test run · Exercise "+(ei+1);
+    hero.querySelectorAll(".minis,.meta,.place,.exdots,.hsoon,#notAgain").forEach(e=>e.remove());
+    const note=document.createElement("div"), back=document.createElement("button");
+    note.className="meta";
+    note.textContent="Your course progress will stay where it is.";
+    slot.before(note);
+    lab.textContent="Start lesson "+(li+1);
+    back.className="btn quiet";
+    back.id="cancelTest";
+    back.textContent="Back to my course";
+    back.onclick=()=>{ clear(); SHELL.home(); };
+    slot.after(back);
+  }
+  function begin(){
+    const {li,ei}=pending;
+    clear();
+    $("cancelTest")?.remove();
+    saved=S;
+    S={...defaults(),lesson:li,ex:ei,learnerName:saved.learnerName,learnerGender:saved.learnerGender,
+       settings:saved.settings,log:saved.log,trace:saved.trace};
+    for(const ex of STUDY_LESSONS[li].exercises.slice(0,ei)) S.finished[ex.id]=true;
+    logEntry({result:"JUMP to Lesson "+(li+1)+", Exercise "+(ei+1)+" (tester)",heard:[]});
+    save();
+  }
+  function restore(){
+    S=saved;
+    saved=null;
+    save();
+  }
+  return {panel,decorate,begin,restore,clear,get pending(){return pending;},
+    get active(){return !!saved;},get profile(){return saved || S;}};
+})();
+
 // one session = from opening the app to saving the run file; the run file holds only this session (Jon 9 Nov)
 const SESSION = {start:new Date().toISOString(), clips:[], earlier:new WeakMap()};
 // Keep only boundaries in the learner's own saved record. The rolling log,
@@ -1548,7 +1639,7 @@ function resumeExerciseRecord(ex){
     ctx.priorFirst=new Set();
     ctx.priorErrors=new Set();
     for(const e of S.log){
-      if(e.ex!==ex.id || e.t<last.start || e.delayed || e.perfectRun) continue;
+      if(e.tester || e.ex!==ex.id || e.t<last.start || e.delayed || e.perfectRun) continue;
       if(e.first) ctx.priorFirst.add(e.task);
       if(e.selfCorrected) (ctx.repairs ||= new Set()).add(e.task);
       if(e.result==="ERROR" && e.task && !/^lead/i.test(e.phase)) ctx.priorErrors.add(e.task);
@@ -2339,7 +2430,7 @@ function migrate54(){
 function save(){
   if(window.__COURSE_INCOMPLETE) return;
   if(!USERS.list.some(x=>x.id===KEY_ID)) return;      // (.77) this learner has been removed: nothing of theirs is written again
-  for(let k=0;k<4;k++){ try{ localStorage.setItem(KEY, JSON.stringify(S)); break; }
+  for(let k=0;k<4;k++){ try{ localStorage.setItem(KEY, JSON.stringify(TESTER.profile)); break; }
     catch(e){ if(!S.trace || S.trace.length<50) break; trimTrace(S.trace,Math.ceil(S.trace.length/2)); S.trace.push({t:new Date().toISOString(), task:"", phase:"", ev:"FAULT STORAGE FULL: the oldest half of the trace was dropped so that the place in the course could be saved"}); } }
   requestBackup();
   if(!$("panel").hidden) renderPanel();
@@ -2368,7 +2459,7 @@ function switchUser(id){
   if(id===USERS.current || !USERS.list.some(x=>x.id===id)) return;
   trace("user changed: from "+currentUser().name+" to "+USERS.list.find(x=>x.id===id).name);
   S.trace=(S.trace||[]).slice(-300); S.log=(S.log||[]).slice(-300);
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  try{ localStorage.setItem(KEY, JSON.stringify(TESTER.profile)); }catch(e){}
   try{ const raw=localStorage.getItem(SAVE_NS+".u."+id), o=raw?JSON.parse(raw):null; if(o){ o.settings=S.settings; localStorage.setItem(SAVE_NS+".u."+id, JSON.stringify(o)); } }catch(e){}
   USERS.current=id; saveUsers(); stopRec(); try{ synth&&synth.cancel(); }catch(e){} try{ window.LISTENER&&LISTENER.micOff(); }catch(e){} location.reload();
 }
@@ -2890,6 +2981,10 @@ function lessonFinished(L){
   return L.exercises.every(e=>S.finished[e.id]) && !closingCheck(L);
 }
 function runPlan(){
+  if(TESTER.pending){
+    const {li,ei}=TESTER.pending;
+    return STUDY_LESSONS[li].exercises.slice(ei);
+  }
   if(window.SHELL?.checkpoint?.planned) return LESSONS[24].exercises;
   const out=new Map(), fin=S.finished||{}, del=S.delayed||[];
   const replay=window.SHELL?.G?.replay;
@@ -7420,7 +7515,7 @@ let ctx=null;   // {lesson, ex, delayedRec}
 let phase="", curTask="";
 function trace(ev){ (S.trace=S.trace||[]).push({t:new Date().toISOString(), task:curTask, phase, ev}); if(S.trace.length>4000) trimTrace(S.trace,S.trace.length-4000); }
 function ph(p){ phase=p; trace("phase: "+p); }
-function logEntry(o){ S.log.push(Object.assign({t:new Date().toISOString()}, o)); if(S.log.length>2000) S.log.shift(); try{ UI.onLog(o); }catch(e){} }
+function logEntry(o){ if(TESTER.active) o.tester=true; S.log.push(Object.assign({t:new Date().toISOString()}, o)); if(S.log.length>2000) S.log.shift(); try{ UI.onLog(o); }catch(e){} }
 
 /* Delivery (Zig, DISE training Part 2, 18:59): "There is no pause from one sound to another between the words...
    It's one big word. So if you tap, then it becomes clear what the parts are." The dots in the scripts
@@ -9992,7 +10087,7 @@ function targetIds(ex,replay){
   const recent=new Set();
   for(let i=S.log.length-1;i>=0;i--){
     const e=S.log[i];
-    if(e.ex!==ex.id || e.delayed) continue;
+    if(e.tester || e.ex!==ex.id || e.delayed) continue;
     if(e.result==="ERROR" && valid.has(e.task)) recent.add(e.task);
     if(e.first && e.task===valid.values().next().value) break;
   }
@@ -11123,7 +11218,7 @@ function renderUsers(){
 }
 function renderPanel(){
   renderUsers(); if($("panel").hidden) return;
-  try{ $("optJump").value=S.lesson+":"+S.ex; }catch(e){}
+  TESTER.panel();
   if(!READY) return;
   if(!$("status")) return;
   const cv=currentVoice();
@@ -11165,10 +11260,6 @@ $("optVoice").onchange=e=>{ S.settings.voice=e.target.value; save(); };
 $("optPause").oninput=e=>{ S.settings.pause=+e.target.value; save(); };
 $("optRate").oninput=e=>{ S.settings.rate=+e.target.value; save(); };
 // developer: jump to any lesson and exercise (the page reloads there, ready to start)
-(function(){ const sel=$("optJump"); STUDY_LESSONS.forEach((L,li)=>L.exercises.forEach((E,ei)=>{ const o=document.createElement("option"); o.value=li+":"+ei; o.textContent=`Lesson ${li+1}, Exercise ${ei+1} (${E.title})`; sel.appendChild(o); })); })();
-$("btnJump").onclick=()=>{ const [li,ei]=$("optJump").value.split(":").map(Number);
-  S.lesson=li; S.ex=ei; LESSONS[li].exercises.forEach((E,k)=>{ if(k>=ei) delete S.finished[E.id]; else if(!S.finished[E.id]){ S.finished[E.id]=true; S.exHadError[E.id]=false; } });      // a jump is the tester's decision to skip what comes before: counted as done, so the lesson can end
-  logEntry({result:`JUMP to Lesson ${li+1}, Exercise ${ei+1} (tester)`, heard:[]}); save(); location.reload(); };
 $("btnRestartEx").onclick=()=>{ if(running) return alertish("Wait until the exercise ends, or reload the page."); const L=LESSONS[S.lesson]; delete S.finished[L.exercises[S.ex].id]; save(); $("panel").hidden=true; };
 $("btnDelayed").onclick=async ()=>{ if(running||!S.delayed.length) return; running=true; $("panel").hidden=true; showPlay(false); try{ for(const d of [...S.delayed]) await runDelayed(d, {afterEx:null, lessonStart:null}); await endScreen(); } finally{ running=false; } };
 $("btnReset").onclick=()=>{ if(running) return; const keep=S.settings; S=defaults(); S.settings=keep; save(); askWho(); };   // a new learner: name and gender are asked again
@@ -11210,7 +11301,7 @@ async function saveRun(){
     const m=/signal: (?:speaking turn|green border) (\d+) ms after the cue ended/.exec(e.ev); if(m && +m[1]>150) faults.push(e.t.slice(11,19)+" "+(e.task||"")+" SIGNAL LATE: speaking turn "+m[1]+" ms after the teacher stopped (target 0)");
   });
   outLog.forEach(e=>{ if(/LISTENING FAULT|PROGRESS RESET/.test(e.result||"")) faults.push(e.t.slice(11,19)+" "+(e.task||"")+" "+e.result); });
-  const run=Object.assign({}, S, meta, {shell, session:{start:SESSION.start, from:logFrom, recovered, end:new Date().toISOString(), exercises:touched, recordings:Object.keys(clips).length, faults},
+  const run=Object.assign({}, TESTER.profile, meta, {shell, session:{start:SESSION.start, from:logFrom, recovered, end:new Date().toISOString(), exercises:touched, recordings:Object.keys(clips).length, faults},
     log:outLog, trace:outTrace, clips});
   const blob=new Blob([JSON.stringify(run,null,1)],{type:"application/json"});
   const d=new Date(), pad=n=>String(n).padStart(2,"0");
@@ -11409,6 +11500,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-22.v2.64"></script>
+<script src="shell.js?v=2026-12-23.v2.65"></script>
 </body>
 </html>

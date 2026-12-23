@@ -322,6 +322,11 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     try{ for(const id of ["lessonsL","you","lessonV","ward","maker"]){ const o=$(id); if(o) o.hidden=true; }
       if(tabNow!=="today"){ tabNow="today"; for(const [v,id] of NAVT){ const bb=$(id); if(bb){ bb.classList.toggle("on", v==="today"); if(v==="today") bb.setAttribute("aria-current","page"); else bb.removeAttribute("aria-current"); } } try{ MV.tabbed("today"); }catch(e2){} } }catch(e){}
     beadCtx(); try{ const hm=$("home"); if(hm && !hm.closest("[hidden]")) MV.openCard(hm.querySelector(".hero")); }catch(e){}
+    if(TESTER.pending){
+      pendingEx=pendingAgain=null;
+      TESTER.begin();
+      return;
+    }
     if(checkpoint.prepare()) return;
     if(!pendingEx && pendingAgain==null && G.why==="perfect" && G.next!=null && mark()===seen && toPerfect(G.next).length) pendingEx={li:G.next, ei:toPerfect(G.next)};      // (MASTERY) Home's start is "Go for perfect"
     if(pendingEx){ const {li, ei}=pendingEx; pendingEx=null;
@@ -348,7 +353,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     G.cur={lesson:LESSONS[Li].id, t0:continuing?G.cur.t0:new Date().toISOString(), kind, p0:G.points, fromStart: S.ex===0 && !LESSONS[Li].exercises.some(x=>S.finished[x.id])}; pendingAgain=null; store(); }, true);
 
   /* ---- the percentage, from the log (GAMIFICATION.md section 4) ---- */
-  function score(lessonId, t0){ const es=(S.log||[]).filter(e=>e.lesson===lessonId && e.t>=t0); let X=0, F=0, E=0;
+  function score(lessonId, t0){ const es=(S.log||[]).filter(e=>!e.tester && e.lesson===lessonId && e.t>=t0); let X=0, F=0, E=0;
     for(const e of es){ const lead=/^lead/.test(e.phase||"");
       if(e.result==="correct" && !lead) X++;
       if(e.first===true && !e.delayed && !lead){ if(e.result==="correct" && !e.selfCorrected) F++; else if(e.selfCorrected || e.result==="ERROR" && (RULES.UNSURE_COUNTS || !e.unsure)) E++; } }
@@ -358,12 +363,12 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
      a listener fault or an answer the app itself doubts is not an error; a delayed test belongs to the exercise that caused it). Points only
      for flawless work (the owner's rule): 2 for an exercise perfect the first time, 1 for one repaired later, 0 otherwise. ---- */
   let exT0="";      // when the exercise now running started (the start button, or the end of the exercise before)
-  function exResult(exId, t0){ const es=(S.log||[]).filter(e=>e.ex===exId && e.t>=t0 && !e.delayed && !/^lead/.test(e.phase||""));
+  function exResult(exId, t0){ const es=(S.log||[]).filter(e=>!e.tester && e.ex===exId && e.t>=t0 && !e.delayed && !/^lead/.test(e.phase||""));
     const errs=es.filter(e=>e.selfCorrected || e.result==="ERROR" && (RULES.UNSURE_COUNTS || !e.unsure)).length;
     return {perfect:errs===0 && es.some(e=>e.first && e.result==="correct"),errs,n:es.length}; }
   const lessonPerfect = L=>L.exercises.every(x=>G.ex[x.id] && G.ex[x.id].g);
   const RUN={ex:[]};      // what this run of a lesson (or this replay) has earned, exercise by exercise
-  { const ed0=UI.exerciseDone; UI.exerciseDone=function(){ const r=ed0.apply(this, arguments); if(G.again?.review) return r;
+  { const ed0=UI.exerciseDone; UI.exerciseDone=function(){ const r=ed0.apply(this, arguments); if(TESTER.active || G.again?.review) return r;
       try{ const L=LESSONS[S.lesson], X=L.exercises[S.ex], t0=ctx?.attemptStart || [exT0, G.cur&&G.cur.t0||""].sort().pop(), res=exResult(X.id, t0), rec=G.ex[X.id]; let p=0;
         if(!rec){ p = res.perfect ? RULES.POINTS_PERFECT_FIRST : 0; G.ex[X.id]={g:res.perfect, f:res.perfect?"p":"e", n:1, d:dayOf()}; }
         else { rec.n++; if(!rec.g && res.perfect){ p=RULES.POINTS_PERFECT_REPAIR; rec.g=true; rec.r=dayOf(); } }
@@ -750,6 +755,10 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
 
   /* ---- the end of a lesson: the record, the rules, the screen ---- */
   function lessonDone(){ const li=S.lesson, L=LESSONS[li], cur=G.cur && G.cur.lesson===L.id ? G.cur : {lesson:L.id, t0:"", kind:""};
+    if(TESTER.active){
+      TESTER.restore();
+      return info("Lesson "+(li+1)+" test complete","<p>Your course progress is unchanged.</p>");
+    }
     if(G.again?.review) return checkpoint.reviewDone();
     const R0=ringsNow(), p0 = cur.p0!=null ? cur.p0 : null;
     const sc=score(L.id, cur.t0), passed = !RULES.GATE_ON || (RULES.MASTERY ? lessonPerfect(L) : sc.y>=RULES.PASS_MARK), now=new Date(), today=dayOf(now), firstPass = passed && li>=G.furthest;
@@ -1226,7 +1235,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     // never over a lesson, a sheet, the loading screen, the update offer, a celebration, or a screen with one way on (lesson complete, a level,
     // welcome back, the microphone, the maker, the two moments, who is learning)
     const BUSY = ["done","lvl","back","mic","maker","anch","whoL"];
-    const free = ()=>{ try{ if(document.body.classList.contains("inLesson") || (typeof running!=="undefined" && running)) return false; const pl=$("play"), sh=$("sheet");
+    const free = ()=>{ try{ if(TESTER.pending || !$("panel").hidden || document.body.classList.contains("inLesson") || (typeof running!=="undefined" && running)) return false; const pl=$("play"), sh=$("sheet");
       if(!pl || pl.hidden || pl.classList.contains("afterDemo") || (sh && !sh.hidden) || $("splash") || document.querySelector(".rkc, .wcer, .tly, #confetti") || ($("upd") && !$("upd").hidden)) return false;
       return !BUSY.some(id=>{ const o=$(id); return o && !o.hidden; }); }catch(e){ return false; } };
     // a screen has arrived (any screen: the shell's own say so, and any other layer's showing or going is noticed): the first tip it needs,
@@ -1263,7 +1272,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     // it only puts the tip away (the window hears it before the page does)
     window.addEventListener("click", e=>{ const c=cur; if(!c) return; const tg=e.target;
       if(tg.closest && tg.closest(".co-tip")) return;
-      if(c.el.contains(tg) || (tg.closest && tg.closest("#playBtn, #nav"))){ done(false); return; }
+      if(c.el.contains(tg) || (tg.closest && tg.closest("#playBtn, #nav, #youTester, #gear, #panel, #cancelTest"))){ done(false); return; }
       e.preventDefault(); e.stopPropagation(); done(false); }, true);
     window.addEventListener("keydown", e=>{ if(cur && e.key==="Escape") done(false); });
     let rt=0; const re=()=>{ cancelAnimationFrame(rt); rt=requestAnimationFrame(()=>{ if(cur){ if(!shown(cur.el) || !free()) { const r=cur.root; cur=null; r.remove(); } else place(cur); } }); };
@@ -1767,7 +1776,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
      that's reinforcing should just be on that page") HOME, in this order: the lesson to do now, at its exact place, with its one start button; the
      rings; then what the learner has earned (rank and tokens, points, perfect lessons, words, days, badges, the level). Nothing of the history of
      lessons (that is the Lessons tab) and nothing of the learner as a user (that is You). dev/design/NAV_20261116.md in the private bundle. */
-  function home(){ const play=$("play"); if(!play || play.hidden) return; syncNext(); store(); look();
+  function home(){ const play=$("play"); if(!play || play.hidden || TESTER.active) return; syncNext(); store(); look();
     let h=$("home"); if(!h){ h=el(`<div id="home" lang="en"></div>`); play.insertBefore(h, play.firstChild);
       play.parentNode.insertBefore(el(`<nav id="nav" lang="en" aria-label="Home, Lessons, You">${NAVT.map(([k,id,icon,label],i)=>`<button class="tab${i?"":" on"}" id="${id}"${i?"":` aria-current="page"`}><div class="pillbg">${ic(icon)}</div>${label}</button>`).join("")}</nav>`), play.nextSibling);
       for(const [k,id] of NAVT) $(id).onclick=()=>tab(k); }
@@ -1798,7 +1807,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     { const ni=$("hNameIn"); if(ni) ni.onkeydown=ev=>{ if(ev.key!=="Enter") return; ev.preventDefault(); const v=cleanName(ni.value); if(v && nameSet(v)){ tick(); ni.blur(); home(); } }; }
     const slot=$("heroSlot"), how=$("howtoBox"), btn=$("playBtn"); slot.appendChild(how); slot.appendChild(btn); slot.style.display="grid"; slot.style.gap="11px";
     const lab=btn.querySelector(".ready"); if(lab && !play.classList.contains("afterDemo")) lab.textContent = A!=null ? "Start lesson "+n+" again" : G.why==="perfect" && !started && toPerfect(HI).length ? "Go for perfect: "+toPerfect(HI).length : (started?"Carry on with lesson ":"Start lesson ")+n;
-    checkpoint.decorate(h,slot,lab);
+    if(TESTER.pending) TESTER.decorate(h,slot,lab); else checkpoint.decorate(h,slot,lab);
     const sm=$("setMoments"); if(sm) sm.onclick=()=>{ tick(); anchors(false); };
     $("hRank").onclick=()=>{ tick(); tab("you"); wardrobe(()=>you()); };      // the tokens are spent where the wardrobe lives: You
     $("hWords").onclick=()=>tab("lessons");
@@ -1858,7 +1867,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
      their words; the one now; the ones to come), YOU (the learner as a user: the figure, the wardrobe, the moments, the settings, who is learning) ---- */
   const NAVT=[["today","tabToday","home","Home"],["lessons","tabLessons","lessons","Lessons"],["you","tabYou","you","You"]];
   const TABS=NAVT.map(t=>t[0]), TABEL={today:"home", lessons:"lessonsL", you:"you"}, scrollAt={}; let tabNow="today";
-  function tab(which){ tick(); const prev=tabNow, pe=$(TABEL[prev]); if(pe) scrollAt[prev]=pe.scrollTop; tabNow=which;
+  function tab(which){ if(which!=="today" && TESTER.pending) TESTER.clear(); tick(); const prev=tabNow, pe=$(TABEL[prev]); if(pe) scrollAt[prev]=pe.scrollTop; tabNow=which;
     for(const [v,id] of NAVT){ const b=$(id); if(b){ b.classList.toggle("on", v===which); if(v===which) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); } }      // (QA .67) aria-selected is not a plain button's to carry
     $("lessonsL").hidden = which!=="lessons"; $("you").hidden = which!=="you"; MV.tabbed(which);
     if(which==="lessons") lessons(); else if(which==="you") you(); else home();
@@ -2064,7 +2073,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     primerNeeded(){ return !S.settings.manual && !MIC.ok && MIC.state!=="granted" && !(MIC.state==="unknown" && UI.pref.micAsked) && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
     async ask(){ try{ const s=await navigator.mediaDevices.getUserMedia({audio:true}); s.getTracks().forEach(t=>t.stop()); MIC.ok=true; UI.pref.micAsked=true; UI.savePref(); try{ trace("microphone allowed (primer)"); }catch(e){} return "ok"; }
       catch(e){ UI.pref.micAsked=true; UI.savePref(); try{ trace("microphone refused (primer): "+(e.name||e.message)); }catch(x){} return e && e.name==="NotFoundError" ? "none" : "refused"; } },
-    primer(){ const o=$("mic"), n=G.next+1, onPhone=S.settings.engine!=="google";
+    primer(){ const o=$("mic"), n=(TESTER.pending?.li ?? G.next)+1, onPhone=S.settings.engine!=="google";
       o.innerHTML=`<div class="mic-art" aria-hidden="true"><div class="ph"><i></i><div class="tab">${ic("mic")}<span class="bars"><b></b><b></b><b></b><b></b><b></b></span></div></div></div>
         <h1>Marie needs to hear you</h1><div class="lede">In every lesson you answer out loud.</div>
         <div class="card facts"><div>${ic("mic")}<p>The app listens only while the border is green, to hear your answer.</p></div>
@@ -2085,7 +2094,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
         <div class="spacer"></div><button class="btn" id="micRetry">Try again</button><button class="btn quiet" id="micLater">${inLesson?"Back to today":"Not now"}</button>`;
       o.hidden=false; o.scrollTop=0;
       $("micLater").onclick=()=>{ tick(); if(inLesson) location.reload(); else o.hidden=true; };
-      $("micRetry").onclick=async()=>{ tick(); if(inLesson){ location.reload(); return; } const r=await MIC.ask(); if(r==="ok") MIC.ready(G.next+1); else MIC.help(false, r); }; } };
+      $("micRetry").onclick=async()=>{ tick(); if(inLesson){ location.reload(); return; } const r=await MIC.ask(); if(r==="ok") MIC.ready((TESTER.pending?.li ?? G.next)+1); else MIC.help(false, r); }; } };
   { const lm0=window.listenManual;      // the page's last resort when the microphone cannot be opened: for a learner, the help screen over it
     if(typeof lm0==="function") window.listenManual=function(){ try{ if(!S.settings.manual && document.body.classList.contains("inLesson")){ try{ window.LISTENER && LISTENER.micOff(); }catch(e){} try{ trace("the learner is shown how to switch the microphone on"); }catch(e){} const noSr=!(window.SpeechRecognition||window.webkitSpeechRecognition); const why=(MIC.state==="denied" || MIC.state==="unknown") ? "refused" : (noSr && MIC.state==="granted") ? "unsupported" : "none"; MIC.help(true, why); } }catch(e){} return lm0.apply(this, arguments); }; }
 
@@ -2366,6 +2375,12 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     const first=()=>{ const go=()=>{ try{ dispatchEvent(new Event("ff-first-screen")); }catch(e){} }; try{ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(go, 0))); }catch(e){ go(); } };
     try{ UI.fonts().then(()=>{ try{ window.SPLASH && SPLASH.done(); }finally{ first(); } }); }catch(e){ try{ SPLASH.done(); }catch(x){} first(); } }
   function cancelStart(){
+    if(TESTER.active){
+      TESTER.restore();
+      try{ LISTENER.micOff(); }catch{}
+      showPlay(true);
+      return;
+    }
     checkpoint.pause();
     if(G.replay) restorePlace();
     if(G.again) restoreAgain();
