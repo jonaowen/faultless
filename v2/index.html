@@ -270,10 +270,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-24.v2.68">
-<link rel="preload" as="script" href="people.js?v=2026-12-24.v2.68">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-24.v2.69">
+<link rel="preload" as="script" href="people.js?v=2026-12-24.v2.69">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-24.v2.68">
+<link rel="preload" as="script" href="shell.js?v=2026-12-24.v2.69">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -450,15 +450,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-24.v2.68"></script>
-<script src="people.js?v=2026-12-24.v2.68"></script>
+<script src="course/all.js?v=2026-12-24.v2.69"></script>
+<script src="people.js?v=2026-12-24.v2.69"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-24.v2.68";      // must equal version.json
+const APP_VERSION="2026-12-24.v2.69";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -3046,6 +3046,14 @@ function unitClips(ex){
   }
   const items=ex.parts.flatMap(p=>p.items);
   const urls=clipsOf(items.flatMap(t=>[t.teacherUnits,t.questionUnits,t.answerUnits,t.expect,t.corr,t.confirm]),items.some(t=>t.slow),!items[0]?.scene?.unit1);
+  // An uncertain recording can call for the slower model even when no
+  // scripted line is slow. Only prepare actual spoken answers in this unit.
+  for(const t of items) if(t.type==="task" && !t.tapTask){
+    for(const line of t.answerUnits||[]){
+      const key=recordedKey(line,true);
+      if(key.endsWith("_slow")) urls.add(teacherUrl(key));
+    }
+  }
   if(ex.id==="L10E6") for(const model of ACTION_MODELS) for(const line of model.slice(2))
     teacherUrls(teacherKey(line,false)).forEach(url=>urls.add(url));
 
@@ -5101,6 +5109,16 @@ async function nounReadingIssue(raw,text,expect,also,words,spk,pcm,gram){
      !["LE","LA","UN","UNE"].includes(article)) return null;
   const label=VOCAB[noun].name, first=words[0], last=words.at(-1);
   const pair=article.toLowerCase()+" "+label;
+  // A hesitant link in "pas ... un homme" can be segmented as a weak
+  // extra ce. Never delete a word for credit or discount the wrong article.
+  if(raw===text && expect.length===4 && expect[0]==="CEST" && expect[1]==="PAS" &&
+     words.length===5 && words.map(w=>w.w).join(" ")===raw &&
+     ["ce","c'est"].includes(first.w) && words[1].w==="pas" && words[1].c>=.9 &&
+     words[2].w==="ce" && words[2].c<.7 && words[2].e-words[2].s<=220 &&
+     Math.abs(words[2].s-words[1].e)<=50 && words[3].s-words[2].e>=60 &&
+     words[3].s-words[2].e<=300 && ["UN","UNE"].includes(article) &&
+     words[3].w===article.toLowerCase() && words[3].c>=.9 &&
+     last.w===label && last.c>=.9) return "unclear link after pas";
   if(raw===text && expect.length===2 && ["LE","LA"].includes(article) &&
      words.map(w=>w.w).join(" ")===raw){
     // An uncertain fragment of another sentence can span the recording.
@@ -5298,6 +5316,39 @@ async function shortLabelOnly(expect,words,pcm,gram){
     Math.abs(n.start*1000-noun.s)<=120 && Math.abs(n.end*1000-noun.e)<=120;
 }
 
+// Without standalone c'est in the early grammar, phrase weighting alone
+// cannot resolve a disputed full answer. Verify each word independently,
+// with every competing sound retained. The decoder can extend "filer"
+// into the microphone's silence timeout, so leave 100 ms after the last
+// audible frame and never trim inside the complete second reading.
+async function confirmFullFille(second,pcm,gram){
+  if(second.text!=="c'est une fille" || second.result.length!==3 ||
+     !second.result.every(w=>w.conf>=.85)) return false;
+  const noun=second.result[2], s=noun.start*1000,e=noun.end*1000;
+  // Use the same confidence boundary as the live final-glide test. If
+  // the ending is ambiguous, both readings must independently clear it.
+  const minimum=uncertainTail(pcm,{s,e}) ? .9 : .85;
+  if(noun.conf<minimum) return false;
+  const flat=independentWords(gram), choices=JSON.parse(flat);
+  if(!["c'est","une","un","fille","femme","fil","file","filet","filer","[unk]"]
+     .every(w=>choices.includes(w))) return false;
+  let peak=0, end=Math.ceil(e*16);
+  const energy=i=>{
+    let sum=0;
+    for(let j=i;j<Math.min(pcm.length,i+320);j++) sum+=pcm[j]*pcm[j];
+    return sum;
+  };
+  for(let i=Math.floor(s*16);i+320<=end;i+=320) peak=Math.max(peak,energy(i));
+  if(!(peak>0)) return false;
+  for(let i=end;i<pcm.length;i+=320) if(energy(i)>peak/400) end=i+320;
+  const check=await decodeAgain(pcm.slice(0,end+1600),flat);
+  return check?.text===second.text && check.result?.length===3 && check.result.every((w,i)=>{
+    const ref=second.result[i];
+    return w.word===ref.word && w.conf>=minimum && Math.abs(w.start-ref.start)<=.12 &&
+      Math.abs(w.end-ref.end)<=.12;
+  });
+}
+
 // A pause after the article can make the streaming decoder finalise two
 // fragments. On a joined label it can prefer the generated phrase "la filer".
 // Keep the verb as a competing sound, without pairing it with articles on
@@ -5312,8 +5363,8 @@ async function recheckFille(raw,expect,words,pcm,gram,sound){
   const phrases=JSON.parse(gram).filter(p=>!p.endsWith(" filer"));
   if(!["filer","fil","file","filet","[unk]"].every(w=>phrases.includes(w))) return null;
   // Early lessons include c'est inside phrases before allowing it on
-  // its own. In that smaller grammar a conflicting reading can justify
-  // another hearing, but cannot reverse a refusal into a pass.
+  // its own. In that smaller grammar only a complete, independently
+  // confirmed sentence can resolve the disagreement without a fresh take.
   const independent=phrases.includes("c'est");
   if(!independent && !(article.w==="une" && noun.w==="filer" &&
        phrases.includes("c'est une fille") && phrases.includes("un") && phrases.includes("une"))) return null;
@@ -5340,7 +5391,8 @@ async function recheckFille(raw,expect,words,pcm,gram,sound){
     else if(i>=(e+100)*16) tail=Math.max(tail,energy);
   }
   if(!(core>0 && tail<core/16)) return null;
-  if(!independent) return {retry:true};
+  if(!independent && !(raw==="c'est une filer" && words[0].c>=.85 &&
+       await confirmFullFille(second,pcm,gram))) return {retry:true};
   return {label:candidate};
 }
 
@@ -11695,6 +11747,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-24.v2.68"></script>
+<script src="shell.js?v=2026-12-24.v2.69"></script>
 </body>
 </html>
