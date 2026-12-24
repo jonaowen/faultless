@@ -270,10 +270,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-23.v2.67">
-<link rel="preload" as="script" href="people.js?v=2026-12-23.v2.67">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-24.v2.68">
+<link rel="preload" as="script" href="people.js?v=2026-12-24.v2.68">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-23.v2.67">
+<link rel="preload" as="script" href="shell.js?v=2026-12-24.v2.68">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -450,15 +450,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-23.v2.67"></script>
-<script src="people.js?v=2026-12-23.v2.67"></script>
+<script src="course/all.js?v=2026-12-24.v2.68"></script>
+<script src="people.js?v=2026-12-24.v2.68"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-23.v2.67";      // must equal version.json
+const APP_VERSION="2026-12-24.v2.68";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -5069,7 +5069,7 @@ async function recheckOwnName(pcm,gram,frameEnd,profile){
 // Once only, leave the same picture up and reopen the microphone without
 // another spoken cue. This separates the answer from the end of Marie's
 // voice. If interrupted, restore the ordinary question on resume.
-function repeatNounAnswer(task,expect,think,alsoOk){
+function repeatWithoutCue(task,expect,think,alsoOk){
   return withResume(async replay=>{
     if(replay) return askOnce(task,expect,think,alsoOk,false);
     warmMic();
@@ -5081,6 +5081,18 @@ function repeatNounAnswer(task,expect,think,alsoOk){
   });
 }
 
+// The noun "chien" can take the short subject in a first-person action.
+// Ask for a fresh answer only with an uncertain opening and a clear verb.
+// A different pronoun, a restart or a different action still gets judged.
+function uncertainSubject(cue,raw,expect,words){
+  if(expect.length!==2 || expect[0]!=="JE" || normalise(cue||"")!=="tu fais quoi" ||
+     words.length!==2 || words[0].w!=="chien" || words[1].w!==expect[1] ||
+     raw!=="chien "+expect[1]) return false;
+  const [subject,verb]=words;
+  return subject.c<.9 && subject.e-subject.s>=100 && subject.e-subject.s<=350 &&
+    Math.abs(verb.s-subject.e)<=60 && verb.c>=.9;
+}
+
 // Called only for a failed judgement. Neither a clipped vowel nor a
 // competing transcript warrants credit. Keep unambiguous errors scored.
 async function nounReadingIssue(raw,text,expect,also,words,spk,pcm,gram){
@@ -5089,6 +5101,23 @@ async function nounReadingIssue(raw,text,expect,also,words,spk,pcm,gram){
      !["LE","LA","UN","UNE"].includes(article)) return null;
   const label=VOCAB[noun].name, first=words[0], last=words.at(-1);
   const pair=article.toLowerCase()+" "+label;
+  if(raw===text && expect.length===2 && ["LE","LA"].includes(article) &&
+     words.map(w=>w.w).join(" ")===raw){
+    // An uncertain fragment of another sentence can span the recording.
+    // Do not correct the article on the strength of that fragment.
+    if(words.slice(0,-1).some((w,i)=>w.w==="c'est" && w.c<.7 && w.s>=1000 &&
+       !["le","la","un","une"].includes(words[i+1].w)) &&
+       !words.some(w=>w.w===label)) return "unclear speech across the label";
+    // Keep pronunciation foils in both passes. A disagreement on a weak
+    // last word (e.g. tasse/tarte) is evidence for a retry, never a pass.
+    if(words.length===2 && first.w===article.toLowerCase() && first.c>=.9 &&
+       last.c<.65 && PRON_FOILS[noun]?.includes(last.w)){
+      const full=await decodeAgain(pcm.slice(),independentWords(gram));
+      if(full?.text===pair && full.result?.length===2 && full.result.every((w,i)=>
+         w.conf>=(i===0 ? .9 : .6) && Math.abs(w.start*1000-words[i].s)<=100 &&
+         Math.abs(w.end*1000-words[i].e)<=100)) return "conflicting readings of the noun";
+    }
+  }
   if(expect.length===2 && ["UN","UNE"].includes(article) &&
      raw.startsWith("c'est "+article.toLowerCase()+" [unk] [unk] ") &&
      also.some(a=>a.join(" ")==="CEST "+expect.join(" "))){
@@ -5706,11 +5735,13 @@ async function listenVosk(expect, alsoOk=[]){
     v={ok:false, reason:"said infinitive \"-er\" for \""+fni.wantWord+"\"", finiteNotInf:fni.ratio}; } }
   if(either && (repeatedCue(raw, cue) || (v.ok && /\S\s+\[unk\]\s*$/.test(raw)))) v={ok:false, reason:"repeated the question", repeatedCue:true};     // "un [unk]" after "Un ou une ?": the rest of the question, not a cough
   if(!v.ok && !v.repeatedCue && sound){
-    const issue=await nounReadingIssue(raw,text,expect,alsoOk,allW,spk,cap.all,gram);
+    const issue=raw===text && uncertainSubject(cue,raw,expect,allW)
+      ? "unclear subject before the action"
+      : await nounReadingIssue(raw,text,expect,alsoOk,allW,spk,cap.all,gram);
     if(issue){
-      trace("Unscored noun retry: "+issue+" ("+allW.map(w=>w.w).join(" ")+")");
+      trace("Unscored retry: "+issue+" ("+allW.map(w=>w.w).join(" ")+")");
       return {...base,status:"heard",heard:[text],ok:false,unsure:true,askAgain:true,
-              soundRetry:true,nounRetry:true,reason:issue};
+              soundRetry:true,retryWithoutCue:true,reason:issue};
     }
     const dw=droppedWordFault(text, expect, allW, sound); if(dw){
     const replay=await countRecheck(text,expect,allW,cap.all,dw,gram);
@@ -7247,6 +7278,44 @@ const SCREEN={built:0}, PAINT_CAP=80;
 async function paintedFrame(what){ if(!SCREEN.built) return; SCREEN.built=0; const t0=performance.now();
   await Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))), sleep(PAINT_CAP)]);
   trace("a painted frame before "+what+": "+Math.round(performance.now()-t0)+" ms"); }
+function singleAction(scene){
+  return scene?.row?.length===1 && scene.row[0]?.person && !scene.echoOnly &&
+    !scene.timeline && scene.row[0].doing;
+}
+
+// A silent example belongs between two spoken models of the same action.
+// Keep the actor in place and separate the changes from the spoken words.
+async function modelPortraits(model){
+  const scene=model.scene, next=singleAction(scene), prior=curSceneKey && singleAction(curScene);
+  if(!scene?.unit1 || !next || !prior || prior===next ||
+     scene.row[0].person!==curScene.row[0].person ||
+     !frameRow.animate || matchMedia("(prefers-reduced-motion: reduce)").matches){
+    return setPortraits(scene);
+  }
+  const fade=frameRow.animate([{opacity:1},{opacity:0}],{duration:140,fill:"forwards"});
+  try{
+    // The animation clock can stop when the page is backgrounded.
+    await sleep(140);
+    await setPortraits(scene);
+  }finally{ fade.cancel(); }
+  // The existing preview before speech also gives this fade time to finish.
+  frameRow.animate([{opacity:0},{opacity:1}],{duration:140});
+}
+
+async function silentModel(model){
+  rest();
+  const action=singleAction(model.scene);
+  if(!action) return sleep(950);
+  // A full demonstration, then the same listening gap as a spoken model.
+  // The figure keeps moving throughout. Never advance to a response here.
+  const duration=wholeLoop(1600,frameRow);
+  trace("silent action model "+model.id+" "+action+" for "+duration+" ms");
+  await sleep(duration);
+  MODEL_END.t=performance.now();
+  MODEL_END.gap=COUNT_GAP;
+  MODEL_END.thing=goldThingOf(model);
+}
+
 async function setPortraits(sc){
   if(FIRST_SCENE) stageFirst();
   sc=sceneOf(sc); if(!sc) return; const key=sceneKey(sc);
@@ -7284,7 +7353,6 @@ async function setPortraits(sc){
       sc=Object.assign({}, sc, {row:sc.row.concat([{person:"claire", doing:ing}]), teacherDoing:null}); }
     else trace("FAULT LAYOUT: the action box and "+sc.row.length+" picture(s) are on the screen together"); }
   const first = curSceneKey===null;
-  const singleAction=x=>x?.row?.length===1 && x.row[0]?.person && !x.echoOnly && !x.timeline && x.row[0].doing;
   const action=singleAction(sc);
   SCREEN.newAction=action && (first || singleAction(curScene)!==action) ? action : null;
   if(PAIR.on){ PAIR.on=null; selfTag(false); } goldOff(); tagLit(null); lastPoint=null;      // (.85) a new scene ends a pair's lighting, as pointAt does
@@ -9227,10 +9295,10 @@ async function presentModel(m){
   if(!(m.introOnly && S.introSeen)) await listPace("model");
   curTask="model "+m.target;
   if(m.introOnly && S.introSeen) return;
-  await thingGoes(m); await setPortraits(m.scene); itemStart(m); await convIntro(m);
+  await thingGoes(m); await modelPortraits(m); itemStart(m); await convIntro(m);
   if(m.gen){ if(goldThingOf(m)) await goldClear(m.at);
     if(m.qIntro && !S.qIntroSeen) await presentQIntro(m);
-    if(m.scene?.unit1 && !m.answerUnits.join("")){ rest(); await sleep(950); return; }
+    if(m.scene?.unit1 && !m.answerUnits.join("")) return silentModel(m);
     await presentGenModel(m);
     const end=performance.now(), gap=m.pauseAfterMs>0 ? m.pauseAfterMs : COUNT_GAP;
     if(gap>COUNT_GAP){ await sleep(gap-GOLD_BLINK); trace("pause after the model: "+gap+" ms"); }      // the border stays on its card
@@ -9347,7 +9415,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
      rule added a second, untaught frame before every such test (its last unit is "Et toi ?"), which the judge refuses when copied. A test
      says its item's own units and nothing else (the release test truth: LINE NOT THE ITEM'S). */
   if(afterAtoi) think=AFTER_ATOI;          // "Vas-y" has just been said (end of a correction)
-  if(!cued){ const g=goldThingOf(t); if(MODEL_END.gap>COUNT_GAP || (g && MODEL_END.thing && g!==MODEL_END.thing)) await listPace("test"); }      // (.46) straight after a model about another thing, or after a model's pause (not a retest cued by "Vas-y.")
+  if(!cued){ const g=goldThingOf(t); if((t.scene?.echoOnly && singleAction(curScene)) || MODEL_END.gap>COUNT_GAP || (g && MODEL_END.thing && g!==MODEL_END.thing)) await listPace("test"); }      // (.46) straight after a model about another thing, or after a model's pause (not a retest cued by "Vas-y.")
   curTask=t.id; await thingGoes(t); await setPortraits(t.scene); itemStart(t); await convIntro(t);
   if(t.tapTask) return presentTap(t, {retest, firstSeen, cued});
   if(t.scene?.entrance && t.ownName) await gesturePalm(t);
@@ -9407,7 +9475,7 @@ async function presentTest(t, {retest=false, firstSeen=null, atoi=true, think=0,
     if(r.swamped && !ctx.swampSaid){ ctx.swampSaid=true; await explain(["swamped"]); }      // before asking again: the learner can put the phone down
     logEntry({lesson:ctx.lesson, ex:ctx.ex, part:ctx.part, task:t.id, phase, said:curCue,expected:t.answerUnits.join(" "),reason:r.reason||"",
               result:(r.askAgain?r.reason:r.labelConflict?"conflicting noun readings":r.status==="echo"?"only the app's own words heard":r.droppedWord?"incomplete transcript":"silence")+" (repeated, unscored)", heard:r.heard.slice(0,6), ...lx(r), delayed:!!ctx.delayedRec});
-    r = r.nounRetry ? await repeatNounAnswer(t,expect,think,alsoOk)
+    r = r.retryWithoutCue ? await repeatWithoutCue(t,expect,think,alsoOk)
                     : await askAndListen(t, expect, think, alsoOk);
     while(document.hidden){ await waitVisible(); r = await askAndListen(t, expect, think, alsoOk); }
   }
@@ -11627,6 +11695,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-23.v2.67"></script>
+<script src="shell.js?v=2026-12-24.v2.68"></script>
 </body>
 </html>

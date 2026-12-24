@@ -796,7 +796,7 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
     const badge = newBadge(today), level = newLevel(today), ranks = rankSync(), R1 = ringsNow(now);
     (G.lessons[L.id]=G.lessons[L.id]||[]).push({date:today, x:sc.x, y:sc.y, passed, pts:exPts+pts, perfect:runPerfect});
     G.cur=null; store(); look();
-    try{ trace("lesson complete: Lesson "+(li+1)+": "+sc.x+" correct responses, "+sc.y+" % first time ("+sc.first+" of "+sc.scored+" scored); "+(passed?"passed":"below "+RULES.PASS_MARK+" %: "+why)+"; next: Lesson "+(G.next+1)); }catch(e){}
+    try{ trace("lesson complete: Lesson "+(li+1)+": "+sc.x+" correct responses, "+sc.y+" % first time ("+sc.first+" of "+sc.scored+" scored); "+(passed?"passed":why==="perfect"?"mastery pending":"below "+RULES.PASS_MARK+" %: "+why)+"; next: Lesson "+(G.next+1)); }catch(e){}
     showDone({li, sc, passed, why, R0, R1, ranks, p0: p0!=null ? p0 : G.points-exPts-pts, pts:exPts+pts, lessonBonus:pts, perfectNow, runPerfect, runEx, bonus, back, soon: d.soon && d.n===2, owned, badge, level, stageDone: firstPass && stageOf(li+1) && stageOf(li+1).last===li+1 ? stageOf(li+1) : null}); }
   function summaryIn(o){ try{ o.getAnimations({subtree:true}).forEach(a=>{ const t=a.effect && a.effect.target; if(t && t.closest && !t.closest(".rkc")){ a.cancel(); a.play(); } }); }catch(e){} MV.stagger(o); }
   const longName = o=>{ try{ const h1=o.querySelector("h1"); if(h1 && String(S.learnerName||"").length>11) h1.classList.add("ln"); }catch(e){} };      // (QA .67)
@@ -805,11 +805,13 @@ const SHELL = window.__COURSE_INCOMPLETE ? null : (()=>{
       : r.passed ? `<svg class="seal" viewBox="0 0 56 70"><use href="#i-rosette"/><text x="28" y="31.5" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="${n>9?12:15}" fill="#fff" style="font-variation-settings:'SOFT' 100">${n}</text></svg><h1>Bravo${name?", "+name:""} !</h1><div class="sub">Lesson ${n} is done.</div>`
       : `<div class="sunmark">${ic("sun")}</div><h1>Well done${name?", "+name:""}.</h1><div class="sub">You finished Lesson ${n}.</div>`;
     o.innerHTML = head
-      + `<div class="card say">In this lesson you made <b class="first" data-n="${r.sc.x}">${r.sc.x}</b> correct ${pl(r.sc.x, "response")} and you were <b data-n="${r.sc.y}" data-pc="1">${r.sc.y}%</b> correct.${first?`<small>${r.sc.y}% of your answers were right the first time you were asked.</small>`:""}</div>`
+
+      + `<div class="card say"><b class="first" data-n="${r.sc.x}">${r.sc.x}</b> correct ${pl(r.sc.x, "response")}<small>Including repeats and checks</small>`
+      + (r.sc.scored ? `<b data-n="${r.sc.y}" data-pc="1">${r.sc.y}%</b> right first time` : "") + "</div>"
       + (r.why==="perfect" ? `<div class="card nextc lockc"><div class="orb">${ic("lock")}</div><div><b>Lesson ${n+1}</b><p>${n<LESSONS.length ? "Opens when all are green" : "Coming in a later version; first, all green here"}</p></div></div>` : "")
       + (r.why==="once" ? `<div class="card nextc"><div class="orb">${ic("redo")}</div><div><b>Lesson ${n} once more</b><p>You just need a bit more practice before moving on.</p></div></div>`
         : r.why==="back" ? `<div class="card nextc"><div class="orb">${ic("redo")}</div><div><b>A warm-up first</b><p>You are nearly there. Lesson ${G.next+1} first, then back to Lesson ${n}.</p></div></div>` : "")
-      + `<div class="card exstrip"><div class="row"><b>${nPerf} of ${L.exercises.length} exercises perfect</b>${r.pts>0 ? `<span class="pts">${ic("star")} +${r.pts}</span>` : ""}</div><div class="exdots">${L.exercises.map(x=>{ const g=G.ex[x.id]; return `<i class="${g ? (g.g?"g":"y") : ""}"></i>`; }).join("")}</div></div>`
+      + `<div class="card exstrip"><div class="row"><b>${nPerf} of ${L.exercises.length} exercises mastered so far</b>${r.pts>0 ? `<span class="pts">${ic("star")} +${r.pts}</span>` : ""}</div><div class="exdots">${L.exercises.map(x=>{ const g=G.ex[x.id]; return `<i class="${g ? (g.g?"g":"y") : ""}"></i>`; }).join("")}</div></div>`
       + (r.bonus ? `<div class="tile two"><div class="orb">${ic("moon")}</div><div><b>A full day</b><small>Two lessons, well apart.</small></div></div>` : r.back ? `<div class="tile two back"><div class="orb">${ic("sun")}</div><div><b>Welcome back</b></div></div>` : "")
       + (r.soon ? `<div class="line">Done. Your next lesson will stick better after a break.</div>` : "")
       + (r.badge ? `<div class="card badgec">${badgeSvg(r.badge, "badge big")}<div><small>A new badge</small><b>${badgeName(r.badge)}</b></div></div>` : "")
