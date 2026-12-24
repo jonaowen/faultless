@@ -270,10 +270,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-23.v2.66">
-<link rel="preload" as="script" href="people.js?v=2026-12-23.v2.66">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-23.v2.67">
+<link rel="preload" as="script" href="people.js?v=2026-12-23.v2.67">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-23.v2.66">
+<link rel="preload" as="script" href="shell.js?v=2026-12-23.v2.67">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -450,15 +450,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-23.v2.66"></script>
-<script src="people.js?v=2026-12-23.v2.66"></script>
+<script src="course/all.js?v=2026-12-23.v2.67"></script>
+<script src="people.js?v=2026-12-23.v2.67"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-23.v2.66";      // must equal version.json
+const APP_VERSION="2026-12-23.v2.67";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -4981,6 +4981,36 @@ async function countRecheck(text,expect,words,pcm,gap,gram){
   return null;
 }
 
+// A short /ty/ can lose to "six" or the many openings with "c'est".
+// Only reconsider a single uncertain word during the imitation drill.
+// Vowel evidence can veto a recheck, never award credit on its own.
+async function recheckTu(cue,expect,words,pcm,gram){
+  if(expect.length!==1 || expect[0]!=="TU" || normalise(cue||"")!=="dis tu" ||
+     words.length!==1 || !pcm?.length) return null;
+  const {w,s,e,c}=words[0];
+  if(!["c'est","six"].includes(w) || !(c<.9 && e-s>=150 && e-s<=600 && s>=0 && e<=pcm.length/16)) return null;
+  const f1=vowelF1(pcm,s,e);
+  if(!(f1>0 && f1<=380 && vowelRatio(pcm,s,e)>=6)) return null;
+
+  // Change the acoustic view slightly, preserving all the recorded audio.
+  // Give each word one entry, including competing sounds and unknown speech.
+  const choices=new Set(JSON.parse(independentWords(gram)));
+  for(const word of ["c'est","six","tout","touche","toi","te","du","où","je","vous","sur","qui","[unk]"]) choices.add(word);
+  // Match the streaming recogniser's 200 ms noise floor. Map the detected
+  // interval back to the original capture before comparing word boundaries.
+  const rate=.9, padMs=200, pad=16*padMs, slow=new Float32Array(pad+Math.ceil(pcm.length/rate));
+  for(let i=0;i<slow.length-pad;i++){
+    const p=i*rate,k=Math.floor(p);
+    slow[pad+i]=pcm[k]+(p-k)*((pcm[k+1]??0)-pcm[k]);
+  }
+  const second=await decodeAgain(slow,JSON.stringify([...choices]));
+  if(second?.text!=="tu" || second.result?.length!==1) return null;
+  const word=second.result[0];
+  return word.word==="tu" && word.conf>=.85 &&
+    Math.abs((word.start*1000-padMs)*rate-s)<=75 &&
+    Math.abs((word.end*1000-padMs)*rate-e)<=75 ? second.text : null;
+}
+
 // When /s/ is continuous across the boundary, the noun in the general
 // vocabulary can take the beginning of the verb. Re-decode the complete
 // recording in the action frame, retaining missing and competing subjects.
@@ -5576,6 +5606,15 @@ async function listenVosk(expect, alsoOk=[]){
     }else if(nameFrameEnd){
       trace("Unresolved name after speech, unscored");
       return {...base,status:"silence",heard:[text],ok:false,speech:true,reason:"unclear name"};
+    }
+  }
+  if(!v.ok && raw===text && expect.length===1 && expect[0]==="TU"){
+    const replay=await recheckTu(cue,expect,allW,cap.all,gram);
+    const checked=replay && judge(replay,expect,[],alsoOk,{raw:replay});
+    if(checked?.ok){
+      trace("Isolated imitation confirmed on second pass: "+raw+" -> "+replay);
+      text=replay;
+      v={...checked,reason:"isolated imitation confirmed on second pass"};
     }
   }
   if(!v.ok && raw==="chaise saute"){
@@ -11588,6 +11627,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-23.v2.66"></script>
+<script src="shell.js?v=2026-12-23.v2.67"></script>
 </body>
 </html>
