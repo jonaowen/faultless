@@ -270,10 +270,10 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 #newWordPill .stressWord{font-weight:900;color:#92400e;background:#fef08a;padding:0 5px;border-radius:6px;box-shadow:0 0 0 1px rgba(217,119,6,.35)}
 </style>
 <link rel="stylesheet" href="../shell.css">
-<link rel="preload" as="script" href="course/all.js?v=2026-12-31.v2.70">
-<link rel="preload" as="script" href="people.js?v=2026-12-31.v2.70">
+<link rel="preload" as="script" href="course/all.js?v=2026-12-31.v2.71">
+<link rel="preload" as="script" href="people.js?v=2026-12-31.v2.71">
 <link rel="preload" as="script" href="../things.js">
-<link rel="preload" as="script" href="shell.js?v=2026-12-31.v2.70">
+<link rel="preload" as="script" href="shell.js?v=2026-12-31.v2.71">
 </head>
 <body>
 <script src="../brand/splash.js"></script>
@@ -450,15 +450,15 @@ html[data-motion="less"] .cardIn, html[data-motion="less"] .cardSh, html[data-mo
 </aside>
 
 <script src="../listener/listener.js"></script>
-<script src="course/all.js?v=2026-12-31.v2.70"></script>
-<script src="people.js?v=2026-12-31.v2.70"></script>
+<script src="course/all.js?v=2026-12-31.v2.71"></script>
+<script src="people.js?v=2026-12-31.v2.71"></script>
 <script src="../things.js"></script>
 <script>
 "use strict";
 /* Self-update: GitHub Pages lets phones keep a page for up to 10 minutes, and home-screen apps
    longer. On every open, ask the server for the current version, bypassing the cache, and reload
    onto it if this copy is older. */
-const APP_VERSION="2026-12-31.v2.70";      // must equal version.json
+const APP_VERSION="2026-12-31.v2.71";      // must equal version.json
 const $=id=>document.getElementById(id);
 let READY=false;
 /* (speed, 16 Nov; the owner: the start "took about 30 seconds") What is not needed to draw the first screen waits until it is on the glass.
@@ -5420,6 +5420,33 @@ async function recheckFille(raw,expect,words,pcm,gram,sound){
   return {label:candidate};
 }
 
+// A full answer can sound different when the recogniser checks the noun
+// separately. A conflicting reading warrants another turn, never credit.
+async function conflictingFullFille(raw,expect,alsoOk,words,pcm,gram){
+  if(!pcm?.length || (raw!=="c'est une filer" && raw!=="c'est une filet") ||
+     words.length!==3 || words.map(w=>w.w).join(" ")!==raw ||
+     ![expect,...alsoOk].some(a=>a.join(" ")==="CEST UNE fille")) return false;
+  const [start,article,noun]=words;
+  if(!(start.c>=.85 && article.c>=.85 && noun.s>=0 && noun.e-noun.s>=180 &&
+       noun.e<=pcm.length/16 && Math.abs(noun.s-article.e)<=120)) return false;
+  const choices=JSON.parse(gram);
+  if(!["fille","fil","file","filet","filer","[unk]"].every(w=>choices.includes(w))) return false;
+  if(noun.w==="filet"){
+    // Remove only the generated article + filet phrases. Keep filet itself.
+    if(!(noun.c<.7)) return false;
+    const check=await decodeAgain(pcm.slice(),JSON.stringify(choices.filter(p=>!p.endsWith(" filet"))));
+    return check?.text==="c'est une fille" && check.result?.length===3 &&
+      check.result.every((w,i)=>w.conf>=.85 && Math.abs(w.start*1000-words[i].s)<=120 &&
+        Math.abs(w.end*1000-words[i].e)<=120);
+  }
+  if(!(vowelRatio(pcm,noun.s,noun.e)>=VOWEL_IE.iMin)) return false;
+  // Leave the entire ending in the recording, including any extra syllable.
+  const check=await decodeAgain(pcm.slice(Math.round(noun.s*16)),independentWords(gram));
+  const word=check?.result?.[0];
+  return check?.text==="fille" && check.result?.length===1 && word.conf>=.5 &&
+    word.start<=.12 && Math.abs(word.end*1000-(noun.e-noun.s))<=120;
+}
+
 async function listenVosk(expect, alsoOk=[]){
   stopRec();
   const cue=curCue, either=/(^| )ou( |$)/.test(normalise(cue||""));
@@ -5661,7 +5688,7 @@ async function listenVosk(expect, alsoOk=[]){
     const glide=expect.at(-1)==="fille";
     const review=glide ? await recheckFille(raw,expect,allW,cap.all,gram,sound)
                        : await recheckNounLabel(raw,expect,allW,cap.all,gram,sound);
-    if(review?.retry){
+    if(review?.retry || (!review && glide && await conflictingFullFille(raw,expect,alsoOk,allW,cap.all,gram))){
       trace("Conflicting noun readings for "+raw+", ask again without scoring");
       return {...base,status:"heard",heard:[text],ok:false,unsure:true,labelConflict:true,
               soundRetry:true,reason:"conflicting noun readings"};
@@ -11772,6 +11799,6 @@ FIRST_SCREEN.then(()=>{ whenIdle(stageFirst); genRest(); whenIdle(()=>{ LESSON_S
 window.__app={get S(){return S}, judge, LESSONS, pointAt, gestureEar, gesturePalm, signal, setPortraits, rest, thumb, setScene, gestureLead, flashCardBorder, clearFeedbackBorder, setCorrStage};
 </script>
 
-<script src="shell.js?v=2026-12-31.v2.70"></script>
+<script src="shell.js?v=2026-12-31.v2.71"></script>
 </body>
 </html>

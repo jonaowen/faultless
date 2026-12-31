@@ -1,5 +1,5 @@
 /* V2 only. A partial install must never replace the last usable release. */
-const VERSION = "2026-12-31.v2.70";
+const VERSION = "2026-12-31.v2.71";
 const ROOT = self.registration.scope;
 const prefix = "ff-v2-shell-" + new URL(ROOT).pathname + "-";
 const CACHE = prefix + VERSION;
